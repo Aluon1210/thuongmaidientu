@@ -13,6 +13,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rules\Password;
 
 class UserForm
 {
@@ -40,7 +41,8 @@ class UserForm
                             ->revealable()
                             ->required(fn (?User $record): bool => $record === null)
                             ->dehydrated(fn (?string $state): bool => filled($state))
-                            ->rule('min:8')
+                            // Cung luat voi khach tu dang ky (AppServiceProvider): ban that bat buoc mat khau manh.
+                            ->rule(Password::default())
                             ->helperText(fn (?User $record): ?string => $record ? 'Để trống nếu không đổi.' : null),
                         Toggle::make('is_active')
                             ->label('Đang làm việc')

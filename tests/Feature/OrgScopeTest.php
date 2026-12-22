@@ -13,12 +13,15 @@ use App\Http\Middleware\SetActiveOrgUnit;
 use App\Models\OrgUnit;
 use App\Models\Role;
 use App\Models\User;
+use BezhanSalleh\FilamentShield\Resources\Roles\Pages\EditRole;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\RoleSeeder;
+use Filament\Actions\DeleteAction;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Repeater;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Livewire;
 use LogicException;
 use Spatie\Permission\Models\Permission;
@@ -277,6 +280,64 @@ class OrgScopeTest extends TestCase
         $this->actingAs($this->staff('ql.chuoia@example.com'))
             ->get(ManageBusinessSettings::getUrl())
             ->assertForbidden();
+    }
+
+    public function test_staff_cannot_delete_own_account(): void
+    {
+        $cashier = $this->staff('thungan.a01@example.com');
+
+        $this->actingAs($cashier)->get(route('profile.edit'))
+            ->assertOk()
+            ->assertDontSee('data-test="delete-user-button"', false);
+
+        Livewire::test('pages::settings.delete-user-modal')
+            ->set('password', 'password')
+            ->call('deleteUser')
+            ->assertForbidden();
+
+        $this->assertModelExists($cashier);
+        $this->assertTrue($cashier->assignments()->exists());
+    }
+
+    public function test_role_still_held_by_staff_cannot_be_deleted(): void
+    {
+        $this->assertFalse($this->role('Thu ngân')->delete());
+        $this->assertFalse($this->role(Role::OWNER)->delete());
+        $this->assertTrue($this->staff('thungan.a01@example.com')->assignments()->exists());
+
+        $unused = Role::create(['name' => 'Tạm thời']);
+        $this->assertTrue($unused->delete());
+
+        // Nut xoa cua trang Vai tro (Shield) bao loi thay vi im lang.
+        $this->actAs('chu@example.com', 'DN');
+        Livewire::test(EditRole::class, ['record' => $this->role('Thu ngân')->getKey()])
+            ->callAction(DeleteAction::class)
+            ->assertNotified('Không xóa được: dữ liệu này đang được dùng.');
+        $this->assertModelExists($this->role('Thu ngân'));
+    }
+
+    public function test_deactivated_staff_cannot_log_in_and_open_sessions_end(): void
+    {
+        $cashier = $this->staff('thungan.a01@example.com');
+        $cashier->update(['is_active' => false]);
+
+        $this->post(route('login.store'), ['email' => $cashier->email, 'password' => 'password'])
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        // Phien dang mo tim lai nguoi dung qua provider nay moi request: tai khoan da tat thi khong con.
+        $this->assertNull(Auth::createUserProvider('users')?->retrieveById($cashier->getKey()));
+    }
+
+    public function test_only_owner_manages_roles_even_with_role_permissions(): void
+    {
+        $this->role('Quản lý')->givePermissionTo([
+            Permission::findOrCreate('ViewAny:Role', 'web'),
+            Permission::findOrCreate('Update:Role', 'web'),
+        ]);
+
+        // Chu van vao duoc: xem SecurityTest::test_super_admin_can_open_roles_page.
+        $this->actingAs($this->staff('ql.chuoia@example.com'))->get('/admin/shield/roles')->assertForbidden();
     }
 
     private function actAs(string $email, string $unitCode): User

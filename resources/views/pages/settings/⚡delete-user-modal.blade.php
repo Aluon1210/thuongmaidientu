@@ -15,6 +15,9 @@ new class extends Component {
      */
     public function deleteUser(Logout $logout): void
     {
+        // Nut da an voi nhan vien (xem profile), chan them o day phong goi thang Livewire.
+        abort_if(Auth::user()->assignments()->exists(), 403);
+
         $this->validate([
             'password' => $this->currentPasswordRules(),
         ]);

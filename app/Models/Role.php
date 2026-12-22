@@ -25,6 +25,20 @@ class Role extends SpatieRole
         });
     }
 
+    /**
+     * Xoa vai tro thi spatie go luon moi phan cong dung no, nhan vien mat quyen ma khong ai biet.
+     * Chan truoc moi su kien (su kien "deleting" cua spatie chay truoc va da go xong phan cong),
+     * va chan o model vi chu doanh nghiep vuot qua moi policy. Tra ve false: Filament bao "khong xoa duoc".
+     */
+    public function delete(): ?bool
+    {
+        if ($this->isOwner() || StaffAssignment::query()->where('role_id', $this->getKey())->exists()) {
+            return false;
+        }
+
+        return parent::delete();
+    }
+
     public function isOwner(): bool
     {
         return $this->name === self::OWNER;

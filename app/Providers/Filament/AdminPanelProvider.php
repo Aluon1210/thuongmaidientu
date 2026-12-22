@@ -6,6 +6,7 @@ use App\Http\Middleware\SetActiveOrgUnit;
 use App\Models\StaffAssignment;
 use App\Models\User;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
+use Filament\Actions\DeleteAction;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -28,6 +29,13 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
 {
+    public function boot(): void
+    {
+        // Model co the tu choi xoa (vd vai tro con nguoi giu); mac dinh Filament im lang, nen bao ro.
+        DeleteAction::configureUsing(fn (DeleteAction $action): DeleteAction => $action
+            ->failureNotificationTitle('Không xóa được: dữ liệu này đang được dùng.'));
+    }
+
     public function panel(Panel $panel): Panel
     {
         return $panel

@@ -76,6 +76,11 @@ new #[Title('Profile settings')] class extends Component {
     #[Computed]
     public function showDeleteUser(): bool
     {
+        // Nhan vien khong tu xoa tai khoan (xoa la mat phan cong va lich su); nghi viec thi quan ly tat tai khoan.
+        if (Auth::user()->assignments()->exists()) {
+            return false;
+        }
+
         return ! Auth::user() instanceof MustVerifyEmail
             || (Auth::user() instanceof MustVerifyEmail && Auth::user()->hasVerifiedEmail());
     }

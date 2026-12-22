@@ -62,8 +62,10 @@ return [
     */
 
     'providers' => [
+        // "eloquent" nhung bo qua tai khoan da tat "Dang lam viec" (khai bao o AppServiceProvider):
+        // khong dang nhap duoc bang bat ky cach nao, phien dang mo cung bi dang xuat.
         'users' => [
-            'driver' => 'eloquent',
+            'driver' => 'active-users',
             'model' => env('AUTH_MODEL', User::class),
         ],
 
