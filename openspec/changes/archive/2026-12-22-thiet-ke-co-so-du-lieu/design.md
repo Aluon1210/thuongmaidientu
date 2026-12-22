@@ -294,3 +294,17 @@ Các câu sau không đổi bảng; trả lời khi làm giai đoạn tương �
 | **Nội dung trình duyệt** | `proposal.md`, `specs/` (4 tệp), `design.md`, `tasks.md` của thay đổi `thiet-ke-co-so-du-lieu`, bản ngày 22/12/2026 đã thêm bảo hành, số sê-ri, thuế suất, tra cứu (mục 13), viết hoàn toàn bằng tiếng Việt và đặt tên bảng, cột bằng tiếng Việt không dấu |
 | **Trạng thái** | Đã duyệt ngày 22/12/2026 |
 | **Tham chiếu xác nhận** | Chủ doanh nghiệp trả lời "Duyệt, bắt đầu viết" trong cuộc trao đổi, sau khi xem bản đặt tên tiếng Việt |
+
+## Kết quả kiểm tra (22/12/2026)
+
+| Lệnh | Kết quả |
+|---|---|
+| `php artisan migrate` rồi `php artisan migrate:rollback --step=1` bốn lần (MariaDB 11.8) | Mỗi lần quay lui gỡ đúng các bảng của một tệp; tệp 4 gỡ cả cột `users.ma_pin` |
+| `php artisan migrate:fresh --seed` (MariaDB) | Thành công, dữ liệu mẫu tạo đủ 8 tài khoản và 11 đơn vị |
+| `php artisan migrate:rollback --step=4` rồi `php artisan migrate` (MariaDB) | Thành công |
+| `php artisan test --filter=DatabaseSchemaTest` (SQLite) | 15 kiểm thử đạt |
+| `php artisan test` (SQLite) | 77 kiểm thử đạt, 227 khẳng định |
+| `vendor/bin/pint --test` trên 4 tệp thay đổi và tệp kiểm thử mới | Đạt |
+| `vendor/bin/phpstan analyse` | Chỉ còn 2 lỗi có từ trước trong `config/media-library.php` và `config/settings.php` |
+| Hiển thị 4 sơ đồ Mermaid trong `docs/co-so-du-lieu.md` | Cả 4 vẽ được, không lỗi cú pháp |
+| Rà soát | Tự rà soát: đối chiếu từng bảng, cột, khóa ngoại, chỉ mục trong 4 tệp với mục 2 và 11; MariaDB tạo được mọi chỉ mục (tên đều dưới 64 ký tự). Chưa có người khác rà soát. |

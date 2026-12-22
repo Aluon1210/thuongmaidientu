@@ -1,7 +1,7 @@
 # Tổng hợp nghiệp vụ: hệ thống quản lý chuỗi bán lẻ
 
 **Cập nhật:** 22/12/2026
-**Trạng thái:** giai đoạn 1 (tổ chức và phân quyền) đã xong và đã sửa các lỗi chính từ audit. Phần KPI và hoa hồng đang chờ chốt.
+**Trạng thái:** giai đoạn 1 (tổ chức và phân quyền) đã xong và đã sửa các lỗi chính từ bản rà soát chất lượng. Cơ sở dữ liệu cho giai đoạn 2–5 đã tạo, chưa có màn hình. Phần chỉ tiêu và hoa hồng đang chờ chốt.
 
 Tài liệu này gom mọi quyết định nghiệp vụ đã thống nhất, phần đã làm và phần còn lại. Mục nào ghi **(chờ chốt)** là đề xuất, chưa phải quyết định.
 
@@ -13,11 +13,11 @@ Tài liệu này gom mọi quyết định nghiệp vụ đã thống nhất, ph
 4. [Sản phẩm](#4-sản-phẩm)
 5. [Kho](#5-kho)
 6. [Bán tại quầy](#6-bán-tại-quầy)
-7. [Bán online](#7-bán-online)
+7. [Bán trực tuyến](#7-bán-trực-tuyến)
 8. [Khách hàng thân thiết](#8-khách-hàng-thân-thiết)
 9. [Duyệt và cài đặt](#9-duyệt-và-cài-đặt)
 10. [Báo cáo](#10-báo-cáo)
-11. [KPI và hoa hồng nhân viên (chờ chốt)](#11-kpi-và-hoa-hồng-nhân-viên-chờ-chốt)
+11. [Chỉ tiêu (KPI) và hoa hồng nhân viên (chờ chốt)](#11-chỉ-tiêu-kpi-và-hoa-hồng-nhân-viên-chờ-chốt)
 12. [Hóa đơn điện tử](#12-hóa-đơn-điện-tử)
 13. [Lộ trình và trạng thái](#13-lộ-trình-và-trạng-thái)
 14. [Những thứ cố ý không làm](#14-những-thứ-cố-ý-không-làm)
@@ -33,7 +33,7 @@ Tài liệu này gom mọi quyết định nghiệp vụ đã thống nhất, ph
 | **Mô hình** | Một doanh nghiệp (không bán phần mềm cho doanh nghiệp khác) |
 | **Ngành** | Bán lẻ hàng hóa |
 | **Quy mô** | 10–50 cửa hàng trong 1–2 năm tới |
-| **Kênh bán** | Tại quầy (máy tính bảng) và website |
+| **Kênh bán** | Tại quầy (máy tính bảng) và trang web |
 | **Dữ liệu cũ** | Không có dữ liệu cũ cần chuyển sang |
 | **Hạn chót / cửa hàng thử** | Không có hạn chót, không có cửa hàng chạy thử trước |
 
@@ -89,7 +89,7 @@ Doanh nghiệp
 ### 3.2 Vai trò
 
 - **Chủ doanh nghiệp** (vai trò `super_admin`) làm được mọi việc và chỉ được đặt ở đơn vị gốc.
-- **Chủ tự tạo thêm vai trò** và tick quyền cho từng vai trò trong trang **Vai trò**. Chỉ chủ mới quản lý vai trò, kể cả khi người khác được tick quyền "Role".
+- **Chủ tự tạo thêm vai trò** và tick quyền cho từng vai trò trong trang **Vai trò**. Chỉ chủ mới quản lý vai trò, kể cả khi người khác được tick quyền quản lý vai trò.
 - **Không xóa được vai trò đang có người giữ**, và không xóa được vai trò chủ doanh nghiệp.
 
 **5 vai trò mẫu ban đầu:**
@@ -107,6 +107,7 @@ Doanh nghiệp
 - Mỗi người chỉ thấy **đơn vị đang làm và mọi đơn vị con**. Quản lý cửa hàng A01 chỉ thấy A01; quản lý chuỗi A thấy cả chuỗi A nhưng không thấy chuỗi B. Chủ thấy tất cả.
 - Danh sách nhân viên chỉ hiện người có phân công trong phạm vi đó.
 - **Ngoại lệ có chủ đích (giai đoạn 3):** ai cũng tra được **tồn kho ở mọi cửa hàng**, nhưng chỉ thấy số lượng, không thấy doanh thu.
+- **Ngoại lệ có chủ đích (giai đoạn 4):** người có quyền **"Tra cứu hóa đơn"** (mặc định bật cho các vai trò bán hàng, chủ tắt được theo vai trò) tra được đơn của **mọi cửa hàng** theo số điện thoại, mã hóa đơn hoặc số sê-ri, để bảo hành ở bất kỳ cửa hàng nào. Kết quả không hiện giá vốn; phải gõ đúng số cần tra, không có danh sách xem tự do. Danh sách đơn thông thường vẫn lọc theo phạm vi.
 
 ### 3.4 Chống tự nâng quyền
 
@@ -119,11 +120,11 @@ Khi gán vai trò cho người khác:
 5. **Không ai tự sửa phân công của chính mình.**
 6. Người làm ở nhiều nơi chỉ được sửa bởi người quản lý được **mọi** phân công của họ (cấp trên chung, hoặc chủ).
 
-Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa vào form.
+Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa vào biểu mẫu.
 
 ### 3.5 Tài khoản
 
-- **Nhân viên nghỉ việc thì tắt "Đang làm việc"**, không xóa. Tài khoản đã tắt không đăng nhập được bằng bất kỳ cách nào (mật khẩu, passkey, ghi nhớ đăng nhập), và phiên đang mở bị đăng xuất.
+- **Nhân viên nghỉ việc thì tắt "Đang làm việc"**, không xóa. Tài khoản đã tắt không đăng nhập được bằng bất kỳ cách nào (mật khẩu, khóa truy cập, ghi nhớ đăng nhập), và phiên đang mở bị đăng xuất.
 - **Nhân viên không tự xóa được tài khoản.** Xóa tài khoản trong trang quản trị chỉ dùng cho tài khoản tạo nhầm.
 - **Mật khẩu nhân viên** theo cùng luật với khách: khi chạy thật cần 12 ký tự, có chữ hoa, số và ký hiệu.
 - Tài khoản do quản lý tạo được coi là đã xác nhận email.
@@ -136,8 +137,11 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 *(Giai đoạn 2)*
 
 - **Văn phòng (chủ) tạo và quản lý sản phẩm** trong danh mục chung cho mọi chuỗi.
-- Sản phẩm có **biến thể** (màu, size), mã SKU, **mã vạch**. Không quy đổi đơn vị tính.
-- **Một giá chung** cho mọi chuỗi và mọi cửa hàng.
+- Sản phẩm có **biến thể** (tối đa hai thuộc tính, ví dụ màu và kích cỡ), mỗi biến thể có **mã hàng** và **mã vạch**. Không quy đổi đơn vị tính.
+- **Một giá chung** cho mọi chuỗi và mọi cửa hàng. Giá bán **đã gồm thuế GTGT**.
+- **Thời hạn bảo hành** (tính bằng tháng) đặt **theo từng sản phẩm**, áp dụng cho mọi biến thể; 0 là không bảo hành và là mặc định.
+- **Thuế suất GTGT** đặt theo từng sản phẩm: `0`, `5`, `8`, `10`, `KCT` (không chịu thuế) hoặc `KKKNT` (không kê khai, tính nộp thuế); mặc định `10`. Kế toán xác nhận thuế suất từng nhóm mặt hàng khi nhập sản phẩm.
+- **Ngừng bán thì tắt, không xóa.** Biến thể đã có tồn kho, phiếu hoặc đơn không xóa được.
 - **Quản lý cửa hàng chọn sản phẩm** từ danh mục chung đưa vào cửa hàng mình. Cửa hàng **không tự tạo sản phẩm**. Hàng thật về cửa hàng qua phiếu nhập.
 - **Tra cứu "còn hàng ở đâu":** khi khách hỏi món cửa hàng không có, nhân viên quét mã hoặc gõ tên. Màn hình hiện các cửa hàng (mọi chuỗi) còn hàng, sắp theo khoảng cách gần nhất, kèm địa chỉ và điện thoại, để tư vấn khách đến cửa hàng gần nhất.
 
@@ -170,7 +174,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 
 ### 6.2 Thanh toán
 
-- Tiền mặt, chuyển khoản/QR, thẻ, ví điện tử.
+- Tiền mặt, chuyển khoản hoặc QR, thẻ, ví điện tử. Một đơn trả được bằng nhiều cách (ví dụ một phần tiền mặt, một phần QR).
 - **QR tự xác nhận:** khách quét là màn hình thu ngân tự báo "Đã nhận tiền". Nhà cung cấp dịch vụ QR (PayOS, VietQR…) chọn khi làm giai đoạn này.
 - **Quy tắc bắt buộc:** mã QR luôn do hệ thống sinh ra theo từng đơn (đúng số tiền, mã đơn trong nội dung) và chuyển vào **tài khoản của doanh nghiệp**. Không bao giờ cho nhân viên đưa mã QR tài khoản cá nhân.
 
@@ -185,17 +189,26 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 
 - Mở ca với tiền đầu ca.
 - Cuối ca thu ngân đếm két; hệ thống so với doanh thu tiền mặt, ghi chênh lệch, quản lý xác nhận.
-- **Tiền thu hộ (COD)** người giao mang về được tính vào chốt ca.
+- **Tiền thu hộ** người giao mang về được tính vào ca của người giao.
 - Hệ thống **không tính lương**.
+
+### 6.5 Bảo hành và tra cứu hóa đơn
+
+- **Số sê-ri hoặc IMEI ghi lúc bán**, quét từ mã vạch trên hộp. Mỗi máy một dòng: bán hai máy thì đơn có hai dòng. Không theo dõi số sê-ri trong kho trước lúc bán.
+- **Đơn có hàng bảo hành bắt buộc nhập số điện thoại khách** trước khi hoàn thành, để khách mất hóa đơn vẫn tra được. Đơn chỉ có hàng không bảo hành thì không bắt buộc.
+- **Hạn bảo hành** = ngày hoàn thành đơn (đơn trực tuyến là ngày giao xong) + thời hạn bảo hành của sản phẩm, ghi vào từng dòng đơn lúc bán. Đổi thời hạn của sản phẩm sau này không đổi hạn của hàng đã bán.
+- **Hóa đơn giấy in mã vạch của mã đơn** (ví dụ `DH000456`) để quét bằng máy quét có sẵn thay vì gõ.
+- **Tra cứu** theo số điện thoại khách, mã hóa đơn hoặc số sê-ri, ở mọi cửa hàng (xem ngoại lệ ở mục 3.3). Kết quả cho thấy ngày mua, cửa hàng, từng món, số đã trả lại và "Còn bảo hành đến …" hoặc "Hết hạn".
+- Chưa có phiếu tiếp nhận bảo hành (nhận máy, gửi hãng, trả khách); thêm sau được mà không sửa dữ liệu đã có.
 
 ---
 
-## 7. Bán online
+## 7. Bán trực tuyến
 
 *(Giai đoạn 5)*
 
-- Website hiện sản phẩm và dòng "Còn hàng tại: …".
-- Khách đặt hàng, thanh toán bằng **QR tự xác nhận** hoặc **COD**.
+- Trang web hiện sản phẩm và dòng "Còn hàng tại: …".
+- Khách đặt hàng, thanh toán bằng **QR tự xác nhận** hoặc **thu hộ** (trả tiền khi nhận hàng).
 - **Hệ thống tự gán đơn cho cửa hàng gần khách nhất mà còn hàng.** Cửa hàng đó xác nhận và giao; kho của cửa hàng đó bị trừ.
 - **Nhân viên cửa hàng tự giao**, không qua hãng vận chuyển, không có nhận tại cửa hàng.
 - Trạng thái đơn: *Chờ xác nhận → Đang giao → Đã giao / Giao không thành* (hoặc Hủy). Đơn ghi rõ người giao.
@@ -255,7 +268,7 @@ Lọc được theo thời gian và theo đơn vị. Mỗi cấp quản lý xem 
 
 ---
 
-## 11. KPI và hoa hồng nhân viên (chờ chốt)
+## 11. Chỉ tiêu (KPI) và hoa hồng nhân viên (chờ chốt)
 
 ### 11.1 Mã QR trên điện thoại nhân viên (ví dụ Thế Giới Di Động)
 
@@ -266,7 +279,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 | | Là gì | Ví dụ |
 |---|---|---|
 | **Ghi nhận người bán** | Mỗi đơn lưu ai là người tư vấn bán. Hai thứ dưới đều dựa vào cái này. | Đơn #123: Lan bán |
-| **Chỉ tiêu (KPI)** | Mục tiêu theo tháng, đo bằng % đạt | A01 tháng 1: 800 triệu; Lan: 150 triệu |
+| **Chỉ tiêu** | Mục tiêu theo tháng, đo bằng % đạt | A01 tháng 1: 800 triệu; Lan: 150 triệu |
 | **Hoa hồng** | Tiền thưởng tính trên từng đơn | Phụ kiện 5%, điện thoại 1%, mẫu cần đẩy hàng +50.000đ/cái |
 
 "Chiết khấu" thường là giảm giá cho khách; tiền cho nhân viên gọi là **hoa hồng**.
@@ -276,12 +289,12 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 - Mỗi đơn lưu **người bán (tư vấn)** và **người thu tiền**. Mặc định là người tạo đơn; chọn người bán khác được, nhưng chỉ trong số nhân viên có phân công ở cửa hàng đó.
 - **Mỗi đơn một người bán**, không chia doanh số.
 - Tính trên **tiền thực thu sau giảm giá**.
-- Ghi nhận khi đơn **hoàn thành**; COD khi giao thành công.
+- Ghi nhận khi đơn **hoàn thành**; đơn thu hộ khi giao thành công.
 - **Khách trả hàng:** trừ doanh số và hoa hồng của người bán vào tháng khách trả.
 - **Hoa hồng theo danh mục**, sản phẩm cần đẩy đặt riêng (% hoặc số tiền).
 - **Chỉ tiêu tháng:** cấp trên đặt cho cửa hàng, quản lý cửa hàng chia cho nhân viên.
 - **Nhân viên tự xem** doanh số, % chỉ tiêu, hoa hồng tạm tính của chính mình.
-- Hệ thống **không tính lương**; cuối tháng xuất bảng hoa hồng ra Excel cho kế toán.
+- Hệ thống **không tính lương**; cuối tháng xuất bảng hoa hồng ra tệp Excel cho kế toán.
 - Người làm nhiều nơi: doanh số cá nhân cộng dồn; mỗi đơn vẫn tính vào chỉ tiêu cửa hàng nơi bán.
 - **Chống gian lận:** sau khi đơn hoàn thành, chỉ quản lý đổi được người bán, có ghi lại.
 
@@ -296,7 +309,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 5. Khách trả hàng tháng sau? a) trừ vào tháng trả · b) không trừ. **Gợi ý: a.**
 6. Ai đặt chỉ tiêu? a) cấp trên đặt cho cửa hàng, quản lý cửa hàng chia cho nhân viên · b) chỉ đặt cho cửa hàng. **Gợi ý: a.**
 7. Chỉ tiêu đo bằng? a) doanh thu · b) doanh thu + nhóm hàng trọng điểm. **Gợi ý: a trước.**
-8. Đơn online tính cho ai? a) chỉ cửa hàng xử lý · b) mã nhân viên giới thiệu khi đặt · c) người giao. **Gợi ý: a + b.**
+8. Đơn trực tuyến tính cho ai? a) chỉ cửa hàng xử lý · b) mã nhân viên giới thiệu khi đặt · c) người giao. **Gợi ý: a + b.**
 9. Quản lý cửa hàng? a) hoa hồng trên đơn mình bán · b) chỉ thưởng theo % đạt chỉ tiêu cửa hàng · c) cả hai. **Gợi ý: c.**
 10. Hệ thống tính lương luôn? a) không, chỉ xuất bảng hoa hồng · b) có. **Gợi ý: a.**
 11. Nhân viên được xem? a) chỉ số liệu của mình · b) thêm bảng xếp hạng cửa hàng. **Gợi ý: a.**
@@ -305,9 +318,10 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 
 ## 12. Hóa đơn điện tử
 
-- **Chỉ xuất khi khách yêu cầu.**
+- **Chỉ xuất khi khách yêu cầu.** Thông tin người mua (tên, mã số thuế, địa chỉ, email) nhập lúc xuất.
+- **Công ty kê khai thuế theo phương pháp khấu trừ**, nên hóa đơn ghi thuế suất từng món. Mỗi dòng đơn lưu lại thuế suất lúc bán, nên hóa đơn xuất sau vẫn đúng thuế suất của ngày bán.
 - Nhà cung cấp (VNPT, Viettel, MISA…) chọn khi làm giai đoạn 6.
-- Nếu sau này bắt buộc xuất cho mọi lần bán, phần này chuyển lên giai đoạn 4.
+- **Cần kế toán xác nhận:** doanh nghiệp có bắt buộc xuất hóa đơn điện tử cho mọi lần bán không. Nếu có, phần này chuyển lên giai đoạn 4; dữ liệu đã thiết kế không phải sửa.
 
 ---
 
@@ -316,38 +330,45 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 | Giai đoạn | Nội dung | Trạng thái |
 |---|---|---|
 | **1. Tổ chức** | Cây đơn vị có tọa độ, phân công nhiều nơi, chọn "đang làm ở", vai trò do chủ tự tạo, chống tự nâng quyền, trang Cài đặt | **Xong** |
-| **2. Sản phẩm** | Danh mục, biến thể, mã vạch, giá, cửa hàng chọn sản phẩm | Chưa làm |
-| **3. Kho** | Nhà cung cấp và công nợ, phiếu nhập, chuyển kho, kiểm kê, giá vốn, cảnh báo, tra cứu "còn hàng ở đâu" | Chưa làm |
-| **4. Bán tại quầy** | Màn hình bán, thanh toán, in hóa đơn, ca và chốt két, duyệt bằng PIN, đổi trả, khách thân thiết, ghi nhận người bán | Chưa làm |
-| **5. Website** | Trang sản phẩm, còn hàng ở đâu, đặt hàng, gán cửa hàng gần nhất, giao hàng, thanh toán online | Chưa làm |
-| **6. Báo cáo, KPI, hóa đơn điện tử** | Bảng tổng quan, chỉ tiêu và hoa hồng, kết nối nhà cung cấp hóa đơn | Chưa làm |
+| **2. Sản phẩm** | Danh mục, biến thể, mã vạch, giá, bảo hành, thuế suất, cửa hàng chọn sản phẩm | Đã có cơ sở dữ liệu, chưa có màn hình |
+| **3. Kho** | Nhà cung cấp và công nợ, phiếu nhập, chuyển kho, kiểm kê, giá vốn, cảnh báo, tra cứu "còn hàng ở đâu" | Đã có cơ sở dữ liệu, chưa có màn hình |
+| **4. Bán tại quầy** | Màn hình bán, thanh toán, in hóa đơn, ca và chốt két, duyệt bằng PIN, đổi trả, khách thân thiết, ghi nhận người bán, bảo hành và tra cứu hóa đơn | Đã có cơ sở dữ liệu, chưa có màn hình |
+| **5. Trang web** | Trang sản phẩm, còn hàng ở đâu, đặt hàng, gán cửa hàng gần nhất, giao hàng, thanh toán trực tuyến | Đã có cơ sở dữ liệu, chưa có màn hình |
+| **6. Báo cáo, chỉ tiêu, hóa đơn điện tử** | Bảng tổng quan, chỉ tiêu và hoa hồng, kết nối nhà cung cấp hóa đơn | Chưa làm |
 
 ### 13.1 Giai đoạn 1: đã có gì
 
 - Trang **Cơ cấu tổ chức**: cây đơn vị thụt lề theo cấp, lọc theo phạm vi, tạo/sửa/xóa theo quy tắc ở mục 2.
-- Trang **Nhân viên**: danh sách lọc theo nơi làm, vai trò, đang làm việc; form tài khoản + danh sách phân công.
+- Trang **Nhân viên**: danh sách lọc theo nơi làm, vai trò, đang làm việc; biểu mẫu tài khoản + danh sách phân công.
 - **Bộ chọn "Đang làm ở"** trên thanh trên cùng.
 - Trang **Vai trò** (chỉ chủ) và trang **Cài đặt**.
-- Dữ liệu mẫu và 62 test tự động (phạm vi dữ liệu, quy tắc gán vai trò, đổi nơi làm, khóa tài khoản, xóa vai trò, trang Cài đặt…).
+- Dữ liệu mẫu và 62 kiểm thử tự động (phạm vi dữ liệu, quy tắc gán vai trò, đổi nơi làm, khóa tài khoản, xóa vai trò, trang Cài đặt…).
 
-### 13.2 Audit ngày 22/12/2026
+### 13.2 Rà soát chất lượng ngày 22/12/2026
 
 **Đã sửa:**
 
 1. Nhân viên (kể cả chủ) tự xóa được tài khoản ở trang hồ sơ → đã chặn.
 2. Xóa vai trò làm mất phân công của mọi người giữ vai trò đó → đã chặn.
-3. Tài khoản đã tắt vẫn đăng nhập được ở phía website → đã chặn ở mọi kiểu đăng nhập.
+3. Tài khoản đã tắt vẫn đăng nhập được ở phía trang web → đã chặn ở mọi kiểu đăng nhập.
 4. Mật khẩu nhân viên chỉ cần 8 ký tự → dùng luật mật khẩu chung.
 5. Ai được tick quyền sửa vai trò thì tự nâng quyền được → chỉ chủ quản lý vai trò.
 
 **Còn lại (việc tồn đọng):**
 
-6. Lệnh kiểm tra `composer test` luôn báo lỗi: CI dùng PHP 8.3 trong khi thư viện cần ≥ 8.4.1; 4 file sai định dạng; 2 lỗi kiểu dữ liệu trong `config/media-library.php` và `config/settings.php`.
+6. Lệnh kiểm tra `composer test` luôn báo lỗi: bộ kiểm tra tự động trên máy chủ mã nguồn dùng PHP 8.3 trong khi thư viện cần ≥ 8.4.1; 4 tệp sai định dạng; 2 lỗi kiểu dữ liệu trong `config/media-library.php` và `config/settings.php`.
 7. Bản sao lưu chỉ nằm trên ổ của chính máy chủ; cần thêm nơi lưu bên ngoài và email nhận cảnh báo trước khi chạy thật.
-8. Quy tắc đặt đơn vị trong cây chưa có test.
+8. Quy tắc đặt đơn vị trong cây chưa có kiểm thử.
 9. Cờ "Đang hoạt động" của đơn vị chưa có tác dụng (cửa hàng đã đóng vẫn gán được nhân viên).
 10. Hai hàm không dùng trong `OrgUnitType` (`canHaveChildren`, `allowedChildren`).
 11. Tám thư viện đã cài nhưng chưa dùng (scout + meilisearch, barcode, sitemap, sluggable, schema-org, laravel-seo, medialibrary). Giữ những thứ giai đoạn 2 sẽ dùng.
+
+### 13.3 Cơ sở dữ liệu cho giai đoạn 2–5 (22/12/2026)
+
+- **19 bảng mới** cho sản phẩm, kho, nhà cung cấp, khách hàng, đơn hàng, thanh toán, ca làm và điểm, cùng cột mã PIN duyệt cho người dùng. Chưa có màn hình hay nghiệp vụ dùng các bảng này; các giai đoạn sau làm.
+- **Tên bảng và cột bằng tiếng Việt không dấu**, ví dụ `phieu_nhap_hang`, `chi_tiet_don_hang`.
+- Cơ sở dữ liệu tự chặn mã hàng, mã vạch, số điện thoại khách, mã giao dịch thanh toán bị trùng, và chặn xóa dữ liệu đã có chứng từ; 15 kiểm thử tự động kiểm tra các ràng buộc này.
+- Sơ đồ quan hệ, quy ước đặt tên và cách thêm bảng mới: [docs/co-so-du-lieu.md](co-so-du-lieu.md).
 
 ---
 
@@ -358,7 +379,8 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 - Tách bảng theo từng cấp tổ chức, hoặc vai trò cố định cho từng cấp.
 - Công cụ thiết kế quy trình hoặc luồng duyệt nhiều bước.
 - Cửa hàng tự tạo sản phẩm riêng.
-- Quản lý lô hàng, hạn dùng, số serial.
+- Quản lý lô hàng, hạn dùng, theo dõi số sê-ri trong kho (số sê-ri chỉ ghi lúc bán).
+- Phiếu tiếp nhận bảo hành (nhận máy, gửi hãng, trả khách).
 - Chương trình khuyến mãi (mua X tặng Y, combo, voucher).
 - Giá riêng theo chuỗi hoặc cửa hàng.
 - Bán khi mất mạng.
@@ -372,20 +394,26 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 
 | Chủ đề | Cần chốt | Khi nào cần |
 |---|---|---|
-| KPI và hoa hồng | 11 câu ở mục 11.4 | Trước giai đoạn 4 (để thêm người bán vào đơn) |
+| Chỉ tiêu và hoa hồng | 11 câu ở mục 11.4 | Trước giai đoạn 4 (để thêm người bán vào đơn) |
 | Hạng thành viên | Mốc chi tiêu thật cho Bạc, Vàng, Kim cương | Trước giai đoạn 4 |
 | Nhà cung cấp QR | PayOS, VietQR hay dịch vụ khác | Giai đoạn 4 |
 | Máy in hóa đơn | Mẫu máy cụ thể (Epson ePOS / Star WebPRNT) để thử | Giai đoạn 4 |
 | Hóa đơn điện tử | Nhà cung cấp | Giai đoạn 6 |
 | Tồn kho tối thiểu | Ai đặt mức tồn tối thiểu cho từng cửa hàng | Giai đoạn 3 |
+| Thuế suất | Kế toán xác nhận thuế suất của từng nhóm mặt hàng (mặc định `10`, hàng giảm thuế `8`) | Giai đoạn 2, khi nhập sản phẩm |
+| Hóa đơn điện tử bắt buộc | Kế toán xác nhận có phải xuất cho mọi lần bán không | Trước giai đoạn 4 |
+| Tồn kho âm | Có cho bán khi tồn kho về âm không | Giai đoạn 4 |
+| Hủy đơn đã thu tiền | Quản lý duyệt bằng mã PIN ngay tại máy (mặc định) hay duyệt sau | Giai đoạn 4 |
+| Số điện thoại khách | Chuẩn hóa trước khi lưu (chỉ giữ chữ số, đầu 0) | Giai đoạn 4 |
+| Tọa độ khách | Cách lấy tọa độ từ địa chỉ khách nhập trên trang web | Giai đoạn 5 |
 
 ---
 
 ## 16. Phụ lục: dữ liệu mẫu và ghi chú kỹ thuật
 
-### 16.1 Dữ liệu mẫu (chỉ chạy trên máy dev)
+### 16.1 Dữ liệu mẫu (chỉ chạy trên máy phát triển)
 
-Tạo bằng `php artisan db:seed` (seeder `DemoOrgSeeder` chỉ chạy khi môi trường là `local`). Mật khẩu mọi tài khoản mẫu: `password`.
+Tạo bằng `php artisan db:seed` (lớp dữ liệu mẫu `DemoOrgSeeder` chỉ chạy khi môi trường là `local`). Mật khẩu mọi tài khoản mẫu: `password`.
 
 ```
 Công ty Demo (DN)
@@ -418,16 +446,20 @@ Công ty Demo (DN)
 # Gán chủ doanh nghiệp cho một tài khoản (ở đơn vị gốc, thường id = 1)
 php artisan shield:super-admin --user=<id người dùng> --tenant=<id đơn vị gốc>
 
-# Chạy test phần phân quyền theo đơn vị
+# Chạy kiểm thử phần phân quyền theo đơn vị
 php artisan test --filter=OrgScopeTest
+
+# Chạy kiểm thử ràng buộc của cơ sở dữ liệu
+php artisan test --filter=DatabaseSchemaTest
 ```
 
-Khi sinh lại policy bằng Shield, luôn thêm `--ignore-existing-policies` để không ghi đè `OrgUnitPolicy`, `UserPolicy`, `RolePolicy` viết tay.
+Khi sinh lại quy tắc phân quyền bằng Shield, luôn thêm `--ignore-existing-policies` để không ghi đè `OrgUnitPolicy`, `UserPolicy`, `RolePolicy` viết tay.
 
 ### 16.3 Ghi chú kỹ thuật ngắn
 
-- **Phân công = "teams" của spatie/laravel-permission**, mỗi đơn vị là một team. Mỗi dòng `model_has_roles` là một phân công (người + vai trò + đơn vị). Vai trò dùng chung toàn hệ thống (`roles.org_unit_id` luôn trống).
-- **Cây tổ chức lưu theo nested set** (kalnoy/nestedset): con cháu của X là các đơn vị có `_lft` nằm giữa `X._lft` và `X._rgt`.
-- **Đơn vị đang làm** lưu trong session (`active_org_unit_id`), đặt bởi middleware `SetActiveOrgUnit` ở mọi request vào `/admin`, kể cả request Livewire.
-- **Phạm vi dữ liệu** nằm trong `getEloquentQuery()` của từng trang và trong policy viết tay, không dùng global scope.
+- **Phân công dùng tính năng nhóm (`teams`) của `spatie/laravel-permission`**, mỗi đơn vị là một nhóm. Mỗi dòng `model_has_roles` là một phân công (người + vai trò + đơn vị). Vai trò dùng chung toàn hệ thống (`roles.org_unit_id` luôn trống).
+- **Cây tổ chức lưu bằng hai cột trái, phải** (`kalnoy/nestedset`): con cháu của X là các đơn vị có `_lft` nằm giữa `X._lft` và `X._rgt`.
+- **Đơn vị đang làm** lưu trong phiên đăng nhập (`active_org_unit_id`), đặt bởi lớp kiểm tra yêu cầu `SetActiveOrgUnit` ở mọi yêu cầu vào `/admin`, kể cả yêu cầu của Livewire.
+- **Phạm vi dữ liệu** nằm trong `getEloquentQuery()` của từng trang và trong quy tắc phân quyền viết tay, không dùng phạm vi toàn cục (`global scope`).
+- **Cơ sở dữ liệu:** sơ đồ quan hệ, quy ước đặt tên tiếng Việt và cách thêm bảng mới ở [docs/co-so-du-lieu.md](co-so-du-lieu.md).
 - Quy trình làm việc cho mọi thay đổi: xem `AGENTS.md` và `openspec/specs/architecture-first/spec.md`.
