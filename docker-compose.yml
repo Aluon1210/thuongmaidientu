@@ -1,0 +1,62 @@
+# Dich vu cho moi truong dev. PHP chay bang Laravel Herd, con cac dich vu duoi day chay bang Docker.
+# Khoi dong: docker compose up -d      Dung: docker compose stop      Xem trang thai: docker compose ps
+# Mat khau o day CHI dung tren may dev. Server that dung mat khau khac.
+name: khoinghiep
+
+services:
+  mariadb:
+    image: mariadb:11.8
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3306:3306"
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: khoinghiep
+      MARIADB_USER: khoinghiep
+      MARIADB_PASSWORD: secret
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  meilisearch:
+    # Nen ghim mot phien ban cu the truoc khi len production.
+    image: getmeili/meilisearch:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:7700:7700"
+    environment:
+      MEILI_ENV: development
+      MEILI_MASTER_KEY: khoinghiep-dev-master-key
+      MEILI_NO_ANALYTICS: "true"
+    volumes:
+      - meili-data:/meili_data
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  mariadb-data:
+  redis-data:
+  meili-data:
