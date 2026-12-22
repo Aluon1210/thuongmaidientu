@@ -1,0 +1,127 @@
+<?php
+
+namespace App\Filament\Resources\OrgUnits\Schemas;
+
+use App\Enums\OrgUnitType;
+use App\Models\OrgUnit;
+use App\Models\User;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Auth;
+
+class OrgUnitForm
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                Section::make('Vị trí trong cây')
+                    ->columnSpanFull()
+                    ->columns(2)
+                    ->schema([
+                        Select::make('type')
+                            ->label('Loại đơn vị')
+                            ->options(fn (?OrgUnit $record): array => self::typeOptions($record))
+                            ->enum(OrgUnitType::class)
+                            ->required()
+                            ->live()
+                            // Loai don vi khong doi sau khi tao, tranh lam sai cay.
+                            ->disabled(fn (?OrgUnit $record): bool => $record !== null),
+
+                        Select::make('parent_id')
+                            ->label('Thuộc đơn vị')
+                            ->options(fn (Get $get, ?OrgUnit $record): array => self::parentOptions($get('type'), $record))
+                            ->default(fn (): ?int => self::user()->activeUnit()?->id)
+                            ->required()
+                            ->searchable()
+                            ->helperText('Chỉ hiện các đơn vị trong phạm vi của bạn và hợp lệ với loại đã chọn.')
+                            ->hidden(fn (Get $get): bool => $get('type') === OrgUnitType::Company || $get('type') === OrgUnitType::Company->value)
+                            // Quan ly khong tu chuyen don vi cua chinh minh sang cho khac.
+                            ->disabled(fn (?OrgUnit $record): bool => $record !== null
+                                && ! self::user()->isOwner()
+                                && $record->is(self::user()->activeUnit())),
+                    ]),
+
+                Section::make('Thông tin')
+                    ->columnSpanFull()
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('name')
+                            ->label('Tên')
+                            ->required()
+                            ->maxLength(255),
+                        TextInput::make('code')
+                            ->label('Mã')
+                            ->helperText('Mã ngắn, không trùng, vd A01. Dùng trên hóa đơn và phiếu kho.')
+                            ->required()
+                            ->maxLength(30)
+                            ->unique(ignoreRecord: true),
+                        TextInput::make('phone')
+                            ->label('Điện thoại')
+                            ->tel()
+                            ->maxLength(30),
+                        TextInput::make('address')
+                            ->label('Địa chỉ')
+                            ->maxLength(255),
+                        TextInput::make('coordinates')
+                            ->label('Tọa độ (vĩ độ, kinh độ)')
+                            ->placeholder('21.0285, 105.8542')
+                            ->helperText('Trên Google Maps: chuột phải vào vị trí cửa hàng, bấm vào dòng số đầu tiên để sao chép, rồi dán vào đây. Dùng để tìm cửa hàng gần khách nhất.')
+                            ->regex('/^\s*-?([0-8]?\d(\.\d+)?|90(\.0+)?)\s*,\s*-?(1[0-7]\d(\.\d+)?|180(\.0+)?|\d{1,2}(\.\d+)?)\s*$/')
+                            ->validationMessages(['regex' => 'Tọa độ phải có dạng "vĩ độ, kinh độ", ví dụ 21.0285, 105.8542.'])
+                            ->visible(fn (Get $get): bool => in_array(
+                                $get('type') instanceof OrgUnitType ? $get('type') : OrgUnitType::tryFrom((string) $get('type')),
+                                [OrgUnitType::Store, OrgUnitType::Warehouse],
+                                true,
+                            )),
+                        Toggle::make('is_active')
+                            ->label('Đang hoạt động')
+                            ->helperText('Đơn vị ngừng hoạt động thì tắt, không xóa, để giữ lịch sử.')
+                            ->default(true),
+                    ]),
+            ]);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private static function typeOptions(?OrgUnit $record): array
+    {
+        // Chi co mot doanh nghiep goc (tao bang seeder), nen form chi cho tao cac loai con.
+        $types = $record?->type === OrgUnitType::Company
+            ? [OrgUnitType::Company]
+            : array_filter(OrgUnitType::cases(), fn (OrgUnitType $type): bool => $type !== OrgUnitType::Company);
+
+        return collect($types)
+            ->mapWithKeys(fn (OrgUnitType $type): array => [$type->value => $type->getLabel()])
+            ->all();
+    }
+
+    /**
+     * Don vi cha hop le: trong pham vi nguoi dung, dung loai cho phep,
+     * va khong phai chinh no hoac nhanh con cua no (khong the chuyen vao trong chinh minh).
+     *
+     * @return array<int, string>
+     */
+    private static function parentOptions(OrgUnitType|string|null $type, ?OrgUnit $record): array
+    {
+        $type = $type instanceof OrgUnitType ? $type : OrgUnitType::tryFrom((string) $type);
+
+        if ($type === null) {
+            return [];
+        }
+
+        return OrgUnit::treeOptions(self::user(), fn (OrgUnit $unit): bool => in_array($unit->type, $type->allowedParents(), true)
+            && ($record === null || $unit->_lft < $record->_lft || $unit->_lft > $record->_rgt));
+    }
+
+    private static function user(): User
+    {
+        /** @var User */
+        return Auth::user();
+    }
+}

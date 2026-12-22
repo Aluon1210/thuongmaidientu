@@ -2,9 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\OrgUnit;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class SecurityTest extends TestCase
@@ -20,18 +21,12 @@ class SecurityTest extends TestCase
 
     public function test_super_admin_can_open_admin_panel(): void
     {
-        $user = User::factory()->create();
-        $user->assignRole(Role::create(['name' => 'super_admin']));
-
-        $this->actingAs($user)->get('/admin')->assertOk();
+        $this->actingAs($this->owner())->get('/admin')->assertOk();
     }
 
     public function test_super_admin_can_open_roles_page(): void
     {
-        $user = User::factory()->create();
-        $user->assignRole(Role::create(['name' => 'super_admin']));
-
-        $this->actingAs($user)->get('/admin/shield/roles')->assertOk();
+        $this->actingAs($this->owner())->get('/admin/shield/roles')->assertOk();
     }
 
     public function test_pages_send_security_headers(): void
@@ -48,5 +43,19 @@ class SecurityTest extends TestCase
             ->assertOk()
             ->assertSee('my_name', false)
             ->assertSee('valid_from', false);
+    }
+
+    /**
+     * Chu doanh nghiep = vai tro super_admin, phan cong o goc cay (migration tao san goc).
+     */
+    private function owner(): User
+    {
+        $user = User::factory()->create();
+        $user->assignments()->create([
+            'org_unit_id' => OrgUnit::query()->whereNull('parent_id')->value('id'),
+            'role_id' => Role::findOrCreate(Role::OWNER, 'web')->id,
+        ]);
+
+        return $user;
     }
 }

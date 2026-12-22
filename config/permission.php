@@ -1,8 +1,9 @@
 <?php
 
+use App\Models\OrgUnit;
+use App\Models\Role;
 use Spatie\Permission\DefaultTeamResolver;
 use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
 
 return [
 
@@ -35,7 +36,8 @@ return [
          * Eloquent model should be used to retrieve your teams. Of course, it
          * is often just the "Team" model but you may use whatever you like.
          */
-        'team' => null,
+        // Moi "team" la mot don vi trong cay to chuc.
+        'team' => OrgUnit::class,
 
         /*
          * When using the "HasAssignedModels" trait and passing raw IDs to
@@ -110,7 +112,7 @@ return [
          * foreign key is other than `team_id`.
          */
 
-        'team_foreign_key' => 'store_id',
+        'team_foreign_key' => 'org_unit_id',
     ],
 
     /*
@@ -148,11 +150,11 @@ return [
      * (view the latest version of this package's migration file)
      */
 
-    // Tat: vai tro dung chung toan he thong (Chu, Quan ly, Thu ngan...).
-    // Nhan vien lam o cua hang nao se luu bang bang rieng (store_user).
-    // Neu bat, moi lan gan vai tro bat buoc phai gan voi mot cua hang,
-    // nen khong co duoc tai khoan quan tri chung cho moi cua hang.
-    'teams' => false,
+    // Bat: moi lan gan vai tro la mot "phan cong" gan voi mot don vi (org_unit_id),
+    // nen mot nguoi co the la Quan ly o cua hang A va Thu ngan o cua hang B.
+    // Ban than vai tro thi dung chung toan he thong (roles.org_unit_id luon NULL, xem App\Models\Role).
+    // Don vi dang lam viec duoc dat moi request boi App\Http\Middleware\SetActiveOrgUnit.
+    'teams' => true,
 
     /*
      * The class to use to resolve the permissions team id

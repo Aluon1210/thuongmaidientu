@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Policies;
+
+use App\Models\OrgUnit;
+use App\Models\User;
+
+/**
+ * Viet tay, KHONG de Shield sinh lai: ngoai quyen con kiem tra pham vi don vi.
+ * Neu chay shield:generate, nho them --ignore-existing-policies.
+ * (OrgScopeTest::test_policies_keep_scope_and_rank_rules se bao loi neu file nay bi ghi de.)
+ */
+class OrgUnitPolicy
+{
+    public function viewAny(User $user): bool
+    {
+        return $user->can('ViewAny:OrgUnit');
+    }
+
+    public function view(User $user, OrgUnit $unit): bool
+    {
+        return $user->can('View:OrgUnit') && $user->canAccessUnit($unit);
+    }
+
+    public function create(User $user): bool
+    {
+        return $user->can('Create:OrgUnit');
+    }
+
+    public function update(User $user, OrgUnit $unit): bool
+    {
+        return $user->can('Update:OrgUnit') && $user->canAccessUnit($unit);
+    }
+
+    public function delete(User $user, OrgUnit $unit): bool
+    {
+        return $user->can('Delete:OrgUnit')
+            && $user->canAccessUnit($unit)
+            && ! $unit->is($user->activeUnit())
+            && $unit->canBeDeleted();
+    }
+}

@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Settings\BusinessSettings;
+use BackedEnum;
+use Filament\Forms\Components\TextInput;
+use Filament\Pages\SettingsPage;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Auth;
+use UnitEnum;
+
+/**
+ * Cai dat van hanh: nguong duyet va quy tac tich diem.
+ * Chu doanh nghiep vao duoc mac dinh; vai tro khac can quyen "View:ManageBusinessSettings"
+ * (tick trong trang Vai tro, tab Pages).
+ */
+class ManageBusinessSettings extends SettingsPage
+{
+    protected static string $settings = BusinessSettings::class;
+
+    protected static ?string $slug = 'settings';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Hệ thống';
+
+    protected static ?string $navigationLabel = 'Cài đặt';
+
+    protected static ?string $title = 'Cài đặt vận hành';
+
+    public static function canAccess(): bool
+    {
+        return Auth::user()?->can('View:ManageBusinessSettings') ?? false;
+    }
+
+    public function form(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                Section::make('Ngưỡng cần duyệt')
+                    ->columnSpanFull()
+                    ->description('Vượt ngưỡng thì phải có quản lý duyệt.')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('discount_approval_percent')
+                            ->label('Thu ngân giảm giá vượt')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->maxValue(100)
+                            ->suffix('%')
+                            ->required(),
+                        TextInput::make('purchase_approval_amount')
+                            ->label('Phiếu nhập hàng có tổng tiền vượt')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->suffix('đ')
+                            ->required(),
+                    ]),
+
+                Section::make('Tích điểm khách hàng')
+                    ->columnSpanFull()
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('loyalty_amount_per_point')
+                            ->label('Mua bao nhiêu tiền được 1 điểm')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(1)
+                            ->suffix('đ')
+                            ->required(),
+                        TextInput::make('loyalty_point_value')
+                            ->label('1 điểm đổi được')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->suffix('đ')
+                            ->required(),
+                    ]),
+
+                Section::make('Hạng thành viên')
+                    ->columnSpanFull()
+                    ->description('Theo tổng chi tiêu 12 tháng gần nhất.')
+                    ->columns(3)
+                    ->schema([
+                        TextInput::make('tier_silver_spend')
+                            ->label('Bạc từ')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->suffix('đ')
+                            ->required(),
+                        TextInput::make('tier_gold_spend')
+                            ->label('Vàng từ')
+                            ->numeric()
+                            ->integer()
+                            ->gt('tier_silver_spend')
+                            ->suffix('đ')
+                            ->required(),
+                        TextInput::make('tier_diamond_spend')
+                            ->label('Kim cương từ')
+                            ->numeric()
+                            ->integer()
+                            ->gt('tier_gold_spend')
+                            ->suffix('đ')
+                            ->required(),
+                    ]),
+            ]);
+    }
+}

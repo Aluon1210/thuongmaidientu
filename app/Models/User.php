@@ -5,46 +5,264 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
+ * Nhan vien la nguoi co it nhat mot phan cong (don vi + vai tro).
+ * Khach tu dang ky tren website khong co phan cong nao.
+ *
+ * Moi request chi co MOT phan cong dang dung (don vi dang lam viec, dat boi
+ * middleware SetActiveOrgUnit). Quyen va pham vi du lieu tinh theo phan cong do.
+ *
  * @property int $id
  * @property string $name
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
+ * @property bool $is_active
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Collection<int, StaffAssignment> $assignments
  */
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'is_active'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser, MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasRoles, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+    use HasFactory, HasRoles, LogsActivity, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+
+    /** @var array<string, mixed> */
+    protected $attributes = [
+        'is_active' => true,
+    ];
+
+    protected static function booted(): void
+    {
+        // HasRoles chi go vai tro o don vi dang chon; xoa nguoi thi go moi phan cong.
+        static::deleting(function (User $user): void {
+            $user->assignments()->delete();
+        });
+    }
 
     /**
-     * Chi tai khoan da duoc cap vai tro (nhan vien) moi vao duoc trang quan tri.
-     * Tai khoan tu dang ky tren website khong co vai tro nao nen bi chan.
+     * Chi nhan vien dang lam viec (co it nhat mot phan cong) moi vao duoc trang quan tri.
      */
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->roles()->exists();
+        return $this->is_active && $this->assignments()->exists();
+    }
+
+    /**
+     * @return MorphMany<StaffAssignment, $this>
+     */
+    public function assignments(): MorphMany
+    {
+        return $this->morphMany(StaffAssignment::class, 'model');
+    }
+
+    /**
+     * Lam viec voi tu cach phan cong tai don vi nay (dat "team" cho spatie/laravel-permission).
+     */
+    public function workAt(?OrgUnit $unit): static
+    {
+        setPermissionsTeamId($unit?->id);
+        $this->unsetRelation('roles')->unsetRelation('permissions');
+
+        return $this;
+    }
+
+    /**
+     * Don vi dang lam viec, neu nguoi nay co phan cong o do.
+     */
+    public function activeUnit(): ?OrgUnit
+    {
+        $teamId = getPermissionsTeamId();
+
+        if ($teamId === null) {
+            return null;
+        }
+
+        return $this->assignments->firstWhere('org_unit_id', (int) $teamId)?->orgUnit;
+    }
+
+    /**
+     * Vai tro o don vi dang lam viec.
+     */
+    public function activeRole(): ?Role
+    {
+        $role = $this->roles->first();
+
+        return $role instanceof Role ? $role : null;
+    }
+
+    public function isOwner(): bool
+    {
+        return $this->hasRole(Role::OWNER);
+    }
+
+    /**
+     * Don vi nay co nam trong pham vi dang lam viec khong (chinh don vi do hoac don vi con).
+     */
+    public function canAccessUnit(OrgUnit $unit): bool
+    {
+        if ($this->isOwner()) {
+            return true;
+        }
+
+        $active = $this->activeUnit();
+
+        return $active !== null && ($unit->is($active) || $unit->isDescendantOf($active));
+    }
+
+    /**
+     * Co duoc phan cong vai tro $role tai don vi $unit cho nguoi khac khong.
+     *
+     * - Chu doanh nghiep chi dat o goc cay, va chi chu moi bo nhiem chu.
+     * - Chi trong pham vi dang lam viec.
+     * - Vai tro co quyen minh khong co: khong bao gio (chong tu nang quyen,
+     *   ap dung ca voi vai tro chu doanh nghiep tu tao them).
+     * - Vai tro ngang minh (cung bo quyen): chi o don vi con. Quan ly chuoi bo nhiem
+     *   quan ly cua hang, nhung quan ly cua hang khong tao them quan ly ngang hang.
+     */
+    public function canAssign(OrgUnit $unit, Role $role): bool
+    {
+        if ($role->isOwner() && ! $unit->isRoot()) {
+            return false;
+        }
+
+        if ($this->isOwner()) {
+            return true;
+        }
+
+        $myRole = $this->activeRole();
+        $myUnit = $this->activeUnit();
+
+        if ($role->isOwner() || $myRole === null || $myUnit === null || ! $this->canAccessUnit($unit)) {
+            return false;
+        }
+
+        $mine = $myRole->permissions->pluck('name');
+        $theirs = $role->permissions->pluck('name');
+
+        if ($theirs->diff($mine)->isNotEmpty()) {
+            return false;
+        }
+
+        $sameLevel = $role->is($myRole) || $mine->diff($theirs)->isEmpty();
+
+        return ! $sameLevel || $unit->isDescendantOf($myUnit);
+    }
+
+    /**
+     * Co duoc sua / xoa nhan vien nay khong: phai quan ly duoc MOI phan cong cua ho.
+     * Nguoi lam o nhieu nhanh khac nhau thi do cap tren chung (hoac chu) quan ly.
+     * Khong ai tu sua phan cong cua chinh minh.
+     */
+    public function canManageStaff(User $staff): bool
+    {
+        if ($staff->is($this)) {
+            return false;
+        }
+
+        if ($staff->assignments->isEmpty()) {
+            return $this->isOwner();
+        }
+
+        return $staff->assignments->every(
+            fn (StaffAssignment $assignment): bool => $this->canAssign($assignment->orgUnit, $assignment->role),
+        );
+    }
+
+    /**
+     * Thay toan bo phan cong cua nhan vien nay. Kiem tra lai tung dong theo quyen cua $actor,
+     * phong khi du lieu khong di qua form.
+     *
+     * @param  iterable<array{org_unit_id: int|string, role_id: int|string}>  $items
+     *
+     * @throws AuthorizationException
+     */
+    public function syncAssignments(iterable $items, User $actor): void
+    {
+        $rows = collect($items)
+            ->map(fn (array $item): array => [
+                'org_unit_id' => (int) $item['org_unit_id'],
+                'role_id' => (int) $item['role_id'],
+            ])
+            ->unique('org_unit_id')
+            ->values();
+
+        $units = OrgUnit::query()->findMany($rows->pluck('org_unit_id'))->keyBy('id');
+        $roles = Role::query()->with('permissions')->findMany($rows->pluck('role_id'))->keyBy('id');
+
+        foreach ($rows as $row) {
+            $unit = $units->get($row['org_unit_id']);
+            $role = $roles->get($row['role_id']);
+
+            if ($unit === null || $role === null || ! $actor->canAssign($unit, $role)) {
+                throw new AuthorizationException('Bạn không được phân công vai trò này tại đơn vị này.');
+            }
+        }
+
+        $before = $this->assignments()->get(['org_unit_id', 'role_id'])->toArray();
+
+        DB::transaction(function () use ($rows): void {
+            $this->assignments()->delete();
+            $this->assignments()->createMany($rows->all());
+        });
+
+        $this->unsetRelation('assignments')->unsetRelation('roles')->unsetRelation('permissions');
+
+        // Doi phan cong la thay doi quyen, nen ghi lai ai doi gi.
+        activity()
+            ->performedOn($this)
+            ->causedBy($actor)
+            ->event('assignments_updated')
+            ->withProperties(['old' => $before, 'attributes' => $rows->all()])
+            ->log('Đổi phân công');
+    }
+
+    /**
+     * Nhan vien co phan cong trong pham vi dang lam viec cua $viewer.
+     *
+     * @param  Builder<User>  $query
+     */
+    public function scopeStaffVisibleTo(Builder $query, User $viewer): void
+    {
+        $query->whereHas('assignments', function (Builder $assignments) use ($viewer): void {
+            if (! $viewer->isOwner()) {
+                $assignments->whereIn('org_unit_id', OrgUnit::queryVisibleTo($viewer)->select('id'));
+            }
+        });
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['name', 'email', 'is_active'])
+            ->logOnlyDirty()
+            ->dontLogEmptyChanges();
     }
 
     /**
@@ -57,6 +275,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Pas
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
     }
 

@@ -1,0 +1,122 @@
+<?php
+
+namespace App\Filament\Resources\Users\Schemas;
+
+use App\Models\OrgUnit;
+use App\Models\Role;
+use App\Models\User;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Auth;
+
+class UserForm
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                Section::make('Tài khoản')
+                    ->columnSpanFull()
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('name')
+                            ->label('Họ tên')
+                            ->required()
+                            ->maxLength(255),
+                        TextInput::make('email')
+                            ->label('Email đăng nhập')
+                            ->email()
+                            ->required()
+                            ->maxLength(255)
+                            ->unique(ignoreRecord: true),
+                        TextInput::make('password')
+                            ->label('Mật khẩu')
+                            ->password()
+                            ->revealable()
+                            ->required(fn (?User $record): bool => $record === null)
+                            ->dehydrated(fn (?string $state): bool => filled($state))
+                            ->rule('min:8')
+                            ->helperText(fn (?User $record): ?string => $record ? 'Để trống nếu không đổi.' : null),
+                        Toggle::make('is_active')
+                            ->label('Đang làm việc')
+                            ->helperText('Nhân viên nghỉ việc thì tắt: không đăng nhập được nhưng vẫn giữ lịch sử.')
+                            ->default(true)
+                            ->disabled(fn (?User $record): bool => self::isSelf($record)),
+                    ]),
+
+                Section::make('Phân công')
+                    ->columnSpanFull()
+                    ->description('Mỗi dòng là một nơi làm và vai trò ở nơi đó. Vai trò quyết định làm được việc gì; nơi làm quyết định thấy dữ liệu ở đâu (nơi đó và mọi đơn vị con).')
+                    ->schema([
+                        // Trang Edit/Create nap san du lieu (EditUser::mutateFormDataBeforeFill)
+                        // va luu bang User::syncAssignments(), co kiem tra lai quyen tung dong.
+                        Repeater::make('assignments')
+                            ->hiddenLabel()
+                            ->schema([
+                                Select::make('org_unit_id')
+                                    ->label('Nơi làm')
+                                    ->options(fn (): array => OrgUnit::treeOptions(self::user()))
+                                    ->required()
+                                    ->searchable()
+                                    ->live()
+                                    ->distinct()
+                                    ->disableOptionsWhenSelectedInSiblingRepeaterItems(),
+                                // Chi gom vai tro nguoi dang dang nhap duoc phep phan cong o noi da chon;
+                                // Select tu chan gia tri nam ngoai danh sach.
+                                Select::make('role_id')
+                                    ->label('Vai trò')
+                                    ->options(fn (Get $get): array => self::roleOptions($get('org_unit_id')))
+                                    ->required(),
+                            ])
+                            ->columns(2)
+                            ->minItems(1)
+                            ->defaultItems(1)
+                            ->addActionLabel('Thêm nơi làm')
+                            ->dehydrated(false)
+                            ->saveRelationshipsUsing(function (User $record, ?array $state): void {
+                                $record->syncAssignments(array_values($state ?? []), self::user());
+                            })
+                            ->disabled(fn (?User $record): bool => self::isSelf($record))
+                            ->helperText(fn (?User $record): ?string => self::isSelf($record)
+                                ? 'Không thể tự đổi phân công của chính mình.'
+                                : null),
+                    ]),
+            ]);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private static function roleOptions(int|string|null $unitId): array
+    {
+        $unit = $unitId ? OrgUnit::query()->find($unitId) : null;
+
+        if ($unit === null) {
+            return [];
+        }
+
+        return Role::query()
+            ->with('permissions')
+            ->orderBy('name')
+            ->get()
+            ->filter(fn (Role $role): bool => self::user()->canAssign($unit, $role))
+            ->mapWithKeys(fn (Role $role): array => [$role->id => $role->label()])
+            ->all();
+    }
+
+    private static function isSelf(?User $record): bool
+    {
+        return $record !== null && $record->is(self::user());
+    }
+
+    private static function user(): User
+    {
+        /** @var User */
+        return Auth::user();
+    }
+}

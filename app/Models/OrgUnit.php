@@ -1,0 +1,213 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\OrgUnitType;
+use Database\Factories\OrgUnitFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+use Kalnoy\Nestedset\NodeTrait;
+use LogicException;
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
+
+/**
+ * Mot don vi trong cay to chuc: doanh nghiep, chuoi, vung, cua hang hoac kho.
+ *
+ * @property int $id
+ * @property int|null $parent_id
+ * @property int $_lft
+ * @property int $_rgt
+ * @property OrgUnitType $type
+ * @property string $name
+ * @property string $code
+ * @property string|null $phone
+ * @property string|null $address
+ * @property float|null $latitude
+ * @property float|null $longitude
+ * @property string|null $coordinates
+ * @property bool $is_active
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read OrgUnit|null $parent
+ */
+#[Fillable(['parent_id', 'type', 'name', 'code', 'phone', 'address', 'coordinates', 'is_active'])]
+class OrgUnit extends Model
+{
+    /** @use HasFactory<OrgUnitFactory> */
+    use HasFactory, LogsActivity, NodeTrait;
+
+    /** @var array<string, mixed> */
+    protected $attributes = [
+        'is_active' => true,
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'type' => OrgUnitType::class,
+            'latitude' => 'float',
+            'longitude' => 'float',
+            'is_active' => 'boolean',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        // Luoi an toan cuoi cung: form da kiem tra truoc, day chi chan du lieu sai
+        // di vao tu noi khac (seeder, tinker, code moi).
+        static::saving(function (OrgUnit $unit): void {
+            $unit->ensureValidPlacement();
+        });
+
+        // NodeTrait xoa ca nhanh con khi xoa mot don vi, nen chan truoc.
+        static::deleting(function (OrgUnit $unit): void {
+            if (! $unit->canBeDeleted()) {
+                throw new LogicException('Không thể xóa đơn vị đang có đơn vị con hoặc nhân viên. Hãy tắt hoạt động thay vì xóa.');
+            }
+        });
+    }
+
+    /**
+     * Cac phan cong (nhan vien + vai tro) tai don vi nay.
+     *
+     * @return HasMany<StaffAssignment, $this>
+     */
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(StaffAssignment::class);
+    }
+
+    /**
+     * Toa do dang "vi do, kinh do", dan thang tu Google Maps (chuot phai vao vi tri -> bam vao toa do).
+     *
+     * @return Attribute<string|null, string|null>
+     */
+    protected function coordinates(): Attribute
+    {
+        $format = fn (mixed $number): string => rtrim(rtrim(number_format((float) $number, 7, '.', ''), '0'), '.');
+
+        return Attribute::make(
+            get: fn (mixed $value, array $attributes): ?string => isset($attributes['latitude'], $attributes['longitude'])
+                ? $format($attributes['latitude']).', '.$format($attributes['longitude'])
+                : null,
+            set: function (?string $value): array {
+                if (blank($value)) {
+                    return ['latitude' => null, 'longitude' => null];
+                }
+
+                [$latitude, $longitude] = array_map('trim', explode(',', $value, 2)) + [1 => null];
+
+                return ['latitude' => (float) $latitude, 'longitude' => (float) $longitude];
+            },
+        );
+    }
+
+    /**
+     * Don vi ma nguoi dung duoc thay: don vi dang lam viec va moi don vi con. Chu doanh nghiep thay tat ca.
+     *
+     * Cay luu theo nested set: con chau cua X la cac don vi co _lft nam giua X._lft va X._rgt.
+     *
+     * @return Builder<OrgUnit>
+     */
+    public static function queryVisibleTo(User $user): Builder
+    {
+        $query = OrgUnit::query();
+        $own = $user->activeUnit();
+
+        if ($user->isOwner()) {
+            return $query;
+        }
+
+        if ($own === null) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->whereBetween('_lft', [$own->_lft, $own->_rgt]);
+    }
+
+    public function canBeDeleted(): bool
+    {
+        return ! $this->isRoot()
+            && ! $this->children()->exists()
+            && ! $this->assignments()->exists();
+    }
+
+    /**
+     * So cap tinh tu goc (goc = 0).
+     */
+    public function depth(): int
+    {
+        return static::query()
+            ->where('_lft', '<', $this->_lft)
+            ->where('_rgt', '>', $this->_rgt)
+            ->count();
+    }
+
+    /**
+     * Danh sach [id => ten thut le theo cap] de chon trong form, chi gom don vi nguoi dung duoc thay.
+     *
+     * @param  (callable(OrgUnit): bool)|null  $filter
+     * @return array<int, string>
+     */
+    public static function treeOptions(User $user, ?callable $filter = null): array
+    {
+        $options = [];
+        // Duyet theo thu tu _lft; ngan xep giu _rgt cua cac don vi cha dang mo, do cao ngan xep = do sau.
+        $openParents = [];
+
+        foreach (static::queryVisibleTo($user)->orderBy('_lft')->get() as $unit) {
+            while ($openParents !== [] && end($openParents) < $unit->_lft) {
+                array_pop($openParents);
+            }
+
+            if ($filter === null || $filter($unit)) {
+                $options[$unit->id] = str_repeat('— ', count($openParents)).$unit->name;
+            }
+
+            $openParents[] = $unit->_rgt;
+        }
+
+        return $options;
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['parent_id', 'type', 'name', 'code', 'phone', 'address', 'latitude', 'longitude', 'is_active'])
+            ->logOnlyDirty()
+            ->dontLogEmptyChanges();
+    }
+
+    private function ensureValidPlacement(): void
+    {
+        if ($this->exists && $this->isDirty('type')) {
+            throw new LogicException('Không được đổi loại của đơn vị đã tạo.');
+        }
+
+        $parent = $this->parent_id ? static::query()->find($this->parent_id) : null;
+
+        if ($this->type === OrgUnitType::Company) {
+            if ($parent !== null) {
+                throw new LogicException('Doanh nghiệp phải là gốc của cây, không có đơn vị cha.');
+            }
+
+            $anotherRoot = static::query()->whereNull('parent_id')->whereKeyNot($this->getKey())->exists();
+
+            if ($anotherRoot) {
+                throw new LogicException('Chỉ có một doanh nghiệp gốc.');
+            }
+
+            return;
+        }
+
+        if ($parent === null || ! in_array($parent->type, $this->type->allowedParents(), true)) {
+            throw new LogicException("{$this->type->getLabel()} không thể đặt dưới đơn vị này.");
+        }
+    }
+}

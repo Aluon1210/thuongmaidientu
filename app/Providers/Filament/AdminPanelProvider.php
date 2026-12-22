@@ -2,6 +2,9 @@
 
 namespace App\Providers\Filament;
 
+use App\Http\Middleware\SetActiveOrgUnit;
+use App\Models\StaffAssignment;
+use App\Models\User;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -11,13 +14,16 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
+use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -29,6 +35,9 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            // Tao/sua ban ghi trong mot transaction: vd tao nhan vien ma phan cong bi tu choi
+            // thi khong de lai tai khoan thieu phan cong.
+            ->databaseTransactions()
             ->colors([
                 'primary' => Color::Amber,
             ])
@@ -53,12 +62,38 @@ class AdminPanelProvider extends PanelProvider
                 SubstituteBindings::class,
                 DispatchServingFilamentEvent::class,
             ])
+            // Persistent: chay ca voi request Livewire (luu form, bam nut), de quyen
+            // luon tinh theo don vi dang lam viec.
             ->authMiddleware([
                 Authenticate::class,
-            ])
+                SetActiveOrgUnit::class,
+            ], isPersistent: true)
+            ->renderHook(PanelsRenderHook::GLOBAL_SEARCH_BEFORE, fn (): View|string => self::activeUnitSwitcher())
+            ->navigationGroups(['Tổ chức', 'Hệ thống'])
             ->plugins([
-                // Trang quan ly vai tro va quyen (menu "Roles" trong /admin).
-                FilamentShieldPlugin::make(),
+                // Trang quan ly vai tro va quyen: chu doanh nghiep tu tao them vai tro o day.
+                FilamentShieldPlugin::make()
+                    ->navigationGroup('Hệ thống')
+                    ->navigationLabel('Vai trò')
+                    ->navigationSort(1),
             ]);
+    }
+
+    private static function activeUnitSwitcher(): View|string
+    {
+        $user = Auth::user();
+
+        if (! $user instanceof User) {
+            return '';
+        }
+
+        return view('filament.active-unit-switcher', [
+            'assignments' => $user->assignments()
+                ->with(['orgUnit', 'role'])
+                ->get()
+                ->sortBy(fn (StaffAssignment $assignment): int => $assignment->orgUnit->_lft)
+                ->values(),
+            'activeId' => (int) getPermissionsTeamId(),
+        ]);
     }
 }
