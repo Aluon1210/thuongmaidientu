@@ -1,9 +1,15 @@
 schema: spec-driven
 
 context: |
-  Language: Vietnamese
-  All artifacts must be written in Vietnamese.
-  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  Viết toàn bộ hồ sơ bằng tiếng Việt có dấu, kể cả tiêu đề mục, tên yêu cầu, tên kịch bản và mọi đoạn mô tả.
+  Không dùng từ tiếng Anh khi đã có từ tiếng Việt; dùng bảng thuật ngữ trong AGENTS.md.
+  Chỉ giữ nguyên những từ khóa mà công cụ OpenSpec bắt buộc phải đọc được, không thêm từ tiếng Anh nào khác:
+  - tệp đề xuất (proposal.md): "## Why" và "## What Changes";
+  - tệp đặc tả (spec.md): "## Purpose", "## Requirements", "## ADDED Requirements", "## MODIFIED Requirements", "## REMOVED Requirements", "## RENAMED Requirements", "### Requirement:", "#### Scenario:", "**WHEN**", "**THEN**" và "MUST" (cấm thì "MUST NOT");
+  - điều kiện có trước trong kịch bản viết "**Trước đó**", bước nối tiếp viết "**Và**";
+  - tệp danh sách việc (tasks.md): ô đánh dấu dạng "- [ ] 1.1".
+  Tên bảng, cột và mã lưu trong cơ sở dữ liệu của bảng mới đặt bằng tiếng Việt không dấu theo mục Ngôn ngữ trong AGENTS.md.
+  Tên lớp, hàm, lệnh, đường dẫn tệp, tên riêng của thư viện và các bảng, cột có sẵn giữ nguyên, đặt trong dấu `code`.
   Đọc AGENTS.md và openspec/specs/architecture-first/spec.md trước khi đề xuất hoặc triển khai.
 skillsScope: project
 
@@ -13,8 +19,8 @@ rules:
   specs:
     - Mô tả hành vi quan sát được, gồm luồng thành công và các trường hợp từ chối liên quan.
   design:
-    - Ghi kết quả khảo sát theo AGENTS.md, điểm tái sử dụng và các caller bị tác động.
-    - Mô tả luồng dữ liệu, hợp đồng, quyền và migration ở những phần liên quan.
+    - Ghi kết quả khảo sát theo AGENTS.md, điểm tái sử dụng và các nơi gọi bị tác động.
+    - Mô tả luồng dữ liệu, hợp đồng, quyền và tệp thay đổi cơ sở dữ liệu ở những phần liên quan.
     - Dành một mục ghi nhận người duyệt, nội dung đã duyệt và tham chiếu xác nhận thực tế.
   tasks:
     - Sắp xếp công việc theo phụ thuộc, kèm kiểm thử hồi quy và tài liệu bị ảnh hưởng.
@@ -24,4 +30,4 @@ operations:
       - Kiểm tra phê duyệt thực tế cho thiết kế hiện hành theo bước 6 trước khi sửa mã.
   archive:
     guidance:
-      - Ghi kết quả review, kiểm thử và cập nhật đặc tả trước khi lưu trữ.
+      - Ghi kết quả rà soát, kiểm thử và cập nhật đặc tả trước khi lưu trữ.
