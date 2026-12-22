@@ -1,0 +1,27 @@
+schema: spec-driven
+
+context: |
+  Language: Vietnamese
+  All artifacts must be written in Vietnamese.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  Đọc AGENTS.md và openspec/specs/architecture-first/spec.md trước khi đề xuất hoặc triển khai.
+skillsScope: project
+
+rules:
+  proposal:
+    - Nêu tác nhân, mục tiêu nghiệp vụ, phạm vi và tiêu chí nghiệm thu.
+  specs:
+    - Mô tả hành vi quan sát được, gồm luồng thành công và các trường hợp từ chối liên quan.
+  design:
+    - Ghi kết quả khảo sát theo AGENTS.md, điểm tái sử dụng và các caller bị tác động.
+    - Mô tả luồng dữ liệu, hợp đồng, quyền và migration ở những phần liên quan.
+    - Dành một mục ghi nhận người duyệt, nội dung đã duyệt và tham chiếu xác nhận thực tế.
+  tasks:
+    - Sắp xếp công việc theo phụ thuộc, kèm kiểm thử hồi quy và tài liệu bị ảnh hưởng.
+operations:
+  apply:
+    guidance:
+      - Kiểm tra phê duyệt thực tế cho thiết kế hiện hành theo bước 6 trước khi sửa mã.
+  archive:
+    guidance:
+      - Ghi kết quả review, kiểm thử và cập nhật đặc tả trước khi lưu trữ.
