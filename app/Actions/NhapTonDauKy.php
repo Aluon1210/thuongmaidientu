@@ -33,9 +33,11 @@ class NhapTonDauKy
         }
 
         return DB::transaction(function () use ($donVi, $dong, $nguoi, $ghiChu): int {
-            // Hai nguoi nhap cung luc: MariaDB khoa cheo mot nguoi, lan thu lai thay dong da co.
-            if (DB::table('ton_kho')->where('don_vi_id', $donVi->id)->whereIn('bien_the_id', array_keys($dong))->lockForUpdate()->exists()) {
-                throw ValidationException::withMessages(['dong' => 'Có biến thể đã nhập tồn ở đơn vị này.']);
+            // Khoa dong ton truoc roi moi doc so kho: nguoi vao sau thay dong so cua nguoi truoc.
+            // Chua co dong ton thi MariaDB khoa cheo mot nguoi, lan thu lai thay so.
+            $this->kho->khoa($donVi->id, array_keys($dong));
+            if (DB::table('bien_dong_kho')->where('don_vi_id', $donVi->id)->whereIn('bien_the_id', array_keys($dong))->exists()) {
+                throw ValidationException::withMessages(['dong' => 'Có biến thể đã có nhập xuất ở đơn vị này, không nhập tồn đầu kỳ được nữa.']);
             }
 
             $luc = now();

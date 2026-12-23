@@ -202,3 +202,33 @@ Xếp theo thứ tự thẻ trong [phan-cong-the.md](phan-cong-the.md).
 - **Bấm hai lần:** cùng người, nhà cung cấp, số tiền trong 10 giây thì lần sau bị từ chối.
 - **Nút Filament:** ghi đè cách tạo để gọi hàm này; tắt `databaseTransaction(false)`.
 - **Kiểm thử:** `CongNoTest`, `GhiKhoCungLucTest` (MariaDB).
+
+### KHO-09 · Cửa hàng chọn sản phẩm
+
+**Trạng thái:** phần máy chủ đã giao, 24/12/2026. CON 1 làm trang cho quản lý (mục 1).
+
+**Quyền:** `ChonHang:SanPham` (vai trò mẫu Quản lý; chủ luôn được). Trang của CON 1 dùng `canAccess()` = `can('chonHang', SanPham::class)`, không cấp thêm quyền trang.
+
+#### Dữ liệu để vẽ trang
+
+- **Cửa hàng được chọn:** `OrgUnit::queryVisibleTo($user)->where('type', OrgUnitType::Store)->where('is_active', true)`.
+- **Danh mục:** `ChonSanPham::chonDuoc()` là `Builder<BienThe>` gồm biến thể đang bán của sản phẩm còn kinh doanh; nạp `with('sanPham')`, phân trang, tìm theo tên sản phẩm và mã hàng.
+- **Đã có ở cửa hàng:** `TonKho::query()->where('don_vi_id', $donVi)->pluck('bien_the_id')` (hoặc truy vấn con). Hiện là "Đã chọn", không cho bỏ.
+- **Không tạo, sửa sản phẩm** trên trang này.
+
+#### `ChonSanPham::handle(User $nguoi, int $donVi, array $bienThe): int`
+
+- **Dùng để:** đưa biến thể vào cửa hàng: tạo dòng `ton_kho` số lượng 0.
+- **Quyền và phạm vi:** quyền trên, và cửa hàng nằm trong phạm vi đơn vị đang làm việc của `$nguoi`.
+- **Tham số:** `$donVi` là id cửa hàng đang hoạt động; `$bienThe` là danh sách id biến thể, 1–500, không trùng.
+- **Kết quả:** số dòng tồn mới tạo (biến thể đã có thì bỏ qua, giữ nguyên số lượng và giá vốn).
+- **Lỗi:** `AuthorizationException` (không có quyền, ngoài phạm vi); `ValidationException`, khóa `don_vi_id` ("Chỉ chọn hàng cho cửa hàng đang hoạt động.") hoặc `bien_the` (danh sách trống, quá 500, có mặt hàng không còn bán). Một mặt hàng sai thì không dòng nào được tạo.
+- **Dữ liệu trống:** `$bienThe` rỗng thì báo lỗi ở `bien_the`.
+- **Ghi vào:** `ton_kho`, một giao dịch. Không ghi sổ kho.
+- **Bấm hai lần hoặc hai người cùng bấm:** mỗi cặp vẫn một dòng; lần sau trả 0.
+- **Nơi gọi:** trang chọn sản phẩm (CON 1).
+- **Kiểm thử:** `ChonSanPhamTest`.
+
+#### Đổi ở `NhapTonDauKy::handle`
+
+Từ chối khi cặp đơn vị, biến thể đã có dòng **sổ kho** (trước đây: đã có dòng tồn). Khóa `dong`: "Có biến thể đã có nhập xuất ở đơn vị này, không nhập tồn đầu kỳ được nữa."

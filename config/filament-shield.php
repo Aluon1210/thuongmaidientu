@@ -265,6 +265,7 @@ return [
 
     'custom_permissions' => [
         'NhapTonDauKy:SanPham' => 'Nhập tồn đầu kỳ',
+        'ChonHang:SanPham' => 'Chọn sản phẩm cho cửa hàng',
         'XuLy:DonHang' => 'Xử lý đơn trực tuyến',
         'Duyet:ChungTu' => 'Duyệt phiếu kho, giảm giá, hủy đơn',
         'View:TongQuan' => 'Xem bảng tổng quan (gồm lãi gộp)',
