@@ -42,3 +42,6 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 03:26 | Duyệt và giao việc | CON 2 thêm vào `KiemKe`: hàm cộng dồn số đếm, và kiểm số cũ khi ghi số đếm | CON 1 đề nghị để hai người cùng đếm không âm thầm mất số; thuộc KHO-11 mục 1 chủ đã đồng ý cho CON 2 | Báo CON TỔNG |
 | 03:37 | Duyệt và gộp | KHO-11 thêm `congSoDem` và kiểm số cũ khi ghi số đếm, vào `main`, `9cb3922` | 362 kiểm thử: 350 đạt, 12 bỏ qua; Pint, PHPStan, bản dựng đạt. CON 2 báo kiểm thử hai người cùng quét trên MariaDB đạt | `git revert -m 1 9cb3922` |
 | 03:37 | Giao việc | CON 2 làm KHO-13 máy chủ (mục 2, 3, 4) | Hàng đợi tự động; không vướng QĐ | – |
+| 03:39 | Duyệt không dùng được | CON 2 cũng chờ chính chủ đồng ý ở phiên của nó cho KHO-13; mới có đề xuất và thiết kế `f70d629`, chưa có mã, chưa gộp | Chủ mới đồng ý trực tiếp với CON 2 cho KHO-09, BC-11, KHO-11 | Chủ nhắn ở phiên CON 2: "Đồng ý làm KHO-13 mục 2, 3, 4" |
+| 03:39 | Cập nhật Excel | KHO-05, KHO-09 sang Chờ nghiệm thu; KHO-11 sang Đang làm; sửa ghi chú KHO-05, thêm ghi chú KHO-11 | Chủ nhắn "Cập nhật Excel"; 843 công thức giữ nguyên, không ô lỗi; chưa commit | `git restore docs/ke-hoach-agile-scrum.xlsx` (bỏ cả lần cập nhật 02:05) |
+| 03:39 | Dừng giao việc | Mọi thẻ còn lại đều chờ chủ đồng ý trực tiếp với CON 1 hoặc CON 2 | Hai mục trên | – |
