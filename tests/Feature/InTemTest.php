@@ -101,7 +101,7 @@ class InTemTest extends TestCase
     {
         $this->bienThe('AT-01', 'Đen');
 
-        $this->actingAs($this->nguoi('thukho.a01@example.com'))
+        $this->actingAs($this->nguoi('thungan.a01@example.com'))
             ->get(SanPhamResource::getUrl('in-tem', ['record' => $this->sanPham]))
             ->assertForbidden();
 

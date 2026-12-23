@@ -97,14 +97,14 @@ class NhaCungCapTest extends TestCase
 
     public function test_user_without_permission_cannot_open_the_page(): void
     {
-        $this->actingAs($this->staff('thukho.a01@example.com'))
+        $this->actingAs($this->staff('thungan.a01@example.com'))
             ->get(NhaCungCapResource::getUrl('index'))
             ->assertForbidden();
     }
 
     public function test_view_permission_only_allows_viewing(): void
     {
-        $this->grant('Kế toán', ['ViewAny', 'View']);
+        Role::findByName('Kế toán', 'web')->revokePermissionTo(['Create:NhaCungCap', 'Update:NhaCungCap']);
         $ncc = NhaCungCap::query()->create(['ten' => 'May Nam']);
         $this->actAs('ketoan@example.com', 'DN');
 

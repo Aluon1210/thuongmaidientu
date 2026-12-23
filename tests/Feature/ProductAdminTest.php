@@ -338,6 +338,7 @@ class ProductAdminTest extends TestCase
         }
 
         // Chua co quyen thi khong thay gi.
+        Role::query()->where('name', 'Quản lý')->sole()->revokePermissionTo(['ViewAny:SanPham', 'View:SanPham']);
         $this->actAs('ql.a01@example.com', 'A01');
         $this->get('/admin/san-pham')->assertForbidden();
 
@@ -367,7 +368,7 @@ class ProductAdminTest extends TestCase
         Livewire::test(EditRole::class, ['record' => $vaiTro->getKey()])
             ->assertSee('Nhập Tồn Đầu Kỳ')
             // O danh dau gom moi quyen rieng: giu quyen vai tro da co, them quyen nhap ton.
-            ->fillForm(['custom_permissions_tab' => ['NhapTonDauKy:SanPham', 'XuLy:DonHang', 'Duyet:ChungTu', 'View:TongQuan']])
+            ->fillForm(['custom_permissions_tab' => array_keys(config('filament-shield.custom_permissions'))])
             ->call('save')
             ->assertHasNoFormErrors();
 

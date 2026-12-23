@@ -19,8 +19,24 @@ use Spatie\Permission\PermissionRegistrar;
  */
 class RoleSeeder extends Seeder
 {
+    private const THU_KHO = [
+        'ViewAny:NhaCungCap', 'View:NhaCungCap',
+        'ViewAny:PhieuNhapHang', 'View:PhieuNhapHang', 'Create:PhieuNhapHang', 'Update:PhieuNhapHang',
+        'ViewAny:BienDongKho', 'View:BienDongKho',
+        'ViewAny:SanPham', 'View:SanPham',
+    ];
+
+    private const KE_TOAN = [
+        'ViewAny:OrgUnit', 'View:OrgUnit', 'ViewAny:User', 'View:User', 'View:XepHangCuaHang', 'View:TongQuan', 'ViewAny:DonHang', 'View:DonHang',
+        'ViewAny:NhaCungCap', 'View:NhaCungCap', 'Create:NhaCungCap', 'Update:NhaCungCap',
+        'ViewAny:PhieuNhapHang', 'View:PhieuNhapHang',
+        'ViewAny:PhieuChiNhaCungCap', 'View:PhieuChiNhaCungCap', 'Create:PhieuChiNhaCungCap',
+        'ViewAny:BienDongKho', 'View:BienDongKho',
+    ];
+
     /**
-     * Vai tro mau va quyen o giai doan 1 (ten quyen theo quy uoc cua Shield).
+     * Vai tro mau va quyen mac dinh (ten quyen theo quy uoc cua Shield).
+     * Quan ly phai co du quyen cua Thu kho va Ke toan thi moi bo nhiem duoc ho.
      * Chu doanh nghiep dung vai tro super_admin cua Shield: duoc phep moi thao tac.
      *
      * @var array<string, list<string>>
@@ -32,9 +48,11 @@ class RoleSeeder extends Seeder
             'View:XepHangCuaHang', 'View:TongQuan',
             'ViewAny:DonHang', 'View:DonHang', 'XuLy:DonHang',
             'Duyet:ChungTu',
+            ...self::THU_KHO,
+            ...self::KE_TOAN,
         ],
-        'Kế toán' => ['ViewAny:OrgUnit', 'View:OrgUnit', 'ViewAny:User', 'View:User', 'View:XepHangCuaHang', 'View:TongQuan', 'ViewAny:DonHang', 'View:DonHang'],
-        'Thủ kho' => [],
+        'Kế toán' => self::KE_TOAN,
+        'Thủ kho' => self::THU_KHO,
         'Thu ngân' => ['ViewAny:DonHang', 'View:DonHang', 'XuLy:DonHang'],
     ];
 
