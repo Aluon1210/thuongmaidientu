@@ -1,13 +1,20 @@
 # Phân công thẻ cho 3 phiên song song
 
-**Lập ngày:** 23/12/2026 · **Trạng thái:** chờ chủ duyệt
+**Lập ngày:** 23/12/2026 · **Trạng thái:** bản đầu đã lưu vào `main` (`4b9f05c`)
 **Nguồn:** [bảng Trello](https://trello.com/b/8NucHDJC), đọc ngày 23/12/2026. Mô tả, danh sách việc và tiến độ của thẻ xem trên Trello; tệp này chỉ giữ thứ tự và người làm. Cách làm một thẻ: mục "Quy trình một thẻ" trong [CLAUDE.md](../CLAUDE.md).
 
-| Con | Việc | Nhánh |
-|---|---|---|
-| **Con 1** | Giao diện quản trị, gồm cả màn hình bán tại quầy | `admin-dashboards` |
-| **Con 2** | Phần máy chủ, thuật toán, bảo mật, tải | `backend-security-scaling` |
-| **Con 3** | Giao diện khách mua | `storefront-progressive-loading` |
+| Con | Việc | Nhánh | Thư mục | Địa chỉ chạy thử |
+|---|---|---|---|---|
+| **Con 1** | Giao diện quản trị, gồm cả màn hình bán tại quầy | `admin-dashboards` | `C:\xampp\htdocs\khoinghiep-con1` | `http://khoinghiep-con1.test` |
+| **Con 2** | Phần máy chủ, thuật toán, bảo mật, tải | `backend-security-scaling` | `C:\xampp\htdocs\khoinghiep-con2` | `http://khoinghiep-con2.test` |
+| **Con 3** | Giao diện khách mua | `storefront-progressive-loading` | `C:\xampp\htdocs\khoinghiep-con3` | `http://khoinghiep-con3.test` |
+
+**Ba con dùng chung cơ sở dữ liệu `khoinghiep`** (chủ chốt 23/12/2026), chung cả với thư mục gốc:
+
+- Thêm bảng mới thì chạy `php artisan migrate` như thường.
+- **Không tự chạy `migrate:fresh`, `migrate:refresh`, `migrate:rollback` hay `db:wipe`**, vì sẽ xóa dữ liệu của cả ba con. Khi phải sửa một tệp tạo bảng đã chạy, dừng và báo chủ để chọn lúc dựng lại.
+- Kiểm thử tự động dùng SQLite trong bộ nhớ, không đụng cơ sở dữ liệu chung.
+- Ảnh tải lên nằm trong thư mục của con đã tải, nên con khác thấy bản ghi mà không thấy ảnh.
 
 **Thẻ 1–2 điểm** (chủ chốt 23/12/2026): con 1 hoặc con 3 làm trọn, gồm cả phần máy chủ và kiểm thử. Con 2 vẫn giữ thẻ ghi hoặc tính tiền, ghi tồn kho, và thẻ về duyệt hay quyền ở kho và quầy: KHO-03, KHO-05, KHO-10, QUAY-04, QUAY-07, QUAY-14, HD-01, KH-05, BC-06.
 
@@ -17,6 +24,7 @@
 - **Thẻ không bị chặn** khi mọi thẻ ở cột "Phải xong trước" đã được gộp vào `main` và cột "Quyết định đang chặn" không còn mã nào. Người làm tiếp còn phải chờ phần của con trước được gộp vào `main`.
 - **Gián tiếp:** thẻ này không cần quyết định đó, nhưng một thẻ phải xong trước nó thì cần.
 - **†** là phụ thuộc chưa ghi trên Trello: suy ra từ nội dung thẻ, hoặc vì hai thẻ sửa cùng một tệp.
+- **‡** là thẻ mới, chưa có trên Trello, nội dung ở [phần 4](#4-thẻ-chưa-có-trên-trello).
 - Có câu trả lời cho một quyết định thì xóa mã đó khỏi bảng.
 
 ## 2. Thứ tự thẻ
@@ -40,6 +48,7 @@
 | KHO-08 | Xem sổ kho và đối soát | 2 | Con 2 → Con 1 | NM-06 | – |
 | KHO-09 | Cửa hàng chọn sản phẩm | 2 | Con 2 → Con 1 | NM-06† | – |
 | KHO-10 | Mức tồn tối thiểu | 2 | Con 2 → Con 1 | KHO-09 | QĐ-07 |
+| BC-11 | Bảng tổng quan cho 3 vai trò ‡ | 2 | Con 2 → Con 1 | – | – |
 | KHO-11 | Phiếu kiểm kê | 3 | Con 2 → Con 1 | NM-06, NM-07 | – |
 | KHO-12 | Nhắc kiểm kê | 3 | Con 1 | KHO-11 | – |
 | KHO-13 | Tra cứu "còn hàng ở đâu" | 3 | Con 2 → Con 1 | – | – |
@@ -69,7 +78,8 @@
 | VH-03 | Nạp dữ liệu công ty | 8 | Con 1 | VH-01 | QĐ-16; gián tiếp: QĐ-17 |
 | VH-04 | Báo lỗi và theo dõi | 8 | Con 3 | VH-01 | gián tiếp: QĐ-17 |
 | VH-05 | Rà soát bảo mật | 8 | Con 2 | QUAY-16† | gián tiếp: QĐ-08, QĐ-09, QĐ-13 |
-| VH-06 | Thử với dữ liệu lớn | 8 | Con 2 | – | – |
+| WEB-11 | Tải dần và bộ nhớ đệm trang khách ‡ | 8 | Con 2 → Con 3 | – | – |
+| VH-06 | Thử với dữ liệu lớn | 8 | Con 2 | WEB-11† | – |
 | VH-07 | Hướng dẫn và tập huấn | 8 | Con 1 | VH-03 | QĐ-15; gián tiếp: QĐ-16, QĐ-17 |
 | WEB-01 | Công tắc đặt hàng trực tuyến | 8 | Con 3 | – | – |
 | KH-01 | Màn hình khách hàng | 9 | Con 2 → Con 1 | – | – |
@@ -104,7 +114,7 @@
 | ND-06 | Gửi và duyệt đánh giá sản phẩm | 13 | Con 2 → Con 1 → Con 3 | – | – |
 | ND-07 | Bình luận dưới tin tức | 13 | Con 1 → Con 3 | ND-03, ND-06 | – |
 
-**NM-01 không giao cho con nào** vì các tệp chưa lưu chỉ có ở thư mục gốc, nhánh của ba con không thấy.
+**NM-01 không giao cho con nào.** Mã đã được lưu và đẩy lên `main` ngày 23/12/2026 (`4b9f05c`), nên các thẻ chờ NM-01 bắt đầu được sau khi con đó cập nhật nhánh từ `main`. Chủ còn nghiệm thu thẻ trên Trello.
 
 ## 3. Thẻ cần nhiều con
 
@@ -120,6 +130,7 @@ Số là thứ tự mục trong danh sách "Việc con" của thẻ trên Trello
 | KHO-08 | Con 2: 3 (máy chủ), 4 | Con 1: 1, 2, 3 (giao diện) |  |
 | KHO-09 | Con 2: 2, 3, 4 | Con 1: 1 |  |
 | KHO-10 | Con 2: 1 (máy chủ), 2 | Con 1: 1 (giao diện), 3 |  |
+| BC-11 | Con 2: 1, 2 | Con 1: 3, 4 | Số mục theo phần 4 |
 | KHO-11 | Con 2: 1, 4, 5 | Con 1: 2, 3 |  |
 | KHO-13 | Con 2: 2, 3, 4 | Con 1: 1 |  |
 | KHO-14 | Con 2: 1, 2, 4 | Con 1: 3, 5 | Con 2 chốt mẫu tệp trước, con 1 làm bước xem trước |
@@ -137,6 +148,7 @@ Số là thứ tự mục trong danh sách "Việc con" của thẻ trên Trello
 | QUAY-15 | Con 2: 1, 2, 4 | Con 1: 3 | Mục 1 cần chủ đăng ký tài khoản thử |
 | QUAY-16 | Con 2: 1, 2, 3, 5 (máy chủ), 6 | Con 1: 4, 5 (giao diện) |  |
 | HD-02 | Con 2: 1, 2, 3, 6 | Con 1: 4, 5 |  |
+| WEB-11 | Con 2: 1, 2, 3 | Con 3: 4, 5 | Số mục theo phần 4 |
 | KH-01 | Con 2: 1, 4 | Con 1: 2, 3 |  |
 | KH-03 | Con 2: 2 (máy chủ), 3, 4 | Con 1: 1, 2 (giao diện) |  |
 | KH-04 | Con 1: 1, 2, 3 (giao diện), 4 | Con 3: 3 (giao diện) | Con 1 hiện hạng ở quầy, con 3 hiện ở trang tài khoản khách |
@@ -152,31 +164,48 @@ Số là thứ tự mục trong danh sách "Việc con" của thẻ trên Trello
 | ND-06 | Con 2: 1 (máy chủ), 3, 4 | Con 1: 2; Con 3: 1 (giao diện) | Con 1 làm màn hình duyệt và trả lời, con 3 làm biểu mẫu gửi |
 | ND-07 | Con 1: 1 (giao diện) | Con 3: 1 (giao diện), 2, 3 | Con 1 nối vào màn hình duyệt của ND-06, con 3 làm biểu mẫu gửi và phần hiện bình luận |
 
-## 4. Thẻ đề xuất, chờ chủ duyệt
+## 4. Thẻ chưa có trên Trello
 
-Ba việc chủ đã yêu cầu nhưng chưa có thẻ. Chưa được duyệt thì không con nào làm.
+BC-11 và WEB-11 được chủ duyệt ngày 23/12/2026. Con chỉ bắt đầu sau khi thẻ đã được tạo trên Trello với nội dung dưới đây.
 
-### BC-11 · Bảng tổng quan cho 3 vai trò (5) · đề xuất Đợt 2 · Con 2 → Con 1
+### BC-11 · Bảng tổng quan cho 3 vai trò (5) · Đợt 2 · Con 2 → Con 1
 
 **Hiện có:** một bảng tổng quan chung, lọc theo phạm vi. Chủ, Quản lý và Kế toán xem được; Thu ngân và Thủ kho mở trang đầu thì trống.
 
-- Việc con: (1) con 2 làm số liệu cho từng vai trò, chặn theo quyền và phạm vi; (2) con 2 viết kiểm thử không xem được số của vai trò khác; (3) con 1 làm bố cục cho từng vai trò; (4) con 1 thử ở 375 điểm ảnh.
-- Nghiệm thu: ba tài khoản mẫu đăng nhập thấy ba bảng khác nhau; số trùng với "Xếp hạng cửa hàng".
-- **Cần chốt:** ba vai trò là những ai, mỗi vai trò cần thấy gì. Gợi ý: chủ, quản lý, nhân viên cửa hàng.
+- Việc con:
+  1. Con 2 làm số liệu cho từng vai trò, chặn theo quyền và phạm vi. Chọn bảng theo quyền của phân công đang dùng, không theo tên vai trò, vì chủ tự tạo được vai trò mới.
+  2. Con 2 viết kiểm thử không xem được số của vai trò khác.
+  3. Con 1 làm bố cục cho từng vai trò.
+  4. Con 1 thử ở 375 điểm ảnh.
+- **Ba vai trò** (chủ chốt 23/12/2026): chủ, quản lý, nhân viên. Nhân viên gồm thu ngân và thủ kho. Kế toán giữ nguyên bảng hiện tại.
+- Nội dung từng bảng dưới đây là gợi ý, chủ chốt khi con 2 báo kế hoạch ở bước c:
+
+  | Vai trò | Thấy gì |
+  |---|---|
+  | Chủ | Toàn công ty: doanh thu, lãi gộp, so sánh giữa các chuỗi, việc đang tồn đọng |
+  | Quản lý | Trong phạm vi mình: doanh thu, lãi gộp, đơn chờ xử lý, hàng hết và sắp hết |
+  | Thu ngân | Tại nơi đang làm: đơn trực tuyến chờ xác nhận và đang giao |
+  | Thủ kho | Tại nơi đang làm: hàng hết và sắp hết, chỉ có số lượng |
+
+- Nghiệm thu: tài khoản mẫu của chủ, quản lý và nhân viên thấy ba bảng khác nhau; kế toán thấy đúng bảng như hiện nay; thu ngân và thủ kho không thấy doanh thu, lãi gộp hay giá vốn; doanh thu trùng với "Xếp hạng cửa hàng".
+- Khi làm xong, sửa mục 10 của `nghiep-vu.md`, vì mục này đang ghi chủ, quản lý và kế toán xem cùng một màn hình.
 - Không gồm biểu đồ theo ngày (BC-04) và ô chờ duyệt (BC-05).
 
-### WEB-11 · Tải dần và bộ nhớ đệm trang khách (5) · đề xuất Đợt 8, trước VH-06 · Con 2 → Con 3
+### WEB-11 · Tải dần và bộ nhớ đệm trang khách (5) · Đợt 8 · Con 2 → Con 3
 
 **Hiện có:** nút "Xem thêm" hiện từng 12 sản phẩm, nhưng mỗi lần bấm máy chủ vẫn nạp toàn bộ sản phẩm rồi mới lọc (`DanhMucWeb::doc()`). Chỉ số "Đã bán" có bộ nhớ đệm, 10 phút.
 
-- Việc con: (1) con 2 lọc, sắp xếp và phân trang ngay trong truy vấn; (2) con 2 thêm bộ nhớ đệm cho danh mục, tự xóa khi sản phẩm hoặc giá đổi; (3) con 2 viết kiểm thử giá và còn hàng luôn đúng sau khi đổi; (4) con 3 tự tải thêm khi cuộn, có khung chờ, vẫn giữ nút "Xem thêm"; (5) con 3 thử ở 375 điểm ảnh với mạng chậm.
+- Việc con:
+  1. Con 2 lọc, sắp xếp và phân trang ngay trong truy vấn.
+  2. Con 2 thêm bộ nhớ đệm cho danh mục, tự xóa khi sản phẩm, giá hoặc tồn đổi.
+  3. Con 2 viết kiểm thử giá và còn hàng luôn đúng sau khi đổi.
+  4. Con 3 tự tải thêm khi cuộn, có khung chờ, vẫn giữ nút "Xem thêm".
+  5. Con 3 thử ở 375 điểm ảnh với mạng chậm.
 - Nghiệm thu: 1.000 sản phẩm mở dưới 2 giây; đổi giá trong `/admin` thì trang khách hiện giá mới ngay.
-- Mục 3 của VH-06 (chuyển phần lọc sang cơ sở dữ liệu) trùng với mục 1 ở đây. Duyệt thẻ này thì VH-06 chỉ còn đo.
+- Mục 1 thay cho mục 3 của VH-06 (chuyển phần lọc sang cơ sở dữ liệu). VH-06 làm sau thẻ này và chỉ còn đo.
 
-### VH-10 · Chạy được sau bộ cân bằng tải (5) · đề xuất Đợt 11, cần VH-01 và VH-06 · Con 2
+### VH-10 · Chạy được sau bộ cân bằng tải (5) · để sau
 
-**Hiện có:** cấu hình mẫu đã để phiên đăng nhập, bộ nhớ đệm và hàng đợi ở Redis, dùng chung được giữa nhiều máy. Còn thiếu: ảnh nằm trên ổ của từng máy, chưa khai báo máy chủ trung gian tin cậy, lịch chạy tự động chưa chặn chạy trùng.
+Chủ quyết định ngày 23/12/2026: chờ kết quả đo của VH-06 rồi mới xét. Với 10–50 cửa hàng, một máy chủ có thể đã đủ.
 
-- Việc con: (1) chuyển ảnh sang nơi lưu dùng chung; (2) khai báo máy chủ trung gian tin cậy; (3) lịch tự động chỉ chạy ở một máy; (4) dựng hai máy ứng dụng sau bộ cân bằng tải; (5) tắt một máy khi đang đặt hàng và đo lại tải.
-- Nghiệm thu: tắt một máy thì khách không bị đăng xuất, không mất giỏ, không ra hai đơn.
-- **Cần chốt:** số máy chủ và chi phí, cùng lúc với QĐ-17. Nên xem kết quả đo của VH-06 trước: với 10–50 cửa hàng, một máy chủ có thể đã đủ.
+**Còn thiếu để chạy nhiều máy chủ:** ảnh nằm trên ổ của từng máy, chưa khai báo máy chủ trung gian tin cậy, lịch chạy tự động chưa chặn chạy trùng. Phiên đăng nhập, bộ nhớ đệm và hàng đợi đã để ở Redis trong cấu hình mẫu.
