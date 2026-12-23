@@ -6,7 +6,7 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 |---|---|---|---|---|
 | 1–5 | KHO-08 giao diện, KHO-09, BC-11 | 1, 2 | xong, đã gộp, kiểm tra đạt | `1de15b1`, `92bcddd`, `a0079a5`, `d2e9bd1`, `e9bd159` |
 | 6 | KHO-11 máy chủ (1, 4, 5) | CON 2 | xong, đã gộp, kiểm tra đạt; CSDL chung đã thêm cột và quyền | `12da475` |
-| 7 | KHO-05 (3) | CON 2 | đã giao | – |
+| 7 | KHO-05 (3) | CON 2 | xong `a8cecb0`, chờ kiểm tra | – |
 | 8 | KHO-11 giao diện (2, 3) | CON 1 | chưa giao | – |
 
 **Hàng đợi sau lượt 8** (chủ cho giao tự động theo Trello, 24/12; đã loại thẻ vướng QĐ): KHO-12 CON 1 → KHO-13 → QUAY-01 → QUAY-02 → QUAY-06 → QUAY-11 → VH-06 CON 2 → KH-01 → ND-01 → ND-02 CON 1 → WEB-04. Thẻ không ghi con: CON 2 làm trước, CON 1 làm tiếp, chia mục theo phần 3 của `phan-cong-the.md`.
