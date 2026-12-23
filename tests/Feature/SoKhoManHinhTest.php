@@ -7,10 +7,12 @@ use App\Filament\Resources\DonHang\DonHangResource;
 use App\Filament\Resources\PhieuNhapHang\PhieuNhapHangResource;
 use App\Filament\Resources\SoKho\Pages\ListSoKho;
 use App\Filament\Resources\SoKho\SoKhoResource;
+use App\Filament\Resources\SoKho\Widgets\TonLechSoKho;
 use App\Models\BienDongKho;
 use App\Models\NhaCungCap;
 use App\Models\Role;
 use App\Models\User;
+use App\Support\DoiSoatKho;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;
@@ -96,6 +98,27 @@ class SoKhoManHinhTest extends TestCase
         Role::findByName('Quản lý', 'web')->revokePermissionTo('View:PhieuNhapHang');
         $this->vao('ql.a01@example.com', 'A01');
         Livewire::test(ListSoKho::class)->assertTableActionHidden('moChungTu', $cuaPhieu)->assertTableActionVisible('moChungTu', $cuaDon);
+    }
+
+    public function test_canh_bao_chi_hien_khi_ton_lech_trong_pham_vi(): void
+    {
+        [$mot] = $this->haiSanPham();
+        $this->dong('A01', $mot, '2026-01-05 03:00:00');
+        $this->dong('B01', $mot, '2026-01-05 03:00:00');
+        $canhBao = 'Cảnh báo: tồn lệch với sổ kho';
+
+        $this->vao('chu@example.com', 'DN');
+        $this->get(SoKhoResource::getUrl())->assertOk()->assertDontSee($canhBao);
+
+        DB::table('ton_kho')->where('don_vi_id', $this->donVi('B01'))->update(['so_luong' => 7]);
+        $lech = DoiSoatKho::lech($this->vao('chu@example.com', 'DN'))->get();
+        Livewire::test(ListSoKho::class)->assertSet('coLech', true)->assertSeeLivewire(TonLechSoKho::class);
+        Livewire::test(TonLechSoKho::class)->assertCanSeeTableRecords($lech)
+            ->assertSeeInOrder([$canhBao, 'B01', '+6']);
+
+        // Quan ly A01 khong thay lech cua B01.
+        $this->vao('ql.a01@example.com', 'A01');
+        Livewire::test(ListSoKho::class)->assertSet('coLech', false)->assertDontSeeLivewire(TonLechSoKho::class);
     }
 
     /** @return array{int, int} hai bien the cua hai san pham khac nhau */

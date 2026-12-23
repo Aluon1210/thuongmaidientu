@@ -6,6 +6,7 @@ use App\Enums\OrgUnitType;
 use App\Filament\Resources\DonHang\DonHangResource;
 use App\Filament\Resources\PhieuNhapHang\PhieuNhapHangResource;
 use App\Filament\Resources\SoKho\Pages\ListSoKho;
+use App\Filament\Resources\SoKho\Widgets\TonLechSoKho;
 use App\Models\BienDongKho;
 use App\Models\OrgUnit;
 use App\Models\SanPham;
@@ -128,6 +129,11 @@ class SoKhoResource extends Resource
                     ->url(fn (BienDongKho $record): ?string => self::duongDanChungTu($record))
                     ->visible(fn (BienDongKho $record): bool => self::duongDanChungTu($record) !== null),
             ]);
+    }
+
+    public static function getWidgets(): array
+    {
+        return [TonLechSoKho::class];
     }
 
     public static function getPages(): array
