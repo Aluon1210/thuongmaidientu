@@ -165,6 +165,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 - **Nhà cung cấp và công nợ:** theo dõi số tiền còn nợ từng nhà cung cấp.
 - **Danh sách nhà cung cấp dùng chung toàn công ty:** xem theo quyền; thêm, sửa, xóa cần quyền và đang làm ở cấp công ty. Ngừng hợp tác thì tắt. Đã có phiếu nhập hoặc phiếu chi thì không xóa được.
 - **Giá vốn tính theo bình quân.**
+- **Giá nhập trên phiếu là giá chưa thuế GTGT, thuế ghi riêng** (chủ chốt 23/12/2026, kế toán chưa xác nhận). Tổng tiền phiếu gồm thuế. Giá vốn, kể cả tồn đầu kỳ, là giá chưa thuế. Phiếu đã hoàn thành không sửa, không xóa.
 - **Phiếu:** nhập hàng, chuyển kho, kiểm kê. Tồn kho chỉ đổi qua phiếu.
 - **Chuyển kho cần duyệt. Nhập hàng vượt hạn mức cần duyệt** (hạn mức trong Cài đặt, mặc định 20 triệu).
 - **Kiểm kê vào giữa tháng và cuối tháng.** Chênh lệch kiểm kê phải được duyệt.
@@ -283,7 +284,7 @@ Mặc định chỉ chủ vào được trang Cài đặt. Các giai đoạn sau
 
 - **Theo kỳ:** doanh thu (cùng cách tính với xếp hạng cửa hàng), lãi gộp, số đơn bán, doanh thu theo chuỗi, 10 hàng bán chạy.
 - **Hiện tại:** đơn trực tuyến chờ xác nhận và đang giao, giá trị tồn kho theo giá vốn bình quân, hàng hết và sắp hết.
-- **Lãi gộp** = doanh thu trừ giá vốn, **chưa tách thuế GTGT** nên cao hơn lãi thật. Muốn tách thì kế toán phải chốt giá vốn nhập vào đã gồm thuế hay chưa.
+- **Lãi gộp** = doanh thu trừ giá vốn, **chưa tách thuế GTGT** nên cao hơn lãi thật: doanh thu gồm thuế còn giá vốn là giá chưa thuế. Việc tách thuế chờ quyết định QĐ-22.
 - **Sắp hết** là còn không quá mức tồn tối thiểu. Chưa có màn hình đặt mức này nên hiện chỉ báo hàng đã hết.
 - **Chưa có:** biểu đồ theo ngày, so với kỳ trước, hàng chờ duyệt.
 

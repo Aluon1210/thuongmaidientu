@@ -108,6 +108,26 @@ class GhiKhoCungLucTest extends TestCase
         $this->assertTonKhopSoKho('A02', $this->op, 5);
     }
 
+    public function test_hoan_thanh_phieu_nhap_hai_lan_cung_luc_chi_cong_ton_mot_lan(): void
+    {
+        $chu = $this->nhanVien('chu@example.com')->id;
+        [$mot, $hai] = array_map(function (int $gia) use ($chu): int {
+            $phieu = $this->phieuNhap($this->donVi('A02'), $chu, 'ban_nhap');
+            DB::table('chi_tiet_phieu_nhap_hang')->insert(['phieu_nhap_hang_id' => $phieu, 'bien_the_id' => $this->op, 'so_luong' => 5, 'gia_nhap' => $gia]);
+
+            return $phieu;
+        }, [700, 900]);
+
+        $ketQua = $this->chayCungLuc('A02', $this->op, [['hoan-thanh', $mot, $chu], ['hoan-thanh', $mot, $chu], ['hoan-thanh', $hai, $chu]]);
+        $dem = array_count_values(array_map(fn (string $k): string => explode(':', $k)[0], $ketQua));
+
+        $this->assertEquals(['xong' => 2, 'tu-choi' => 1], $dem, implode("\n", $ketQua));
+        $this->assertSame(15, $this->ton('A02', $this->op));
+        // Ton 5 gia 500, them 5 gia 700 va 5 gia 900: binh quan 700 du phieu nao vao truoc.
+        $this->assertSame(700, (int) DB::table('ton_kho')->where(['don_vi_id' => $this->donVi('A02'), 'bien_the_id' => $this->op])->value('gia_von_binh_quan'));
+        $this->assertTonKhopSoKho('A02', $this->op, 5);
+    }
+
     public function test_hai_nguoi_cung_nhap_ton_dau_ky_chi_mot_lan_duoc_ghi(): void
     {
         $donVi = $this->donVi('A01');
