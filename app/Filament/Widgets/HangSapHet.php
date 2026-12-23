@@ -16,6 +16,8 @@ class HangSapHet extends TableWidget
 {
     use ThuocTongQuan;
 
+    private const KHOI = 'hang_sap_het';
+
     protected static ?int $sort = 4;
 
     /** Dang o trang 2 ma loc hep lai thi trang 2 co the khong con. */

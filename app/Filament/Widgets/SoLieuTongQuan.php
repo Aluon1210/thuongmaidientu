@@ -11,6 +11,7 @@ use App\Support\BaoCaoBanHang;
 use App\Support\DonCuaKhach;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
+use Illuminate\Database\Query\Builder;
 
 /**
  * Hang o so lieu dau trang. Doanh thu, lai gop, so don theo ky; ton kho va don cho la hien tai.
@@ -19,29 +20,37 @@ class SoLieuTongQuan extends StatsOverviewWidget
 {
     use ThuocTongQuan;
 
+    public static function canView(): bool
+    {
+        return array_any(['doanh_thu', 'don_ban', 'don_cho', 'gia_tri_ton'], self::duocXem(...));
+    }
+
     protected static ?int $sort = 1;
 
     protected function getStats(): array
     {
-        $don = BaoCaoBanHang::donHoanThanh($this->loc())->whereIn('don_hang.don_vi_id', $this->donViTinhSo());
+        // Moi khoi tu truy van: khoi khong duoc xem thi khong tinh, khong gui ve.
+        return [
+            ...(self::duocXem('doanh_thu') ? $this->oDoanhThu() : []),
+            ...(self::duocXem('don_ban') ? [$this->oDonBan()] : []),
+            ...(self::duocXem('don_cho') ? $this->oDonCho() : []),
+            ...(self::duocXem('gia_tri_ton') ? [$this->oGiaTriTon()] : []),
+        ];
+    }
 
-        $doanhThu = (int) $don->clone()->sum('tong_tien');
-        $soDon = $don->clone()->whereNull('don_goc_id')->count();
-        $giaVon = (int) $don->clone()
+    private function donTrongKy(): Builder
+    {
+        return BaoCaoBanHang::donHoanThanh($this->loc())->whereIn('don_hang.don_vi_id', $this->donViTinhSo());
+    }
+
+    /** @return list<Stat> */
+    private function oDoanhThu(): array
+    {
+        $doanhThu = (int) $this->donTrongKy()->sum('tong_tien');
+        $giaVon = (int) $this->donTrongKy()
             ->join('chi_tiet_don_hang', 'chi_tiet_don_hang.don_hang_id', '=', 'don_hang.id')
             ->selectRaw('coalesce(sum(chi_tiet_don_hang.so_luong * chi_tiet_don_hang.gia_von), 0) as gia_von')
             ->value('gia_von');
-        $tonKho = (int) TonKho::query()->whereIn('don_vi_id', $this->donViTinhSo())
-            ->selectRaw('coalesce(sum(so_luong * gia_von_binh_quan), 0) as gia_tri')
-            ->value('gia_tri');
-        $trucTuyen = DonHang::query()->where('kenh', 'truc_tuyen')->whereIn('don_vi_id', $this->donViTinhSo())
-            ->whereIn('trang_thai', ['cho_xac_nhan', 'dang_giao'])
-            ->selectRaw('trang_thai, count(*) as so_don')
-            ->groupBy('trang_thai')
-            ->pluck('so_don', 'trang_thai');
-
-        $moDon = fn (string $the): ?string => DonHangResource::canViewAny() ? DonHangResource::getUrl('index', ['tab' => $the]) : null;
-        $cho = (int) ($trucTuyen['cho_xac_nhan'] ?? 0);
 
         return [
             Stat::make('Doanh thu', DonCuaKhach::tien($doanhThu))
@@ -49,8 +58,27 @@ class SoLieuTongQuan extends StatsOverviewWidget
                 ->url(XepHangCuaHang::canAccess() ? XepHangCuaHang::getUrl() : null),
             Stat::make('Lãi gộp', DonCuaKhach::tien($doanhThu - $giaVon))
                 ->description('Doanh thu trừ giá vốn, chưa tách thuế GTGT'),
-            Stat::make('Đơn bán', number_format($soDon, 0, ',', '.'))
-                ->description('Hoàn thành trong kỳ'),
+        ];
+    }
+
+    private function oDonBan(): Stat
+    {
+        return Stat::make('Đơn bán', number_format($this->donTrongKy()->whereNull('don_goc_id')->count(), 0, ',', '.'))
+            ->description('Hoàn thành trong kỳ');
+    }
+
+    /** @return list<Stat> */
+    private function oDonCho(): array
+    {
+        $trucTuyen = DonHang::query()->where('kenh', 'truc_tuyen')->whereIn('don_vi_id', $this->donViTinhSo())
+            ->whereIn('trang_thai', ['cho_xac_nhan', 'dang_giao'])
+            ->selectRaw('trang_thai, count(*) as so_don')
+            ->groupBy('trang_thai')
+            ->pluck('so_don', 'trang_thai');
+        $moDon = fn (string $the): ?string => DonHangResource::canViewAny() ? DonHangResource::getUrl('index', ['tab' => $the]) : null;
+        $cho = (int) ($trucTuyen['cho_xac_nhan'] ?? 0);
+
+        return [
             Stat::make('Đơn chờ xác nhận', number_format($cho, 0, ',', '.'))
                 ->description('Đơn trực tuyến, hiện tại')
                 ->color($cho > 0 ? 'warning' : 'gray')
@@ -58,8 +86,16 @@ class SoLieuTongQuan extends StatsOverviewWidget
             Stat::make('Đơn đang giao', number_format((int) ($trucTuyen['dang_giao'] ?? 0), 0, ',', '.'))
                 ->description('Đơn trực tuyến, hiện tại')
                 ->url($moDon('dang')),
-            Stat::make('Giá trị tồn kho', DonCuaKhach::tien($tonKho))
-                ->description('Theo giá vốn bình quân, hiện tại'),
         ];
+    }
+
+    private function oGiaTriTon(): Stat
+    {
+        $tonKho = (int) TonKho::query()->whereIn('don_vi_id', $this->donViTinhSo())
+            ->selectRaw('coalesce(sum(so_luong * gia_von_binh_quan), 0) as gia_tri')
+            ->value('gia_tri');
+
+        return Stat::make('Giá trị tồn kho', DonCuaKhach::tien($tonKho))
+            ->description('Theo giá vốn bình quân, hiện tại');
     }
 }

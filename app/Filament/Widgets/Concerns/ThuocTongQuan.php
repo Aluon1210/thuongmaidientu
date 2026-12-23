@@ -4,6 +4,7 @@ namespace App\Filament\Widgets\Concerns;
 
 use App\Models\OrgUnit;
 use App\Models\User;
+use App\Support\BangTongQuan;
 use App\Support\BaoCaoBanHang;
 use Filament\Widgets\Concerns\InteractsWithPageFilters;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,9 +17,18 @@ trait ThuocTongQuan
 {
     use InteractsWithPageFilters;
 
+    /** Filament goi lai o moi yeu cau Livewire nen goi thang thanh phan cung bi chan. */
     public static function canView(): bool
     {
-        return Auth::user()?->can(BaoCaoBanHang::QUYEN_TONG_QUAN) ?? false;
+        return self::duocXem(self::KHOI);
+    }
+
+    private static function duocXem(string $khoi): bool
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+
+        return BangTongQuan::co($user, $khoi);
     }
 
     /** @return array<string, mixed> */

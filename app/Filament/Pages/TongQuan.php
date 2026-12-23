@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Auth;
 
 /**
  * Trang dau /admin: bang tong quan theo pham vi nguoi xem (thiet ke: bang-tong-quan).
- * Ai vao duoc /admin cung mo duoc trang; so lieu va bo loc can quyen "View:TongQuan".
+ * Ai vao duoc /admin cung mo duoc trang; khoi so lieu nao hien do App\Support\BangTongQuan quyet. Bo loc can "View:TongQuan".
  */
 class TongQuan extends Dashboard
 {

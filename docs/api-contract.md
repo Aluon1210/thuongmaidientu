@@ -232,3 +232,30 @@ Xếp theo thứ tự thẻ trong [phan-cong-the.md](phan-cong-the.md).
 #### Đổi ở `NhapTonDauKy::handle`
 
 Từ chối khi cặp đơn vị, biến thể đã có dòng **sổ kho** (trước đây: đã có dòng tồn). Khóa `dong`: "Có biến thể đã có nhập xuất ở đơn vị này, không nhập tồn đầu kỳ được nữa."
+
+### BC-11 · Bảng tổng quan theo vai trò
+
+**Trạng thái:** phần máy chủ đã giao, 24/12/2026. CON 1 làm bố cục (mục 3) và thử ở 375 điểm ảnh (mục 4).
+
+#### `BangTongQuan::khoi(User $nguoi): array`
+
+- **Dùng để:** biết người đang đăng nhập được xem khối nào. Cách chọn theo quyền: xem `design.md` của hồ sơ `bc-11-so-lieu-theo-vai-tro`.
+- **Kết quả:** danh sách mã khối. `BangTongQuan::co(User $nguoi, string $khoi): bool` hỏi một khối.
+- **Dữ liệu trống:** không có quyền nào thì `[]`.
+- **Kiểm thử:** `TongQuanTest`.
+
+| Mã khối | Hiện ở | Chủ | Quản lý | Kế toán | Thu ngân | Thủ kho |
+|---|---|---|---|---|---|---|
+| `doanh_thu` (doanh thu, lãi gộp) | `SoLieuTongQuan` | có | có | có | | |
+| `don_ban` (số đơn bán) | `SoLieuTongQuan` | | | có | | |
+| `don_cho` (chờ xác nhận, đang giao) | `SoLieuTongQuan` | có | có | có | có | |
+| `gia_tri_ton` | `SoLieuTongQuan` | | | có | | |
+| `theo_chuoi` | `DoanhThuTheoChuoi` | có | | có | | |
+| `ban_chay` | `HangBanChay` | | | có | | |
+| `hang_sap_het` | `HangSapHet` | | có | có | | có |
+
+#### Điều CON 1 cần giữ
+
+- Mỗi thành phần đã tự chặn ở `canView()`; `SoLieuTongQuan` chỉ trả ô của khối được xem. Đổi bố cục, thứ tự, độ rộng thoải mái, **không** tạo ô số mới ngoài `BangTongQuan`.
+- Tách thành nhiều thành phần thì mỗi thành phần phải có `canView()` theo `BangTongQuan::co` và thêm vào `filament-shield.widgets.exclude`.
+- Bộ lọc kỳ, đơn vị vẫn chỉ hiện với `View:TongQuan`; thu ngân và thủ kho xem số tại nơi đang làm.
