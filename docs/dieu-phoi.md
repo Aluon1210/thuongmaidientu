@@ -15,6 +15,6 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 **Bước tiếp:** chờ CON 2 báo xong KHO-11; xem `git diff main...backend-security-scaling`, đối chiếu thẻ, gộp, chạy bộ kiểm tra và `npm run build` (nền: 347 kiểm thử, 338 đạt, 9 bỏ qua). Có quyền mới thì chạy RoleSeeder.
 **Dặn kèm mọi lần giao (chủ yêu cầu 24/12):** con đọc `docs/ke-hoach-agile-scrum.md` mục 1, mục 3 và phần đợt của thẻ TRƯỚC khi làm; mở đầu báo cáo bằng 1 dòng "Mục tiêu đợt: … · Thẻ này góp: …". Thiếu dòng đó thì hỏi lại.
 **Dặn riêng:** KHO-11 giao diện nối dòng `phieu_kiem_ke` của sổ kho tới phiếu (nghiệm thu KHO-08 còn thiếu).
-**Tiến độ 24/12, đã vào main:** 17 thẻ, 40 điểm (Excel còn ghi 16 thẻ, 35 điểm: chưa có BC-11). Chủ chưa nghiệm thu thẻ nào.
+**Tiến độ 24/12, mã đã vào main:** 19/82 thẻ, 48/248 điểm; trong đó KHO-05 và KHO-15 chưa trọn. Excel mới ghi 16/80 thẻ, 35/238 điểm: chưa có KHO-09, còn BC-11 và WEB-11 không có dòng trong Excel; cập nhật một lần khi viết báo cáo sáng. Chủ chưa nghiệm thu thẻ nào.
 **Duyệt thay chủ (từ 02:05):** kế hoạch và thiết kế của thẻ trong hàng đợi; mỗi việc ghi một dòng vào `docs/lich-su-duyet-thay.md`. Excel đã cập nhật, chưa commit. con chưa đăng nhập Trello thì CON TỔNG gửi nguyên văn thẻ; đánh dấu và kéo thẻ để chủ làm. PHP đúng bản: `~/.config/herd/bin/php85`.
 **Khi chạy lại:** đọc tệp này, `git status`, `git log -5` của main và nhánh dở; đã gộp mà chưa kiểm tra thì kiểm tra trước; con đang dở thì nhắn một lần "tiếp tục <mã thẻ>".
