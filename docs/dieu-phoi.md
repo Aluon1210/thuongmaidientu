@@ -6,13 +6,13 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 |---|---|---|---|---|
 | 1–5 | KHO-08 giao diện, KHO-09, BC-11 | 1, 2 | xong, đã gộp, kiểm tra đạt | `1de15b1`, `92bcddd`, `a0079a5`, `d2e9bd1`, `e9bd159` |
 | 6 | KHO-11 máy chủ (1, 4, 5) | CON 2 | xong, đã gộp, kiểm tra đạt; CSDL chung đã thêm cột và quyền | `12da475` |
-| 7 | KHO-05 (3) | CON 2 | đã gộp, đang chạy kiểm tra | `d19deb1` |
-| 8 | KHO-11 giao diện (2, 3) | CON 1 | chưa giao | – |
+| 7 | KHO-05 (3) | CON 2 | xong, đã gộp, kiểm tra đạt | `d19deb1` |
+| 8 | KHO-11 giao diện (2, 3) | CON 1 | đã giao | – |
 
 **Hàng đợi sau lượt 8** (chủ cho giao tự động theo Trello, 24/12; đã loại thẻ vướng QĐ): KHO-12 CON 1 → KHO-13 → QUAY-01 → QUAY-02 → QUAY-06 → QUAY-11 → VH-06 CON 2 → KH-01 → ND-01 → ND-02 CON 1 → WEB-04. Thẻ không ghi con: CON 2 làm trước, CON 1 làm tiếp, chia mục theo phần 3 của `phan-cong-the.md`.
-**Bước tiếp:** chạy bộ kiểm tra và `npm run build` trên main sau khi gộp KHO-05; đạt thì giao lượt 8 KHO-11 giao diện (2, 3) cho CON 1 (nền: 359 kiểm thử, 348 đạt, 11 bỏ qua).
+**Bước tiếp:** chờ CON 1 báo xong KHO-11; xem `git diff main...admin-dashboards`, đối chiếu thẻ, gộp, chạy bộ kiểm tra và `npm run build` (nền: 359 kiểm thử, 348 đạt, 11 bỏ qua), rồi giao KHO-12 cho CON 1.
 **Dặn kèm mọi lần giao (chủ yêu cầu 24/12):** con đọc `docs/ke-hoach-agile-scrum.md` mục 1, mục 3 và phần đợt của thẻ TRƯỚC khi làm; mở đầu báo cáo bằng 1 dòng "Mục tiêu đợt: … · Thẻ này góp: …". Thiếu dòng đó thì hỏi lại.
 **Dặn riêng:** KHO-11 giao diện nối dòng `phieu_kiem_ke` của sổ kho tới phiếu (nghiệm thu KHO-08 còn thiếu).
-**Tiến độ 24/12, mã đã vào main:** 19/82 thẻ, 48/248 điểm; trong đó KHO-05 và KHO-15 chưa trọn. Excel mới ghi 16/80 thẻ, 35/238 điểm: chưa có KHO-09, còn BC-11 và WEB-11 không có dòng trong Excel; cập nhật một lần khi viết báo cáo sáng. Chủ chưa nghiệm thu thẻ nào.
+**Tiến độ 24/12, mã đã vào main:** 19/82 thẻ, 48/248 điểm; trong đó KHO-15 chưa trọn (KHO-05 chưa thử đăng nhập bằng trình duyệt). Excel mới ghi 16/80 thẻ, 35/238 điểm: chưa có KHO-09, còn BC-11 và WEB-11 không có dòng trong Excel; cập nhật một lần khi viết báo cáo sáng. Chủ chưa nghiệm thu thẻ nào.
 **Duyệt thay chủ (từ 02:05):** kế hoạch và thiết kế của thẻ trong hàng đợi; mỗi việc ghi một dòng vào `docs/lich-su-duyet-thay.md`. Excel đã cập nhật, chưa commit. con chưa đăng nhập Trello thì CON TỔNG gửi nguyên văn thẻ; đánh dấu và kéo thẻ để chủ làm. PHP đúng bản: `~/.config/herd/bin/php85`.
 **Khi chạy lại:** đọc tệp này, `git status`, `git log -5` của main và nhánh dở; đã gộp mà chưa kiểm tra thì kiểm tra trước; con đang dở thì nhắn một lần "tiếp tục <mã thẻ>".
