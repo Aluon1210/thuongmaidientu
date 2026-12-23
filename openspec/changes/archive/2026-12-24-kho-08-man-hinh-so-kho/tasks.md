@@ -9,7 +9,7 @@
 ## 2. Nghiệm thu
 
 - [x] 2.1 Thử trên trang thật ở 375, 768, 1440px và dọn dữ liệu thử
-- [ ] 2.2 `composer ci:check`, `npm run build`, `openspec validate --all --strict`
+- [x] 2.2 `composer ci:check`, `npm run build`, `openspec validate --all --strict`
 - [x] 2.3 Cập nhật `docs/nghiep-vu.md`, `docs/api-contract.md`
 
-Bước tiếp: 2.2 (ci:check), lưu trữ hồ sơ, báo CON TỔNG
+Bước tiếp: không còn, thẻ đã xong
