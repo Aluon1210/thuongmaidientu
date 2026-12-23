@@ -2,10 +2,13 @@
 
 namespace App\Filament\Resources\SanPham\Tables;
 
+use App\Filament\Resources\SanPham\SanPhamResource;
 use App\Filament\Resources\SanPham\Schemas\SanPhamForm;
 use App\Models\NhomHang;
 use App\Models\SanPham;
+use Filament\Actions\Action;
 use Filament\Actions\EditAction;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -71,6 +74,12 @@ class SanPhamTable
                 TernaryFilter::make('dang_hoat_dong')->label('Còn kinh doanh'),
             ])
             ->recordActions([
+                Action::make('inTem')
+                    ->label('In tem')
+                    ->icon(Heroicon::OutlinedPrinter)
+                    ->color('gray')
+                    ->url(fn (SanPham $record): string => SanPhamResource::getUrl('in-tem', ['record' => $record]))
+                    ->visible(fn (SanPham $record): bool => SanPhamResource::canView($record)),
                 EditAction::make(),
             ]);
     }

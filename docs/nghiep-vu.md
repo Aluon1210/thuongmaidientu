@@ -416,7 +416,8 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 - **Không xóa được:** biến thể đã lưu (chỉ tắt "Đang bán"), sản phẩm đã có tồn kho hoặc chứng từ, nhóm còn sản phẩm hoặc nhóm con, ảnh đang dùng.
 - **Ảnh:** JPG, PNG, WebP; tối đa 5 MB (hoặc mức PHP của máy chủ cho phép, nếu thấp hơn) và 4096 điểm ảnh mỗi cạnh. Ảnh thu nhỏ 400 điểm ảnh tạo ngay khi tải lên.
 - **Tồn đầu kỳ:** nút trên trang sửa sản phẩm; mỗi biến thể ở mỗi cửa hàng hoặc kho nhập được một lần, ghi thành phiếu kiểm kê hoàn thành và sổ kho. Có số lượng thì phải nhập giá vốn; hàng tặng gõ 0. Nhập sai thì chờ màn hình kiểm kê ở giai đoạn 3.
-- **Chưa có:** nhập từ Excel, in mã vạch, cửa hàng chọn sản phẩm. Bộ ảnh, ảnh biến thể, mô tả và đánh giá đã duyệt hiện ở trang chi tiết sản phẩm.
+- **In tem mã vạch:** từ danh sách sản phẩm, người có quyền xem sản phẩm in tem cuộn 50×30 mm (tên, thuộc tính, giá, mã Code 128) theo số lượng từng biến thể. Tem mang mã vạch, chưa có thì mang mã hàng; ô quét bán hàng phải tìm được cả hai.
+- **Chưa có:** nhập từ Excel, cửa hàng chọn sản phẩm. Bộ ảnh, ảnh biến thể, mô tả và đánh giá đã duyệt hiện ở trang chi tiết sản phẩm.
 - Hồ sơ OpenSpec: `man-hinh-san-pham`; kiểm thử: `tests/Feature/ProductAdminTest.php`.
 
 ### 13.8 Giỏ hàng, đặt hàng và tài khoản khách (23/12/2026)

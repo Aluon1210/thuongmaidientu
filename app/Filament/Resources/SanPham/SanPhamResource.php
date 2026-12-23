@@ -4,6 +4,7 @@ namespace App\Filament\Resources\SanPham;
 
 use App\Filament\Resources\SanPham\Pages\CreateSanPham;
 use App\Filament\Resources\SanPham\Pages\EditSanPham;
+use App\Filament\Resources\SanPham\Pages\InTem;
 use App\Filament\Resources\SanPham\Pages\ListSanPham;
 use App\Filament\Resources\SanPham\Schemas\SanPhamForm;
 use App\Filament\Resources\SanPham\Tables\SanPhamTable;
@@ -51,6 +52,7 @@ class SanPhamResource extends Resource
             'index' => ListSanPham::route('/'),
             'create' => CreateSanPham::route('/create'),
             'edit' => EditSanPham::route('/{record}/edit'),
+            'in-tem' => InTem::route('/{record}/in-tem'),
         ];
     }
 }
