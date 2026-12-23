@@ -26,6 +26,7 @@
 - **†** là phụ thuộc chưa ghi trên Trello: suy ra từ nội dung thẻ, hoặc vì hai thẻ sửa cùng một tệp.
 - **‡** là thẻ mới, chưa có trên Trello, nội dung ở [phần 4](#4-thẻ-chưa-có-trên-trello).
 - Có câu trả lời cho một quyết định thì xóa mã đó khỏi bảng.
+- **Đã chốt sau ngày lập bảng:** QĐ-03 (chủ chốt 23/12/2026): giá nhập ghi trên phiếu là giá **chưa thuế** GTGT, thuế ghi riêng. Kế toán chưa xác nhận.
 
 ## 2. Thứ tự thẻ
 
@@ -39,12 +40,12 @@
 | NM-06 | Một chỗ ghi kho dùng chung | 1 | Con 2 | – | – |
 | NM-07 | Quy tắc duyệt dùng chung | 1 | Con 2 | – | – |
 | KHO-01 | Nhà cung cấp | 1 | Con 1 | – | – |
-| KHO-02 | Phiếu nhập hàng | 1 | Con 2 → Con 1 | NM-06, KHO-01 | QĐ-03 |
-| KHO-03 | Duyệt phiếu vượt hạn mức | 1 | Con 2 → Con 1 | NM-07, KHO-02 | gián tiếp: QĐ-03 |
-| KHO-04 | Công nợ và phiếu chi | 1 | Con 2 → Con 1 | KHO-02 | gián tiếp: QĐ-03 |
-| KHO-05 | Quyền kho cho vai trò mẫu | 1 | Con 2 | KHO-02, KHO-03†, KHO-04† | gián tiếp: QĐ-03 |
+| KHO-02 | Phiếu nhập hàng | 1 | Con 2 → Con 1 | NM-06, KHO-01 | – |
+| KHO-03 | Duyệt phiếu vượt hạn mức | 1 | Con 2 → Con 1 | NM-07, KHO-02 | – |
+| KHO-04 | Công nợ và phiếu chi | 1 | Con 2 → Con 1 | KHO-02 | – |
+| KHO-05 | Quyền kho cho vai trò mẫu | 1 | Con 2 | KHO-02, KHO-03†, KHO-04† | – |
 | KHO-06 | Phiếu chuyển kho | 2 | Con 2 → Con 1 | NM-06, NM-07 | QĐ-06 |
-| KHO-07 | Danh sách chờ duyệt | 2 | Con 2 → Con 1 | KHO-03, KHO-06 | gián tiếp: QĐ-03, QĐ-06 |
+| KHO-07 | Danh sách chờ duyệt | 2 | Con 2 → Con 1 | KHO-03, KHO-06 | gián tiếp: QĐ-06 |
 | KHO-08 | Xem sổ kho và đối soát | 2 | Con 2 → Con 1 | NM-06 | – |
 | KHO-09 | Cửa hàng chọn sản phẩm | 2 | Con 2 → Con 1 | NM-06† | – |
 | KHO-10 | Mức tồn tối thiểu | 2 | Con 2 → Con 1 | KHO-09 | QĐ-07 |
@@ -104,8 +105,8 @@
 | BC-02 | Chỉ tiêu tháng | 12 | Con 2 → Con 1 | BC-01 | QĐ-22; gián tiếp: QĐ-08, QĐ-09, QĐ-12 |
 | BC-03 | Đổi người bán sau khi hoàn thành | 12 | Con 1 | BC-01 | QĐ-22; gián tiếp: QĐ-08, QĐ-09, QĐ-12 |
 | BC-04 | Biểu đồ theo ngày và so kỳ trước | 12 | Con 2 → Con 1 | – | QĐ-22 |
-| BC-05 | Ô "chờ duyệt" trên bảng tổng quan | 12 | Con 1 | KHO-07 | QĐ-22; gián tiếp: QĐ-03, QĐ-06 |
-| BC-06 | Lãi gộp đã tách thuế | 12 | Con 2 | – | QĐ-03, QĐ-22 |
+| BC-05 | Ô "chờ duyệt" trên bảng tổng quan | 12 | Con 1 | KHO-07 | QĐ-22; gián tiếp: QĐ-06 |
+| BC-06 | Lãi gộp đã tách thuế | 12 | Con 2 | – | QĐ-22 |
 | VH-09 | Nhân rộng cửa hàng | 12 | Con 2 | VH-07 | gián tiếp: QĐ-15, QĐ-16, QĐ-17 |
 | BC-07 | Quy tắc hoa hồng | 13 | Con 2 → Con 1 | BC-01 | QĐ-22; gián tiếp: QĐ-08, QĐ-09, QĐ-12 |
 | BC-08 | Tính hoa hồng | 13 | Con 2 | BC-07, QUAY-10 | QĐ-22; gián tiếp: QĐ-08, QĐ-09, QĐ-12 |
