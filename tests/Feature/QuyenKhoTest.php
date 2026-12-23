@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Actions\ChiNhaCungCap;
 use App\Actions\NhapHang;
+use App\Filament\Pages\ChonHang;
 use App\Filament\Resources\NhaCungCap\NhaCungCapResource;
 use App\Filament\Resources\PhieuNhapHang\PhieuNhapHangResource;
 use App\Filament\Resources\SanPham\SanPhamResource;
@@ -48,6 +49,7 @@ class QuyenKhoTest extends TestCase
     {
         $this->phieuNhap($this->donVi('A01'), $this->nhanVien('chu@example.com')->id, 'ban_nhap');
         $phieu = (int) DB::table('phieu_nhap_hang')->value('id');
+        $ncc = (int) DB::table('nha_cung_cap')->value('id');
         $trang = [
             'ncc' => NhaCungCapResource::getUrl('index'),
             'phieu' => PhieuNhapHangResource::getUrl('index'),
@@ -56,11 +58,15 @@ class QuyenKhoTest extends TestCase
             'sua' => PhieuNhapHangResource::getUrl('edit', ['record' => $phieu]),
             'sp' => SanPhamResource::getUrl('index'),
             'tao_sp' => SanPhamResource::getUrl('create'),
+            'cong_no' => NhaCungCapResource::getUrl('cong-no', ['record' => $ncc]),
+            'so_kho' => SoKhoResource::getUrl('index'),
+            'chon' => ChonHang::getUrl(),
         ];
         $duoc = [
-            'thukho.a01@example.com|A01' => ['ncc', 'phieu', 'xem', 'lap', 'sua', 'sp'],
-            'ketoan@example.com|DN' => ['ncc', 'phieu', 'xem'],
-            'ql.a01@example.com|A01' => ['ncc', 'phieu', 'xem', 'lap', 'sua', 'sp'],
+            'thukho.a01@example.com|A01' => ['ncc', 'phieu', 'xem', 'lap', 'sua', 'sp', 'so_kho'],
+            // Cong no va phieu chi chi mo o cap cong ty.
+            'ketoan@example.com|DN' => ['ncc', 'phieu', 'xem', 'cong_no', 'so_kho'],
+            'ql.a01@example.com|A01' => ['ncc', 'phieu', 'xem', 'lap', 'sua', 'sp', 'so_kho', 'chon'],
             'thungan.a01@example.com|A01' => [],
         ];
 
