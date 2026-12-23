@@ -8,6 +8,6 @@
 
 ## 2. Nghiệm thu
 
-- [ ] 2.1 `composer ci:check`, `openspec validate --all --strict`
+- [x] 2.1 `composer ci:check`, `openspec validate --all --strict`
 
-Bước tiếp: chạy `composer ci:check`, lưu trữ hồ sơ, báo CON TỔNG
+Bước tiếp: không còn, phần máy chủ đã xong; CON 1 làm mục 1 của thẻ

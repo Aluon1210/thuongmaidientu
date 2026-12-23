@@ -1,0 +1,32 @@
+# hang-cua-cua-hang Specification
+
+## Purpose
+
+Quy định việc cửa hàng chọn mặt hàng mình bán từ danh mục chung của doanh nghiệp, trước khi hàng thật về qua phiếu nhập.
+
+## Requirements
+
+### Requirement: Chọn sản phẩm từ danh mục chung
+
+Người có quyền chọn hàng MUST đưa được biến thể đang bán từ danh mục chung vào cửa hàng trong phạm vi của mình; mỗi biến thể được một dòng tồn số lượng 0, dòng đã có MUST giữ nguyên. Việc chọn MUST NOT tạo hay sửa sản phẩm.
+
+#### Scenario: Chọn lần đầu
+
+- **WHEN** quản lý A01 chọn hai biến thể vào A01
+- **THEN** A01 có hai dòng tồn số lượng 0, sổ kho không đổi
+
+#### Scenario: Chọn lại biến thể đang có hàng
+
+- **Trước đó** A01 còn 5 cái của một biến thể
+- **WHEN** quản lý chọn lại biến thể đó
+- **THEN** vẫn một dòng tồn, số lượng 5 và giá vốn giữ nguyên
+
+#### Scenario: Ngoài phạm vi hoặc không có quyền
+
+- **WHEN** quản lý A01 chọn hàng cho B01, hoặc thủ kho chọn hàng cho A01
+- **THEN** bị từ chối, không dòng nào được tạo
+
+#### Scenario: Đơn vị hoặc biến thể không hợp lệ
+
+- **WHEN** chọn cho một kho, hoặc chọn biến thể đã ngừng bán
+- **THEN** bị từ chối, không dòng nào được tạo
