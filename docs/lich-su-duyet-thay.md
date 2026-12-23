@@ -40,3 +40,5 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 03:24 | Giao việc | CON 1 làm KHO-11 giao diện (mục 2, 3) | Hàng đợi tự động; phần máy chủ đã gộp | – |
 | 03:26 | Duyệt không dùng được | CON 1 không nhận lời duyệt thay cho KHO-11 giao diện, chờ chính chủ đồng ý ở phiên của nó; chưa viết mã. CON TỔNG không ép, không giao người khác làm thay | Chủ mới đồng ý trực tiếp với CON 1 cho KHO-08, KHO-09, BC-11 | Chủ nhắn ở phiên CON 1: "Đồng ý làm KHO-11 mục 2, 3" |
 | 03:26 | Duyệt và giao việc | CON 2 thêm vào `KiemKe`: hàm cộng dồn số đếm, và kiểm số cũ khi ghi số đếm | CON 1 đề nghị để hai người cùng đếm không âm thầm mất số; thuộc KHO-11 mục 1 chủ đã đồng ý cho CON 2 | Báo CON TỔNG |
+| 03:37 | Duyệt và gộp | KHO-11 thêm `congSoDem` và kiểm số cũ khi ghi số đếm, vào `main`, `9cb3922` | 362 kiểm thử: 350 đạt, 12 bỏ qua; Pint, PHPStan, bản dựng đạt. CON 2 báo kiểm thử hai người cùng quét trên MariaDB đạt | `git revert -m 1 9cb3922` |
+| 03:37 | Giao việc | CON 2 làm KHO-13 máy chủ (mục 2, 3, 4) | Hàng đợi tự động; không vướng QĐ | – |
