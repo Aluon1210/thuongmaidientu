@@ -1,0 +1,39 @@
+<?php
+
+// Mot "nguoi bam nut" chay o tien trinh rieng cho GhiKhoCungLucTest: xac-nhan <don> <nguoi> | nhap-ton <don vi> <nguoi> <bien the>.
+
+use App\Actions\NhapTonDauKy;
+use App\Actions\XuLyDonHang;
+use App\Models\DonHang;
+use App\Models\OrgUnit;
+use App\Models\User;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+require __DIR__.'/../../vendor/autoload.php';
+
+$app = require __DIR__.'/../../bootstrap/app.php';
+$app->make(Kernel::class)->bootstrap();
+
+if (! str_ends_with((string) DB::connection()->getDatabaseName(), '_kiem_thu')) {
+    exit('loi: khong phai co so du lieu kiem thu');
+}
+
+[, $viec, $doiTuong, $nguoiId] = $argv;
+$nguoi = User::query()->findOrFail($nguoiId);
+echo "san-sang\n";
+
+try {
+    if ($viec === 'xac-nhan') {
+        $don = DonHang::query()->findOrFail($doiTuong);
+        app(XuLyDonHang::class)->xacNhan($don, $nguoi->workAt($don->donVi), $nguoi->id);
+    } else {
+        app(NhapTonDauKy::class)->handle(OrgUnit::query()->findOrFail($doiTuong), [(int) $argv[4] => ['so_luong' => 4, 'gia_von' => 100]], $nguoi);
+    }
+    echo 'xong';
+} catch (ValidationException $loi) {
+    echo 'tu-choi: '.$loi->getMessage();
+} catch (Throwable $loi) {
+    echo 'loi: '.$loi->getMessage();
+}

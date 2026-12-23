@@ -23,6 +23,8 @@ class XuLyDonHang
 
     private const GIO = 'Asia/Ho_Chi_Minh';
 
+    public function __construct(private GhiKho $kho) {}
+
     /**
      * Nhan vien dang lam viec co phan cong tai dung cua hang nay.
      *
@@ -111,6 +113,9 @@ class XuLyDonHang
     {
         DB::transaction(function () use ($don, $nguoi, $tu, $suKien, $moTa, $ghi): void {
             $khoa = DonHang::query()->lockForUpdate()->findOrFail($don->id);
+            // Khoa ton truoc moi lan doc thuong: MariaDB 11.8 chup du lieu o lan doc thuong dau tien, khoa sau do
+            // mot dong nguoi khac vua sua thi bao loi 1020, dong nguoi bam cung luc thi het luot thu lai.
+            $this->kho->khoa($khoa->don_vi_id, ChiTietDonHang::query()->where('don_hang_id', $khoa->id)->lockForUpdate()->pluck('bien_the_id'));
 
             if (! $nguoi->can(self::QUYEN) || ! $nguoi->canAccessUnit($khoa->donVi)) {
                 throw new AuthorizationException('Bạn không được xử lý đơn của cửa hàng này.');
@@ -135,7 +140,8 @@ class XuLyDonHang
     /** Kiem du hang roi tru ton, ghi so kho va gia von luc giao vao dong don. */
     private function truTon(DonHang $don, User $nguoi): void
     {
-        [$can, $ton] = $this->tonCanDung($don);
+        $can = $this->soLuongCanDung($don);
+        $ton = $this->kho->khoa($don->don_vi_id, $can->keys());
 
         $thieu = [];
         foreach ($can as $bienThe => $soLuong) {
@@ -148,65 +154,33 @@ class XuLyDonHang
             $this->tuChoi('Không đủ hàng trong kho: '.implode('; ', $thieu).'.');
         }
 
-        foreach ($can as $bienThe => $soLuong) {
-            $giaVon = (int) $ton->get($bienThe)->gia_von_binh_quan;
-            $this->ghiKho($don, $nguoi, $bienThe, -$soLuong, $giaVon, (int) $ton->get($bienThe)->so_luong - $soLuong, $giaVon);
+        $dong = $can->map(fn (int $soLuong): array => ['so_luong' => -$soLuong])->all();
+
+        foreach ($this->kho->ghi($don->don_vi_id, $dong, 'don_hang', $don->id, $nguoi) as $bienThe => $giaVon) {
             ChiTietDonHang::query()->where(['don_hang_id' => $don->id, 'bien_the_id' => $bienThe])->update(['gia_von' => $giaVon]);
         }
     }
 
-    /** Cong lai ton theo gia von da xuat va tinh lai gia von binh quan. */
+    /** Cong lai ton theo gia von da xuat. */
     private function nhapLai(DonHang $don, User $nguoi): void
     {
-        [$can, $ton] = $this->tonCanDung($don);
+        $dong = $this->soLuongCanDung($don)->map(fn (int $soLuong, int $bienThe): array => [
+            'so_luong' => $soLuong,
+            'gia_von' => (int) $don->chiTiet->firstWhere('bien_the_id', $bienThe)?->gia_von,
+        ])->all();
 
-        foreach ($can as $bienThe => $soLuong) {
-            $dong = $ton->get($bienThe);
-            $giaVon = (int) $don->chiTiet->firstWhere('bien_the_id', $bienThe)?->gia_von;
-            $cu = (int) $dong->so_luong;
-            $moi = $cu + $soLuong;
-            $binhQuan = $cu > 0 ? (int) round(($cu * (int) $dong->gia_von_binh_quan + $soLuong * $giaVon) / $moi) : $giaVon;
-            $this->ghiKho($don, $nguoi, $bienThe, $soLuong, $giaVon, $moi, $binhQuan);
-        }
+        $this->kho->ghi($don->don_vi_id, $dong, 'don_hang', $don->id, $nguoi);
     }
 
     /**
-     * So luong theo bien the (hang bao hanh nam nhieu dong) va dong ton bi khoa, theo cung mot thu tu de hai don khong khoa cheo.
+     * Hang bao hanh nam nhieu dong nen cong theo bien the.
      *
-     * @return array{Collection<int, int>, Collection<int|string, \stdClass>}
+     * @return Collection<int, int>
      */
-    private function tonCanDung(DonHang $don): array
+    private function soLuongCanDung(DonHang $don): Collection
     {
-        $can = $don->chiTiet->groupBy('bien_the_id')
-            ->map(fn (Collection $dong): int => (int) $dong->sum('so_luong'))
-            ->sortKeys();
-
-        $ton = DB::table('ton_kho')
-            ->where('don_vi_id', $don->don_vi_id)
-            ->whereIn('bien_the_id', $can->keys())
-            ->orderBy('bien_the_id')
-            ->lockForUpdate()
-            ->get()
-            ->keyBy('bien_the_id');
-
-        return [$can, $ton];
-    }
-
-    private function ghiKho(DonHang $don, User $nguoi, int $bienThe, int $soLuong, int $giaVon, int $tonSau, int $binhQuan): void
-    {
-        $khoa = ['don_vi_id' => $don->don_vi_id, 'bien_the_id' => $bienThe];
-
-        DB::table('ton_kho')->where($khoa)->update(['so_luong' => $tonSau, 'gia_von_binh_quan' => $binhQuan, 'updated_at' => now()]);
-        DB::table('bien_dong_kho')->insert($khoa + [
-            'so_luong' => $soLuong,
-            'gia_von' => $giaVon,
-            'ton_sau' => $tonSau,
-            'loai_chung_tu' => 'don_hang',
-            'chung_tu_id' => $don->id,
-            'nguoi_thuc_hien_id' => $nguoi->id,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        return $don->chiTiet->groupBy('bien_the_id')
+            ->map(fn (Collection $dong): int => (int) $dong->sum('so_luong'));
     }
 
     /**

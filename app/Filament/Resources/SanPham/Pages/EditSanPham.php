@@ -90,6 +90,8 @@ class EditSanPham extends EditRecord
                     ->deletable(false)
                     ->reorderable(false),
             ])
+            // NhapTonDauKy tu mo giao dich; nam trong giao dich cua Filament thi Laravel khong thu lai duoc.
+            ->databaseTransaction(false)
             ->action(function (array $data, Action $action): void {
                 /** @var User $nguoi */
                 $nguoi = Auth::user();
