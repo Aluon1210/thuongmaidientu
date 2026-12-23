@@ -8,7 +8,7 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 | 6 | KHO-11 máy chủ (1, 4, 5) | CON 2 | xong, đã gộp, kiểm tra đạt; CSDL chung đã thêm cột và quyền | `12da475` |
 | 7 | KHO-05 (3) | CON 2 | xong, đã gộp, kiểm tra đạt | `d19deb1` |
 | 8 | KHO-11 giao diện (2, 3) | CON 1 | **chờ chủ**: CON 1 chỉ nhận lời đồng ý của chính chủ ở phiên của nó; chưa viết mã | – |
-| 9 | KHO-11 thêm hai hàm ghi số đếm | CON 2 | đã giao | – |
+| 9 | KHO-11 thêm hai hàm ghi số đếm | CON 2 | xong `9e0e2de`, chờ kiểm tra | – |
 
 **Hàng đợi sau lượt 9** (chủ cho giao tự động theo Trello, 24/12; đã loại thẻ vướng QĐ): KHO-12 CON 1 → KHO-13 → QUAY-01 → QUAY-02 → QUAY-06 → QUAY-11 → VH-06 CON 2 → KH-01 → ND-01 → ND-02 CON 1 → WEB-04. Thẻ không ghi con: CON 2 làm trước, CON 1 làm tiếp, chia mục theo phần 3 của `phan-cong-the.md`.
 **Bước tiếp:** chờ CON 2 báo xong lượt 9; soát, gộp, chạy bộ kiểm tra và `npm run build` (nền: 359 kiểm thử, 348 đạt, 11 bỏ qua), rồi giao CON 2 phần máy chủ KHO-13. CON 1 giữ KHO-11 giao diện, không giao người khác; mọi thẻ của CON 1 chờ chủ nhắn đồng ý ở phiên CON 1.
