@@ -26,7 +26,7 @@ use Tests\Concerns\TaoDonTrucTuyen;
 use Tests\TestCase;
 
 /**
- * Man hinh phieu nhap: quet hoac tim hang, luu ban nhap, hoan thanh, pham vi don vi.
+ * Man hinh phieu nhap: quet hoac tim hang, luu ban nhap, hoan thanh, duyet, tu choi, pham vi don vi.
  */
 class PhieuNhapManHinhTest extends TestCase
 {
@@ -126,6 +126,90 @@ class PhieuNhapManHinhTest extends TestCase
         $this->assertSame(4, (int) DB::table('ton_kho')->where(['don_vi_id' => $this->donVi('A01'), 'bien_the_id' => $this->hang->id])->value('so_luong'));
     }
 
+    public function test_completing_says_whether_the_goods_arrived_or_wait_for_approval(): void
+    {
+        $chu = $this->chu();
+
+        $bang = Livewire::test(EditPhieuNhapHang::class, ['record' => $this->phieuTri($chu, 20_000_000)->id]);
+        $bang->callAction('hoanThanh')->assertNotified('Đã nhập hàng vào kho.');
+
+        $vuot = $this->phieuTri($chu, 20_000_001);
+        $trang = Livewire::test(EditPhieuNhapHang::class, ['record' => $vuot->id]);
+        $trang->mountAction('hoanThanh')->assertMountedActionModalSee('hàng chưa vào kho');
+        $trang->callMountedAction()->assertNotified('Phiếu vượt hạn mức, đã chuyển chờ duyệt. Hàng chưa vào kho.');
+
+        $this->assertSame('cho_duyet', $vuot->refresh()->trang_thai);
+        $this->assertSame(1, DB::table('bien_dong_kho')->count());
+    }
+
+    public function test_reject_shows_the_reason_to_the_maker_then_approve_stocks_in(): void
+    {
+        $chu = $this->chu();
+        $phieu = app(NhapHang::class)->hoanThanh($chu, $this->phieuTri($chu, 25_000_000)->id);
+
+        $trang = Livewire::test(ViewPhieuNhapHang::class, ['record' => $phieu->id])->assertSee('Chờ người có quyền duyệt');
+        $trang->callAction('tuChoi', ['ly_do' => '   '])->assertHasActionErrors(['ly_do']);
+        $this->assertSame('cho_duyet', $phieu->refresh()->trang_thai);
+
+        Livewire::test(ViewPhieuNhapHang::class, ['record' => $phieu->id])
+            ->callAction('tuChoi', ['ly_do' => 'Sai giá'])
+            ->assertHasNoActionErrors()
+            ->assertSee('Sai giá')
+            ->assertActionHidden('duyet');
+        Livewire::test(EditPhieuNhapHang::class, ['record' => $phieu->id])->assertSee('Bị từ chối bởi '.$chu->name)->assertSee('Sai giá');
+
+        app(NhapHang::class)->hoanThanh($chu, $phieu->id);
+        Livewire::test(ViewPhieuNhapHang::class, ['record' => $phieu->id])
+            ->callAction('duyet')
+            ->assertNotified('Đã duyệt, hàng đã vào kho.')
+            ->assertActionHidden('duyet')
+            ->assertDontSee('Sai giá');
+        $this->assertSame('hoan_thanh', $phieu->refresh()->trang_thai);
+        $this->assertSame(1, DB::table('bien_dong_kho')->count());
+    }
+
+    public function test_only_an_approver_sees_the_buttons(): void
+    {
+        foreach (['Thủ kho', 'Quản lý'] as $vaiTro) {
+            foreach (['ViewAny', 'View', 'Create', 'Update'] as $viec) {
+                Role::findByName($vaiTro, 'web')->givePermissionTo(Permission::findOrCreate($viec.':PhieuNhapHang', 'web'));
+            }
+        }
+        $thuKho = $this->lamViec('thukho.a01@example.com', 'A01');
+        $this->actingAs($thuKho);
+        $phieu = app(NhapHang::class)->hoanThanh($thuKho, $this->phieuTri($thuKho, 25_000_000)->id);
+        Livewire::test(ViewPhieuNhapHang::class, ['record' => $phieu->id])->assertActionHidden('duyet')->assertActionHidden('tuChoi');
+
+        $this->actingAs($this->lamViec('ql.a01@example.com', 'A01'));
+        Livewire::test(ViewPhieuNhapHang::class, ['record' => $phieu->id])->assertActionVisible('duyet')->assertActionVisible('tuChoi');
+    }
+
+    public function test_an_old_screen_cannot_approve_what_it_has_not_shown(): void
+    {
+        $chu = $this->chu();
+        $nhap = app(NhapHang::class);
+        $phieu = $nhap->hoanThanh($chu, $this->phieuTri($chu, 25_000_000)->id);
+        $cu = Livewire::test(ViewPhieuNhapHang::class, ['record' => $phieu->id]);
+
+        // Nguoi khac tu choi, sua gia roi gui lai trong khi trang cu con mo.
+        $this->travel(1)->minutes();
+        $nhap->tuChoi($chu, $phieu->id, 'Sai giá');
+        $nhap->luu($chu, [
+            'don_vi_id' => $this->donVi('A01'), 'nha_cung_cap_id' => $this->nhaCungCap,
+            'dong' => [['bien_the_id' => $this->hang->id, 'so_luong' => 1, 'gia_nhap' => 90_000_000]],
+        ], $phieu->id);
+        $nhap->hoanThanh($chu, $phieu->id);
+
+        $cu->callAction('duyet')->assertNotified('Phiếu đã được xử lý hoặc đã đổi. Xem lại phiếu.');
+        $this->assertSame('cho_duyet', $phieu->refresh()->trang_thai);
+
+        // Trang da cap nhat: duyet duoc ban moi; trang thu hai bam tiep thi duoc bao.
+        $hai = Livewire::test(ViewPhieuNhapHang::class, ['record' => $phieu->id]);
+        $cu->callAction('duyet')->assertNotified('Đã duyệt, hàng đã vào kho.');
+        $hai->callAction('duyet')->assertNotified('Phiếu đã được xử lý hoặc đã đổi. Xem lại phiếu.');
+        $this->assertSame(1, DB::table('bien_dong_kho')->count());
+    }
+
     public function test_server_errors_show_on_the_screen_and_nothing_is_saved(): void
     {
         $this->chu();
@@ -175,6 +259,15 @@ class PhieuNhapManHinhTest extends TestCase
         $this->actingAs($chu);
 
         return $chu;
+    }
+
+    /** Ban nhap mot cai, thue KCT, nen tong tien dung bang gia nhap. */
+    private function phieuTri(User $nguoi, int $tien): PhieuNhapHang
+    {
+        return app(NhapHang::class)->luu($nguoi, [
+            'don_vi_id' => $this->donVi('A01'), 'nha_cung_cap_id' => $this->nhaCungCap,
+            'dong' => [['bien_the_id' => $this->hang->id, 'so_luong' => 1, 'gia_nhap' => $tien, 'thue_suat' => 'KCT']],
+        ]);
     }
 
     private function quet(Testable $trang, string $ma): Testable

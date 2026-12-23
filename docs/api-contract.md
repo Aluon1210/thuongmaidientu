@@ -156,7 +156,7 @@ Xếp theo thứ tự thẻ trong [phan-cong-the.md](phan-cong-the.md).
 
 ### KHO-03 · Duyệt phiếu vượt hạn mức
 
-**Trạng thái:** phần máy chủ đã giao, 23/12/2026. Con 1 làm nút Duyệt, Từ chối (mục 3).
+**Trạng thái:** phần máy chủ và nút Duyệt, Từ chối trên trang xem phiếu đã giao, 23/12/2026.
 
 - **Hạn mức:** `purchase_approval_amount` trong Cài đặt (mặc định 20.000.000đ), so với `tong_tien` **gồm thuế**. Bằng hạn mức thì không cần duyệt, vượt 1đ thì cần.
 - **Phiếu `cho_duyet`:** chưa đổi tồn, không sửa và không gửi lại được. Người lập không tự rút.

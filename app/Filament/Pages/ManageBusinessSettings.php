@@ -63,7 +63,7 @@ class ManageBusinessSettings extends SettingsPage
                             ->suffix('%')
                             ->required(),
                         TextInput::make('purchase_approval_amount')
-                            ->label('Phiếu nhập hàng có tổng tiền vượt')
+                            ->label('Phiếu nhập hàng có tổng tiền (gồm thuế) vượt')
                             ->numeric()
                             ->integer()
                             ->minValue(0)

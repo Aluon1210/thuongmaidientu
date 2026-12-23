@@ -7,6 +7,8 @@ use App\Filament\Resources\PhieuNhapHang\Pages\Concerns\LapPhieu;
 use App\Filament\Resources\PhieuNhapHang\PhieuNhapHangResource;
 use App\Models\ChiTietPhieuNhapHang;
 use App\Models\PhieuNhapHang;
+use App\Settings\BusinessSettings;
+use App\Support\DonCuaKhach;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
@@ -40,6 +42,14 @@ class EditPhieuNhapHang extends EditRecord
         return 'Sửa phiếu nhập #'.$this->getRecord()->getKey();
     }
 
+    public function getSubheading(): ?string
+    {
+        /** @var PhieuNhapHang $phieu */
+        $phieu = $this->getRecord();
+
+        return PhieuNhapHangResource::ghiChuTrangThai($phieu);
+    }
+
     protected function getHeaderActions(): array
     {
         return [
@@ -47,7 +57,13 @@ class EditPhieuNhapHang extends EditRecord
                 ->label('Hoàn thành')
                 ->icon(Heroicon::OutlinedCheckCircle)
                 ->requiresConfirmation()
-                ->modalDescription('Phiếu được lưu theo màn hình hiện tại, hàng cộng vào kho và phiếu không sửa được nữa.')
+                ->modalDescription(function (): string {
+                    $hanMuc = app(BusinessSettings::class)->purchase_approval_amount;
+
+                    return array_sum(PhieuNhapHangResource::tamTinh($this->data['dong'] ?? [])) > $hanMuc
+                        ? 'Tổng tiền vượt hạn mức '.DonCuaKhach::tien($hanMuc).': phiếu được lưu và chuyển chờ duyệt, hàng chưa vào kho, không sửa được cho tới khi bị từ chối.'
+                        : 'Phiếu được lưu theo màn hình hiện tại, hàng cộng vào kho và phiếu không sửa được nữa.';
+                })
                 // NhapHang tu mo giao dich; nam trong giao dich cua Filament thi khong thu lai duoc.
                 ->databaseTransaction(false)
                 ->action(function (Action $action): void {
@@ -59,13 +75,15 @@ class EditPhieuNhapHang extends EditRecord
                     }
 
                     try {
-                        app(NhapHang::class)->hoanThanh($this->nguoi(), (int) $this->getRecord()->getKey());
+                        $phieu = app(NhapHang::class)->hoanThanh($this->nguoi(), (int) $this->getRecord()->getKey());
+                        $phieu->trang_thai === 'cho_duyet'
+                            ? Notification::make()->warning()->title('Phiếu vượt hạn mức, đã chuyển chờ duyệt. Hàng chưa vào kho.')->send()
+                            : Notification::make()->success()->title('Đã nhập hàng vào kho.')->send();
                     } catch (ValidationException $loi) {
                         Notification::make()->danger()->title($loi->getMessage())->send();
                         $action->cancel();
                     }
 
-                    Notification::make()->success()->title('Đã nhập hàng vào kho.')->send();
                     $this->redirect(PhieuNhapHangResource::getUrl('view', ['record' => $this->getRecord()]));
                 }),
         ];
