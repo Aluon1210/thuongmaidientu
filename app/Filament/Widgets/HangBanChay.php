@@ -22,6 +22,11 @@ class HangBanChay extends TableWidget
 
     protected static ?int $sort = 3;
 
+    public function getColumnSpan(): int|string|array
+    {
+        return self::viecTruoc() ? 'full' : 1;
+    }
+
     public function table(Table $table): Table
     {
         return $table

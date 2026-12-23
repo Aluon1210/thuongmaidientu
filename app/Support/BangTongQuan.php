@@ -28,6 +28,12 @@ final class BangTongQuan
         ];
     }
 
+    /** Nguoi xu ly viec hang ngay (quan ly: co tien, khong so sanh chuoi) thay viec truoc, tien sau. */
+    public static function viecTruoc(?User $nguoi): bool
+    {
+        return self::co($nguoi, 'doanh_thu') && ! self::co($nguoi, 'theo_chuoi');
+    }
+
     public static function co(?User $nguoi, string $khoi): bool
     {
         return $nguoi !== null && in_array($khoi, self::khoi($nguoi), true);

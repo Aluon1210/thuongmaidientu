@@ -30,10 +30,14 @@ class SoLieuTongQuan extends StatsOverviewWidget
     protected function getStats(): array
     {
         // Moi khoi tu truy van: khoi khong duoc xem thi khong tinh, khong gui ve.
-        return [
+        $ban = [
             ...(self::duocXem('doanh_thu') ? $this->oDoanhThu() : []),
             ...(self::duocXem('don_ban') ? [$this->oDonBan()] : []),
-            ...(self::duocXem('don_cho') ? $this->oDonCho() : []),
+        ];
+        $cho = self::duocXem('don_cho') ? $this->oDonCho() : [];
+
+        return [
+            ...(self::viecTruoc() ? [...$cho, ...$ban] : [...$ban, ...$cho]),
             ...(self::duocXem('gia_tri_ton') ? [$this->oGiaTriTon()] : []),
         ];
     }
