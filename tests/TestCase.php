@@ -3,11 +3,25 @@
 namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Laravel\Fortify\Features;
 use RuntimeException;
 
 abstract class TestCase extends BaseTestCase
 {
+    // Cong tac nhan don mac dinh tat; phan lon kiem thu can trang web dang nhan don.
+    protected bool $batNhanDon = true;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        if ($this->batNhanDon && Schema::hasTable('settings')) {
+            DB::table('settings')->where('name', 'nhan_don_truc_tuyen')->update(['payload' => 'true']);
+        }
+    }
+
     // Kiem thu xoa sach bang truoc khi chay: khong bao gio duoc tro vao co so du lieu dung chung.
     public function createApplication()
     {

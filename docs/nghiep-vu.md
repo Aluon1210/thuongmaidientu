@@ -262,6 +262,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 
 | Mục | Giá trị hiện tại |
 |---|---|
+| Nhận đơn trên trang web (tắt thì khách vẫn xem hàng, không đặt được) | Tắt |
 | Thu ngân giảm giá vượt (%) thì cần duyệt | 10 |
 | Phiếu nhập có tổng tiền vượt thì cần duyệt | 20.000.000đ |
 | Mua bao nhiêu tiền được 1 điểm | 10.000đ |

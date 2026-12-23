@@ -125,6 +125,7 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
 }; ?>
 
 @php
+    $nhanDon = \App\Settings\BusinessSettings::dangNhanDon();
     $sp = $this->sanPham;
     $ct = $this->chiTiet;
     $chon = $this->dangChon;
@@ -142,7 +143,7 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
     $gia = number_format($chon['gia'], 0, ',', '.').'đ';
 @endphp
 
-<div x-data="{ dinh: false }" x-on:scroll.window.passive="dinh = $refs.mua.getBoundingClientRect().bottom < 0">
+<div x-data="{ dinh: false }" x-on:scroll.window.passive="dinh = $refs.mua?.getBoundingClientRect().bottom < 0">
     <x-dau-trang>
         @include('partials.chon-khu-vuc')
 
@@ -253,12 +254,14 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
                         @endif
                     </p>
 
-                    <div class="ct-nut" x-ref="mua">
-                        <button type="button" class="nut nut-chinh ct-mua-ngay" wire:click="muaNgay" wire:loading.attr="disabled" @disabled(! $giaoDuoc)>Mua ngay</button>
-                        <button type="button" class="nut nut-vien" wire:click="themBienThe({{ $chon['id'] }})" wire:loading.attr="disabled" @disabled(! $giaoDuoc)>
-                            <svg class="bt" aria-hidden="true"><use href="#i-tui"/></svg>Thêm vào giỏ
-                        </button>
-                    </div>
+                    @if ($nhanDon)
+                        <div class="ct-nut" x-ref="mua">
+                            <button type="button" class="nut nut-chinh ct-mua-ngay" wire:click="muaNgay" wire:loading.attr="disabled" @disabled(! $giaoDuoc)>Mua ngay</button>
+                            <button type="button" class="nut nut-vien" wire:click="themBienThe({{ $chon['id'] }})" wire:loading.attr="disabled" @disabled(! $giaoDuoc)>
+                                <svg class="bt" aria-hidden="true"><use href="#i-tui"/></svg>Thêm vào giỏ
+                            </button>
+                        </div>
+                    @endif
                 </div>
 
                 <section class="the" id="con-o-dau" aria-labelledby="con-o-dau-ten">
@@ -289,8 +292,10 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
                     <ul class="ct-cam-ket">
                         <li>{{ $sp['bh'] ? 'Bảo hành '.$sp['bh'].' tháng' : 'Sản phẩm không bảo hành' }}</li>
                         <li>Một giá ở mọi cửa hàng, đã gồm thuế GTGT</li>
-                        <li>Trả tiền khi nhận hàng</li>
-                        <li>Giao từ cửa hàng còn hàng gần bạn, trong {{ \App\Support\DanhMucWeb::BAN_KINH_GIAO }} km</li>
+                        @if ($nhanDon)
+                            <li>Trả tiền khi nhận hàng</li>
+                            <li>Giao từ cửa hàng còn hàng gần bạn, trong {{ \App\Support\DanhMucWeb::BAN_KINH_GIAO }} km</li>
+                        @endif
                     </ul>
                 </section>
 
@@ -348,16 +353,18 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
         @endif
     </main>
 
-    <div class="ct-dinh" x-cloak x-show="dinh">
-        <div class="khung">
-            <p><b>{{ $sp['ten'] }}</b><span class="phu">{{ count($ct['bienThe']) > 1 ? $chon['ten'] : '' }}</span></p>
-            <b class="ct-dinh__gia so">{{ $gia }}</b>
-            <button type="button" class="nut nut-vien" wire:click="themBienThe({{ $chon['id'] }})" wire:loading.attr="disabled" @disabled(! $giaoDuoc) aria-label="Thêm vào giỏ">
-                <svg class="bt" aria-hidden="true"><use href="#i-tui"/></svg><span>Thêm vào giỏ</span>
-            </button>
-            <button type="button" class="nut nut-chinh" wire:click="muaNgay" wire:loading.attr="disabled" @disabled(! $giaoDuoc)>Mua ngay</button>
+    @if ($nhanDon)
+        <div class="ct-dinh" x-cloak x-show="dinh">
+            <div class="khung">
+                <p><b>{{ $sp['ten'] }}</b><span class="phu">{{ count($ct['bienThe']) > 1 ? $chon['ten'] : '' }}</span></p>
+                <b class="ct-dinh__gia so">{{ $gia }}</b>
+                <button type="button" class="nut nut-vien" wire:click="themBienThe({{ $chon['id'] }})" wire:loading.attr="disabled" @disabled(! $giaoDuoc) aria-label="Thêm vào giỏ">
+                    <svg class="bt" aria-hidden="true"><use href="#i-tui"/></svg><span>Thêm vào giỏ</span>
+                </button>
+                <button type="button" class="nut nut-chinh" wire:click="muaNgay" wire:loading.attr="disabled" @disabled(! $giaoDuoc)>Mua ngay</button>
+            </div>
         </div>
-    </div>
+    @endif
 
     @include('partials.hop-chon')
 </div>

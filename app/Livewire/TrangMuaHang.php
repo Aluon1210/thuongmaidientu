@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Settings\BusinessSettings;
 use App\Support\DanhMucWeb;
 use App\Support\GioHang;
 use Illuminate\Support\Facades\DB;
@@ -45,6 +46,12 @@ abstract class TrangMuaHang extends Component
 
     public function themVaoGio(string $ma): void
     {
+        if (! BusinessSettings::dangNhanDon()) {
+            $this->thongBao = BusinessSettings::TAM_NGUNG;
+
+            return;
+        }
+
         $bienThe = DanhMucWeb::bienTheDangBan()->where('san_pham.duong_dan', $ma)->pluck('bien_the.id');
 
         if ($bienThe->count() === 1) {
@@ -58,6 +65,13 @@ abstract class TrangMuaHang extends Component
     {
         $bienThe = DanhMucWeb::bienTheDangBan()->where('bien_the.id', $id)->first();
         $this->chon = '';
+
+        // Trang mo tu truoc khi tat van goi duoc ham nay.
+        if (! BusinessSettings::dangNhanDon()) {
+            $this->thongBao = BusinessSettings::TAM_NGUNG;
+
+            return;
+        }
 
         if ($bienThe === null || ! GioHang::them($id)) {
             $this->thongBao = 'Không thêm được: món đã đạt số lượng tối đa, giỏ đã đầy hoặc món không còn bán.';

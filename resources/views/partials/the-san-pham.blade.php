@@ -40,7 +40,8 @@
         </p>
         <p class="sp__bh">{{ $sp['bh'] ? 'Bảo hành '.$sp['bh'].' tháng' : 'Không bảo hành' }}</p>
     </div>
-    @if ($giaoDuoc)
+    @if (! \App\Settings\BusinessSettings::dangNhanDon())
+    @elseif ($giaoDuoc)
         <button
             class="sp__them" type="button" aria-label="Thêm {{ $sp['ten'] }} vào giỏ"
             wire:click="themVaoGio('{{ $sp['ma'] }}')"

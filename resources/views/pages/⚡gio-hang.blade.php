@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\DatHang;
+use App\Settings\BusinessSettings;
 use App\Support\DanhMucWeb;
 use App\Support\GioHang;
 use App\Support\SoDienThoai;
@@ -113,7 +114,12 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
             <p class="hop-bao" role="status">{{ $gio['boDi'] }} món không còn bán đã được bỏ khỏi giỏ.</p>
         @endif
 
-        @if (! $gio['dong'])
+        @if (! BusinessSettings::dangNhanDon())
+            <div class="trong">
+                <p role="status">{{ BusinessSettings::TAM_NGUNG }}</p>
+                <a class="nut nut-chinh" href="{{ route('cua-hang') }}">Xem sản phẩm</a>
+            </div>
+        @elseif (! $gio['dong'])
             <div class="trong">
                 <p>Giỏ hàng đang trống.</p>
                 <a class="nut nut-chinh" href="{{ route('cua-hang') }}">Xem sản phẩm</a>
