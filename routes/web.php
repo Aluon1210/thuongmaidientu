@@ -18,6 +18,9 @@ Route::middleware('auth')->prefix('tai-khoan')->group(function () {
     Route::livewire('don-hang/{don}', 'pages::chi-tiet-don')->whereNumber('don')->name('don-hang.xem');
 });
 
+// Duong dan dang nhap quan tri cu: chua dang nhap thi /admin tu dua ve trang dang nhap chung.
+Route::redirect('admin/login', '/admin');
+
 // Bo chon "Dang lam o" tren thanh tren cung cua /admin.
 Route::post('admin/active-unit/{orgUnit}', SwitchActiveOrgUnitController::class)
     ->whereNumber('orgUnit')

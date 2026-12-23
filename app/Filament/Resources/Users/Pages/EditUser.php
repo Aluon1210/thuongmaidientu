@@ -21,6 +21,7 @@ class EditUser extends EditRecord
         return [
             // Chi de xoa tai khoan tao nham. Nhan vien nghi viec thi tat "Dang lam viec".
             DeleteAction::make()
+                ->failureNotificationTitle('Không xóa được: nhân viên đã có đơn hàng hoặc chứng từ. Hãy tắt "Đang làm việc".')
                 ->visible(fn (User $record): bool => ! $record->is(Auth::user())),
         ];
     }

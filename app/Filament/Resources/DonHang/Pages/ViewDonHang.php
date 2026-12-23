@@ -88,6 +88,8 @@ class ViewDonHang extends ViewRecord
     private function thaoTac(string $ten, string $trangThai): Action
     {
         return Action::make($ten)
+            // XuLyDonHang tu mo giao dich; nam trong giao dich cua Filament thi Laravel khong thu lai duoc.
+            ->databaseTransaction(false)
             ->authorize(fn (): bool => Gate::allows('xuLy', $this->record))
             ->visible(fn (): bool => $this->trangThaiDangXem === $trangThai);
     }

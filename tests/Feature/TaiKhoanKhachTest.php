@@ -49,12 +49,30 @@ class TaiKhoanKhachTest extends TestCase
         Livewire::actingAs($khach)->test('pages::tai-khoan')
             ->set('name', 'Tên Mới')->set('email', 'MOI@example.com')
             ->set('so_dien_thoai', '0987 654 321')->set('dia_chi', '2 Hàng Bài')
-            ->call('luu')->assertHasNoErrors();
+            ->set('current_password', 'password')
+            ->call('luu')->assertHasNoErrors()->assertSet('current_password', '');
 
         $this->assertSame(['0987654321', '2 Hàng Bài'], [$khach->fresh()->so_dien_thoai, $khach->fresh()->dia_chi]);
 
         $khach->refresh();
         $this->assertSame(['Tên Mới', 'moi@example.com', null], [$khach->name, $khach->email, $khach->email_verified_at]);
+    }
+
+    public function test_doi_email_phai_nhap_dung_mat_khau_con_sua_ten_thi_khong(): void
+    {
+        $khach = User::factory()->create(['email' => 'cu@example.com']);
+
+        $trang = Livewire::actingAs($khach)->test('pages::tai-khoan')
+            ->set('so_dien_thoai', '0987654321')->set('dia_chi', '2 Hàng Bài')
+            ->set('name', 'Tên Mới')->assertDontSee('Mật khẩu hiện tại')
+            ->call('luu')->assertHasNoErrors();
+
+        $trang->set('email', 'ke-khac@example.com')->assertSee('Mật khẩu hiện tại')
+            ->call('luu')->assertHasErrors(['current_password' => 'required'])
+            ->set('current_password', 'sai')
+            ->call('luu')->assertHasErrors(['current_password' => 'current_password']);
+
+        $this->assertSame(['Tên Mới', 'cu@example.com'], [$khach->fresh()->name, $khach->fresh()->email]);
     }
 
     public function test_nhap_dung_ma_thi_lien_ket_va_luu_duoc_dia_chi(): void

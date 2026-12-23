@@ -8,6 +8,7 @@ use App\Models\ChiTietDonHang;
 use App\Models\DonHang;
 use App\Models\User;
 use App\Support\DonCuaKhach;
+use App\Support\SoDienThoai;
 use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\RepeatableEntry;
@@ -79,6 +80,8 @@ class DonHangResource extends Resource
             ->poll('30s')
             // Man hinh hep: moi don thanh mot the, khong phai cuon ngang de thay trang thai.
             ->stackedOnMobile()
+            // Tim ca cum: "0912 345 678" la mot so, khong phai ba tu.
+            ->splitSearchTerms(false)
             ->emptyStateHeading('Chưa có đơn nào')
             ->columns([
                 TextColumn::make('id')
@@ -89,7 +92,7 @@ class DonHangResource extends Resource
                         $so = (int) preg_replace('/\D/', '', $search);
 
                         return $query->where(fn (Builder $q) => $q
-                            ->where('so_dien_thoai_nhan', 'like', "%{$search}%")
+                            ->where('so_dien_thoai_nhan', 'like', '%'.SoDienThoai::chuanHoa($search).'%')
                             ->when($so > 0, fn (Builder $q) => $q->orWhere('id', $so)));
                     }),
                 TextColumn::make('created_at')->label('Đặt lúc')->dateTime('d/m/Y H:i', self::GIO)->visibleFrom('md'),
@@ -142,10 +145,10 @@ class DonHangResource extends Resource
                     TextEntry::make('bao_hanh_den')->label('Bảo hành đến')->date('d/m/Y')->placeholder('—'),
                     TextEntry::make('con_lai')
                         ->label('Còn tại cửa hàng')
-                        ->state(fn (ChiTietDonHang $record): int => (int) DB::table('ton_kho')
-                            ->where(['bien_the_id' => $record->bien_the_id, 'don_vi_id' => DonHang::query()->whereKey($record->don_hang_id)->value('don_vi_id')])
+                        ->state(fn (ChiTietDonHang $record, ViewDonHang $livewire): int => (int) DB::table('ton_kho')
+                            ->where(['bien_the_id' => $record->bien_the_id, 'don_vi_id' => $livewire->record->don_vi_id])
                             ->value('so_luong'))
-                        ->visible(fn (ChiTietDonHang $record): bool => DonHang::query()->whereKey($record->don_hang_id)->value('trang_thai') === 'cho_xac_nhan'),
+                        ->visible(fn (ViewDonHang $livewire): bool => $livewire->record->trang_thai === 'cho_xac_nhan'),
                 ]),
             ]),
         ]);

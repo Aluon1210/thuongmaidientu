@@ -6,6 +6,7 @@ use App\Enums\OrgUnitType;
 use App\Models\Anh;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -131,14 +132,15 @@ final class DanhMucWeb
             ->keyBy('san_pham_id');
 
         // Don tra hang la don am, nen tong da tru hang tra.
-        $daBan = DB::table('chi_tiet_don_hang')
+        // shortcut: "Da ban" cham toi 10 phut va van cong moi don; toi hang trieu dong thi luu san tong theo san pham.
+        $daBan = Cache::remember('da-ban-theo-san-pham', 600, fn (): array => DB::table('chi_tiet_don_hang')
             ->join('don_hang', 'don_hang.id', '=', 'chi_tiet_don_hang.don_hang_id')
             ->join('bien_the', 'bien_the.id', '=', 'chi_tiet_don_hang.bien_the_id')
             ->where('don_hang.trang_thai', 'hoan_thanh')
-            ->whereIn('bien_the.san_pham_id', $idDangBan())
             ->groupBy('bien_the.san_pham_id')
             ->selectRaw('bien_the.san_pham_id, sum(chi_tiet_don_hang.so_luong) as so')
-            ->pluck('so', 'san_pham_id');
+            ->pluck('so', 'san_pham_id')
+            ->all());
 
         $anhDaiDien = Anh::query()
             ->with('media')

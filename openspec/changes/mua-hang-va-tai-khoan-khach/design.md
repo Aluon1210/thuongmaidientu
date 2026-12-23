@@ -28,7 +28,7 @@ Kết quả khảo sát ngày 23/12/2026 (CodeGraph không kết nối được,
 5. **Cửa hàng:** gần tâm khu vực "Giao đến" nhất, cách dưới 100 km và đủ mọi món; không tách đơn. Khu vực lưu trong phiên để giỏ dùng cùng lựa chọn. Không ghi `vi_do_giao`, `kinh_do_giao` vì chưa biết vị trí thật.
 6. **Xác minh số điện thoại** ở `app/Actions/XacMinhSoDienThoai.php`: mã lưu dạng băm trong bộ nhớ đệm 5 phút; gửi tối đa 1 lần mỗi phút và 5 lần mỗi ngày, theo tài khoản và theo số. Gửi qua một lớp `app/Support/TinNhan.php`: môi trường `local`, `testing` ghi nhật ký; môi trường khác coi là chưa mở cho đến khi có nhà cung cấp. Số được chuẩn hóa (chỉ giữ chữ số, `+84` thành `0`).
 7. **Địa chỉ cá nhân lưu ở `khach_hang.dia_chi`,** nên chỉ sửa được sau khi xác minh số.
-8. **Đăng nhập xong về `/`** (`fortify.home`), ưu tiên trang đang cần. Trang `/dashboard` giữ nguyên. Nhân viên đăng nhập quản trị bằng `/admin/login` như cũ.
+8. **Đăng nhập xong về `/`** (`fortify.home`), ưu tiên trang đang cần. Trang `/dashboard` giữ nguyên. Nhân viên cũng đăng nhập ở `/login`; `/admin/login` chuyển về đó (sửa ngày 23/12/2026, xem cuối tài liệu).
 9. **Giao diện:** `layouts::auth` đổi sang nền sáng theo `cua-hang.css`, nên mọi trang `pages/auth/*` đổi theo. Đầu trang cửa hàng tách thành một thành phần dùng chung. Đặt ngôn ngữ mặc định `vi`, thêm `lang/vi.json` và `lang/vi/{auth,passwords,validation}.php`.
 10. **Đổi mật khẩu, khóa truy cập, xác thực hai lớp, xóa tài khoản:** liên kết sang trang `settings` sẵn có, chỉ dịch chữ, không vẽ lại.
 
@@ -87,3 +87,12 @@ Người yêu cầu đã duyệt ngày 23/12/2026, trong cuộc trao đổi vớ
 - Ở 375 px: giỏ, tài khoản, lịch sử không tràn ngang; sửa lỗi thành tiền lệch hàng và giá bị xuống dòng trong hộp chọn. Bằng bàn phím: thêm vào giỏ qua hộp chọn, tiêu điểm trở về nút cũ, gửi biểu mẫu thiếu địa chỉ thì hiện lỗi.
 - Chưa kiểm: bộ đọc màn hình, đi hết mọi trang chỉ bằng bàn phím, thư đặt lại mật khẩu, khóa truy cập và xác thực hai lớp trên giao diện mới, gửi tin nhắn thật.
 
+**Sửa sau rà soát mã (23/12/2026), chủ duyệt bằng câu "Sửa mọi lỗi":** khách đã đặt hàng xóa tài khoản thì gặp lỗi máy chủ vì khóa ngoại `don_hang.nguoi_tao_id`. Nay đơn trực tuyến khách tự đặt được gỡ liên kết trong cùng giao dịch xóa, không đổi cấu trúc dữ liệu. Kiểm thử: `DatHangTest`.
+
+**Sửa sau rà soát toàn kho mã (23/12/2026), chủ duyệt bằng câu "Sửa 1, 2, 3":**
+
+- Bỏ trang đăng nhập riêng của Filament vì nó không hỏi mã xác thực hai lớp của Fortify. `/admin` khi chưa đăng nhập thì về `/login`, đăng nhập xong quay lại `/admin`.
+- Đổi email ở `/tai-khoan` và `/settings/profile` phải nhập mật khẩu hiện tại. Quy tắc nằm ở `ProfileValidationRules::doiEmailRules()`; ô mật khẩu chỉ hiện khi email khác email đang dùng.
+- Bật `authenticateSessions()` cho mọi trang: đổi mật khẩu thì phiên ở máy khác bị đăng xuất.
+- Chủ mở tài khoản của mình trong mục nhân viên thì ô email bị khóa, ô mật khẩu ẩn, kèm liên kết sang `/tai-khoan` (chủ duyệt bằng câu "Chặn luôn").
+- Kiểm chứng: 216 kiểm thử, Pint, PHPStan đạt. Trên `http://khoinghiep.test`: `/admin/login` khi chưa đăng nhập về `/login`; ô mật khẩu hiện ở cả hai trang; ở `/tai-khoan` nhập sai mật khẩu thì báo lỗi và không lưu. Chưa xem trên trình duyệt: nhập mã hai lớp bằng ứng dụng thật, đăng nhập quản trị bằng khóa truy cập.

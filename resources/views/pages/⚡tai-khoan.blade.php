@@ -4,6 +4,7 @@ use App\Actions\XacMinhSoDienThoai;
 use App\Concerns\ProfileValidationRules;
 use App\Support\SoDienThoai;
 use App\Support\TinNhan;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -18,6 +19,9 @@ new #[Layout('layouts::cua-hang')] #[Title('Tài khoản')] class extends Compon
     public string $name = '';
 
     public string $email = '';
+
+    /** Chi hoi khi doi email. */
+    public string $current_password = '';
 
     public string $so_dien_thoai = '';
 
@@ -51,9 +55,10 @@ new #[Layout('layouts::cua-hang')] #[Title('Tài khoản')] class extends Compon
     {
         $this->email = Str::lower($this->email);
         $this->so_dien_thoai = SoDienThoai::chuanHoa($this->so_dien_thoai);
-        $duLieu = $this->validate($this->profileRules(Auth::id()) + $this->lienHeRules());
+        $duLieu = $this->validate($this->profileRules(Auth::id()) + $this->lienHeRules() + $this->doiEmailRules(Auth::user(), $this->email));
 
-        Auth::user()->capNhatThongTin($duLieu);
+        Auth::user()->capNhatThongTin(Arr::except($duLieu, 'current_password'));
+        $this->reset('current_password');
         if ($this->khach) {
             DB::table('khach_hang')->where('id', $this->khach->id)
                 ->update(['ten' => $duLieu['name'], 'dia_chi' => $duLieu['dia_chi'], 'updated_at' => now()]);
@@ -102,9 +107,16 @@ new #[Layout('layouts::cua-hang')] #[Title('Tài khoản')] class extends Compon
                 </label>
                 <label class="o">
                     <span>Email</span>
-                    <input type="email" wire:model="email" autocomplete="email" @error('email') aria-invalid="true" @enderror>
+                    <input type="email" wire:model.live.blur="email" autocomplete="email" @error('email') aria-invalid="true" @enderror>
                     @error('email') <small class="loi" role="alert">{{ $message }}</small> @enderror
                 </label>
+                @if (auth()->user()->laEmailKhac($email))
+                    <label class="o">
+                        <span>Mật khẩu hiện tại (cần khi đổi email)</span>
+                        <input type="password" wire:model="current_password" autocomplete="current-password" @error('current_password') aria-invalid="true" @enderror>
+                        @error('current_password') <small class="loi" role="alert">{{ $message }}</small> @enderror
+                    </label>
+                @endif
                 <label class="o">
                     <span>Số điện thoại nhận hàng</span>
                     <input type="tel" wire:model="so_dien_thoai" autocomplete="tel" @error('so_dien_thoai') aria-invalid="true" @enderror>

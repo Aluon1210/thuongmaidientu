@@ -95,7 +95,7 @@ Những điểm này chưa có trong tài liệu hoặc tài liệu ghi khác m�
 |---|---|---|
 | 128 mục thay đổi chưa lưu phiên bản, gồm 171 tệp mới | Hỏng ổ đĩa là mất hai ngày làm việc | NM-01 |
 | 10 thay đổi đã xong nhưng chưa lưu trữ hồ sơ | Đặc tả chính thiếu trang web, đơn trực tuyến, quản lý tỉnh | NM-02 |
-| Kiểm tra tự động trên máy chủ mã nguồn dùng PHP 8.3, thư viện đòi từ 8.4.1 | Bước cài đặt sẽ dừng, nên không ai được báo khi mã hỏng | NM-03 |
+| Kiểm tra tự động trên máy chủ mã nguồn từng dùng PHP 8.3, thư viện đòi từ 8.4.1 | Đã sửa ngày 23/12/2026; chờ lần đẩy mã kế tiếp để xem có màu xanh | NM-03 |
 | Mục 13.2 của nghiệp vụ còn ghi lỗi định dạng và kiểu dữ liệu đã sửa; dòng trạng thái đầu tệp ghi giai đoạn 2–5 "chưa có màn hình" | Người đọc hiểu sai tiến độ | NM-04 |
 | Phần trừ tồn và ghi sổ kho nằm riêng trong `XuLyDonHang`, và viết lại lần nữa trong `NhapTonDauKy` | Thêm nhập, chuyển, kiểm kê, bán quầy mà không gom lại thì có sáu nơi tính giá vốn | NM-06 |
 | `NhapTonDauKy` từ chối khi đã có dòng tồn, kể cả số lượng 0 | Cửa hàng chọn sản phẩm trước thì không nhập được tồn đầu kỳ nữa | KHO-09 |
@@ -186,7 +186,7 @@ Chưa có câu duyệt ở bước 6 thì không viết mã, kể cả khi công
 
 ### 3.7 Luật giữ cho gọn
 
-- **Tối đa hai thay đổi viết mã cùng lúc,** và không cùng chạm một tệp.
+- **Tối đa ba thẻ viết mã cùng lúc,** mỗi phiên một thẻ, và không cùng chạm một tệp. Cách làm: mục "Quy trình một thẻ" trong [CLAUDE.md](../CLAUDE.md).
 - **Giữa đợt không thêm việc.** Việc gấp chen vào thì rút một việc cùng cỡ ra.
 - **Việc chưa xong thì quay về danh mục,** không tính nửa điểm.
 - **Lỗi làm sai tiền hoặc sai tồn luôn đứng đầu,** kể cả giữa đợt.
@@ -308,7 +308,7 @@ Dưới mỗi việc là tiêu chí nghiệm thu. "Cần" là việc phải xong
   - `openspec list` chỉ còn `du-lieu-cong-ty-cua-hang`.
   - Lưu trữ theo thứ tự đã làm; `openspec validate --all --strict` đạt.
 - [ ] **NM-03 · Kiểm tra tự động chạy được** (1 điểm công; cần NM-01)
-  - Đổi PHP trong `.github/workflows/tests.yml` từ 8.3 lên bản đáp ứng 8.4.1.
+  - Đổi PHP trong `.github/workflows/tests.yml` từ 8.3 lên 8.4 và tạo bảng trên SQLite ở bước cài đặt (đã sửa 23/12/2026, chờ xác nhận trên máy chủ mã nguồn).
   - Đặt giới hạn bộ nhớ cho PHPStan để `composer ci:check` chạy hết trên máy phát triển, không dừng ở 128 MB.
 - [ ] **NM-04 · Sửa tài liệu lệch với mã** (1 điểm công)
   - Dòng trạng thái đầu `nghiep-vu.md`, mục 13.2, số mục 13.9 bị thiếu.

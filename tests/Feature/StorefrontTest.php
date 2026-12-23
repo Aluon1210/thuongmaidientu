@@ -201,6 +201,12 @@ class StorefrontTest extends TestCase
         $trang = Livewire::test('pages::cua-hang')->set('sap', 'ban')->instance()->trang;
 
         $this->assertSame([self::IPHONE, 3], [$trang['sanPham'][0]['ma'], $trang['sanPham'][0]['ban']]);
+
+        // Khong cong lai moi don o moi lan mo trang; so moi hien sau 10 phut.
+        DB::table('chi_tiet_don_hang')->update(['so_luong' => 9]);
+        $this->assertSame(3, $this->sanPham(self::IPHONE)['ban']);
+        $this->travel(11)->minutes();
+        $this->assertSame(9, $this->sanPham(self::IPHONE)['ban']);
     }
 
     public function test_so_cau_truy_van_khong_tang_theo_so_san_pham(): void
@@ -213,6 +219,8 @@ class StorefrontTest extends TestCase
             return count(DB::getQueryLog());
         };
         DB::table('san_pham')->where('duong_dan', '!=', self::IPHONE)->update(['trang_thai' => 'ban_nhap']);
+        // Lan dau con doc so "Da ban" vao bo nho tam, khong tinh.
+        $dem();
         $motSanPham = $dem();
         DB::table('san_pham')->update(['trang_thai' => 'da_dang']);
 

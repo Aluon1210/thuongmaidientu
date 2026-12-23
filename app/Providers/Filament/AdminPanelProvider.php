@@ -19,10 +19,13 @@ use Filament\Widgets\AccountWidget;
 use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -31,6 +34,14 @@ class AdminPanelProvider extends PanelProvider
     {
         // Model co the tu choi xoa (vd vai tro con nguoi giu); mac dinh Filament im lang, nen bao ro.
         DeleteAction::configureUsing(fn (DeleteAction $action): DeleteAction => $action
+            ->using(function (Model $record): ?bool {
+                try {
+                    return DB::transaction(fn (): ?bool => $record->delete());
+                } catch (QueryException $loi) {
+                    // 23000: khoa ngoai chan vi da co chung tu.
+                    return $loi->getCode() === '23000' ? false : throw $loi;
+                }
+            })
             ->failureNotificationTitle('Không xóa được: dữ liệu này đang được dùng.'));
     }
 
@@ -40,7 +51,8 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            // Khong bat ->login(): trang dang nhap rieng cua Filament bo qua xac thuc hai lop cua Fortify.
+            // Chua dang nhap thi ve route('login').
             // Tao/sua ban ghi trong mot transaction: vd tao nhan vien ma phan cong bi tu choi
             // thi khong de lai tai khoan thieu phan cong.
             ->databaseTransactions()

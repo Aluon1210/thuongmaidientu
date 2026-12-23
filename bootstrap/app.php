@@ -17,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Header bao mat cho moi trang, ke ca /admin.
         $middleware->append(SecurityHeaders::class);
 
+        // Doi mat khau thi moi phien dang mo o may khac bi dang xuat.
+        $middleware->authenticateSessions();
+
         // Chan bot gui form. Chi kiem tra form co <x-honeypot />, form khac di qua binh thuong.
         $middleware->web(append: [ProtectAgainstSpam::class]);
     })

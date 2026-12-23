@@ -16,6 +16,7 @@ class EditOrgUnit extends EditRecord
         return [
             // Chu doanh nghiep vuot qua moi policy, nen kiem tra them dieu kien nghiep vu o day.
             DeleteAction::make()
+                ->failureNotificationTitle('Không xóa được: đơn vị đã có tồn kho hoặc chứng từ. Hãy tắt "Đang hoạt động".')
                 ->visible(fn (OrgUnit $record): bool => $record->canBeDeleted()),
         ];
     }

@@ -77,12 +77,12 @@ class EditSanPham extends EditRecord
                     ->label('Số lượng ban đầu')
                     ->helperText(fn (Get $get): string => blank($get('don_vi_id'))
                         ? 'Chọn nơi nhập trước.'
-                        : ($get('dong') ? 'Để 0 nếu không nhập.' : 'Mọi biến thể đã có tồn ở nơi này.'))
+                        : ($get('dong') ? 'Để số lượng 0 nếu không nhập. Hàng tặng thì gõ giá vốn 0.' : 'Mọi biến thể đã có tồn ở nơi này.'))
                     ->schema([
                         Hidden::make('bien_the_id'),
                         TextInput::make('nhan')->label('Biến thể')->readOnly()->dehydrated(false),
                         TextInput::make('so_luong')->label('Số lượng')->integer()->minValue(0)->maxValue(1_000_000)->required(),
-                        TextInput::make('gia_von')->label('Giá vốn một cái (đ)')->integer()->minValue(0)->maxValue(999_999_999_999)->required(),
+                        TextInput::make('gia_von')->label('Giá vốn một cái (đ)')->integer()->minValue(0)->maxValue(999_999_999_999)->required(fn (Get $get): bool => (int) $get('so_luong') > 0),
                     ])
                     ->columns(3)
                     ->default([])
@@ -111,7 +111,7 @@ class EditSanPham extends EditRecord
     }
 
     /**
-     * @return list<array{bien_the_id: int, nhan: string, so_luong: int, gia_von: int}>
+     * @return list<array{bien_the_id: int, nhan: string, so_luong: int, gia_von: null}>
      */
     private function dongChuaCoTon(int|string|null $donVi): array
     {
@@ -125,7 +125,7 @@ class EditSanPham extends EditRecord
             ->whereNotIn('id', $daCo)
             ->orderBy('id')
             ->get()
-            ->map(fn (BienThe $bienThe): array => ['bien_the_id' => $bienThe->id, 'nhan' => $bienThe->nhan(), 'so_luong' => 0, 'gia_von' => 0])
+            ->map(fn (BienThe $bienThe): array => ['bien_the_id' => $bienThe->id, 'nhan' => $bienThe->nhan(), 'so_luong' => 0, 'gia_von' => null])
             ->all());
     }
 }

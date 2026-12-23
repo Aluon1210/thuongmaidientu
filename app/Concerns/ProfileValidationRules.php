@@ -6,10 +6,13 @@ use App\Models\User;
 use App\Support\SoDienThoai;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\Rules\Unique;
 
 trait ProfileValidationRules
 {
+    use PasswordValidationRules;
+
     /**
      * Get the validation rules used to validate user profiles.
      *
@@ -34,6 +37,17 @@ trait ProfileValidationRules
             'so_dien_thoai' => ['required', 'string', 'regex:'.SoDienThoai::DANG],
             'dia_chi' => ['required', 'string', 'max:255'],
         ];
+    }
+
+    /**
+     * Doi email phai nhap mat khau hien tai: email moi nhan duoc thu dat lai mat khau,
+     * nen nguoi ngoi vao may dang mo san co the lay luon tai khoan.
+     *
+     * @return array<string, array<int, Password|ValidationRule|array<mixed>|string>>
+     */
+    protected function doiEmailRules(User $user, string $email): array
+    {
+        return $user->laEmailKhac($email) ? ['current_password' => $this->currentPasswordRules()] : [];
     }
 
     /**

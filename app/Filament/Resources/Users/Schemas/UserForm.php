@@ -14,6 +14,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\HtmlString;
 use Illuminate\Validation\Rules\Password;
 
 class UserForm
@@ -35,11 +36,17 @@ class UserForm
                             ->email()
                             ->required()
                             ->maxLength(255)
-                            ->unique(ignoreRecord: true),
+                            ->unique(ignoreRecord: true)
+                            // Chu mo duoc tai khoan cua minh o day; doi email, mat khau thi phai qua cho hoi mat khau hien tai.
+                            ->disabled(fn (?User $record): bool => self::isSelf($record))
+                            ->helperText(fn (?User $record): ?HtmlString => self::isSelf($record)
+                                ? new HtmlString('Đổi email, mật khẩu của bạn ở <a href="'.route('tai-khoan').'"><u>trang tài khoản</u></a>.')
+                                : null),
                         TextInput::make('password')
                             ->label('Mật khẩu')
                             ->password()
                             ->revealable()
+                            ->hidden(fn (?User $record): bool => self::isSelf($record))
                             ->required(fn (?User $record): bool => $record === null)
                             ->dehydrated(fn (?string $state): bool => filled($state))
                             // Cung luat voi khach tu dang ky (AppServiceProvider): ban that bat buoc mat khau manh.

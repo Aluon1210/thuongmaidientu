@@ -7,6 +7,7 @@ use App\Support\GioHang;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -99,6 +100,28 @@ class DatHangTest extends TestCase
         $this->assertSame(5, (int) DB::table('ton_kho')->value('so_luong'));
         $this->assertNull(DB::table('khach_hang')->where('id', $don->khach_hang_id)->value('tai_khoan_id'));
         $this->assertSame([], GioHang::lay());
+    }
+
+    public function test_khach_da_dat_hang_xoa_duoc_tai_khoan_va_don_van_con(): void
+    {
+        $khach = User::factory()->create();
+        GioHang::them($this->bienThe);
+        $this->dien($khach)->call('datHang')->assertHasNoErrors();
+
+        Livewire::test('pages::settings.delete-user-modal')
+            ->set('password', 'password')
+            ->call('deleteUser')
+            ->assertHasNoErrors()
+            ->assertRedirect('/');
+
+        $this->assertModelMissing($khach);
+        $don = DB::table('don_hang')->sole();
+        $this->assertSame([null, '0912345678', 'cho_xac_nhan'], [$don->nguoi_tao_id, $don->so_dien_thoai_nhan, $don->trang_thai]);
+
+        // Nhan vien da lap don tai quay thi van khong xoa duoc.
+        $nhanVien = User::factory()->create();
+        DB::table('don_hang')->update(['kenh' => 'tai_quay', 'nguoi_tao_id' => $nhanVien->id]);
+        $this->assertThrows(fn () => $nhanVien->delete(), QueryException::class);
     }
 
     public function test_bam_dup_chi_tao_mot_don(): void

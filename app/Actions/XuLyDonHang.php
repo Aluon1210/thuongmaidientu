@@ -128,7 +128,8 @@ class XuLyDonHang
                 ->event($suKien)
                 ->withProperties(['old' => ['trang_thai' => $tu], 'attributes' => ['trang_thai' => $khoa->trang_thai]])
                 ->log($moTa);
-        });
+            // Hai don tru cung dong ton mot luc: MariaDB bao loi 1020 cho nguoi sau, thu lai la doc duoc ton moi.
+        }, 5);
     }
 
     /** Kiem du hang roi tru ton, ghi so kho va gia von luc giao vao dong don. */

@@ -126,8 +126,11 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 
 ### 3.5 Tài khoản
 
+- **Đăng nhập chung một trang `/login`** cho khách, nhân viên và chủ. Ai bật xác thực hai lớp thì phải nhập mã mới vào được, kể cả trang quản trị. Đường dẫn cũ `/admin/login` vẫn dùng được, tự chuyển về trang chung.
+- **Đổi email phải nhập mật khẩu hiện tại.** Chủ cũng đổi email, mật khẩu của mình ở trang tài khoản; trong trang quản trị hai ô này bị khóa khi chủ mở tài khoản của chính mình. Đổi mật khẩu thì mọi máy khác đang đăng nhập bị đăng xuất, máy đang dùng thì không.
 - **Nhân viên nghỉ việc thì tắt "Đang làm việc"**, không xóa. Tài khoản đã tắt không đăng nhập được bằng bất kỳ cách nào (mật khẩu, khóa truy cập, ghi nhớ đăng nhập), và phiên đang mở bị đăng xuất.
-- **Nhân viên không tự xóa được tài khoản.** Xóa tài khoản trong trang quản trị chỉ dùng cho tài khoản tạo nhầm.
+- **Nhân viên không tự xóa được tài khoản.** Xóa tài khoản trong trang quản trị chỉ dùng cho tài khoản tạo nhầm; người đã có đơn hàng hoặc chứng từ thì hệ thống không cho xóa và nhắc tắt "Đang làm việc".
+- **Khách tự xóa được tài khoản** kể cả khi đã đặt hàng. Đơn vẫn còn đủ người nhận, số điện thoại, địa chỉ để cửa hàng giao tiếp, chỉ mất liên kết với tài khoản.
 - **Mật khẩu nhân viên** theo cùng luật với khách: khi chạy thật cần 12 ký tự, có chữ hoa, số và ký hiệu.
 - Tài khoản do quản lý tạo được coi là đã xác nhận email.
 - **Hồ sơ nhân viên:** mã nhân viên (bắt buộc, không trùng, điền sẵn `NV` + số thứ tự, sửa được) và số CCCD, ngày cấp, nơi cấp (không bắt buộc). Số CCCD được mã hóa khi lưu.
@@ -368,9 +371,11 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 4. Mật khẩu nhân viên chỉ cần 8 ký tự → dùng luật mật khẩu chung.
 5. Ai được tick quyền sửa vai trò thì tự nâng quyền được → chỉ chủ quản lý vai trò.
 
+**Sửa ngày 23/12/2026, sau rà soát toàn kho mã:** trang `/admin/login` riêng của Filament bỏ qua xác thực hai lớp; đổi email không hỏi mật khẩu nên người ngồi vào máy đang mở lấy được tài khoản; đổi mật khẩu không đăng xuất máy khác ở trang khách. Quy tắc mới ở mục 3.
+
 **Còn lại (việc tồn đọng):**
 
-6. Lệnh kiểm tra `composer test` luôn báo lỗi: bộ kiểm tra tự động trên máy chủ mã nguồn dùng PHP 8.3 trong khi thư viện cần ≥ 8.4.1; 4 tệp sai định dạng; 2 lỗi kiểu dữ liệu trong `config/media-library.php` và `config/settings.php`.
+6. Kiểm tra tự động trên máy chủ mã nguồn luôn báo lỗi → đã sửa ngày 23/12/2026: dùng PHP 8.4, bước cài đặt tạo bảng trên SQLite vì máy đó không có MariaDB và Redis. Chờ lần đẩy mã kế tiếp để xác nhận.
 7. Bản sao lưu chỉ nằm trên ổ của chính máy chủ; cần thêm nơi lưu bên ngoài và email nhận cảnh báo trước khi chạy thật.
 8. Quy tắc đặt đơn vị trong cây chưa có kiểm thử.
 9. Cờ "Đang hoạt động" của đơn vị chưa có tác dụng (cửa hàng đã đóng vẫn gán được nhân viên).
@@ -407,7 +412,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 - **Ai làm được gì:** xem thì cần quyền xem; tạo, sửa, xóa thì cần quyền tương ứng **và** phải đang làm ở đơn vị gốc, nên cửa hàng không tự tạo sản phẩm. Nhập tồn đầu kỳ là quyền riêng, chủ cấp ở trang Vai trò, thẻ "Custom Permissions". Vai trò mặc định chưa được cấp quyền nào về hàng hóa.
 - **Không xóa được:** biến thể đã lưu (chỉ tắt "Đang bán"), sản phẩm đã có tồn kho hoặc chứng từ, nhóm còn sản phẩm hoặc nhóm con, ảnh đang dùng.
 - **Ảnh:** JPG, PNG, WebP; tối đa 5 MB (hoặc mức PHP của máy chủ cho phép, nếu thấp hơn) và 4096 điểm ảnh mỗi cạnh. Ảnh thu nhỏ 400 điểm ảnh tạo ngay khi tải lên.
-- **Tồn đầu kỳ:** nút trên trang sửa sản phẩm; mỗi biến thể ở mỗi cửa hàng hoặc kho nhập được một lần, ghi thành phiếu kiểm kê hoàn thành và sổ kho. Nhập sai thì chờ màn hình kiểm kê ở giai đoạn 3.
+- **Tồn đầu kỳ:** nút trên trang sửa sản phẩm; mỗi biến thể ở mỗi cửa hàng hoặc kho nhập được một lần, ghi thành phiếu kiểm kê hoàn thành và sổ kho. Có số lượng thì phải nhập giá vốn; hàng tặng gõ 0. Nhập sai thì chờ màn hình kiểm kê ở giai đoạn 3.
 - **Chưa có:** nhập từ Excel, in mã vạch, cửa hàng chọn sản phẩm. Bộ ảnh, ảnh biến thể, mô tả và đánh giá đã duyệt hiện ở trang chi tiết sản phẩm.
 - Hồ sơ OpenSpec: `man-hinh-san-pham`; kiểm thử: `tests/Feature/ProductAdminTest.php`.
 

@@ -94,6 +94,8 @@ Người giao chọn từ nhân viên đang làm việc có phân công đúng t
 
 **Chưa kiểm:** bộ đọc màn hình; thao tác toàn bộ chỉ bằng bàn phím; máy quét thật (mới giả lập bằng phím Enter, một ô sê-ri); đơn có nhiều ô sê-ri trên trình duyệt; chuông tự hiện khi trang đang mở sẵn (mới thấy lúc tải trang); quản lý tỉnh trên trình duyệt (mới kiểm bằng kiểm thử).
 
+**Sửa sau rà soát mã (23/12/2026), chủ duyệt bằng câu "Sửa mọi lỗi":** hai người xác nhận hai đơn có cùng món một lúc thì MariaDB báo lỗi 1020 cho người sau. Nay giao dịch trong `XuLyDonHang` thử lại tối đa 5 lần, và các nút xử lý đơn không nằm trong giao dịch của Filament (nằm trong thì Laravel không thử lại). Đã thử trên MariaDB 11.8 với 5 tiến trình bấm cùng lúc, hai lượt đều xong. Kèm theo: tìm đơn theo số điện thoại viết kiểu nào cũng ra, chi tiết đơn đọc một câu truy vấn mỗi món. Kiểm thử: `XacNhanDonCungLucTest`, `DonHangAdminTest`.
+
 ## Phê duyệt
 
 Người yêu cầu đã duyệt ngày 23/12/2026 đề xuất, đặc tả, thiết kế và danh sách việc của thay đổi này. Nguyên văn gửi ở phiên chính "Giao diện web với OpenSpec", phiên đó chuyển lại cho phiên viết mã: "Duyệt màn hình đơn. Mình chuyển lời duyệt sang phiên màn hình xử lý đơn để có doanh thu".

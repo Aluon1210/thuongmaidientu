@@ -5,11 +5,15 @@ namespace Tests\Feature;
 use App\Filament\Resources\DonHang\DonHangResource;
 use App\Filament\Resources\DonHang\Pages\ListDonHang;
 use App\Filament\Resources\DonHang\Pages\ViewDonHang;
+use App\Filament\Resources\OrgUnits\Pages\EditOrgUnit;
+use App\Filament\Resources\Users\Pages\EditUser;
+use App\Models\OrgUnit;
 use App\Models\User;
 use App\Support\DonCuaKhach;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;
+use Filament\Actions\DeleteAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -118,6 +122,56 @@ class DonHangAdminTest extends TestCase
         $trang->callAction('huy', ['ly_do' => 'trễ'])
             ->assertNotified('Đơn đã được xử lý. Xem lại trạng thái mới của đơn.')
             ->assertActionHidden('xacNhan');
+    }
+
+    public function test_tim_don_theo_so_dien_thoai_viet_cach_nao_cung_ra(): void
+    {
+        $don = $this->don('A02', [[$this->op, 1]]);
+        $khac = $this->don('A02', [[$this->op, 1]]);
+        DB::table('don_hang')->where('id', $khac->id)->update(['so_dien_thoai_nhan' => '0987654321']);
+        $this->dangNhap('ql.a01@example.com', 'A02');
+
+        foreach (['0912345678', '0912 345 678', '0912.345.678', '+84912345678', '+84 912 345 678', '345 678'] as $tim) {
+            Livewire::test(ListDonHang::class)
+                ->searchTable($tim)
+                ->assertCanSeeTableRecords([$don])
+                ->assertCanNotSeeTableRecords([$khac]);
+        }
+    }
+
+    public function test_chi_tiet_don_doc_them_toi_da_mot_cau_moi_mon(): void
+    {
+        $this->dangNhap('ql.a01@example.com', 'A02');
+        $dem = function (int $soMon): int {
+            $don = $this->don('A02', array_fill(0, $soMon, [$this->op, 1]));
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            Livewire::test(ViewDonHang::class, ['record' => $don->id])->assertSee('Còn tại cửa hàng');
+
+            return count(DB::getQueryLog());
+        };
+
+        $this->assertLessThanOrEqual($dem(2) + 10, $dem(12));
+    }
+
+    public function test_xoa_nhan_vien_hoac_cua_hang_da_co_chung_tu_thi_bao_ly_do_va_giu_nguyen(): void
+    {
+        $nhanVien = $this->nhanVien('ql.a01@example.com');
+        $this->don('A02', [[$this->op, 1]])->forceFill(['nguoi_giao_id' => $nhanVien->id])->save();
+        $soPhanCong = $nhanVien->assignments()->count();
+        $cuaHang = OrgUnit::query()->where('code', 'B01')->firstOrFail();
+        $this->dangNhap('chu@example.com', 'DN');
+
+        Livewire::test(EditUser::class, ['record' => $nhanVien->id])
+            ->callAction(DeleteAction::class)
+            ->assertNotified('Không xóa được: nhân viên đã có đơn hàng hoặc chứng từ. Hãy tắt "Đang làm việc".');
+        $this->assertModelExists($nhanVien);
+        $this->assertSame([2, 2], [$soPhanCong, $nhanVien->assignments()->count()]);
+
+        Livewire::test(EditOrgUnit::class, ['record' => $cuaHang->id])
+            ->callAction(DeleteAction::class)
+            ->assertNotified('Không xóa được: đơn vị đã có tồn kho hoặc chứng từ. Hãy tắt "Đang hoạt động".');
+        $this->assertModelExists($cuaHang);
     }
 
     private function dangNhap(string $email, string $ma): User

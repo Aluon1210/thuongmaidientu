@@ -308,6 +308,27 @@ class ProductAdminTest extends TestCase
         }
     }
 
+    public function test_ton_dau_ky_phai_co_gia_von_hang_tang_thi_go_0(): void
+    {
+        $this->actAs('chu@example.com', 'DN');
+        $sanPham = $this->taoSanPham('SP');
+        $a01 = $this->unit('A01');
+        $trang = Livewire::test(EditSanPham::class, ['record' => $sanPham->id])
+            ->mountAction('nhapTonDauKy')
+            ->setActionData(['don_vi_id' => $a01->id]);
+        $dong = array_key_first($trang->instance()->mountedActions[0]['data']['dong']);
+
+        $trang->setActionData(["dong.{$dong}.so_luong" => 5])
+            ->callMountedAction()
+            ->assertHasActionErrors(["dong.{$dong}.gia_von" => 'required']);
+        $this->assertSame(0, DB::table('ton_kho')->count());
+
+        $trang->setActionData(["dong.{$dong}.gia_von" => 0])
+            ->callMountedAction()
+            ->assertHasNoActionErrors();
+        $this->assertDatabaseHas('ton_kho', ['don_vi_id' => $a01->id, 'so_luong' => 5, 'gia_von_binh_quan' => 0]);
+    }
+
     public function test_chi_don_vi_goc_co_quyen_moi_tao_sua(): void
     {
         $sanPham = $this->taoSanPham('SP');

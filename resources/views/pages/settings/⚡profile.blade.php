@@ -3,6 +3,7 @@
 use App\Concerns\ProfileValidationRules;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Flux\Flux;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
@@ -15,6 +16,9 @@ new #[Title('Profile settings')] class extends Component {
 
     public string $name = '';
     public string $email = '';
+
+    /** Chi hoi khi doi email. */
+    public string $current_password = '';
 
     /**
      * Mount the component.
@@ -36,9 +40,10 @@ new #[Title('Profile settings')] class extends Component {
             $this->email = Str::lower($this->email);
         }
 
-        $validated = $this->validate($this->profileRules($user->id));
+        $validated = $this->validate($this->profileRules($user->id) + $this->doiEmailRules($user, $this->email));
 
-        $user->capNhatThongTin($validated);
+        $user->capNhatThongTin(Arr::except($validated, 'current_password'));
+        $this->reset('current_password');
 
         Flux::toast(variant: 'success', text: __('Profile updated.'));
     }
@@ -90,7 +95,7 @@ new #[Title('Profile settings')] class extends Component {
             <flux:input wire:model="name" :label="__('Name')" type="text" required autofocus autocomplete="name" />
 
             <div>
-                <flux:input wire:model="email" :label="__('Email')" type="email" required autocomplete="email" />
+                <flux:input wire:model.live.blur="email" :label="__('Email')" type="email" required autocomplete="email" />
 
                 @if ($this->hasUnverifiedEmail)
                     <div>
@@ -110,6 +115,10 @@ new #[Title('Profile settings')] class extends Component {
                     </div>
                 @endif
             </div>
+
+            @if (auth()->user()->laEmailKhac($email))
+                <flux:input wire:model="current_password" label="Mật khẩu hiện tại (cần khi đổi email)" type="password" autocomplete="current-password" viewable />
+            @endif
 
             <div class="flex items-center gap-4">
                 <div class="flex items-center justify-end">

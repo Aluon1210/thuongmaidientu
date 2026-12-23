@@ -54,7 +54,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property-read Collection<int, StaffAssignment> $assignments
  */
 #[Fillable(['name', 'email', 'password', 'so_dien_thoai', 'dia_chi', 'is_active', 'ma_nhan_vien', 'so_cccd', 'ngay_cap_cccd', 'noi_cap_cccd'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'so_cccd'])]
+#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'so_cccd', 'ma_pin'])]
 class User extends Authenticatable implements FilamentUser, MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
@@ -70,7 +70,15 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Pas
         // HasRoles chi go vai tro o don vi dang chon; xoa nguoi thi go moi phan cong.
         static::deleting(function (User $user): void {
             $user->assignments()->delete();
+            // Don web khach tu dat chi mat lien ket; don nhan vien lap tai quay van chan xoa.
+            DB::table('don_hang')->where(['kenh' => 'truc_tuyen', 'nguoi_tao_id' => $user->id])->update(['nguoi_tao_id' => null]);
         });
+    }
+
+    /** Trong mot giao dich: bi chung tu chan thi phan cong va lien ket don con nguyen. */
+    public function delete(): ?bool
+    {
+        return DB::transaction(fn (): ?bool => parent::delete());
     }
 
     /**
@@ -270,6 +278,12 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Pas
                 $assignments->whereIn('org_unit_id', OrgUnit::queryVisibleTo($viewer)->select('id'));
             }
         });
+    }
+
+    /** Email nay co khac email dang dung khong; khong phan biet chu hoa. */
+    public function laEmailKhac(string $email): bool
+    {
+        return Str::lower($email) !== Str::lower($this->email);
     }
 
     /**

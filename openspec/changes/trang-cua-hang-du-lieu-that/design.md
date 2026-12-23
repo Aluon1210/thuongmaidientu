@@ -58,3 +58,5 @@ Người yêu cầu đã duyệt ngày 23/12/2026, trong cuộc trao đổi vớ
 - Lỗi tìm được khi mở trang và đã sửa: cảnh báo dùng `null` làm khóa mảng ở `DanhMucWeb`.
 - Lúc kiểm tra, máy chủ Vite đang chạy bị trình duyệt trong ứng dụng chặn, nên nạp tệp giao diện đã dựng để xem.
 - Chưa kiểm: bộ đọc màn hình, dữ liệu vài trăm sản phẩm.
+
+**Sửa sau rà soát mã (23/12/2026), chủ duyệt bằng câu "Sửa mọi lỗi":** số "Đã bán" cộng lại mọi đơn ở mỗi lần mở trang, đo được 1,1 giây khi có 200.000 đơn. Nay nhớ tạm 10 phút, các lần sau khoảng 25 ms; số hiện ra có thể chậm tới 10 phút. Kiểm thử: `StorefrontTest`.

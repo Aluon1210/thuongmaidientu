@@ -27,6 +27,7 @@ class ProfileUpdateTest extends TestCase
         $response = Livewire::test('pages::settings.profile')
             ->set('name', 'Test User')
             ->set('email', 'test@example.com')
+            ->set('current_password', 'password')
             ->call('updateProfileInformation');
 
         $response->assertHasNoErrors();
@@ -47,6 +48,7 @@ class ProfileUpdateTest extends TestCase
         Livewire::test('pages::settings.profile')
             ->set('name', 'Test User')
             ->set('email', 'Test@Example.com')
+            ->set('current_password', 'password')
             ->call('updateProfileInformation')
             ->assertHasNoErrors();
 
@@ -60,6 +62,23 @@ class ProfileUpdateTest extends TestCase
         ]);
 
         $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_current_password_must_be_provided_to_change_the_email(): void
+    {
+        $user = User::factory()->create(['email' => 'cu@example.com']);
+
+        $this->actingAs($user);
+
+        Livewire::test('pages::settings.profile')
+            ->set('email', 'ke-khac@example.com')
+            ->call('updateProfileInformation')
+            ->assertHasErrors(['current_password' => 'required'])
+            ->set('current_password', 'wrong-password')
+            ->call('updateProfileInformation')
+            ->assertHasErrors(['current_password' => 'current_password']);
+
+        $this->assertSame('cu@example.com', $user->refresh()->email);
     }
 
     public function test_email_must_be_unique_regardless_of_case(): void

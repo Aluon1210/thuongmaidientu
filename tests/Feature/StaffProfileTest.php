@@ -15,6 +15,7 @@ use Filament\Facades\Filament;
 use Filament\Forms\Components\Repeater;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
@@ -98,6 +99,7 @@ class StaffProfileTest extends TestCase
         $this->assertNotSame(self::CCCD, $raw);
         $this->assertStringNotContainsString(self::CCCD, (string) $raw);
         $this->assertArrayNotHasKey('so_cccd', $cashier->fresh()->toArray());
+        $this->assertArrayNotHasKey('ma_pin', $cashier->fresh()->toArray());
 
         $this->actAs('ql.a01@example.com', 'A01');
         Livewire::test(EditUser::class, ['record' => $cashier->getRouteKey()])
@@ -136,6 +138,26 @@ class StaffProfileTest extends TestCase
             ->assertFormFieldIsDisabled('noi_cap_cccd');
     }
 
+    public function test_chu_khong_doi_duoc_email_mat_khau_cua_minh_trong_quan_tri(): void
+    {
+        $chu = $this->actAs('chu@example.com', 'DN');
+
+        // set() gui thang du lieu nhu nguoi sua yeu cau tren trinh duyet, khong qua o bi khoa.
+        Livewire::test(EditUser::class, ['record' => $chu->getRouteKey()])
+            ->assertFormFieldIsDisabled('email')
+            ->assertFormFieldIsHidden('password')
+            ->assertSee('Đổi email, mật khẩu của bạn')
+            ->set('data.name', 'Tên Mới')
+            ->set('data.email', 'ke-khac@example.com')
+            ->set('data.password', 'mat-khau-ke-khac')
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $chu->refresh();
+        $this->assertSame(['Tên Mới', 'chu@example.com'], [$chu->name, $chu->email]);
+        $this->assertTrue(Hash::check('password', $chu->password));
+    }
+
     public function test_nhat_ky_ghi_ma_nhan_vien_khong_ghi_cccd(): void
     {
         $undoRepeaterFake = Repeater::fake();
@@ -168,6 +190,8 @@ class StaffProfileTest extends TestCase
             ->assertDontSee('wire:model="so_cccd"', false)
             ->assertDontSee('wire:model="ma_nhan_vien"', false);
 
+        // Nguoi khac thi phien khac: phien cu gan voi mat khau cua nguoi truoc.
+        $this->flushSession();
         $this->actingAs(User::factory()->create())->get(route('profile.edit'))
             ->assertOk()
             ->assertDontSee('data-test="staff-profile"', false);

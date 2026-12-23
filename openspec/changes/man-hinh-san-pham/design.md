@@ -74,3 +74,5 @@ Những điểm khác bản đã duyệt. Đã báo người yêu cầu khi bàn
 - Lỗi tìm được khi chạy thử và đã sửa: thiếu quyền nhập tồn ở trang Vai trò; ảnh lớn làm hết bộ nhớ; nền trong suốt thành đen; thẻ có ảnh cao hơn thẻ hình vẽ; khung tải ảnh ghi 5 MB khi PHP chỉ nhận 2 MB; tìm không ra kết quả mà báo như chưa có dữ liệu.
 - Dữ liệu thử đã xóa, tổng tồn vẫn bằng tổng sổ kho. Nhật ký hoạt động còn hai dòng về nhóm hàng thử.
 - Chưa kiểm: bộ đọc màn hình; kho vài trăm ảnh (ô chọn ảnh đang nạp cả kho); mở trên trình duyệt bằng tài khoản không phải chủ (mới có kiểm thử tự động).
+
+**Sửa sau rà soát mã (23/12/2026), chủ duyệt bằng câu "Sửa mọi lỗi":** nhập tồn đầu kỳ quên giá vốn thì ghi 0đ. Nay ô giá vốn để trống sẵn và bắt buộc khi số lượng lớn hơn 0; hàng tặng gõ 0. Kiểm thử: `ProductAdminTest`.

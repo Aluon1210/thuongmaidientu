@@ -32,12 +32,17 @@ Trang đăng ký, đăng nhập và các thông báo lỗi MUST bằng tiếng V
 
 ### Requirement: Thông tin cá nhân
 
-Khách MUST sửa được họ tên, email, số điện thoại nhận hàng và địa chỉ của mình; đổi email thì phải xác nhận lại. Giỏ hàng MUST điền sẵn số và địa chỉ này vào phần người nhận.
+Khách MUST sửa được họ tên, email, số điện thoại nhận hàng và địa chỉ của mình; đổi email thì phải nhập đúng mật khẩu hiện tại và xác nhận lại email mới. Giỏ hàng MUST điền sẵn số và địa chỉ này vào phần người nhận.
 
 #### Scenario: Đổi họ tên
 
 - **WHEN** khách sửa họ tên và lưu
 - **THEN** họ tên mới hiện ở trang tài khoản
+
+#### Scenario: Đổi email mà không biết mật khẩu
+
+- **WHEN** người đang dùng phiên của khách đổi email nhưng để trống hoặc nhập sai mật khẩu hiện tại
+- **THEN** email cũ giữ nguyên và ô mật khẩu báo lỗi
 
 #### Scenario: Chưa đăng nhập
 

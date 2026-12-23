@@ -157,7 +157,7 @@ erDiagram
 ```
 
 - Khách dùng chung toàn doanh nghiệp, nhận diện bằng số điện thoại.
-- Xóa tài khoản trang web chỉ làm mất liên kết; khách và lịch sử mua còn nguyên.
+- Xóa tài khoản trang web chỉ làm mất liên kết; khách và lịch sử mua còn nguyên. Đơn trực tuyến khách tự đặt được để trống `nguoi_tao_id` ngay trước khi xóa (`User::booted`); đơn nhân viên lập tại quầy vẫn chặn xóa.
 
 ### 4.5 Bán hàng (tệp `2026_12_22_120300_tao_bang_ban_hang`)
 
