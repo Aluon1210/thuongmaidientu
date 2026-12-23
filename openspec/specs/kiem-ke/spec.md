@@ -1,0 +1,49 @@
+# kiem-ke Specification
+
+## Purpose
+
+Quy định việc đếm hàng thực tế ở cửa hàng và kho, duyệt chênh lệch rồi đưa vào tồn mà không làm sai các lần bán diễn ra trong lúc đó.
+
+## Requirements
+
+### Requirement: Phiếu kiểm kê chụp số hệ thống
+
+Người có quyền MUST lập được phiếu kiểm kê cho cửa hàng hoặc kho đang hoạt động trong phạm vi; phiếu MUST chép số hệ thống của mọi dòng tồn lúc bắt đầu, số đếm để trống. Mỗi đơn vị MUST chỉ có một phiếu đang mở.
+
+#### Scenario: Bắt đầu đếm
+
+- **WHEN** thủ kho A01 lập phiếu kiểm kê
+- **THEN** phiếu có một dòng cho mỗi dòng tồn của A01, kèm số hệ thống, chưa đếm
+
+#### Scenario: Đã có phiếu đang mở hoặc ngoài phạm vi
+
+- **WHEN** lập phiếu thứ hai cho A01, hoặc thủ kho A01 lập phiếu cho B01
+- **THEN** bị từ chối
+
+### Requirement: Chênh lệch tính tại lúc đếm
+
+Chênh lệch MUST bằng số đếm trừ số hệ thống lúc đếm. Mặt hàng chưa đếm MUST NOT bị đổi tồn; đếm được 0 là thiếu hết.
+
+#### Scenario: Bán trong lúc đang đếm
+
+- **WHEN** chụp 10, bán 1, rồi đếm được 9
+- **THEN** chênh lệch là 0
+
+### Requirement: Chênh lệch phải duyệt mới vào tồn
+
+Phiếu có chênh lệch MUST chờ người có quyền duyệt; người lập và người ghi số đếm cuối MUST NOT tự duyệt, trừ chủ. Khi duyệt MUST cộng phần chênh lệch qua ghi kho chung, không ghi đè bằng số đếm, mỗi phiếu một lần. Không chênh lệch thì hoàn thành ngay.
+
+#### Scenario: Bán khi chờ duyệt
+
+- **WHEN** phiếu thiếu 1 đang chờ duyệt, cửa hàng bán 1, rồi quản lý duyệt
+- **THEN** tồn giảm thêm đúng 1 và bằng tổng sổ kho
+
+#### Scenario: Không đủ để trừ
+
+- **WHEN** lúc duyệt tồn còn ít hơn số thiếu
+- **THEN** báo lỗi nêu mặt hàng, không ghi gì, phiếu vẫn chờ duyệt
+
+#### Scenario: Hàng thừa không có giá vốn
+
+- **WHEN** đếm thừa một mặt hàng chưa từng có giá vốn ở đâu rồi gửi duyệt
+- **THEN** bị từ chối, nêu mặt hàng

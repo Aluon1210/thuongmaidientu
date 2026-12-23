@@ -1,0 +1,324 @@
+<?php
+
+namespace App\Actions;
+
+use App\Enums\OrgUnitType;
+use App\Models\BienThe;
+use App\Models\OrgUnit;
+use App\Models\PhieuKiemKe;
+use App\Models\User;
+use Closure;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Kiem ke: chup so he thong, ghi so dem, duyet roi cong phan chenh lech qua GhiKho (thiet ke: kho-11).
+ * Chenh lech = so dem - so he thong luc dem, nen ban hang trong luc dem hay cho duyet khong lam sai.
+ */
+class KiemKe
+{
+    public function __construct(private GhiKho $kho, private QuyTacDuyet $quyTac) {}
+
+    /**
+     * @throws AuthorizationException
+     * @throws ValidationException
+     */
+    public function batDau(User $nguoi, int $donVi, ?string $ghiChu = null): PhieuKiemKe
+    {
+        $noi = OrgUnit::query()->find($donVi);
+
+        if (! $nguoi->can('create', PhieuKiemKe::class) || $noi === null || ! $nguoi->canAccessUnit($noi)) {
+            throw new AuthorizationException('Bạn không có quyền kiểm kê ở đơn vị này.');
+        }
+        if (! $noi->is_active || ! in_array($noi->type, [OrgUnitType::Store, OrgUnitType::Warehouse], true)) {
+            throw ValidationException::withMessages(['don_vi_id' => 'Chỉ kiểm kê cửa hàng và kho đang hoạt động.']);
+        }
+        Validator::make(['ghi_chu' => $ghiChu], ['ghi_chu' => ['nullable', 'string', 'max:255']], [], ['ghi_chu' => 'ghi chú'])->validate();
+
+        $id = DB::transaction(function () use ($nguoi, $donVi, $ghiChu): int {
+            // Khoa dong don vi: hai nguoi bam cung luc thi nguoi sau thay phieu cua nguoi truoc.
+            DB::table('org_units')->where('id', $donVi)->lockForUpdate()->value('id');
+
+            if (DB::table('phieu_kiem_ke')->where('don_vi_id', $donVi)->whereIn('trang_thai', ['ban_nhap', 'cho_duyet'])->exists()) {
+                throw ValidationException::withMessages(['don_vi_id' => 'Đơn vị này đang có phiếu kiểm kê chưa xong. Làm tiếp hoặc hủy phiếu đó.']);
+            }
+
+            $id = DB::table('phieu_kiem_ke')->insertGetId([
+                'don_vi_id' => $donVi, 'loai' => 'kiem_ke', 'ghi_chu' => $ghiChu, 'nguoi_tao_id' => $nguoi->id,
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+            DB::table('chi_tiet_phieu_kiem_ke')->insertUsing(
+                ['phieu_kiem_ke_id', 'bien_the_id', 'so_luong_he_thong'],
+                DB::table('ton_kho')->where('don_vi_id', $donVi)->orderBy('bien_the_id')->selectRaw('?, bien_the_id, so_luong', [$id]),
+            );
+
+            return $id;
+        }, 5);
+
+        return PhieuKiemKe::query()->findOrFail($id);
+    }
+
+    /**
+     * Chi gui dong vua dem: so he thong luc dem lay vao luc luu. Dong co so khong doi thi giu nguyen.
+     *
+     * @param  array<int, int|null>  $dem  id bien the => so dem; null la bo dem
+     *
+     * @throws AuthorizationException
+     * @throws ValidationException
+     */
+    public function ghiSoDem(User $nguoi, int $id, array $dem): PhieuKiemKe
+    {
+        $phieu = $this->phieuDuocSua($nguoi, $id);
+        Validator::make(['dem' => $dem], [
+            'dem' => ['required', 'array', 'max:2000'],
+            'dem.*' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+        ], [], ['dem' => 'số đếm', 'dem.*' => 'số đếm'])->validate();
+
+        // whereKey ep chuoi "12abc" thanh 12 nen phai chan khoa khong phai so.
+        if (! ctype_digit(implode('', array_keys($dem))) || BienThe::query()->whereKey(array_keys($dem))->count() !== count($dem)) {
+            throw ValidationException::withMessages(['dem' => 'Có mặt hàng không tồn tại.']);
+        }
+
+        DB::transaction(function () use ($nguoi, $phieu, $dem): void {
+            $this->khoaPhieu($phieu, 'ban_nhap');
+            ksort($dem);
+            $ton = $this->kho->khoa($phieu->don_vi_id, array_keys($dem));
+            $cu = DB::table('chi_tiet_phieu_kiem_ke')->where('phieu_kiem_ke_id', $phieu->id)
+                ->whereIn('bien_the_id', array_keys($dem))->lockForUpdate()->get()->keyBy('bien_the_id');
+            $moi = [];
+            $coDoi = false;
+
+            foreach ($dem as $bienThe => $so) {
+                $so = $so === null ? null : (int) $so;
+                $dong = $cu->get($bienThe);
+                $soCu = $dong?->so_luong_dem === null ? null : (int) $dong->so_luong_dem;
+
+                if ($so === $soCu) {
+                    continue;
+                }
+                $coDoi = true;
+
+                $ghi = ['so_luong_dem' => $so, 'so_luong_he_thong_luc_dem' => $so === null ? null : (int) ($ton->get($bienThe)->so_luong ?? 0)];
+                if ($dong === null) {
+                    // Hang khong co tren phieu luc bat dau.
+                    $moi[] = ['phieu_kiem_ke_id' => $phieu->id, 'bien_the_id' => $bienThe, 'so_luong_he_thong' => 0] + $ghi;
+                } else {
+                    DB::table('chi_tiet_phieu_kiem_ke')->where('id', $dong->id)->update($ghi);
+                }
+            }
+
+            DB::table('chi_tiet_phieu_kiem_ke')->insert($moi);
+            // Luu lai ma khong doi so nao thi khong thanh nguoi dem cuoi.
+            if ($coDoi) {
+                DB::table('phieu_kiem_ke')->where('id', $phieu->id)->update(['nguoi_sua_id' => $nguoi->id, 'updated_at' => now()]);
+            }
+        }, 5);
+
+        return $phieu->refresh();
+    }
+
+    /**
+     * Khong dong nao lech thi hoan thanh luon; lech thi cho duyet.
+     *
+     * @throws AuthorizationException
+     * @throws ValidationException
+     */
+    public function gui(User $nguoi, int $id): PhieuKiemKe
+    {
+        $phieu = $this->phieuDuocSua($nguoi, $id);
+
+        DB::transaction(function () use ($phieu): void {
+            $this->khoaPhieu($phieu, 'ban_nhap');
+            $dong = $this->dongDaDem($phieu->id);
+
+            if ($dong->isEmpty()) {
+                throw ValidationException::withMessages(['phieu' => 'Chưa đếm mặt hàng nào.']);
+            }
+
+            $lech = $this->lech($dong);
+            $moi = ['nguoi_duyet_id' => null, 'duyet_luc' => null, 'ly_do_tu_choi' => null, 'updated_at' => now()];
+
+            if ($lech === []) {
+                $moi += ['trang_thai' => 'hoan_thanh', 'hoan_thanh_luc' => now()];
+            } else {
+                // Bao som hang thua chua co gia von, luc nguoi dem con sua duoc.
+                $ton = $this->kho->khoa($phieu->don_vi_id, array_keys($lech));
+                foreach (array_filter($lech, fn (int $chenh): bool => $chenh > 0) as $bienThe => $chenh) {
+                    $this->giaVon($phieu->don_vi_id, $bienThe, $ton->get($bienThe));
+                }
+                $moi += ['trang_thai' => 'cho_duyet'];
+            }
+
+            DB::table('phieu_kiem_ke')->where('id', $phieu->id)->update($moi);
+        }, 5);
+
+        return $phieu->refresh();
+    }
+
+    /**
+     * @throws AuthorizationException
+     * @throws ValidationException
+     */
+    public function duyet(User $nguoi, int $id): PhieuKiemKe
+    {
+        return $this->xetDuyet($nguoi, $id, 'hoan_thanh', function (\stdClass $khoa) use ($nguoi): void {
+            $donVi = (int) $khoa->don_vi_id;
+            $lech = $this->lech($this->dongDaDem((int) $khoa->id));
+            $ton = $this->kho->khoa($donVi, array_keys($lech));
+            $ghi = [];
+
+            foreach ($lech as $bienThe => $chenh) {
+                $con = (int) ($ton->get($bienThe)->so_luong ?? 0);
+                if ($con + $chenh < 0) {
+                    throw ValidationException::withMessages(['phieu' => sprintf(
+                        '%s chỉ còn %d, không trừ được %d cái thiếu. Từ chối phiếu để đếm lại.',
+                        $this->tenHang($bienThe), $con, -$chenh,
+                    )]);
+                }
+                $ghi[$bienThe] = $chenh > 0
+                    ? ['so_luong' => $chenh, 'gia_von' => $this->giaVon($donVi, $bienThe, $ton->get($bienThe))]
+                    : ['so_luong' => $chenh];
+            }
+
+            if ($ghi !== []) {
+                $this->kho->ghi($donVi, $ghi, 'phieu_kiem_ke', (int) $khoa->id, $nguoi);
+            }
+            DB::table('phieu_kiem_ke')->where('id', $khoa->id)->update(['hoan_thanh_luc' => now()]);
+        });
+    }
+
+    /**
+     * Ve ban nhap va xoa so dem cua dong lech de dem lai.
+     *
+     * @throws AuthorizationException
+     * @throws ValidationException
+     */
+    public function tuChoi(User $nguoi, int $id, string $lyDo): PhieuKiemKe
+    {
+        Validator::make(['ly_do' => trim($lyDo)], ['ly_do' => ['required', 'string', 'max:255']], [], ['ly_do' => 'lý do'])->validate();
+
+        return $this->xetDuyet($nguoi, $id, 'ban_nhap', function (\stdClass $khoa) use ($lyDo): void {
+            DB::table('chi_tiet_phieu_kiem_ke')->where('phieu_kiem_ke_id', $khoa->id)
+                ->whereColumn('so_luong_dem', '<>', 'so_luong_he_thong_luc_dem')
+                ->update(['so_luong_dem' => null, 'so_luong_he_thong_luc_dem' => null]);
+            DB::table('phieu_kiem_ke')->where('id', $khoa->id)->update(['ly_do_tu_choi' => trim($lyDo)]);
+        });
+    }
+
+    /**
+     * @throws AuthorizationException
+     * @throws ValidationException
+     */
+    public function huy(User $nguoi, int $id): PhieuKiemKe
+    {
+        $phieu = $this->phieuDuocSua($nguoi, $id);
+
+        DB::transaction(function () use ($phieu): void {
+            $this->khoaPhieu($phieu, 'ban_nhap');
+            DB::table('phieu_kiem_ke')->where('id', $phieu->id)->update(['trang_thai' => 'da_huy', 'updated_at' => now()]);
+        }, 5);
+
+        return $phieu->refresh();
+    }
+
+    /** De an, hien nut Duyet va Tu choi. Khong goi lap tren tung dong danh sach. */
+    public function duocDuyet(User $nguoi, PhieuKiemKe $phieu): bool
+    {
+        return $phieu->trang_thai === 'cho_duyet'
+            && $this->quyTac->duocDuyet($nguoi, $phieu->donVi, $phieu->nguoi_tao_id)
+            && $this->quyTac->duocDuyet($nguoi, $phieu->donVi, $phieu->nguoi_sua_id);
+    }
+
+    /** @param  Closure(\stdClass): void  $kemTheo */
+    private function xetDuyet(User $nguoi, int $id, string $trangThaiSau, Closure $kemTheo): PhieuKiemKe
+    {
+        $phieu = PhieuKiemKe::query()->with('donVi')->find($id) ?? $this->daXuLy();
+
+        // QuyTacDuyet chi chan nguoi lap; nguoi ghi so dem cuoi cung khong tu duyet (chu thi duoc).
+        if (! $this->quyTac->duocDuyet($nguoi, $phieu->donVi, $phieu->nguoi_sua_id)) {
+            $this->quyTac->kiem($nguoi, $phieu->donVi);
+
+            throw new AuthorizationException('Bạn không được tự duyệt phiếu mình lập hoặc đếm.');
+        }
+
+        $this->quyTac->duyetPhieu('phieu_kiem_ke', $id, $nguoi, $trangThaiSau, function (\stdClass $khoa) use ($phieu, $kemTheo): void {
+            // Phieu bi tu choi, dem lai roi gui lai giua luc kiem quyen va luc khoa.
+            if ((int) $khoa->nguoi_sua_id !== (int) $phieu->nguoi_sua_id) {
+                $this->daXuLy();
+            }
+
+            $kemTheo($khoa);
+        });
+
+        return $phieu->refresh();
+    }
+
+    private function phieuDuocSua(User $nguoi, int $id): PhieuKiemKe
+    {
+        $phieu = PhieuKiemKe::query()->with('donVi')->find($id) ?? $this->daXuLy();
+
+        if (! $nguoi->can('Update:PhieuKiemKe') || ! $nguoi->canAccessUnit($phieu->donVi)) {
+            throw new AuthorizationException('Bạn không có quyền với phiếu kiểm kê này.');
+        }
+
+        return $phieu;
+    }
+
+    /** Goi dau giao dich: khoa phieu truoc moi lan doc thuong (MariaDB loi 1020). */
+    private function khoaPhieu(PhieuKiemKe $phieu, string $trangThai): void
+    {
+        if (DB::table('phieu_kiem_ke')->where('id', $phieu->id)->lockForUpdate()->value('trang_thai') !== $trangThai) {
+            $this->daXuLy();
+        }
+    }
+
+    /** @return Collection<int, \stdClass> dong da dem, da khoa */
+    private function dongDaDem(int $phieu): Collection
+    {
+        return DB::table('chi_tiet_phieu_kiem_ke')->where('phieu_kiem_ke_id', $phieu)
+            ->whereNotNull('so_luong_dem')->lockForUpdate()->get();
+    }
+
+    /**
+     * @param  Collection<int, \stdClass>  $dong
+     * @return array<int, int> id bien the => chenh lech khac 0
+     */
+    private function lech(Collection $dong): array
+    {
+        return $dong->mapWithKeys(fn (\stdClass $d): array => [(int) $d->bien_the_id => (int) $d->so_luong_dem - (int) $d->so_luong_he_thong_luc_dem])
+            ->filter()
+            ->all();
+    }
+
+    /**
+     * Gia von cua hang thua: binh quan cua don vi; don vi chua tung co thi binh quan noi khac.
+     * Goi sau khi da khoa dong ton.
+     */
+    private function giaVon(int $donVi, int $bienThe, ?\stdClass $ton): int
+    {
+        // Da co so kho thi binh quan 0 la gia that (hang tang).
+        if (DB::table('bien_dong_kho')->where(['don_vi_id' => $donVi, 'bien_the_id' => $bienThe])->exists()) {
+            return (int) ($ton->gia_von_binh_quan ?? 0);
+        }
+
+        $gia = DB::table('ton_kho')->where('bien_the_id', $bienThe)->where('gia_von_binh_quan', '>', 0)
+            ->orderByDesc('updated_at')->value('gia_von_binh_quan');
+
+        return (int) ($gia ?? throw ValidationException::withMessages(['phieu' => $this->tenHang($bienThe).' đếm thừa nhưng chưa có giá vốn. Nhập bằng phiếu nhập hoặc tồn đầu kỳ rồi đếm lại mặt hàng này.']));
+    }
+
+    private function tenHang(int $bienThe): string
+    {
+        $hang = BienThe::query()->with('sanPham')->findOrFail($bienThe);
+
+        return $hang->sanPham->ten.' ('.$hang->nhan().')';
+    }
+
+    private function daXuLy(): never
+    {
+        throw ValidationException::withMessages(['phieu' => 'Phiếu đã được xử lý hoặc đã đổi. Xem lại phiếu.']);
+    }
+}

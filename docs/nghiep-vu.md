@@ -170,6 +170,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 - **Phiếu:** nhập hàng, chuyển kho, kiểm kê. Tồn kho chỉ đổi qua phiếu.
 - **Chuyển kho cần duyệt. Nhập hàng vượt hạn mức cần duyệt** (hạn mức trong Cài đặt, mặc định 20 triệu).
 - **Kiểm kê vào giữa tháng và cuối tháng.** Chênh lệch kiểm kê phải được duyệt.
+- **Cách kiểm kê** (KHO-11): phiếu chép số hệ thống lúc bắt đầu; mặt hàng chưa đếm không bị đổi tồn, đếm 0 là thiếu hết. Chênh lệch tính tại lúc đếm từng mặt hàng nên vẫn bán được trong lúc đếm và chờ duyệt. Phiếu không lệch hoàn thành ngay; phiếu lệch chờ duyệt, người lập và người ghi số đếm cuối không tự duyệt (trừ chủ). Mỗi nơi một phiếu đang mở. Hàng thừa lấy giá vốn bình quân, chưa từng có giá vốn ở đâu thì phải nhập bằng phiếu nhập hoặc tồn đầu kỳ.
 - **Cảnh báo sắp hết hàng** theo mức tồn tối thiểu của từng cửa hàng.
 
 ---
@@ -364,7 +365,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 |---|---|---|
 | **1. Tổ chức** | Cây đơn vị có tọa độ, phân công nhiều nơi, chọn "đang làm ở", vai trò do chủ tự tạo, chống tự nâng quyền, trang Cài đặt | **Xong** |
 | **2. Sản phẩm** | Danh mục, biến thể, mã vạch, giá, bảo hành, thuế suất, cửa hàng chọn sản phẩm | Có màn hình quản trị, kho ảnh và tồn đầu kỳ (mục 13.7). Cửa hàng chọn sản phẩm ở trang "Chọn hàng cho cửa hàng" |
-| **3. Kho** | Nhà cung cấp và công nợ, phiếu nhập, chuyển kho, kiểm kê, giá vốn, cảnh báo, tra cứu "còn hàng ở đâu" | Đã có cơ sở dữ liệu, màn hình nhà cung cấp, công nợ, phiếu nhập và sổ kho (kèm cảnh báo tồn lệch). Chưa có: chuyển kho, kiểm kê |
+| **3. Kho** | Nhà cung cấp và công nợ, phiếu nhập, chuyển kho, kiểm kê, giá vốn, cảnh báo, tra cứu "còn hàng ở đâu" | Đã có cơ sở dữ liệu, màn hình nhà cung cấp, công nợ, phiếu nhập và sổ kho (kèm cảnh báo tồn lệch). Kiểm kê mới có phần máy chủ. Chưa có: chuyển kho, màn hình kiểm kê |
 | **4. Bán tại quầy** | Màn hình bán, thanh toán, in hóa đơn, ca và chốt két, duyệt bằng PIN, đổi trả, khách thân thiết, ghi nhận người bán, bảo hành và tra cứu hóa đơn | Đã có cơ sở dữ liệu, chưa có màn hình |
 | **5. Trang web** | Trang sản phẩm, còn hàng ở đâu, đặt hàng, gán cửa hàng gần nhất, giao hàng, thanh toán trực tuyến | Khách đặt thu hộ và xem đơn được (mục 13.8); cửa hàng được báo và xử lý đơn (mục 13.9). Chưa có: QR, chuyển đơn sang cửa hàng khác |
 | **6. Báo cáo, chỉ tiêu, hóa đơn điện tử** | Bảng tổng quan, chỉ tiêu và hoa hồng, kết nối nhà cung cấp hóa đơn | Đã có bảng tổng quan và xếp hạng cửa hàng (mục 10). Chưa có: chỉ tiêu, hoa hồng, hóa đơn điện tử |
@@ -427,7 +428,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 - **Ai làm được gì:** xem thì cần quyền xem; tạo, sửa, xóa thì cần quyền tương ứng **và** phải đang làm ở đơn vị gốc, nên cửa hàng không tự tạo sản phẩm. Nhập tồn đầu kỳ là quyền riêng, chủ cấp ở trang Vai trò, thẻ "Custom Permissions". Vai trò mẫu chỉ được xem sản phẩm; Quản lý thêm quyền chọn hàng vào cửa hàng.
 - **Không xóa được:** biến thể đã lưu (chỉ tắt "Đang bán"), sản phẩm đã có tồn kho hoặc chứng từ, nhóm còn sản phẩm hoặc nhóm con, ảnh đang dùng.
 - **Ảnh:** JPG, PNG, WebP; tối đa 5 MB (hoặc mức PHP của máy chủ cho phép, nếu thấp hơn) và 4096 điểm ảnh mỗi cạnh. Ảnh thu nhỏ 400 điểm ảnh tạo ngay khi tải lên.
-- **Tồn đầu kỳ:** nút trên trang sửa sản phẩm; mỗi biến thể ở mỗi cửa hàng hoặc kho nhập được một lần, khi chưa có dòng sổ kho; ghi thành phiếu kiểm kê hoàn thành và sổ kho. Có số lượng thì phải nhập giá vốn; hàng tặng gõ 0. Nhập sai thì chờ màn hình kiểm kê ở giai đoạn 3.
+- **Tồn đầu kỳ:** nút trên trang sửa sản phẩm; mỗi biến thể ở mỗi cửa hàng hoặc kho nhập được một lần, khi chưa có dòng sổ kho; ghi thành phiếu kiểm kê hoàn thành và sổ kho. Có số lượng thì phải nhập giá vốn; hàng tặng gõ 0. Nhập sai thì sửa bằng phiếu kiểm kê (chờ màn hình).
 - **In tem mã vạch:** từ danh sách sản phẩm, người có quyền xem sản phẩm in tem cuộn 50×30 mm (tên, thuộc tính, giá, mã Code 128) theo số lượng từng biến thể. Tem mang mã vạch, chưa có thì mang mã hàng; ô quét bán hàng phải tìm được cả hai.
 - **Cửa hàng chọn sản phẩm** (KHO-09): người có quyền "Chọn sản phẩm cho cửa hàng" đưa biến thể đang bán từ danh mục chung vào cửa hàng trong phạm vi của mình, thành dòng tồn số lượng 0; không tạo được sản phẩm mới, chưa bỏ chọn được. Chọn xong vẫn nhập được tồn đầu kỳ. Màn hình: **Hàng hóa › Chọn hàng cho cửa hàng** (`/admin/chon-hang`): chọn cửa hàng, tìm theo tên hoặc mã hàng, đánh dấu, xác nhận; mỗi lần tối đa 500.
 - **Chưa có:** nhập từ Excel. Bộ ảnh, ảnh biến thể, mô tả và đánh giá đã duyệt hiện ở trang chi tiết sản phẩm.

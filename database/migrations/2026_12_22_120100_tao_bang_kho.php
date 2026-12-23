@@ -129,11 +129,16 @@ return new class extends Migration
         Schema::create('phieu_kiem_ke', function (Blueprint $table) {
             $table->id();
             $table->foreignId('don_vi_id')->constrained('org_units');
+            // kiem_ke hoac ton_dau_ky. Mac dinh ton_dau_ky: phieu kiem ke luon ghi ro loai.
+            $table->string('loai', 20)->default('ton_dau_ky');
             $table->string('trang_thai', 20)->default('ban_nhap');
             $table->string('ghi_chu')->nullable();
             $table->foreignId('nguoi_tao_id')->constrained('users');
+            // Nguoi ghi so dem cuoi: cung nhu nguoi lap, khong tu duyet.
+            $table->foreignId('nguoi_sua_id')->nullable()->constrained('users');
             $table->foreignId('nguoi_duyet_id')->nullable()->constrained('users');
             $table->timestamp('duyet_luc')->nullable();
+            $table->string('ly_do_tu_choi')->nullable();
             $table->timestamp('hoan_thanh_luc')->nullable();
             $table->timestamps();
         });
@@ -143,7 +148,10 @@ return new class extends Migration
             $table->foreignId('phieu_kiem_ke_id')->constrained('phieu_kiem_ke')->cascadeOnDelete();
             $table->foreignId('bien_the_id')->constrained('bien_the');
             $table->integer('so_luong_he_thong');
-            $table->integer('so_luong_dem');
+            // Trong la chua dem, khac dem duoc 0.
+            $table->integer('so_luong_dem')->nullable();
+            // Ton he thong dung luc dem dong nay: chenh lech = so_luong_dem - cot nay.
+            $table->integer('so_luong_he_thong_luc_dem')->nullable();
 
             $table->unique(['phieu_kiem_ke_id', 'bien_the_id']);
         });
