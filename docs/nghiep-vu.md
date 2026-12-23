@@ -1,7 +1,7 @@
 # Tổng hợp nghiệp vụ: hệ thống quản lý chuỗi bán lẻ
 
-**Cập nhật:** 22/12/2026
-**Trạng thái:** giai đoạn 1 (tổ chức và phân quyền) đã xong và đã sửa các lỗi chính từ bản rà soát chất lượng. Cơ sở dữ liệu cho giai đoạn 2–5 đã tạo, chưa có màn hình. Phần chỉ tiêu và hoa hồng đang chờ chốt.
+**Cập nhật:** 23/12/2026
+**Trạng thái:** giai đoạn 1 (tổ chức và phân quyền) đã xong. Đã có màn hình quản trị sản phẩm và nhà cung cấp, trang web đặt hàng thu hộ, xử lý đơn trực tuyến, bảng tổng quan và xếp hạng cửa hàng. Chưa có: phiếu kho và công nợ, bán tại quầy, hóa đơn điện tử; phần chỉ tiêu và hoa hồng đang chờ chốt.
 
 Tài liệu này gom mọi quyết định nghiệp vụ đã thống nhất, phần đã làm và phần còn lại. Mục nào ghi **(chờ chốt)** là đề xuất, chưa phải quyết định.
 
@@ -277,7 +277,7 @@ Mặc định chỉ chủ vào được trang Cài đặt. Các giai đoạn sau
 
 *(Giai đoạn 6)*
 
-**Đã có: Xếp hạng cửa hàng** (`/admin`, nhóm "Báo cáo"): các cửa hàng trong phạm vi người xem, xếp theo doanh thu đơn hoàn thành trong kỳ (giờ Việt Nam), đã trừ hàng trả, kèm số đơn, chuỗi và tỉnh. Kỳ: tháng này, tháng trước hoặc khoảng ngày. Hiện chỉ đơn trực tuyến hoàn thành được (mục 13.10); bán tại quầy chưa có.
+**Đã có: Xếp hạng cửa hàng** (`/admin`, nhóm "Báo cáo"): các cửa hàng trong phạm vi người xem, xếp theo doanh thu đơn hoàn thành trong kỳ (giờ Việt Nam), đã trừ hàng trả, kèm số đơn, chuỗi và tỉnh. Kỳ: tháng này, tháng trước hoặc khoảng ngày. Hiện chỉ đơn trực tuyến hoàn thành được (mục 13.9); bán tại quầy chưa có.
 
 **Đã có: Bảng tổng quan** (trang đầu `/admin`). Giám đốc (chính là chủ), quản lý các cấp và kế toán xem cùng một màn hình, mỗi người trong phạm vi của mình; lọc được theo kỳ và theo đơn vị. Cần quyền "Xem bảng tổng quan".
 
@@ -354,7 +354,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 | **2. Sản phẩm** | Danh mục, biến thể, mã vạch, giá, bảo hành, thuế suất, cửa hàng chọn sản phẩm | Có màn hình quản trị, kho ảnh và tồn đầu kỳ (mục 13.7). Chưa có: cửa hàng chọn sản phẩm |
 | **3. Kho** | Nhà cung cấp và công nợ, phiếu nhập, chuyển kho, kiểm kê, giá vốn, cảnh báo, tra cứu "còn hàng ở đâu" | Đã có cơ sở dữ liệu và màn hình nhà cung cấp (chỉ chủ dùng được cho tới khi thêm quyền kho). Chưa có: công nợ, phiếu nhập, chuyển kho, kiểm kê |
 | **4. Bán tại quầy** | Màn hình bán, thanh toán, in hóa đơn, ca và chốt két, duyệt bằng PIN, đổi trả, khách thân thiết, ghi nhận người bán, bảo hành và tra cứu hóa đơn | Đã có cơ sở dữ liệu, chưa có màn hình |
-| **5. Trang web** | Trang sản phẩm, còn hàng ở đâu, đặt hàng, gán cửa hàng gần nhất, giao hàng, thanh toán trực tuyến | Khách đặt thu hộ và xem đơn được (mục 13.8); cửa hàng được báo và xử lý đơn (mục 13.10). Chưa có: QR, chuyển đơn sang cửa hàng khác |
+| **5. Trang web** | Trang sản phẩm, còn hàng ở đâu, đặt hàng, gán cửa hàng gần nhất, giao hàng, thanh toán trực tuyến | Khách đặt thu hộ và xem đơn được (mục 13.8); cửa hàng được báo và xử lý đơn (mục 13.9). Chưa có: QR, chuyển đơn sang cửa hàng khác |
 | **6. Báo cáo, chỉ tiêu, hóa đơn điện tử** | Bảng tổng quan, chỉ tiêu và hoa hồng, kết nối nhà cung cấp hóa đơn | Đã có bảng tổng quan và xếp hạng cửa hàng (mục 10). Chưa có: chỉ tiêu, hoa hồng, hóa đơn điện tử |
 
 ### 13.1 Giai đoạn 1: đã có gì
@@ -377,14 +377,12 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 
 **Sửa ngày 23/12/2026, sau rà soát toàn kho mã:** trang `/admin/login` riêng của Filament bỏ qua xác thực hai lớp; đổi email không hỏi mật khẩu nên người ngồi vào máy đang mở lấy được tài khoản; đổi mật khẩu không đăng xuất máy khác ở trang khách. Quy tắc mới ở mục 3.
 
+**Đã xử lý tiếp (NM-03, NM-05):** kiểm tra tự động trên máy chủ mã nguồn đã đạt; quy tắc đặt đơn vị trong cây đã có kiểm thử; đơn vị đã tắt không gán mới được nhân viên; hai hàm không dùng trong `OrgUnitType` đã bỏ.
+
 **Còn lại (việc tồn đọng):**
 
-6. Kiểm tra tự động trên máy chủ mã nguồn luôn báo lỗi → đã sửa ngày 23/12/2026: dùng PHP 8.4, bước cài đặt tạo bảng trên SQLite vì máy đó không có MariaDB và Redis. Chờ lần đẩy mã kế tiếp để xác nhận.
-7. Bản sao lưu chỉ nằm trên ổ của chính máy chủ; cần thêm nơi lưu bên ngoài và email nhận cảnh báo trước khi chạy thật.
-8. Quy tắc đặt đơn vị trong cây chưa có kiểm thử → đã viết (NM-05).
-9. Cờ "Đang hoạt động" của đơn vị chưa có tác dụng (cửa hàng đã đóng vẫn gán được nhân viên) → đã chặn gán mới (NM-05).
-10. Hai hàm không dùng trong `OrgUnitType` (`canHaveChildren`, `allowedChildren`) → đã bỏ (NM-05).
-11. Bảy thư viện đã cài nhưng chưa dùng (scout + meilisearch, barcode, sitemap, sluggable, schema-org, laravel-seo). Giữ những thứ giai đoạn 2 sẽ dùng.
+6. Bản sao lưu chỉ nằm trên ổ của chính máy chủ; cần thêm nơi lưu bên ngoài và email nhận cảnh báo trước khi chạy thật.
+7. Bảy thư viện đã cài nhưng chưa dùng (scout + meilisearch, barcode, sitemap, sluggable, schema-org, laravel-seo). Giữ những thứ giai đoạn 2 sẽ dùng.
 
 ### 13.3 Cơ sở dữ liệu cho giai đoạn 2–5 (22/12/2026)
 
@@ -428,10 +426,10 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 - **Tài khoản** `/tai-khoan`: sửa họ tên, email; xác minh số điện thoại bằng mã 6 số (hạn 5 phút, sai 5 lần thì hủy, gửi tối đa 1 lần mỗi phút và 5 lần mỗi ngày); số nhận hàng và địa chỉ sửa được bất cứ lúc nào và điền sẵn vào giỏ hàng.
 - **Đơn hàng đã mua** `/tai-khoan/don-hang`: đơn tự đặt trên trang web, và khi đã xác minh số thì mọi đơn của số đó, kể cả tại quầy. Lọc theo tab trạng thái và khoảng ngày (mặc định 12 tháng); "Đã hủy" gồm cả giao không thành. Điểm tích lũy chỉ hiện khi đã có ghi nhận điểm.
 - **Đăng nhập, đăng ký** bằng tiếng Việt, xong thì về `/`. Đăng ký **bắt buộc số điện thoại và địa chỉ**; đây là thông tin tự khai, muốn xem đơn tại quầy vẫn phải xác minh số.
-- **Chưa dùng cho khách thật được:** cửa hàng chỉ được báo trong `/admin` (mục 13.10), chưa có thư hay tin nhắn; chưa chọn nhà cung cấp tin nhắn (máy phát triển ghi mã vào `storage/logs`, máy chủ thật báo chưa mở); máy chủ thật cần đặt `APP_LOCALE=vi` và cấu hình gửi thư.
+- **Chưa dùng cho khách thật được:** cửa hàng chỉ được báo trong `/admin` (mục 13.9), chưa có thư hay tin nhắn; chưa chọn nhà cung cấp tin nhắn (máy phát triển ghi mã vào `storage/logs`, máy chủ thật báo chưa mở); máy chủ thật cần đặt `APP_LOCALE=vi` và cấu hình gửi thư.
 - Hồ sơ OpenSpec: `mua-hang-va-tai-khoan-khach`; kiểm thử: `tests/Feature/DatHangTest.php`, `tests/Feature/TaiKhoanKhachTest.php`.
 
-### 13.10 Cửa hàng xử lý đơn trực tuyến (23/12/2026)
+### 13.9 Cửa hàng xử lý đơn trực tuyến (23/12/2026)
 
 - **Bán hàng › Đơn trực tuyến** trong `/admin`: thẻ lọc Chờ xác nhận, Đang giao, Đã kết thúc, Tất cả; mỗi người chỉ thấy đơn trong phạm vi đơn vị đang làm (quản lý tỉnh thấy mọi cửa hàng trong tỉnh).
 - **Báo đơn mới:** chuông trên thanh trên cùng cho nhân viên có quyền xử lý đơn tại cửa hàng được gán (không ai thì báo chủ) và số đơn chờ cạnh tên mục. Không ai mở `/admin` thì không ai biết.
