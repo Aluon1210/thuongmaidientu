@@ -23,7 +23,7 @@ Trang có ghi "(có menu)": menu hiện đúng khi đường dẫn mở được
 | Sửa nhân viên chuỗi B | mở được | 404 | 404 | 404 | 403 | 404 |
 | Đơn vị (có menu) | mở được | mở được | mở được | 403 | mở được | 403 |
 | Sửa đơn vị B01 | mở được | 404 | 404 | 404 | 403 | 404 |
-| Xếp hàng cửa hàng (có menu) | mở được | mở được | mở được | 403 | mở được | 403 |
+| Xếp hạng cửa hàng (có menu) | mở được | mở được | mở được | 403 | mở được | 403 |
 | Vai trò (có menu) | mở được | 403 | 403 | 403 | 403 | 403 |
 | Sửa vai trò | mở được | 403 | 403 | 403 | 403 | 403 |
 | Cài đặt (có menu) | mở được | 403 | 403 | 403 | 403 | 403 |
