@@ -120,6 +120,7 @@ class KiemKeTest extends TestCase
         $this->assertSame('Chưa đếm mặt hàng nào.', $this->biTuChoi(fn () => $this->kiemKe()->gui($thuKho, $id)));
         $this->biTuChoi(fn () => $this->kiemKe()->ghiSoDem($thuKho, $id, [$this->may => -1]));
         $this->biTuChoi(fn () => $this->kiemKe()->ghiSoDem($thuKho, $id, [999999 => 1]));
+        $this->biTuChoi(fn () => $this->kiemKe()->ghiSoDem($thuKho, $id, [$this->may.'abc' => 1]));
 
         $this->kiemKe()->ghiSoDem($thuKho, $id, [$this->may => 5]);
 
@@ -220,7 +221,9 @@ class KiemKeTest extends TestCase
         $id = $this->kiemKe()->batDau($quanLy, $this->donVi('A02'))->id;
         $thuKho = $this->thuKho();
         $this->kiemKe()->ghiSoDem($thuKho, $id, [$this->may => 4, $this->op => 5]);
-        $this->kiemKe()->gui($thuKho, $id);
+        // Luu lai khong doi so: khong thay nguoi dem cuoi.
+        $this->assertSame($thuKho->id, $this->kiemKe()->ghiSoDem($this->quanLy(), $id, [$this->may => 4])->nguoi_sua_id);
+        $this->kiemKe()->gui($this->thuKho(), $id);
 
         foreach ([['ql.mienbac@example.com', 'A-MB'], ['thukho.a01@example.com', 'A02'], ['ql.a01@example.com', 'A01']] as [$email, $ma]) {
             $this->biTuChoi(fn () => $this->kiemKe()->duyet($this->nguoi($email, $ma), $id), AuthorizationException::class);

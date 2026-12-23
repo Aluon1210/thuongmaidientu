@@ -77,7 +77,8 @@ class KiemKe
             'dem.*' => ['nullable', 'integer', 'min:0', 'max:1000000'],
         ], [], ['dem' => 'số đếm', 'dem.*' => 'số đếm'])->validate();
 
-        if (BienThe::query()->whereKey(array_keys($dem))->count() !== count($dem)) {
+        // whereKey ep chuoi "12abc" thanh 12 nen phai chan khoa khong phai so.
+        if (! ctype_digit(implode('', array_keys($dem))) || BienThe::query()->whereKey(array_keys($dem))->count() !== count($dem)) {
             throw ValidationException::withMessages(['dem' => 'Có mặt hàng không tồn tại.']);
         }
 
@@ -88,6 +89,7 @@ class KiemKe
             $cu = DB::table('chi_tiet_phieu_kiem_ke')->where('phieu_kiem_ke_id', $phieu->id)
                 ->whereIn('bien_the_id', array_keys($dem))->lockForUpdate()->get()->keyBy('bien_the_id');
             $moi = [];
+            $coDoi = false;
 
             foreach ($dem as $bienThe => $so) {
                 $so = $so === null ? null : (int) $so;
@@ -97,6 +99,7 @@ class KiemKe
                 if ($so === $soCu) {
                     continue;
                 }
+                $coDoi = true;
 
                 $ghi = ['so_luong_dem' => $so, 'so_luong_he_thong_luc_dem' => $so === null ? null : (int) ($ton->get($bienThe)->so_luong ?? 0)];
                 if ($dong === null) {
@@ -108,7 +111,10 @@ class KiemKe
             }
 
             DB::table('chi_tiet_phieu_kiem_ke')->insert($moi);
-            DB::table('phieu_kiem_ke')->where('id', $phieu->id)->update(['nguoi_sua_id' => $nguoi->id, 'updated_at' => now()]);
+            // Luu lai ma khong doi so nao thi khong thanh nguoi dem cuoi.
+            if ($coDoi) {
+                DB::table('phieu_kiem_ke')->where('id', $phieu->id)->update(['nguoi_sua_id' => $nguoi->id, 'updated_at' => now()]);
+            }
         }, 5);
 
         return $phieu->refresh();

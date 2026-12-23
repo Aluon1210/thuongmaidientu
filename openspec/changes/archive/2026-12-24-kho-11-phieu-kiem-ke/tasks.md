@@ -8,6 +8,6 @@
 
 ## 2. Nghiệm thu
 
-- [ ] 2.1 `composer ci:check`, `openspec validate --all --strict`, `nghiep-vu.md`, `co-so-du-lieu.md`
+- [x] 2.1 `composer ci:check`, `openspec validate --all --strict`, `nghiep-vu.md`, `co-so-du-lieu.md`
 
-Bước tiếp: tài liệu, kiểm thử MariaDB, `composer ci:check`, lưu trữ hồ sơ, báo CON TỔNG
+Bước tiếp: không còn, phần máy chủ đã xong; CON 1 làm mục 2, 3 của thẻ
