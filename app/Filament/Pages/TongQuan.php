@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Models\OrgUnit;
 use App\Models\User;
+use App\Support\BangTongQuan;
 use App\Support\BaoCaoBanHang;
 use Filament\Forms\Components\Select;
 use Filament\Pages\Dashboard;
@@ -22,6 +23,16 @@ class TongQuan extends Dashboard
 
     // Giu ten duong dan "filament.admin.pages.dashboard" ma cho doi "Dang lam o" chuyen ve.
     protected static ?string $slug = 'dashboard';
+
+    public function getSubheading(): ?string
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        return BangTongQuan::khoi($user) === []
+            ? 'Chưa có số liệu nào cho tài khoản này ở nơi đang làm. Dùng menu để làm việc, hoặc nhờ chủ doanh nghiệp cấp quyền xem.'
+            : null;
+    }
 
     public function filtersForm(Schema $schema): Schema
     {

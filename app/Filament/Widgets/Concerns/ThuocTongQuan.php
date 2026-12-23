@@ -31,6 +31,14 @@ trait ThuocTongQuan
         return BangTongQuan::co($user, $khoi);
     }
 
+    private static function viecTruoc(): bool
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+
+        return BangTongQuan::viecTruoc($user);
+    }
+
     /** @return array<string, mixed> */
     private function loc(): array
     {

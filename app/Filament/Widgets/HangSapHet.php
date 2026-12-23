@@ -20,6 +20,18 @@ class HangSapHet extends TableWidget
 
     protected static ?int $sort = 4;
 
+    /** Quan ly: viec phai lam dung truoc "Ban chay". */
+    public static function getSort(): int
+    {
+        return self::viecTruoc() ? 2 : 4;
+    }
+
+    /** Khong di cap voi "Ban chay" (quan ly, thu kho) thi rong ca hang. */
+    public function getColumnSpan(): int|string|array
+    {
+        return self::viecTruoc() || ! self::duocXem('ban_chay') ? 'full' : 1;
+    }
+
     /** Dang o trang 2 ma loc hep lai thi trang 2 co the khong con. */
     public function updatedPageFilters(): void
     {

@@ -209,7 +209,7 @@ class TongQuanTest extends TestCase
 
         return [
             'chu' => ['chu@example.com', 'DN', $du, self::THANH_PHAN],
-            'quan ly' => ['ql.a01@example.com', 'A01', $du, [SoLieuTongQuan::class, HangBanChay::class, HangSapHet::class]],
+            'quan ly' => ['ql.a01@example.com', 'A01', [...$cho, 'Doanh thu', 'Lãi gộp', 'Đơn bán', 'Giá trị tồn kho'], [SoLieuTongQuan::class, HangBanChay::class, HangSapHet::class]],
             'ke toan' => ['ketoan@example.com', 'DN', $du, self::THANH_PHAN],
             'thu ngan' => ['thungan.a01@example.com', 'A01', $cho, [SoLieuTongQuan::class]],
             'thu kho' => ['thukho.a01@example.com', 'A01', [], [HangSapHet::class]],
@@ -270,11 +270,34 @@ class TongQuanTest extends TestCase
         Role::query()->where('name', 'Thu ngân')->sole()->revokePermissionTo('ViewAny:DonHang');
         $this->lamViec('thungan.a01@example.com', 'A01');
 
-        $this->get('/admin')->assertOk();
+        $this->get('/admin')->assertOk()->assertSee('Chưa có số liệu nào cho tài khoản này');
         foreach (self::THANH_PHAN as $thanhPhan) {
             $this->assertFalse($thanhPhan::canView());
             Livewire::test($thanhPhan)->assertForbidden();
         }
+    }
+
+    public function test_bo_cuc_theo_viec_cua_nguoi_xem(): void
+    {
+        $xep = fn (): array => array_values(array_map(
+            fn (string $lop): array => [$lop, app($lop)->getColumnSpan()],
+            array_filter(array_intersect(Filament::getWidgets(), self::THANH_PHAN), fn (string $lop): bool => $lop::canView()),
+        ));
+
+        $this->lamViec('ql.a01@example.com', 'A01');
+        $this->assertSame([[SoLieuTongQuan::class, 'full'], [HangSapHet::class, 'full'], [HangBanChay::class, 'full']], $xep());
+
+        $this->lamViec('ketoan@example.com', 'DN');
+        $this->assertSame([[SoLieuTongQuan::class, 'full'], [DoanhThuTheoChuoi::class, 'full'], [HangBanChay::class, 1], [HangSapHet::class, 1]], $xep());
+
+        $this->lamViec('thukho.a01@example.com', 'A01');
+        $this->assertSame([[HangSapHet::class, 'full']], $xep());
+
+        // Vai tro tu tao co ca hai quyen nhan vien.
+        Role::query()->where('name', 'Thu ngân')->sole()->givePermissionTo('ViewAny:BienDongKho');
+        $this->lamViec('thungan.a01@example.com', 'A01');
+        $this->assertSame([[SoLieuTongQuan::class, 'full'], [HangSapHet::class, 'full']], $xep());
+        $this->get('/admin')->assertDontSee('Chưa có số liệu nào');
     }
 
     public function test_chua_co_du_lieu_va_ngay_loc_sai_khong_loi(): void
