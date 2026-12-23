@@ -235,7 +235,7 @@ Từ chối khi cặp đơn vị, biến thể đã có dòng **sổ kho** (trư
 
 ### BC-11 · Bảng tổng quan theo vai trò
 
-**Trạng thái:** phần máy chủ đã giao, 24/12/2026. CON 1 làm bố cục (mục 3) và thử ở 375 điểm ảnh (mục 4).
+**Trạng thái:** đã xong cả máy chủ và giao diện, 24/12/2026. Bố cục: `design.md` của hồ sơ `bc-11-bo-cuc-theo-vai-tro`. `BangTongQuan::viecTruoc(User $nguoi): bool` đúng khi người xem cần thấy việc trước, tiền sau.
 
 #### `BangTongQuan::khoi(User $nguoi): array`
 
