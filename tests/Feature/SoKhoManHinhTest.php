@@ -3,9 +3,13 @@
 namespace Tests\Feature;
 
 use App\Actions\GhiKho;
+use App\Filament\Resources\DonHang\DonHangResource;
+use App\Filament\Resources\PhieuNhapHang\PhieuNhapHangResource;
 use App\Filament\Resources\SoKho\Pages\ListSoKho;
 use App\Filament\Resources\SoKho\SoKhoResource;
 use App\Models\BienDongKho;
+use App\Models\NhaCungCap;
+use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
@@ -65,6 +69,33 @@ class SoKhoManHinhTest extends TestCase
         $this->vao('thungan.a01@example.com', 'A01');
         $this->assertFalse(SoKhoResource::canViewAny());
         $this->get(SoKhoResource::getUrl())->assertForbidden();
+    }
+
+    public function test_mo_duoc_chung_tu_goc_khi_co_man_hinh_va_quyen(): void
+    {
+        [$mot, $hai] = $this->haiSanPham();
+        $don = $this->don('A01', [[$mot, 1]]);
+        $phieu = DB::table('phieu_nhap_hang')->insertGetId([
+            'don_vi_id' => $this->donVi('A01'), 'nha_cung_cap_id' => NhaCungCap::create(['ten' => 'Nhà cung cấp'])->id,
+            'trang_thai' => 'hoan_thanh', 'tong_tien' => 100, 'tien_thue' => 0,
+            'nguoi_tao_id' => $this->nhanVien('chu@example.com')->id, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $cuaDon = $this->dong('A01', $mot, '2026-01-05 03:00:00', 'don_hang', $don->id);
+        $cuaPhieu = $this->dong('A01', $hai, '2026-01-05 03:00:00', 'phieu_nhap_hang', $phieu);
+        $kiemKe = $this->dong('A01', $hai, '2026-01-05 03:00:00', 'phieu_kiem_ke', $phieu);
+
+        $this->vao('ql.a01@example.com', 'A01');
+        Livewire::test(ListSoKho::class)
+            ->assertTableActionHasUrl('moChungTu', DonHangResource::getUrl('view', ['record' => $don]), $cuaDon)
+            ->assertTableActionHasUrl('moChungTu', PhieuNhapHangResource::getUrl('view', ['record' => $phieu]), $cuaPhieu)
+            ->assertTableActionHidden('moChungTu', $kiemKe)
+            ->assertTableColumnStateSet('chung_tu', 'Phiếu kiểm kê #'.$phieu, $kiemKe);
+        $this->get(PhieuNhapHangResource::getUrl('view', ['record' => $phieu]))->assertOk();
+
+        // Xem so kho duoc nhung khong duoc xem phieu nhap thi khong co nut.
+        Role::findByName('Quản lý', 'web')->revokePermissionTo('View:PhieuNhapHang');
+        $this->vao('ql.a01@example.com', 'A01');
+        Livewire::test(ListSoKho::class)->assertTableActionHidden('moChungTu', $cuaPhieu)->assertTableActionVisible('moChungTu', $cuaDon);
     }
 
     /** @return array{int, int} hai bien the cua hai san pham khac nhau */

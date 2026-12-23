@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\SoKho;
 
 use App\Enums\OrgUnitType;
+use App\Filament\Resources\DonHang\DonHangResource;
+use App\Filament\Resources\PhieuNhapHang\PhieuNhapHangResource;
 use App\Filament\Resources\SoKho\Pages\ListSoKho;
 use App\Models\BienDongKho;
 use App\Models\OrgUnit;
@@ -10,6 +12,7 @@ use App\Models\SanPham;
 use App\Models\User;
 use App\Support\DonCuaKhach;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
@@ -58,7 +61,7 @@ class SoKhoResource extends Resource
      */
     public static function getEloquentQuery(): Builder
     {
-        return BienDongKho::query()->trongPhamVi(self::nguoi())->with(['donVi', 'bienThe.sanPham', 'nguoiThucHien']);
+        return BienDongKho::query()->trongPhamVi(self::nguoi())->with(['donVi', 'bienThe.sanPham', 'nguoiThucHien', 'donHang.donVi', 'phieuNhapHang.donVi']);
     }
 
     public static function table(Table $table): Table
@@ -80,7 +83,9 @@ class SoKhoResource extends Resource
                 TextColumn::make('gia_von')->label('Giá vốn')->alignEnd()->visibleFrom('md')
                     ->formatStateUsing(fn (int $state): string => DonCuaKhach::tien($state)),
                 TextColumn::make('chung_tu')->label('Chứng từ')
-                    ->state(fn (BienDongKho $record): string => (self::CHUNG_TU[$record->loai_chung_tu] ?? $record->loai_chung_tu).' #'.$record->chung_tu_id),
+                    ->state(fn (BienDongKho $record): string => $record->loai_chung_tu === 'don_hang'
+                        ? 'Đơn '.DonCuaKhach::ma($record->chung_tu_id)
+                        : (self::CHUNG_TU[$record->loai_chung_tu] ?? $record->loai_chung_tu).' #'.$record->chung_tu_id),
                 TextColumn::make('nguoiThucHien.name')->label('Người làm')->placeholder('—')->visibleFrom('md'),
             ])
             ->filters([
@@ -115,12 +120,34 @@ class SoKhoResource extends Resource
                         ($tu = self::dauNgay($state['tu'] ?? null)) ? 'Từ '.$tu->format('d/m/Y') : null,
                         ($den = self::dauNgay($state['den'] ?? null)) ? 'Đến '.$den->format('d/m/Y') : null,
                     ]))),
+            ])
+            ->recordActions([
+                Action::make('moChungTu')
+                    ->label('Mở chứng từ')
+                    ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                    ->url(fn (BienDongKho $record): ?string => self::duongDanChungTu($record))
+                    ->visible(fn (BienDongKho $record): bool => self::duongDanChungTu($record) !== null),
             ]);
     }
 
     public static function getPages(): array
     {
         return ['index' => ListSoKho::route('/')];
+    }
+
+    /** Null khi loai chung tu chua co man hinh hoac nguoi xem khong duoc mo chung tu do. */
+    private static function duongDanChungTu(BienDongKho $dong): ?string
+    {
+        [$manHinh, $chungTu] = match ($dong->loai_chung_tu) {
+            // Man hinh don chi co don truc tuyen.
+            'don_hang' => [DonHangResource::class, $dong->donHang?->kenh === 'truc_tuyen' ? $dong->donHang : null],
+            'phieu_nhap_hang' => [PhieuNhapHangResource::class, $dong->phieuNhapHang],
+            default => [null, null],
+        };
+
+        return $chungTu !== null && $manHinh::canViewAny() && $manHinh::canView($chungTu)
+            ? $manHinh::getUrl('view', ['record' => $chungTu])
+            : null;
     }
 
     /** 0 gio Viet Nam cua ngay da chon; bo qua gia tri sai (bo loc nam tren duong dan, sua tay duoc). */
