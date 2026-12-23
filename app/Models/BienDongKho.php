@@ -55,6 +55,22 @@ class BienDongKho extends Model
         return $this->belongsTo(BienThe::class, 'bien_the_id');
     }
 
+    /**
+     * Chung tu goc. chung_tu_id tro toi nhieu bang: chi dung quan he khop voi loai_chung_tu.
+     *
+     * @return BelongsTo<DonHang, $this>
+     */
+    public function donHang(): BelongsTo
+    {
+        return $this->belongsTo(DonHang::class, 'chung_tu_id');
+    }
+
+    /** @return BelongsTo<PhieuNhapHang, $this> */
+    public function phieuNhapHang(): BelongsTo
+    {
+        return $this->belongsTo(PhieuNhapHang::class, 'chung_tu_id');
+    }
+
     /** @return BelongsTo<User, $this> */
     public function nguoiThucHien(): BelongsTo
     {

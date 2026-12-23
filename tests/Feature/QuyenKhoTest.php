@@ -7,6 +7,7 @@ use App\Actions\NhapHang;
 use App\Filament\Resources\NhaCungCap\NhaCungCapResource;
 use App\Filament\Resources\PhieuNhapHang\PhieuNhapHangResource;
 use App\Filament\Resources\SanPham\SanPhamResource;
+use App\Filament\Resources\SoKho\SoKhoResource;
 use App\Models\BienDongKho;
 use App\Models\PhieuChiNhaCungCap;
 use App\Models\Role;
@@ -134,5 +135,21 @@ class QuyenKhoTest extends TestCase
                 $ten,
             );
         }
+    }
+
+    public function test_bo_quyen_xem_so_kho_o_the_tai_nguyen_thi_mat_quyen(): void
+    {
+        $this->dangNhap('chu@example.com', 'DN');
+        $vaiTro = Role::findByName('Thủ kho', 'web');
+
+        // So kho chi co mot cho danh dau (the tai nguyen); con o thu hai thi bo mot o van giu quyen.
+        Livewire::test(EditRole::class, ['record' => $vaiTro->getKey()])
+            ->fillForm([SoKhoResource::class => []])
+            ->call('save')->assertHasNoFormErrors();
+
+        $this->assertEqualsCanonicalizing(
+            array_values(array_diff(RoleSeeder::DEFAULT_ROLES['Thủ kho'], ['ViewAny:BienDongKho', 'View:BienDongKho'])),
+            $vaiTro->fresh()->permissions->pluck('name')->all(),
+        );
     }
 }
