@@ -1,9 +1,10 @@
 <?php
 
-// Mot "nguoi bam nut" chay o tien trinh rieng cho GhiKhoCungLucTest: xac-nhan <don> <nguoi> | khach-huy <don> <khach> | nhap-ton <don vi> <nguoi> <bien the> | duyet <phieu nhap> <nguoi> <bien the> | hoan-thanh <phieu nhap> <chu> | duyet-nhap, tu-choi-nhap <phieu nhap> <chu> | chi <nha cung cap> <nguoi> <so tien>.
+// Mot "nguoi bam nut" chay o tien trinh rieng cho GhiKhoCungLucTest: xac-nhan <don> <nguoi> | khach-huy <don> <khach> | nhap-ton <don vi> <nguoi> <bien the> | duyet <phieu nhap> <nguoi> <bien the> | hoan-thanh <phieu nhap> <chu> | duyet-nhap, tu-choi-nhap <phieu nhap> <chu> | chi <nha cung cap> <nguoi> <so tien> | duyet-kiem-ke <phieu> <chu> | kiem-ke <don vi> <chu>.
 
 use App\Actions\ChiNhaCungCap;
 use App\Actions\GhiKho;
+use App\Actions\KiemKe;
 use App\Actions\NhapHang;
 use App\Actions\NhapTonDauKy;
 use App\Actions\QuyTacDuyet;
@@ -42,6 +43,10 @@ try {
         app(NhapHang::class)->duyet($nguoi, (int) $doiTuong);
     } elseif ($viec === 'tu-choi-nhap') {
         app(NhapHang::class)->tuChoi($nguoi, (int) $doiTuong, 'Sai giá');
+    } elseif ($viec === 'duyet-kiem-ke') {
+        app(KiemKe::class)->duyet($nguoi, (int) $doiTuong);
+    } elseif ($viec === 'kiem-ke') {
+        app(KiemKe::class)->batDau($nguoi->workAt(OrgUnit::query()->whereNull('parent_id')->firstOrFail()), (int) $doiTuong);
     } elseif ($viec === 'duyet') {
         app(QuyTacDuyet::class)->duyetPhieu('phieu_nhap_hang', (int) $doiTuong, $nguoi, 'hoan_thanh', fn (stdClass $phieu) => app(GhiKho::class)
             ->ghi($phieu->don_vi_id, [(int) $argv[4] => ['so_luong' => 4, 'gia_von' => 100]], 'phieu_nhap_hang', $phieu->id, $nguoi));

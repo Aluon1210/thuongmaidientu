@@ -259,3 +259,41 @@ Từ chối khi cặp đơn vị, biến thể đã có dòng **sổ kho** (trư
 - Mỗi thành phần đã tự chặn ở `canView()`; `SoLieuTongQuan` chỉ trả ô của khối được xem. Đổi bố cục, thứ tự, độ rộng thoải mái, **không** tạo ô số mới ngoài `BangTongQuan`.
 - Tách thành nhiều thành phần thì mỗi thành phần phải có `canView()` theo `BangTongQuan::co` và thêm vào `filament-shield.widgets.exclude`.
 - Bộ lọc kỳ, đơn vị vẫn chỉ hiện với `View:TongQuan`; thu ngân và thủ kho xem số tại nơi đang làm.
+
+### KHO-11 · Phiếu kiểm kê
+
+**Trạng thái:** phần máy chủ đã giao, 24/12/2026. CON 1 làm màn hình đếm bằng máy quét (mục 2) và danh sách lệch trước khi gửi (mục 3).
+
+**Quyền:** `ViewAny:`, `View:`, `Create:`, `Update:PhieuKiemKe` (Thủ kho, Quản lý đủ; Kế toán chỉ xem), đang khai ở `filament-shield.custom_permissions`. **Khi CON 1 thêm tài nguyên Filament cho `PhieuKiemKe` thì phải gỡ bốn dòng đó**, nếu không thu hồi quyền không có tác dụng. Duyệt, từ chối: `Duyet:ChungTu` (NM-07).
+
+#### `PhieuKiemKe` (chỉ đọc từ giao diện)
+
+- **Cột:** `don_vi_id`, `loai` (`LOAI` cho nhãn: `kiem_ke`, `ton_dau_ky`), `trang_thai` (`TRANG_THAI`), `ghi_chu`, `nguoi_tao_id`, `nguoi_sua_id`, `nguoi_duyet_id`, `duyet_luc`, `ly_do_tu_choi`, `hoan_thanh_luc`.
+- **Dòng (`chiTiet`, nạp `bienThe.sanPham`):** `bien_the_id`, `so_luong_he_thong` (lúc bắt đầu), `so_luong_dem` (trống = chưa đếm), `so_luong_he_thong_luc_dem`; `chenhLech()` trả `null` khi chưa đếm.
+- **Danh sách lệch (mục 3):** `$phieu->chiTiet()->lech()`; chưa đếm: `whereNull('so_luong_dem')`.
+- **Phạm vi:** danh sách gọi `trongPhamVi($user)`; mở từng phiếu qua `PhieuKiemKePolicy`. Phiếu `ton_dau_ky` chỉ để xem.
+
+#### `KiemKe` (mọi hàm trả `PhieuKiemKe`)
+
+| Hàm | Làm gì | Trạng thái |
+|---|---|---|
+| `batDau(User $nguoi, int $donVi, ?string $ghiChu = null)` | Tạo phiếu, chép số hệ thống. Cửa hàng hoặc kho đang hoạt động, trong phạm vi; mỗi đơn vị một phiếu đang mở | → `ban_nhap` |
+| `ghiSoDem(User $nguoi, int $id, array $dem)` | `$dem` = `[bien_the_id => int|null]`, tối đa 2000 dòng; `null` là bỏ đếm | `ban_nhap` |
+| `gui(User $nguoi, int $id)` | Không lệch thì hoàn thành, lệch thì chờ duyệt | → `hoan_thanh` hoặc `cho_duyet` |
+| `duyet(User $nguoi, int $id)` | Cộng phần chênh lệch vào tồn, ghi sổ kho | `cho_duyet` → `hoan_thanh` |
+| `tuChoi(User $nguoi, int $id, string $lyDo)` | Về bản nháp, xóa số đếm của dòng lệch để đếm lại | `cho_duyet` → `ban_nhap` |
+| `huy(User $nguoi, int $id)` | Bỏ phiếu nháp | `ban_nhap` → `da_huy` |
+| `duocDuyet(User $nguoi, PhieuKiemKe $phieu): bool` | Ẩn hiện nút Duyệt, Từ chối; chỉ gọi trên trang một phiếu | |
+
+- **Quyền:** `batDau` cần `Create`; `ghiSoDem`, `gui`, `huy` cần `Update`; đều phải trong phạm vi. Người lập và người ghi số đếm cuối không tự duyệt, tự từ chối (chủ thì được).
+- **Lỗi:** `AuthorizationException`; `ValidationException`, khóa `don_vi_id`, `ghi_chu`, `dem`, `ly_do` hoặc `phieu` (không còn đúng trạng thái, chưa đếm gì, hàng thừa chưa có giá vốn, tồn không đủ để trừ). Câu báo hiện thẳng cho người dùng.
+- **Bấm hai lần, hai người cùng bấm:** tạo, gửi, duyệt chỉ một lần có hiệu lực. Ghi số đếm cùng dòng thì lần sau đè lần trước.
+- **Nút Filament:** `databaseTransaction(false)`.
+- **Kiểm thử:** `KiemKeTest`, `GhiKhoCungLucTest` (MariaDB).
+
+#### Điều CON 1 cần giữ khi làm màn hình đếm
+
+- **Chỉ gửi dòng người dùng vừa đếm**, là số tổng của dòng (cộng dồn khi quét trùng ở giao diện), và lưu sớm: số hệ thống lúc đếm được lấy vào lúc lưu.
+- Đếm lại một dòng mà ra đúng số cũ: gửi `null` rồi gửi số mới.
+- Quét mã: tìm `ma_vach` trước, rồi `ma_hang` (như `LapPhieu`). Mặt hàng ngoài phiếu vẫn ghi được (hàng thừa).
+- Có màn hình phiếu thì thêm vào `SoKhoResource::duongDanChungTu` và quan hệ ở `BienDongKho` (KHO-08).
