@@ -233,12 +233,26 @@ class PhieuNhapHangResource extends Resource
         return $phieu->trang_thai === 'ban_nhap' && self::canEdit($phieu);
     }
 
+    /** Dong phu duoi tieu de: phieu dang cho ai, hoac vi sao bi tra ve. */
+    public static function ghiChuTrangThai(PhieuNhapHang $phieu): ?string
+    {
+        if ($phieu->trang_thai === 'cho_duyet') {
+            return 'Chờ người có quyền duyệt. Hàng chưa vào kho.';
+        }
+
+        if ($phieu->trang_thai !== 'ban_nhap' || $phieu->ly_do_tu_choi === null) {
+            return null;
+        }
+
+        return 'Bị từ chối bởi '.$phieu->nguoiDuyet?->name.' lúc '.$phieu->duyet_luc?->timezone(self::GIO)->format('d/m/Y H:i').': '.$phieu->ly_do_tu_choi;
+    }
+
     /**
      * So xem truoc, chi de nhin: so luu do may chu tinh lai.
      *
      * @return array{int, int} tien hang, tien thue
      */
-    private static function tamTinh(mixed $dong): array
+    public static function tamTinh(mixed $dong): array
     {
         $nhom = [];
         foreach (is_array($dong) ? $dong : [] as $d) {
