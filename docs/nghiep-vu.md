@@ -355,7 +355,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 | Giai đoạn | Nội dung | Trạng thái |
 |---|---|---|
 | **1. Tổ chức** | Cây đơn vị có tọa độ, phân công nhiều nơi, chọn "đang làm ở", vai trò do chủ tự tạo, chống tự nâng quyền, trang Cài đặt | **Xong** |
-| **2. Sản phẩm** | Danh mục, biến thể, mã vạch, giá, bảo hành, thuế suất, cửa hàng chọn sản phẩm | Có màn hình quản trị, kho ảnh và tồn đầu kỳ (mục 13.7). Chưa có: cửa hàng chọn sản phẩm |
+| **2. Sản phẩm** | Danh mục, biến thể, mã vạch, giá, bảo hành, thuế suất, cửa hàng chọn sản phẩm | Có màn hình quản trị, kho ảnh và tồn đầu kỳ (mục 13.7). Chưa có: màn hình cửa hàng chọn sản phẩm |
 | **3. Kho** | Nhà cung cấp và công nợ, phiếu nhập, chuyển kho, kiểm kê, giá vốn, cảnh báo, tra cứu "còn hàng ở đâu" | Đã có cơ sở dữ liệu, màn hình nhà cung cấp, công nợ, phiếu nhập và sổ kho (kèm cảnh báo tồn lệch). Chưa có: chuyển kho, kiểm kê |
 | **4. Bán tại quầy** | Màn hình bán, thanh toán, in hóa đơn, ca và chốt két, duyệt bằng PIN, đổi trả, khách thân thiết, ghi nhận người bán, bảo hành và tra cứu hóa đơn | Đã có cơ sở dữ liệu, chưa có màn hình |
 | **5. Trang web** | Trang sản phẩm, còn hàng ở đâu, đặt hàng, gán cửa hàng gần nhất, giao hàng, thanh toán trực tuyến | Khách đặt thu hộ và xem đơn được (mục 13.8); cửa hàng được báo và xử lý đơn (mục 13.9). Chưa có: QR, chuyển đơn sang cửa hàng khác |
@@ -416,12 +416,13 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 ### 13.7 Màn hình sản phẩm (23/12/2026)
 
 - **Mục "Hàng hóa" trong `/admin`:** Sản phẩm (kèm biến thể, giá, đăng web và hẹn giờ theo giờ Việt Nam), Nhóm hàng (hai cấp), Kho ảnh, Album ảnh.
-- **Ai làm được gì:** xem thì cần quyền xem; tạo, sửa, xóa thì cần quyền tương ứng **và** phải đang làm ở đơn vị gốc, nên cửa hàng không tự tạo sản phẩm. Nhập tồn đầu kỳ là quyền riêng, chủ cấp ở trang Vai trò, thẻ "Custom Permissions". Vai trò mặc định chưa được cấp quyền nào về hàng hóa.
+- **Ai làm được gì:** xem thì cần quyền xem; tạo, sửa, xóa thì cần quyền tương ứng **và** phải đang làm ở đơn vị gốc, nên cửa hàng không tự tạo sản phẩm. Nhập tồn đầu kỳ là quyền riêng, chủ cấp ở trang Vai trò, thẻ "Custom Permissions". Vai trò mẫu chỉ được xem sản phẩm; Quản lý thêm quyền chọn hàng vào cửa hàng.
 - **Không xóa được:** biến thể đã lưu (chỉ tắt "Đang bán"), sản phẩm đã có tồn kho hoặc chứng từ, nhóm còn sản phẩm hoặc nhóm con, ảnh đang dùng.
 - **Ảnh:** JPG, PNG, WebP; tối đa 5 MB (hoặc mức PHP của máy chủ cho phép, nếu thấp hơn) và 4096 điểm ảnh mỗi cạnh. Ảnh thu nhỏ 400 điểm ảnh tạo ngay khi tải lên.
-- **Tồn đầu kỳ:** nút trên trang sửa sản phẩm; mỗi biến thể ở mỗi cửa hàng hoặc kho nhập được một lần, ghi thành phiếu kiểm kê hoàn thành và sổ kho. Có số lượng thì phải nhập giá vốn; hàng tặng gõ 0. Nhập sai thì chờ màn hình kiểm kê ở giai đoạn 3.
+- **Tồn đầu kỳ:** nút trên trang sửa sản phẩm; mỗi biến thể ở mỗi cửa hàng hoặc kho nhập được một lần, khi chưa có dòng sổ kho; ghi thành phiếu kiểm kê hoàn thành và sổ kho. Có số lượng thì phải nhập giá vốn; hàng tặng gõ 0. Nhập sai thì chờ màn hình kiểm kê ở giai đoạn 3.
 - **In tem mã vạch:** từ danh sách sản phẩm, người có quyền xem sản phẩm in tem cuộn 50×30 mm (tên, thuộc tính, giá, mã Code 128) theo số lượng từng biến thể. Tem mang mã vạch, chưa có thì mang mã hàng; ô quét bán hàng phải tìm được cả hai.
-- **Chưa có:** nhập từ Excel, cửa hàng chọn sản phẩm. Bộ ảnh, ảnh biến thể, mô tả và đánh giá đã duyệt hiện ở trang chi tiết sản phẩm.
+- **Cửa hàng chọn sản phẩm** (KHO-09): người có quyền "Chọn sản phẩm cho cửa hàng" đưa biến thể đang bán từ danh mục chung vào cửa hàng trong phạm vi của mình, thành dòng tồn số lượng 0; không tạo được sản phẩm mới, chưa bỏ chọn được. Chọn xong vẫn nhập được tồn đầu kỳ. Phần máy chủ đã có, màn hình chưa có.
+- **Chưa có:** nhập từ Excel, màn hình cửa hàng chọn sản phẩm. Bộ ảnh, ảnh biến thể, mô tả và đánh giá đã duyệt hiện ở trang chi tiết sản phẩm.
 - Hồ sơ OpenSpec: `man-hinh-san-pham`; kiểm thử: `tests/Feature/ProductAdminTest.php`.
 
 ### 13.8 Giỏ hàng, đặt hàng và tài khoản khách (23/12/2026)

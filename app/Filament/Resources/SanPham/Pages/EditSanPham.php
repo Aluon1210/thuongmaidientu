@@ -77,7 +77,7 @@ class EditSanPham extends EditRecord
                     ->label('Số lượng ban đầu')
                     ->helperText(fn (Get $get): string => blank($get('don_vi_id'))
                         ? 'Chọn nơi nhập trước.'
-                        : ($get('dong') ? 'Để số lượng 0 nếu không nhập. Hàng tặng thì gõ giá vốn 0.' : 'Mọi biến thể đã có tồn ở nơi này.'))
+                        : ($get('dong') ? 'Để số lượng 0 nếu không nhập. Hàng tặng thì gõ giá vốn 0.' : 'Mọi biến thể đã có nhập xuất ở nơi này.'))
                     ->schema([
                         Hidden::make('bien_the_id'),
                         TextInput::make('nhan')->label('Biến thể')->readOnly()->dehydrated(false),
@@ -121,10 +121,9 @@ class EditSanPham extends EditRecord
             return [];
         }
 
-        $daCo = DB::table('ton_kho')->where('don_vi_id', $donVi)->pluck('bien_the_id');
-
+        // Cung dieu kien voi NhapTonDauKy: dong ton 0 do cua hang chon hang khong chan.
         return array_values($this->record->bienThe()
-            ->whereNotIn('id', $daCo)
+            ->whereNotIn('id', DB::table('bien_dong_kho')->where('don_vi_id', $donVi)->select('bien_the_id'))
             ->orderBy('id')
             ->get()
             ->map(fn (BienThe $bienThe): array => ['bien_the_id' => $bienThe->id, 'nhan' => $bienThe->nhan(), 'so_luong' => 0, 'gia_von' => null])

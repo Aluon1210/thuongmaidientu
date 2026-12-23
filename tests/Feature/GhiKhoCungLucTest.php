@@ -184,7 +184,22 @@ class GhiKhoCungLucTest extends TestCase
         $ketQua = $this->chayCungLuc('A01', $this->may, array_fill(0, 2, ['nhap-ton', $donVi, $nguoi, $this->may]));
         sort($ketQua);
 
-        $this->assertStringStartsWith('tu-choi: Có biến thể đã nhập tồn', $ketQua[0], implode("\n", $ketQua));
+        $this->assertStringStartsWith('tu-choi: Có biến thể đã có nhập xuất', $ketQua[0], implode("\n", $ketQua));
+        $this->assertSame('xong', $ketQua[1]);
+        $this->assertSame(4, $this->ton('A01', $this->may));
+        $this->assertTonKhopSoKho('A01', $this->may, 0);
+    }
+
+    public function test_hai_nguoi_cung_nhap_ton_cho_hang_da_chon_chi_mot_lan_duoc_ghi(): void
+    {
+        $donVi = $this->donVi('A01');
+        $nguoi = $this->nhanVien('chu@example.com')->id;
+        DB::table('ton_kho')->insert(['don_vi_id' => $donVi, 'bien_the_id' => $this->may, 'so_luong' => 0, 'gia_von_binh_quan' => 0]);
+
+        $ketQua = $this->chayCungLuc('A01', $this->may, array_fill(0, 2, ['nhap-ton', $donVi, $nguoi, $this->may]));
+        sort($ketQua);
+
+        $this->assertStringStartsWith('tu-choi: Có biến thể đã có nhập xuất', $ketQua[0], implode("\n", $ketQua));
         $this->assertSame('xong', $ketQua[1]);
         $this->assertSame(4, $this->ton('A01', $this->may));
         $this->assertTonKhopSoKho('A01', $this->may, 0);

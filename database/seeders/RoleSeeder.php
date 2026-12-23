@@ -48,6 +48,7 @@ class RoleSeeder extends Seeder
             'View:XepHangCuaHang', 'View:TongQuan',
             'ViewAny:DonHang', 'View:DonHang', 'XuLy:DonHang',
             'Duyet:ChungTu',
+            'ChonHang:SanPham',
             ...self::THU_KHO,
             ...self::KE_TOAN,
         ],
