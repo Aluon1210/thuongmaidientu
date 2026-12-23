@@ -25,3 +25,4 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 02:26 | Duyệt và gộp | KHO-09 giao diện vào `main`, `a0079a5` | 339 kiểm thử: 330 đạt, 9 bỏ qua; Pint, PHPStan, bản dựng đạt. CON 1 thử trên trang thật ở 375 và 1440 điểm ảnh | `git revert -m 1 a0079a5` |
 | 02:26 | Duyệt nội dung | BC-11: dùng đúng bảng gợi ý trong thẻ cho chủ, quản lý, thu ngân, thủ kho; kế toán giữ nguyên | Thẻ ghi "chủ chốt khi duyệt kế hoạch"; chủ giao duyệt thay | Báo CON TỔNG nội dung muốn đổi |
 | 02:26 | Giao việc | CON 2 làm BC-11 máy chủ (mục 1, 2) | Danh sách lượt chủ giao | – |
+| 02:35 | Duyệt nội dung, chỉnh lại | BC-11: chủ giữ đủ 7 khối đang có; quản lý giữ các khối đang có, trừ bảng so sánh giữa các chuỗi; nhân viên và kế toán theo thẻ. Trả CON 2 sửa | Làm đúng từng chữ gợi ý thì chủ mất giá trị tồn kho, hàng bán chạy, hàng hết và kế toán thấy nhiều hơn chủ; thẻ ghi "gồm", không bảo bỏ ô nào | Sửa danh sách khối trong `app/Support/BangTongQuan.php` |
