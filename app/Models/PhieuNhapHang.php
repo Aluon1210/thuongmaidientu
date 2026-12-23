@@ -20,8 +20,10 @@ use Illuminate\Support\Carbon;
  * @property int $tien_thue
  * @property string|null $ghi_chu
  * @property int $nguoi_tao_id
- * @property int|null $nguoi_duyet_id
+ * @property int|null $nguoi_sua_id nguoi sua cuoi
+ * @property int|null $nguoi_duyet_id nguoi duyet hoac tu choi
  * @property Carbon|null $duyet_luc
+ * @property string|null $ly_do_tu_choi
  * @property Carbon|null $hoan_thanh_luc
  * @property-read OrgUnit $donVi
  * @property-read NhaCungCap $nhaCungCap

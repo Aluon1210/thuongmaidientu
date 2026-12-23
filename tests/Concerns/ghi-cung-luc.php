@@ -1,6 +1,6 @@
 <?php
 
-// Mot "nguoi bam nut" chay o tien trinh rieng cho GhiKhoCungLucTest: xac-nhan <don> <nguoi> | nhap-ton <don vi> <nguoi> <bien the> | duyet <phieu nhap> <nguoi> <bien the> | hoan-thanh <phieu nhap> <chu>.
+// Mot "nguoi bam nut" chay o tien trinh rieng cho GhiKhoCungLucTest: xac-nhan <don> <nguoi> | nhap-ton <don vi> <nguoi> <bien the> | duyet <phieu nhap> <nguoi> <bien the> | hoan-thanh <phieu nhap> <chu> | duyet-nhap, tu-choi-nhap <phieu nhap> <chu>.
 
 use App\Actions\GhiKho;
 use App\Actions\NhapHang;
@@ -33,6 +33,10 @@ try {
         app(XuLyDonHang::class)->xacNhan($don, $nguoi->workAt($don->donVi), $nguoi->id);
     } elseif ($viec === 'hoan-thanh') {
         app(NhapHang::class)->hoanThanh($nguoi->workAt(OrgUnit::query()->whereNull('parent_id')->firstOrFail()), (int) $doiTuong);
+    } elseif ($viec === 'duyet-nhap') {
+        app(NhapHang::class)->duyet($nguoi, (int) $doiTuong);
+    } elseif ($viec === 'tu-choi-nhap') {
+        app(NhapHang::class)->tuChoi($nguoi, (int) $doiTuong, 'Sai giá');
     } elseif ($viec === 'duyet') {
         app(QuyTacDuyet::class)->duyetPhieu('phieu_nhap_hang', (int) $doiTuong, $nguoi, 'hoan_thanh', fn (stdClass $phieu) => app(GhiKho::class)
             ->ghi($phieu->don_vi_id, [(int) $argv[4] => ['so_luong' => 4, 'gia_von' => 100]], 'phieu_nhap_hang', $phieu->id, $nguoi));

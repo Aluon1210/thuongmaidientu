@@ -128,6 +128,21 @@ class GhiKhoCungLucTest extends TestCase
         $this->assertTonKhopSoKho('A02', $this->op, 5);
     }
 
+    public function test_duyet_va_tu_choi_cung_luc_chi_mot_viec_co_hieu_luc(): void
+    {
+        $chu = $this->nhanVien('chu@example.com')->id;
+        $phieu = $this->phieuNhap($this->donVi('A02'), $chu, 'cho_duyet');
+        DB::table('chi_tiet_phieu_nhap_hang')->insert(['phieu_nhap_hang_id' => $phieu, 'bien_the_id' => $this->op, 'so_luong' => 5, 'gia_nhap' => 700]);
+
+        $ketQua = $this->chayCungLuc('A02', $this->op, [['duyet-nhap', $phieu, $chu], ['duyet-nhap', $phieu, $chu], ['tu-choi-nhap', $phieu, $chu]]);
+        $dem = array_count_values(array_map(fn (string $k): string => explode(':', $k)[0], $ketQua));
+
+        $this->assertEquals(['xong' => 1, 'tu-choi' => 2], $dem, implode("\n", $ketQua));
+        $daDuyet = DB::table('phieu_nhap_hang')->where('id', $phieu)->value('trang_thai') === 'hoan_thanh';
+        $this->assertSame($daDuyet ? 10 : 5, $this->ton('A02', $this->op));
+        $this->assertTonKhopSoKho('A02', $this->op, 5);
+    }
+
     public function test_hai_nguoi_cung_nhap_ton_dau_ky_chi_mot_lan_duoc_ghi(): void
     {
         $donVi = $this->donVi('A01');
