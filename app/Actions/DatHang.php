@@ -7,6 +7,7 @@ use App\Filament\Resources\DonHang\DonHangResource;
 use App\Models\DonHang;
 use App\Models\Role;
 use App\Models\User;
+use App\Settings\BusinessSettings;
 use App\Support\DanhMucWeb;
 use App\Support\DonCuaKhach;
 use Closure;
@@ -37,6 +38,10 @@ class DatHang
      */
     public function handle(User $khach, array $gio, string $khuVuc, array $nguoiNhan, int $tongDaXem): int
     {
+        if (! BusinessSettings::dangNhanDon()) {
+            $this->tuChoi(BusinessSettings::TAM_NGUNG);
+        }
+
         if ($gio === []) {
             $this->tuChoi('Giỏ hàng đang trống.');
         }

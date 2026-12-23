@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Settings\BusinessSettings;
 use BackedEnum;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Pages\SettingsPage;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Auth;
 use UnitEnum;
 
 /**
- * Cai dat van hanh: nguong duyet va quy tac tich diem.
+ * Cai dat van hanh: nhan don tren trang web, nguong duyet va quy tac tich diem.
  * Chu doanh nghiep vao duoc mac dinh; vai tro khac can quyen "View:ManageBusinessSettings"
  * (tick trong trang Vai tro, tab Pages).
  */
@@ -40,6 +41,14 @@ class ManageBusinessSettings extends SettingsPage
     {
         return $schema
             ->components([
+                Section::make('Trang web bán hàng')
+                    ->columnSpanFull()
+                    ->schema([
+                        Toggle::make('nhan_don_truc_tuyen')
+                            ->label('Nhận đơn trên trang web')
+                            ->helperText('Tắt thì khách vẫn xem được hàng nhưng không bỏ giỏ và đặt hàng được.'),
+                    ]),
+
                 Section::make('Ngưỡng cần duyệt')
                     ->columnSpanFull()
                     ->description('Vượt ngưỡng thì phải có quản lý duyệt.')

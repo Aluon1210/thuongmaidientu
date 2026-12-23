@@ -99,15 +99,16 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
         <section @class(['khung', 'mo-dau', 'mo-dau--mot-cot' => ! $noiBat])>
             <div class="mo-dau__chu">
                 <h1>Có sẵn ở cửa hàng gần bạn.</h1>
-                <p>Giá trên web là giá tại quầy, ở mọi cửa hàng. Đặt trực tuyến, cửa hàng gần bạn giao đến tận nơi.</p>
+                @php $nhanDon = \App\Settings\BusinessSettings::dangNhanDon(); @endphp
+                <p>Giá trên web là giá tại quầy, ở mọi cửa hàng. {{ $nhanDon ? 'Đặt trực tuyến, cửa hàng gần bạn giao đến tận nơi.' : '' }}</p>
                 <div class="mo-dau__nut">
                     <a class="nut nut-chinh" href="#co-san">Xem hàng gần bạn</a>
                     <a class="nut nut-vien" href="{{ route('cua-hang') }}">Tất cả sản phẩm</a>
                 </div>
                 <ul class="mo-dau__y">
-                    <li>Trả tiền khi nhận hàng</li>
+                    @if ($nhanDon) <li>Trả tiền khi nhận hàng</li> @endif
                     <li>Giá đã gồm thuế GTGT</li>
-                    <li>Xem lại đơn trong tài khoản</li>
+                    @if ($nhanDon) <li>Xem lại đơn trong tài khoản</li> @endif
                 </ul>
             </div>
 
@@ -205,15 +206,17 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
             </section>
         @endif
 
-        <section class="khung" aria-labelledby="tieu-de-dat-hang">
-            <div class="dau-muc"><h2 id="tieu-de-dat-hang">Đặt trên web, cửa hàng gần bạn mang đến.</h2></div>
-            <ol class="hanh-trinh">
-                <li><h3>Bạn đặt hàng</h3><p>Đăng nhập, điền địa chỉ. Trả tiền khi nhận hàng.</p></li>
-                <li><h3>Chờ xác nhận</h3><p>Đơn chuyển cho cửa hàng gần bạn còn đủ hàng.</p></li>
-                <li><h3>Đang giao</h3><p>Nhân viên của chính cửa hàng đó mang hàng đến.</p></li>
-                <li><h3>Đã giao</h3><p>Hạn bảo hành tính từ ngày bạn nhận hàng.</p></li>
-            </ol>
-        </section>
+        @if ($nhanDon)
+            <section class="khung" aria-labelledby="tieu-de-dat-hang">
+                <div class="dau-muc"><h2 id="tieu-de-dat-hang">Đặt trên web, cửa hàng gần bạn mang đến.</h2></div>
+                <ol class="hanh-trinh">
+                    <li><h3>Bạn đặt hàng</h3><p>Đăng nhập, điền địa chỉ. Trả tiền khi nhận hàng.</p></li>
+                    <li><h3>Chờ xác nhận</h3><p>Đơn chuyển cho cửa hàng gần bạn còn đủ hàng.</p></li>
+                    <li><h3>Đang giao</h3><p>Nhân viên của chính cửa hàng đó mang hàng đến.</p></li>
+                    <li><h3>Đã giao</h3><p>Hạn bảo hành tính từ ngày bạn nhận hàng.</p></li>
+                </ol>
+            </section>
+        @endif
 
         @if ($cuaHang)
             <section class="khung" aria-labelledby="tieu-de-cua-hang">

@@ -11,6 +11,11 @@ use Spatie\LaravelSettings\Settings;
  */
 class BusinessSettings extends Settings
 {
+    public const TAM_NGUNG = 'Trang web đang tạm ngừng nhận đơn trực tuyến.';
+
+    /** Mac dinh tat: may chu that chi nhan don khi chu bat. */
+    public bool $nhan_don_truc_tuyen = false;
+
     /** Thu ngan giam gia vuot muc nay (%) thi can quan ly duyet. */
     public int $discount_approval_percent;
 
@@ -29,6 +34,11 @@ class BusinessSettings extends Settings
     public int $tier_gold_spend;
 
     public int $tier_diamond_spend;
+
+    public static function dangNhanDon(): bool
+    {
+        return app(self::class)->nhan_don_truc_tuyen;
+    }
 
     public static function group(): string
     {

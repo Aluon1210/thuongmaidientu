@@ -9,10 +9,12 @@
 
         @php $soMon = \App\Support\GioHang::tongSoLuong(); @endphp
         <nav class="dau-trang__lien-ket" aria-label="Tiện ích">
-            <a href="{{ route('gio-hang') }}" class="gio" aria-label="Giỏ hàng, {{ $soMon }} món">
-                <svg class="bt" aria-hidden="true"><use href="#i-tui"/></svg><span>Giỏ hàng</span>
-                <b class="gio__so so">{{ $soMon }}</b>
-            </a>
+            @if (\App\Settings\BusinessSettings::dangNhanDon())
+                <a href="{{ route('gio-hang') }}" class="gio" aria-label="Giỏ hàng, {{ $soMon }} món">
+                    <svg class="bt" aria-hidden="true"><use href="#i-tui"/></svg><span>Giỏ hàng</span>
+                    <b class="gio__so so">{{ $soMon }}</b>
+                </a>
+            @endif
             @auth
                 <a href="{{ route('tai-khoan') }}" class="dang-nhap" aria-label="Tài khoản"><svg class="bt" aria-hidden="true"><use href="#i-nguoi"/></svg><span>Tài khoản</span></a>
             @else
