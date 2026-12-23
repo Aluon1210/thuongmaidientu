@@ -1,7 +1,8 @@
 <?php
 
-// Mot "nguoi bam nut" chay o tien trinh rieng cho GhiKhoCungLucTest: xac-nhan <don> <nguoi> | nhap-ton <don vi> <nguoi> <bien the> | duyet <phieu nhap> <nguoi> <bien the> | hoan-thanh <phieu nhap> <chu> | duyet-nhap, tu-choi-nhap <phieu nhap> <chu>.
+// Mot "nguoi bam nut" chay o tien trinh rieng cho GhiKhoCungLucTest: xac-nhan <don> <nguoi> | nhap-ton <don vi> <nguoi> <bien the> | duyet <phieu nhap> <nguoi> <bien the> | hoan-thanh <phieu nhap> <chu> | duyet-nhap, tu-choi-nhap <phieu nhap> <chu> | chi <nha cung cap> <nguoi> <so tien>.
 
+use App\Actions\ChiNhaCungCap;
 use App\Actions\GhiKho;
 use App\Actions\NhapHang;
 use App\Actions\NhapTonDauKy;
@@ -33,6 +34,8 @@ try {
         app(XuLyDonHang::class)->xacNhan($don, $nguoi->workAt($don->donVi), $nguoi->id);
     } elseif ($viec === 'hoan-thanh') {
         app(NhapHang::class)->hoanThanh($nguoi->workAt(OrgUnit::query()->whereNull('parent_id')->firstOrFail()), (int) $doiTuong);
+    } elseif ($viec === 'chi') {
+        app(ChiNhaCungCap::class)->ghi($nguoi->workAt(OrgUnit::query()->whereNull('parent_id')->firstOrFail()), ['nha_cung_cap_id' => $doiTuong, 'so_tien' => $argv[4], 'hinh_thuc' => 'chuyen_khoan', 'ngay_chi' => '2026-01-01']);
     } elseif ($viec === 'duyet-nhap') {
         app(NhapHang::class)->duyet($nguoi, (int) $doiTuong);
     } elseif ($viec === 'tu-choi-nhap') {

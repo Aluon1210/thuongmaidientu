@@ -142,7 +142,7 @@ erDiagram
 - **Đối soát:** `ton_kho.so_luong` luôn phải bằng tổng `bien_dong_kho.so_luong` của cùng đơn vị và biến thể. Lệch là có lỗi ghi kho.
 - **Mọi thay đổi tồn đi qua `App\Actions\GhiKho`**, không viết thẳng vào `ton_kho.so_luong` hay `bien_dong_kho` ở nơi khác. Cách gọi ở [api-contract.md](api-contract.md).
 - **Phiếu nhập hàng:** `gia_nhap` trên dòng là giá chưa thuế GTGT và là giá vốn khi ghi kho; `thue_suat` theo dòng; `tien_thue` và `tong_tien` (gồm thuế) do `App\Actions\NhapHang` tính. Phiếu `hoan_thanh` không sửa, không xóa. `nguoi_sua_id` là người sửa cuối (không tự duyệt); `ly_do_tu_choi` ghi khi phiếu bị trả về bản nháp.
-- **Công nợ nhà cung cấp** = tổng `tong_tien` các phiếu nhập hàng `hoan_thanh` − tổng `phieu_chi_nha_cung_cap.so_tien`. Không lưu số dư.
+- **Công nợ nhà cung cấp** = tổng `tong_tien` các phiếu nhập hàng `hoan_thanh` − tổng `phieu_chi_nha_cung_cap.so_tien`. Không lưu số dư. Công nợ là một số cho toàn công ty; `don_vi_id` của phiếu chi là đơn vị gốc; không chi quá số còn nợ (`App\Actions\ChiNhaCungCap`).
 - Mã trạng thái phiếu nhập hàng, phiếu kiểm kê: `ban_nhap`, `cho_duyet`, `hoan_thanh`, `da_huy`. Phiếu chuyển kho: `ban_nhap`, `cho_duyet`, `dang_chuyen`, `da_nhan`, `da_huy`.
 - Mọi phiếu có `nguoi_tao_id`, `nguoi_duyet_id`, `duyet_luc` để truy ai làm gì.
 
