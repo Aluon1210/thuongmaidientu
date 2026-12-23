@@ -4,15 +4,13 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 
 | Lượt | Thẻ | Con | Trạng thái | Gộp |
 |---|---|---|---|---|
-| 1 | KHO-08 giao diện (1, 2, 3) | CON 1 | xong, đã gộp, kiểm tra đạt | `1de15b1` |
-| 2 | KHO-09 máy chủ (2, 3, 4) | CON 2 | xong, đã gộp, kiểm tra đạt | `92bcddd` |
-| 3 | KHO-09 giao diện (1) | CON 1 | xong, đã gộp, kiểm tra đạt | `a0079a5` |
-| 4 | BC-11 máy chủ (1, 2) | CON 2 | xong, đã gộp, kiểm tra đạt | `d2e9bd1` |
-| 5 | BC-11 giao diện (3, 4) | CON 1 | xong, đã gộp, kiểm tra đạt | `e9bd159` |
-| 6 | KHO-11 máy chủ (1, 4, 5) | CON 2 | đã gộp, đang chạy kiểm tra | `12da475` |
+| 1–5 | KHO-08 giao diện, KHO-09, BC-11 | 1, 2 | xong, đã gộp, kiểm tra đạt | `1de15b1`, `92bcddd`, `a0079a5`, `d2e9bd1`, `e9bd159` |
+| 6 | KHO-11 máy chủ (1, 4, 5) | CON 2 | xong, đã gộp, kiểm tra đạt; CSDL chung đã thêm cột và quyền | `12da475` |
+| 7 | KHO-05 (3) | CON 2 | đã giao | – |
+| 8 | KHO-11 giao diện (2, 3) | CON 1 | chưa giao | – |
 
-**Hàng đợi sau lượt 6** (chủ cho giao tự động theo Trello, 24/12; đã loại thẻ vướng QĐ): KHO-05 (3) CON 2 → KHO-11 (2, 3) CON 1 → KHO-12 CON 1 → KHO-13 → QUAY-01 → QUAY-02 → QUAY-06 → QUAY-11 → VH-06 CON 2 → KH-01 → ND-01 → ND-02 CON 1 → WEB-04. Thẻ không ghi con: CON 2 làm trước, CON 1 làm tiếp, chia mục theo phần 3 của `phan-cong-the.md`.
-**Bước tiếp:** chạy bộ kiểm tra và `npm run build` trên main sau khi gộp KHO-11 máy chủ; đạt thì sao lưu 2 bảng kiểm kê, chạy câu ALTER trong `design.md` của hồ sơ `kho-11-phieu-kiem-ke` và RoleSeeder trên `khoinghiep`, rồi giao KHO-05 (3) cho CON 2.
+**Hàng đợi sau lượt 8** (chủ cho giao tự động theo Trello, 24/12; đã loại thẻ vướng QĐ): KHO-12 CON 1 → KHO-13 → QUAY-01 → QUAY-02 → QUAY-06 → QUAY-11 → VH-06 CON 2 → KH-01 → ND-01 → ND-02 CON 1 → WEB-04. Thẻ không ghi con: CON 2 làm trước, CON 1 làm tiếp, chia mục theo phần 3 của `phan-cong-the.md`.
+**Bước tiếp:** chờ CON 2 báo xong KHO-05 mục 3; soát, gộp nếu có mã, chạy bộ kiểm tra và `npm run build` (nền: 359 kiểm thử, 348 đạt, 11 bỏ qua), rồi giao lượt 8 cho CON 1.
 **Dặn kèm mọi lần giao (chủ yêu cầu 24/12):** con đọc `docs/ke-hoach-agile-scrum.md` mục 1, mục 3 và phần đợt của thẻ TRƯỚC khi làm; mở đầu báo cáo bằng 1 dòng "Mục tiêu đợt: … · Thẻ này góp: …". Thiếu dòng đó thì hỏi lại.
 **Dặn riêng:** KHO-11 giao diện nối dòng `phieu_kiem_ke` của sổ kho tới phiếu (nghiệm thu KHO-08 còn thiếu).
 **Tiến độ 24/12, mã đã vào main:** 19/82 thẻ, 48/248 điểm; trong đó KHO-05 và KHO-15 chưa trọn. Excel mới ghi 16/80 thẻ, 35/238 điểm: chưa có KHO-09, còn BC-11 và WEB-11 không có dòng trong Excel; cập nhật một lần khi viết báo cáo sáng. Chủ chưa nghiệm thu thẻ nào.
