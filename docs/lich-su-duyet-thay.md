@@ -1,0 +1,19 @@
+# Lịch sử việc CON TỔNG làm thay chủ
+
+**Căn cứ:** chủ nhắn lúc 02:05 ngày 24/12/2026, nguyên văn: "THƯC HIỆN PHE DUYỆT THAY TÔI VÀ GHHI LICH SƯR NHỮNG CÔNG VIỆC BBẠN THỰC HIỆN THAY TÔI , TÔI ĐI NGỦ NÊN KHÔNG THƯC HIẸN THAY ĐƯỢC".
+
+**Được duyệt thay:** kế hoạch ở bước c và thiết kế ở bước 6 của các thẻ trong hàng đợi (`dieu-phoi.md`); kết quả từng lượt trước khi gộp vào `main` trên máy.
+
+**Để lại cho chủ:** hộp xin quyền của ứng dụng, thẻ QĐ, kéo thẻ sang Increment, push và triển khai, các lệnh xóa dữ liệu hoặc lịch sử mã, sửa `.env`. Đây là các điều chủ đã cấm trước đó và chưa gỡ, hoặc việc chỉ chủ được bấm.
+
+Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
+
+| Giờ | Loại | Việc | Căn cứ và bằng chứng | Muốn đổi lại |
+|---|---|---|---|---|
+| 01:31 | Giao việc | CON 1 làm KHO-08 giao diện; gửi nguyên văn thẻ vì phiên đó chưa đăng nhập Trello | Danh sách lượt chủ giao | – |
+| 01:47 | Xếp thứ tự | Thêm 13 thẻ vào hàng đợi sau lượt 6, bỏ mọi thẻ vướng QĐ | Chủ nhắn "kiểm tra Agile + Scrum và Trello để giao việc tự động" | Sửa dòng "Hàng đợi" trong `dieu-phoi.md` |
+| 01:53 | Trả lại | KHO-08 lần 1: quyền xem sổ kho khai ở hai nơi nên thu hồi không có tác dụng | `config/filament-shield.php`, đã xem diff | – |
+| 01:54 | Duyệt và gộp | KHO-08 vào `main`, `1de15b1` | 329 kiểm thử: 321 đạt, 8 bỏ qua; Pint, PHPStan, bản dựng đạt | `git revert -m 1 1de15b1` |
+| 01:58 | Giao việc | CON 2 làm KHO-09 phần máy chủ, kèm sửa hồ sơ `quyen-kho` | Danh sách lượt chủ giao | – |
+| 02:04 | Quy định | Mọi con đọc Scrum trước khi làm thẻ | Chủ yêu cầu | – |
+| 02:05 | Cập nhật tệp | Trạng thái 16 thẻ trong `ke-hoach-agile-scrum.xlsx`; không ghi "Xong" thẻ nào. Chưa lưu phiên bản | Chủ nhắn "Cập nhật Excel"; 843 công thức giữ nguyên | `git restore docs/ke-hoach-agile-scrum.xlsx` |
