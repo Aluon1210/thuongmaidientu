@@ -7,12 +7,12 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 | 1 | KHO-08 giao diện (1, 2, 3) | CON 1 | xong, đã gộp, kiểm tra đạt | `1de15b1` |
 | 2 | KHO-09 máy chủ (2, 3, 4) | CON 2 | xong, đã gộp, kiểm tra đạt | `92bcddd` |
 | 3 | KHO-09 giao diện (1) | CON 1 | xong, đã gộp, kiểm tra đạt | `a0079a5` |
-| 4 | BC-11 máy chủ (1, 2) | CON 2 | đã gộp, đang chạy kiểm tra | `d2e9bd1` |
-| 5 | BC-11 giao diện (3, 4) | CON 1 | chưa giao | – |
+| 4 | BC-11 máy chủ (1, 2) | CON 2 | xong, đã gộp, kiểm tra đạt | `d2e9bd1` |
+| 5 | BC-11 giao diện (3, 4) | CON 1 | đã giao | – |
 | 6 | KHO-11 máy chủ (1, 4, 5) | CON 2 | chưa giao | – |
 
 **Hàng đợi sau lượt 6** (chủ cho giao tự động theo Trello, 24/12; đã loại thẻ vướng QĐ): KHO-05 (3) CON 2 → KHO-11 (2, 3) CON 1 → KHO-12 CON 1 → KHO-13 → QUAY-01 → QUAY-02 → QUAY-06 → QUAY-11 → VH-06 CON 2 → KH-01 → ND-01 → ND-02 CON 1 → WEB-04. Thẻ không ghi con: CON 2 làm trước, CON 1 làm tiếp, chia mục theo phần 3 của `phan-cong-the.md`.
-**Bước tiếp:** chạy bộ kiểm tra và `npm run build` trên main sau khi gộp BC-11 máy chủ; đạt thì giao lượt 5 cho CON 1 (nền cũ: 339 kiểm thử, 330 đạt, 9 bỏ qua).
+**Bước tiếp:** chờ CON 1 báo xong BC-11; xem `git diff main...admin-dashboards`, đối chiếu thẻ, gộp, chạy bộ kiểm tra và `npm run build` (nền: 346 kiểm thử, 337 đạt, 9 bỏ qua).
 **Dặn kèm mọi lần giao (chủ yêu cầu 24/12):** con đọc `docs/ke-hoach-agile-scrum.md` mục 1, mục 3 và phần đợt của thẻ TRƯỚC khi làm; mở đầu báo cáo bằng 1 dòng "Mục tiêu đợt: … · Thẻ này góp: …". Thiếu dòng đó thì hỏi lại.
 **Dặn riêng:** KHO-11 giao diện nối dòng `phieu_kiem_ke` của sổ kho tới phiếu (nghiệm thu KHO-08 còn thiếu).
 **Tiến độ 24/12, đã vào main:** 16/80 thẻ, 35/238 điểm theo Excel (thêm BC-11, WEB-11: 17/82 thẻ, 40/248 điểm). Chủ chưa nghiệm thu thẻ nào.
