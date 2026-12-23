@@ -145,6 +145,10 @@ Xếp theo thứ tự thẻ trong [phan-cong-the.md](phan-cong-the.md).
 - **Nút Filament:** tắt `databaseTransaction(false)` để giao dịch còn được thử lại.
 - **Chưa có hạn mức duyệt:** phiếu nào cũng hoàn thành được cho đến khi làm KHO-03.
 
+#### `NhapHang::tienThue(array $nhom): int`
+
+- **Dùng để:** làm tròn thuế theo từng nhóm thuế suất (`thuế suất => tiền hàng chưa thuế`). `luu` và số xem trước trên màn hình dùng chung. Không kiểm quyền, không ghi gì.
+
 #### Lỗi của cả hai hàm
 
 - `AuthorizationException`: không có quyền, hoặc đơn vị ngoài phạm vi.
