@@ -272,8 +272,6 @@ return [
         'ViewAny:PhieuChiNhaCungCap' => 'Xem danh sách phiếu chi và công nợ',
         'View:PhieuChiNhaCungCap' => 'Xem phiếu chi',
         'Create:PhieuChiNhaCungCap' => 'Ghi phiếu chi',
-        'ViewAny:BienDongKho' => 'Xem sổ kho',
-        'View:BienDongKho' => 'Xem một dòng sổ kho',
     ],
 
     /*
