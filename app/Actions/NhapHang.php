@@ -178,12 +178,24 @@ class NhapHang
             $nhom[$moi['thue_suat']] = ($nhom[$moi['thue_suat']] ?? 0) + $moi['so_luong'] * $moi['gia_nhap'];
         }
 
+        $tienThue = self::tienThue($nhom);
+
+        return [$sach, $tienThue, array_sum($nhom) + $tienThue];
+    }
+
+    /**
+     * Lam tron theo tung nhom thue suat; KCT, KKKNT la 0. Man hinh dung chung de so xem truoc khop so luu.
+     *
+     * @param  array<int|string, int>  $nhom  thue suat => tien hang chua thue
+     */
+    public static function tienThue(array $nhom): int
+    {
         $tienThue = 0;
         foreach ($nhom as $ma => $tien) {
             $tienThue += intdiv($tien * (int) $ma + 50, 100);
         }
 
-        return [$sach, $tienThue, array_sum($nhom) + $tienThue];
+        return $tienThue;
     }
 
     private function daXuLy(): never
