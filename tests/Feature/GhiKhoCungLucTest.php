@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Process;
 use Tests\Concerns\TaoDonTrucTuyen;
+use Tests\Concerns\TaoPhieuNhapHang;
 use Tests\TestCase;
 
 /**
@@ -17,7 +18,7 @@ use Tests\TestCase;
  */
 class GhiKhoCungLucTest extends TestCase
 {
-    use DatabaseMigrations, TaoDonTrucTuyen;
+    use DatabaseMigrations, TaoDonTrucTuyen, TaoPhieuNhapHang;
 
     protected function setUp(): void
     {
@@ -90,6 +91,20 @@ class GhiKhoCungLucTest extends TestCase
         $this->assertStringStartsWith('tu-choi: Đơn đã được xử lý', $ketQua[0], implode("\n", $ketQua));
         $this->assertSame('xong', $ketQua[1]);
         $this->assertSame(3, $this->ton('A02', $this->op));
+        $this->assertTonKhopSoKho('A02', $this->op, 5);
+    }
+
+    public function test_hai_quan_ly_cung_duyet_mot_phieu_chi_cong_ton_mot_lan(): void
+    {
+        $phieu = $this->phieuNhap($this->donVi('A02'), $this->nhanVien('thukho.a01@example.com')->id);
+        $viec = array_map(fn (string $email): array => ['duyet', $phieu, $this->nhanVien($email)->id, $this->op], ['ql.mienbac@example.com', 'ql.chuoia@example.com']);
+
+        $ketQua = $this->chayCungLuc('A02', $this->op, $viec);
+        sort($ketQua);
+
+        $this->assertStringStartsWith('tu-choi: Phiếu đã được xử lý', $ketQua[0], implode("\n", $ketQua));
+        $this->assertSame('xong', $ketQua[1]);
+        $this->assertSame(9, $this->ton('A02', $this->op));
         $this->assertTonKhopSoKho('A02', $this->op, 5);
     }
 

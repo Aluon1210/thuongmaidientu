@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\OrgUnitType;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
@@ -148,15 +147,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Pas
             return true;
         }
 
-        $active = $this->activeUnit();
-
-        if ($active === null || $unit->is($active)) {
-            return $active !== null;
-        }
-
-        return $active->type === OrgUnitType::Province
-            ? $unit->province_id === $active->id
-            : $unit->isDescendantOf($active);
+        return $this->activeUnit()?->baoTrum($unit) ?? false;
     }
 
     /**

@@ -254,6 +254,8 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 | Chuyển kho | như trên |
 | Nhập hàng vượt hạn mức | như trên |
 
+"Quyền duyệt" là một quyền chung cho cả năm việc, vai trò Quản lý có sẵn; quyền và phạm vi phải đến từ cùng một phân công. Người lập phiếu kho (nhập hàng, chuyển kho, kiểm kê) không tự duyệt phiếu của mình, trừ chủ.
+
 ### 9.2 Trang Cài đặt (đã có)
 
 | Mục | Giá trị hiện tại |

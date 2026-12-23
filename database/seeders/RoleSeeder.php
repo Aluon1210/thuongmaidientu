@@ -31,6 +31,7 @@ class RoleSeeder extends Seeder
             'ViewAny:User', 'View:User', 'Create:User', 'Update:User', 'Delete:User',
             'View:XepHangCuaHang', 'View:TongQuan',
             'ViewAny:DonHang', 'View:DonHang', 'XuLy:DonHang',
+            'Duyet:ChungTu',
         ],
         'Kế toán' => ['ViewAny:OrgUnit', 'View:OrgUnit', 'ViewAny:User', 'View:User', 'View:XepHangCuaHang', 'View:TongQuan', 'ViewAny:DonHang', 'View:DonHang'],
         'Thủ kho' => [],

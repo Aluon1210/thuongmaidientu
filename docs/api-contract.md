@@ -67,3 +67,30 @@ Xếp theo thứ tự thẻ trong [phan-cong-the.md](phan-cong-the.md).
 - **Bấm hai lần hoặc hai người cùng bấm:** tồn đúng như khi làm lần lượt. Chống ghi lặp một chứng từ là việc của nơi gọi (khóa dòng chứng từ, kiểm trạng thái).
 - **Nơi gọi:** `XuLyDonHang` (xác nhận giao, giao không thành), `NhapTonDauKy`.
 - **Kiểm thử:** `GhiKhoTest`, `GhiKhoCungLucTest` (MariaDB).
+
+### NM-07 · Quy tắc duyệt dùng chung
+
+**Trạng thái:** đã giao, 23/12/2026. Phần nội bộ của máy chủ: giao diện không gọi thẳng. Quyền: `Duyet:ChungTu` (vai trò mẫu Quản lý).
+
+#### `QuyTacDuyet::duocDuyet(User $nguoi, OrgUnit $donVi, ?int $nguoiLapId = null): bool`
+
+- **Dùng để:** hỏi một người có được duyệt việc của đơn vị này không. Dùng cho cả năm việc ở `docs/nghiep-vu.md` mục 9.1, kể cả ẩn hiện nút và kiểm người nhập PIN.
+- **Quyền và phạm vi:** đang làm việc, và có một phân công vừa có quyền `Duyet:ChungTu` vừa ở đơn vị bao trùm `$donVi`. Xét mọi phân công, không theo đơn vị đang chọn. Chủ doanh nghiệp luôn được.
+- **Tham số:** `$nguoiLapId` truyền vào thì người lập không được tự duyệt, trừ chủ. Phiếu kho **phải** truyền. Giảm giá, hủy đơn tại quầy chờ quyết định QĐ-11.
+- **Hiệu năng:** tối đa 4 truy vấn cho một người, không tăng theo số phân công. Đừng gọi lặp trên từng dòng của danh sách.
+
+#### `QuyTacDuyet::kiem(User $nguoi, OrgUnit $donVi, ?int $nguoiLapId = null): void`
+
+- **Lỗi:** `AuthorizationException`: "Bạn không được tự duyệt phiếu mình lập." (người duyệt là người lập) hoặc "Bạn không có quyền duyệt việc của đơn vị này."
+
+#### `QuyTacDuyet::duyetPhieu(string $bang, int $id, User $nguoi, string $trangThaiSau, ?Closure $kemTheo = null, string $cotDonVi = 'don_vi_id'): void`
+
+- **Dùng để:** duyệt một phiếu `phieu_nhap_hang`, `phieu_chuyen_kho` hoặc `phieu_kiem_ke` đang `cho_duyet`.
+- **Tham số:** `$bang` và `$cotDonVi` là tên cố định trong mã, không lấy từ yêu cầu gửi lên. `$trangThaiSau` là trạng thái sau khi duyệt (`hoan_thanh`, `dang_chuyen`…). Phiếu chuyển kho phải chọn `tu_don_vi_id` hoặc `den_don_vi_id`.
+- **Việc kèm theo:** `$kemTheo` nhận dòng phiếu đã khóa, chạy trong cùng giao dịch. Ghi kho thì gọi `GhiKho` trước mọi lần đọc thường. Giao dịch có thể chạy lại khi vướng khóa, nên không gửi thư hay thông báo bên trong.
+- **Ghi vào:** `trang_thai`, `nguoi_duyet_id`, `duyet_luc`, `updated_at`. Cột khác (ví dụ `hoan_thanh_luc`) do `$kemTheo` ghi.
+- **Lỗi:** `AuthorizationException` như trên; `ValidationException`, khóa `phieu`: "Phiếu đã được xử lý hoặc đã đổi. Xem lại phiếu." (không tồn tại, không còn chờ duyệt, hoặc đơn vị, người lập đã đổi). Lỗi từ `$kemTheo` thì phiếu vẫn chờ duyệt.
+- **Bấm hai lần hoặc hai người cùng bấm:** chỉ một lần duyệt có hiệu lực, `$kemTheo` chạy một lần.
+- **Nút Filament:** tắt `databaseTransaction(false)` để giao dịch còn được thử lại.
+- **Nơi gọi:** chưa có; KHO-03, KHO-06, KHO-11, QUAY-06 sẽ gọi.
+- **Kiểm thử:** `QuyTacDuyetTest`, `GhiKhoCungLucTest` (MariaDB).

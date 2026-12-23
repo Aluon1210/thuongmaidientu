@@ -367,7 +367,7 @@ class ProductAdminTest extends TestCase
         Livewire::test(EditRole::class, ['record' => $vaiTro->getKey()])
             ->assertSee('Nhập Tồn Đầu Kỳ')
             // O danh dau gom moi quyen rieng: giu quyen vai tro da co, them quyen nhap ton.
-            ->fillForm(['custom_permissions_tab' => ['NhapTonDauKy:SanPham', 'XuLy:DonHang', 'View:TongQuan']])
+            ->fillForm(['custom_permissions_tab' => ['NhapTonDauKy:SanPham', 'XuLy:DonHang', 'Duyet:ChungTu', 'View:TongQuan']])
             ->call('save')
             ->assertHasNoFormErrors();
 

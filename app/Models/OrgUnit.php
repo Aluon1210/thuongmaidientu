@@ -149,6 +149,21 @@ class OrgUnit extends Model
     }
 
     /**
+     * Pham vi cua don vi nay co gom $unit khong (chinh no hoac don vi con; voi tinh: cac cua hang gan voi no).
+     * Cung mot quy tac voi queryWithin, xet tren doi tuong da tai.
+     */
+    public function baoTrum(self $unit): bool
+    {
+        if ($unit->is($this)) {
+            return true;
+        }
+
+        return $this->type === OrgUnitType::Province
+            ? $unit->province_id === $this->id
+            : $unit->isDescendantOf($this);
+    }
+
+    /**
      * Don vi $unit va moi don vi ben duoi no. Voi tinh: chinh no va cac cua hang gan voi no.
      * Cay luu theo nested set: con chau cua X la cac don vi co _lft nam giua X._lft va X._rgt.
      *
