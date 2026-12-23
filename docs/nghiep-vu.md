@@ -76,6 +76,7 @@ Doanh nghiệp
 - **Cửa hàng và kho có tọa độ** (vĩ độ, kinh độ), dán thẳng từ Google Maps. Tọa độ dùng để tìm cửa hàng gần khách nhất.
 - **Không đổi loại đơn vị** sau khi tạo.
 - **Đơn vị ngừng hoạt động thì tắt, không xóa**, để giữ lịch sử. Chỉ xóa được đơn vị tạo nhầm: không phải gốc, không có đơn vị con, không có nhân viên.
+- **Đơn vị đã tắt không phân công thêm được** (kể cả đổi vai trò tại đó). Phân công đã có giữ nguyên cho tới khi người quản lý gỡ. Chỉ xét trạng thái của chính đơn vị, không xét đơn vị cha.
 - Quản lý không tự chuyển đơn vị mình đang làm sang chỗ khác trong cây.
 
 ---
@@ -377,9 +378,9 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 
 6. Kiểm tra tự động trên máy chủ mã nguồn luôn báo lỗi → đã sửa ngày 23/12/2026: dùng PHP 8.4, bước cài đặt tạo bảng trên SQLite vì máy đó không có MariaDB và Redis. Chờ lần đẩy mã kế tiếp để xác nhận.
 7. Bản sao lưu chỉ nằm trên ổ của chính máy chủ; cần thêm nơi lưu bên ngoài và email nhận cảnh báo trước khi chạy thật.
-8. Quy tắc đặt đơn vị trong cây chưa có kiểm thử.
-9. Cờ "Đang hoạt động" của đơn vị chưa có tác dụng (cửa hàng đã đóng vẫn gán được nhân viên).
-10. Hai hàm không dùng trong `OrgUnitType` (`canHaveChildren`, `allowedChildren`).
+8. Quy tắc đặt đơn vị trong cây chưa có kiểm thử → đã viết (NM-05).
+9. Cờ "Đang hoạt động" của đơn vị chưa có tác dụng (cửa hàng đã đóng vẫn gán được nhân viên) → đã chặn gán mới (NM-05).
+10. Hai hàm không dùng trong `OrgUnitType` (`canHaveChildren`, `allowedChildren`) → đã bỏ (NM-05).
 11. Bảy thư viện đã cài nhưng chưa dùng (scout + meilisearch, barcode, sitemap, sluggable, schema-org, laravel-seo). Giữ những thứ giai đoạn 2 sẽ dùng.
 
 ### 13.3 Cơ sở dữ liệu cho giai đoạn 2–5 (22/12/2026)

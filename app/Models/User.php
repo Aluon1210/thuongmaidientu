@@ -19,6 +19,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -220,11 +221,12 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Pas
 
     /**
      * Thay toan bo phan cong cua nhan vien nay. Kiem tra lai tung dong theo quyen cua $actor,
-     * phong khi du lieu khong di qua form.
+     * phong khi du lieu khong di qua form. Don vi da tat: chi giu duoc dong da co, khong gan moi.
      *
      * @param  iterable<array{org_unit_id: int|string, role_id: int|string}>  $items
      *
      * @throws AuthorizationException
+     * @throws ValidationException
      */
     public function syncAssignments(iterable $items, User $actor): void
     {
@@ -239,6 +241,8 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Pas
         $units = OrgUnit::query()->findMany($rows->pluck('org_unit_id'))->keyBy('id');
         $roles = Role::query()->with('permissions')->findMany($rows->pluck('role_id'))->keyBy('id');
 
+        $before = $this->assignments()->get(['org_unit_id', 'role_id'])->toArray();
+
         foreach ($rows as $row) {
             $unit = $units->get($row['org_unit_id']);
             $role = $roles->get($row['role_id']);
@@ -246,9 +250,13 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Pas
             if ($unit === null || $role === null || ! $actor->canAssign($unit, $role)) {
                 throw new AuthorizationException('Bạn không được phân công vai trò này tại đơn vị này.');
             }
-        }
 
-        $before = $this->assignments()->get(['org_unit_id', 'role_id'])->toArray();
+            if (! $unit->is_active && ! in_array($row, $before)) {
+                throw ValidationException::withMessages([
+                    'assignments' => "{$unit->name} đã ngừng hoạt động nên không phân công thêm được.",
+                ]);
+            }
+        }
 
         DB::transaction(function () use ($rows): void {
             $this->assignments()->delete();
