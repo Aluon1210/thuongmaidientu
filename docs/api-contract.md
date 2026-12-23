@@ -97,7 +97,7 @@ Xếp theo thứ tự thẻ trong [phan-cong-the.md](phan-cong-the.md).
 
 ### KHO-08 · Xem sổ kho và đối soát
 
-**Trạng thái:** phần máy chủ đã giao, 23/12/2026. Con 1 làm trang xem sổ kho, bộ lọc, mở chứng từ gốc và hiện cảnh báo.
+**Trạng thái:** đã giao đủ, 24/12/2026. Màn hình ở `/admin/so-kho` (`SoKhoResource`). KHO-06, KHO-11 khi có màn hình chứng từ thì thêm loại đó vào `SoKhoResource::duongDanChungTu` và thêm quan hệ ở `BienDongKho`.
 
 **Quyền:** `ViewAny:BienDongKho` (xem danh sách, đối soát), `View:BienDongKho` (xem từng dòng). Vai trò mẫu: Thủ kho, Kế toán, Quản lý (KHO-05); chủ luôn được.
 

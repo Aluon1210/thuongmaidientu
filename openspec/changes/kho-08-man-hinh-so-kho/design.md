@@ -4,10 +4,10 @@ CodeGraph không kết nối được nên tìm bằng tìm kiếm văn bản. D
 
 ## Quyết định
 
-- **Luồng:** menu Kho › Sổ kho. Người xem lọc, đọc dòng, bấm "Mở chứng từ" để sang trang chứng từ.
+- **Luồng:** menu Kho › Sổ kho. Người xem lọc, đọc dòng, bấm vào tên chứng từ để sang trang chứng từ.
 - **Cột:** lúc ghi, nơi, mặt hàng, số lượng (+ nhập xanh, − xuất đỏ), tồn sau, giá vốn, chứng từ, người làm. Điện thoại mỗi dòng thành một thẻ. Mới nhất trước, phân trang.
 - **Lọc:** nơi (cửa hàng, kho trong phạm vi, kể cả đã ngừng vì còn lịch sử), sản phẩm (gõ để tìm), khoảng ngày theo giờ Việt Nam đổi sang UTC.
-- **Mở chứng từ:** chỉ hiện nút khi loại đó đã có màn hình và người xem qua được quy tắc của chứng từ. Còn lại chỉ hiện chữ "Phiếu … #số". Đơn bán tại quầy chưa có màn hình nên cũng chỉ hiện chữ.
+- **Mở chứng từ:** tên chứng từ là liên kết (đỡ một cột nút, bảng vừa màn hình) chỉ khi loại đó đã có màn hình và người xem qua được quy tắc của chứng từ. Còn lại chỉ hiện chữ "Phiếu … #số". Đơn bán tại quầy chưa có màn hình nên cũng chỉ hiện chữ.
 - **Cảnh báo:** bảng "Tồn lệch với sổ kho" ở đầu trang, chỉ hiện khi lệch. Đối soát chạy một lần khi mở trang để biết có lệch không; lọc hay chuyển trang không chạy lại. Không gắn số lên menu vì phép đối soát cộng cả sổ.
 
 ## Quyền và trạng thái

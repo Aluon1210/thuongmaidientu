@@ -26,12 +26,12 @@ Mỗi dòng sổ kho của chứng từ đã có màn hình MUST mở được c
 #### Scenario: Có quyền xem chứng từ
 
 - **WHEN** dòng đến từ phiếu nhập hoặc đơn trực tuyến mà người xem được xem
-- **THEN** dòng có nút mở đúng chứng từ
+- **THEN** tên chứng từ trên dòng là liên kết mở đúng chứng từ
 
 #### Scenario: Không mở được
 
 - **WHEN** loại chứng từ chưa có màn hình hoặc người xem không có quyền xem chứng từ
-- **THEN** dòng chỉ hiện chữ, không có nút
+- **THEN** dòng chỉ hiện chữ, không có liên kết
 
 ### Requirement: Cảnh báo tồn lệch
 

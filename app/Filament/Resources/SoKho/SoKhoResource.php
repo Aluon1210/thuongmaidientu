@@ -13,7 +13,6 @@ use App\Models\SanPham;
 use App\Models\User;
 use App\Support\DonCuaKhach;
 use BackedEnum;
-use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
@@ -74,20 +73,24 @@ class SoKhoResource extends Resource
             ->emptyStateHeading('Chưa có dòng sổ kho nào')
             ->columns([
                 TextColumn::make('created_at')->label('Lúc ghi')->dateTime('d/m/Y H:i', self::GIO),
-                TextColumn::make('donVi.name')->label('Nơi'),
+                TextColumn::make('donVi.name')->label('Nơi')->wrap(),
                 TextColumn::make('bienThe.sanPham.ten')->label('Mặt hàng')
-                    ->description(fn (BienDongKho $record): string => $record->bienThe->nhan())->wrap(),
+                    ->description(fn (BienDongKho $record): string => $record->bienThe->nhan())->wrap()
+                    ->extraHeaderAttributes(['style' => 'min-width: 11rem']),
                 TextColumn::make('so_luong')->label('Số lượng')->alignEnd()
                     ->formatStateUsing(fn (int $state): string => ($state > 0 ? '+' : '').number_format($state, 0, ',', '.'))
                     ->color(fn (int $state): string => $state > 0 ? 'success' : 'danger'),
                 TextColumn::make('ton_sau')->label('Tồn sau')->alignEnd()->numeric(0, ',', '.'),
-                TextColumn::make('gia_von')->label('Giá vốn')->alignEnd()->visibleFrom('md')
+                TextColumn::make('gia_von')->label('Giá vốn')->alignEnd()->visibleFrom('xl')
                     ->formatStateUsing(fn (int $state): string => DonCuaKhach::tien($state)),
                 TextColumn::make('chung_tu')->label('Chứng từ')
                     ->state(fn (BienDongKho $record): string => $record->loai_chung_tu === 'don_hang'
                         ? 'Đơn '.DonCuaKhach::ma($record->chung_tu_id)
-                        : (self::CHUNG_TU[$record->loai_chung_tu] ?? $record->loai_chung_tu).' #'.$record->chung_tu_id),
-                TextColumn::make('nguoiThucHien.name')->label('Người làm')->placeholder('—')->visibleFrom('md'),
+                        : (self::CHUNG_TU[$record->loai_chung_tu] ?? $record->loai_chung_tu).' #'.$record->chung_tu_id)
+                    // Loai chua co man hinh hoac khong duoc xem thi chi la chu.
+                    ->url(fn (BienDongKho $record): ?string => self::duongDanChungTu($record))
+                    ->color(fn (BienDongKho $record): ?string => self::duongDanChungTu($record) === null ? null : 'primary'),
+                TextColumn::make('nguoiThucHien.name')->label('Người làm')->placeholder('—')->wrap()->visibleFrom('xl'),
             ])
             ->filters([
                 SelectFilter::make('don_vi_id')
@@ -121,13 +124,6 @@ class SoKhoResource extends Resource
                         ($tu = self::dauNgay($state['tu'] ?? null)) ? 'Từ '.$tu->format('d/m/Y') : null,
                         ($den = self::dauNgay($state['den'] ?? null)) ? 'Đến '.$den->format('d/m/Y') : null,
                     ]))),
-            ])
-            ->recordActions([
-                Action::make('moChungTu')
-                    ->label('Mở chứng từ')
-                    ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
-                    ->url(fn (BienDongKho $record): ?string => self::duongDanChungTu($record))
-                    ->visible(fn (BienDongKho $record): bool => self::duongDanChungTu($record) !== null),
             ]);
     }
 

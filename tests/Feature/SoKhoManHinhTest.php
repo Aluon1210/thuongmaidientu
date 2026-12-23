@@ -13,6 +13,7 @@ use App\Models\NhaCungCap;
 use App\Models\Role;
 use App\Models\User;
 use App\Support\DoiSoatKho;
+use App\Support\DonCuaKhach;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;
@@ -86,18 +87,22 @@ class SoKhoManHinhTest extends TestCase
         $cuaPhieu = $this->dong('A01', $hai, '2026-01-05 03:00:00', 'phieu_nhap_hang', $phieu);
         $kiemKe = $this->dong('A01', $hai, '2026-01-05 03:00:00', 'phieu_kiem_ke', $phieu);
 
+        $duongDon = 'href="'.DonHangResource::getUrl('view', ['record' => $don]).'"';
+        $duongPhieu = 'href="'.PhieuNhapHangResource::getUrl('view', ['record' => $phieu]).'"';
+
         $this->vao('ql.a01@example.com', 'A01');
         Livewire::test(ListSoKho::class)
-            ->assertTableActionHasUrl('moChungTu', DonHangResource::getUrl('view', ['record' => $don]), $cuaDon)
-            ->assertTableActionHasUrl('moChungTu', PhieuNhapHangResource::getUrl('view', ['record' => $phieu]), $cuaPhieu)
-            ->assertTableActionHidden('moChungTu', $kiemKe)
+            ->assertSeeHtml($duongDon)->assertSeeHtml($duongPhieu)
+            ->assertTableColumnStateSet('chung_tu', 'Đơn '.DonCuaKhach::ma($don->id), $cuaDon)
             ->assertTableColumnStateSet('chung_tu', 'Phiếu kiểm kê #'.$phieu, $kiemKe);
+        // Dong kiem ke trung so chung tu khong duoc dan toi phieu nhap.
+        $this->assertSame(1, substr_count(Livewire::test(ListSoKho::class)->html(), $duongPhieu));
         $this->get(PhieuNhapHangResource::getUrl('view', ['record' => $phieu]))->assertOk();
 
-        // Xem so kho duoc nhung khong duoc xem phieu nhap thi khong co nut.
+        // Xem so kho duoc nhung khong duoc xem phieu nhap thi chi thay chu.
         Role::findByName('Quản lý', 'web')->revokePermissionTo('View:PhieuNhapHang');
         $this->vao('ql.a01@example.com', 'A01');
-        Livewire::test(ListSoKho::class)->assertTableActionHidden('moChungTu', $cuaPhieu)->assertTableActionVisible('moChungTu', $cuaDon);
+        Livewire::test(ListSoKho::class)->assertDontSeeHtml($duongPhieu)->assertSeeHtml($duongDon);
     }
 
     public function test_canh_bao_chi_hien_khi_ton_lech_trong_pham_vi(): void
