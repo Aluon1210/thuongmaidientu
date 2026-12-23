@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Users\Schemas;
 
 use App\Models\OrgUnit;
 use App\Models\Role;
+use App\Models\StaffAssignment;
 use App\Models\User;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
@@ -101,7 +102,7 @@ class UserForm
                             ->schema([
                                 Select::make('org_unit_id')
                                     ->label('Nơi làm')
-                                    ->options(fn (): array => OrgUnit::treeOptions(self::user()))
+                                    ->options(fn (?User $record): array => self::unitOptions($record))
                                     ->required()
                                     ->searchable()
                                     ->live()
@@ -111,7 +112,7 @@ class UserForm
                                 // Select tu chan gia tri nam ngoai danh sach.
                                 Select::make('role_id')
                                     ->label('Vai trò')
-                                    ->options(fn (Get $get): array => self::roleOptions($get('org_unit_id')))
+                                    ->options(fn (Get $get, ?User $record): array => self::roleOptions($get('org_unit_id'), $record))
                                     ->required(),
                             ])
                             ->columns(2)
@@ -131,9 +132,28 @@ class UserForm
     }
 
     /**
+     * Don vi da tat chi hien khi dang la noi lam cua nguoi nay, de luu lai ho so khong mat phan cong cu.
+     *
      * @return array<int, string>
      */
-    private static function roleOptions(int|string|null $unitId): array
+    private static function unitOptions(?User $record): array
+    {
+        $current = $record?->assignments->pluck('org_unit_id')->all() ?? [];
+        $options = OrgUnit::treeOptions(self::user(), fn (OrgUnit $unit): bool => $unit->is_active || in_array($unit->id, $current, true));
+
+        foreach (OrgUnit::query()->whereKey($current)->where('is_active', false)->pluck('id') as $id) {
+            if (isset($options[$id])) {
+                $options[$id] .= ' (đã ngừng hoạt động)';
+            }
+        }
+
+        return $options;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private static function roleOptions(int|string|null $unitId, ?User $record): array
     {
         $unit = $unitId ? OrgUnit::query()->find($unitId) : null;
 
@@ -145,7 +165,11 @@ class UserForm
             ->with('permissions')
             ->orderBy('name')
             ->get()
-            ->filter(fn (Role $role): bool => self::user()->canAssign($unit, $role))
+            ->filter(fn (Role $role): bool => self::user()->canAssign($unit, $role)
+                // Don vi da tat: chi con vai tro dang giu o do.
+                && ($unit->is_active || $record?->assignments->contains(
+                    fn (StaffAssignment $assignment): bool => $assignment->org_unit_id === $unit->id && $assignment->role_id === $role->id,
+                )))
             ->mapWithKeys(fn (Role $role): array => [$role->id => $role->label()])
             ->all();
     }

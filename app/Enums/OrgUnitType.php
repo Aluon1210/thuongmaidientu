@@ -42,20 +42,4 @@ enum OrgUnitType: string implements HasLabel
             self::Region, self::Store, self::Warehouse => [self::Company, self::Chain, self::Region],
         };
     }
-
-    public function canHaveChildren(): bool
-    {
-        return $this->allowedChildren() !== [];
-    }
-
-    /**
-     * @return list<self>
-     */
-    public function allowedChildren(): array
-    {
-        return array_values(array_filter(
-            self::cases(),
-            fn (self $child): bool => in_array($this, $child->allowedParents(), true),
-        ));
-    }
 }
