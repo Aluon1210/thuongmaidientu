@@ -27,4 +27,4 @@ Không có.
 
 `app/Support/BangTongQuan.php` (mới), bốn thành phần ở `app/Filament/Widgets`, `TongQuanTest`, mục 10 của `nghiep-vu.md`. Không đổi cấu trúc dữ liệu.
 
-Chủ và quản lý **bớt** ô so với hiện nay: cả hai không còn "Đơn bán", "Giá trị tồn kho", "Bán chạy"; chủ không còn danh sách hàng hết; quản lý không còn bảng doanh thu theo chuỗi.
+So với trước: chủ và kế toán giữ đủ ô; quản lý không còn bảng doanh thu theo chuỗi.

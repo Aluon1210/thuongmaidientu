@@ -287,9 +287,9 @@ Mặc định chỉ chủ vào được trang Cài đặt. Các giai đoạn sau
 
 | Người xem | Điều kiện quyền | Thấy gì |
 |---|---|---|
-| Chủ | chủ doanh nghiệp | doanh thu, lãi gộp, doanh thu theo chuỗi, đơn trực tuyến chờ xác nhận và đang giao |
-| Quản lý | "Xem bảng tổng quan" và "Xử lý đơn trực tuyến" | doanh thu, lãi gộp, đơn chờ xác nhận và đang giao, hàng hết và sắp hết |
-| Kế toán | "Xem bảng tổng quan", không xử lý đơn | đủ: thêm số đơn bán, giá trị tồn kho, doanh thu theo chuỗi, 10 hàng bán chạy, hàng hết và sắp hết |
+| Chủ | chủ doanh nghiệp | đủ: doanh thu, lãi gộp, số đơn bán, đơn trực tuyến chờ xác nhận và đang giao, giá trị tồn kho, doanh thu theo chuỗi, 10 hàng bán chạy, hàng hết và sắp hết |
+| Quản lý | "Xem bảng tổng quan" và "Xử lý đơn trực tuyến" | như chủ, trừ doanh thu theo chuỗi |
+| Kế toán | "Xem bảng tổng quan", không xử lý đơn | đủ như chủ |
 | Thu ngân | không xem tổng quan, được xem đơn hàng | đơn chờ xác nhận và đang giao |
 | Thủ kho | không xem tổng quan, được xem sổ kho | hàng hết và sắp hết, chỉ có số lượng |
 

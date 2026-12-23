@@ -9,23 +9,16 @@ use App\Models\User;
  */
 final class BangTongQuan
 {
-    private const QUAN_LY = ['doanh_thu', 'don_cho', 'hang_sap_het'];
-
-    private const CHU = ['doanh_thu', 'don_cho', 'theo_chuoi'];
-
-    /** Ke toan giu nguyen bang cu: du moi khoi. */
     private const DAY_DU = ['doanh_thu', 'don_ban', 'don_cho', 'gia_tri_ton', 'theo_chuoi', 'ban_chay', 'hang_sap_het'];
 
     /** @return list<string> */
     public static function khoi(User $nguoi): array
     {
-        // Chu co moi quyen nen khong phan biet duoc bang quyen.
-        if ($nguoi->isOwner()) {
-            return self::CHU;
-        }
-
         if ($nguoi->can(BaoCaoBanHang::QUYEN_TONG_QUAN)) {
-            return $nguoi->can('XuLy:DonHang') ? self::QUAN_LY : self::DAY_DU;
+            // So sanh giua cac chuoi khong danh cho quan ly. Chu co moi quyen nen phai loai truoc bang isOwner().
+            return ! $nguoi->isOwner() && $nguoi->can('XuLy:DonHang')
+                ? array_values(array_diff(self::DAY_DU, ['theo_chuoi']))
+                : self::DAY_DU;
         }
 
         // Nhan vien: khong co so tien, cong don theo viec duoc lam.

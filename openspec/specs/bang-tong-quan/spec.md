@@ -83,9 +83,9 @@ Bảng tổng quan MUST liệt kê doanh thu trong kỳ của từng chuỗi có
 
 ### Requirement: Bảng theo vai trò
 
-Chủ doanh nghiệp MUST thấy doanh thu, lãi gộp, so sánh giữa các chuỗi và đơn đang tồn đọng. Người có quyền xem tổng quan và xử lý đơn MUST thấy doanh thu, lãi gộp, đơn chờ xử lý, hàng hết và sắp hết. Người có quyền xem tổng quan mà không xử lý đơn MUST thấy đầy đủ mọi khối.
+Chủ doanh nghiệp và người có quyền xem tổng quan mà không xử lý đơn MUST thấy đầy đủ mọi khối. Người có quyền xem tổng quan và xử lý đơn MUST thấy mọi khối trừ so sánh giữa các chuỗi.
 
 #### Scenario: Chủ, quản lý, kế toán
 
 - **WHEN** chủ, quản lý cửa hàng và kế toán lần lượt mở trang đầu
-- **THEN** ba người thấy ba tập khối khác nhau; kế toán thấy đủ mọi khối
+- **THEN** chủ và kế toán thấy đủ mọi khối; quản lý thấy đủ trừ doanh thu theo chuỗi

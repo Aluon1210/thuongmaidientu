@@ -247,12 +247,12 @@ Từ chối khi cặp đơn vị, biến thể đã có dòng **sổ kho** (trư
 | Mã khối | Hiện ở | Chủ | Quản lý | Kế toán | Thu ngân | Thủ kho |
 |---|---|---|---|---|---|---|
 | `doanh_thu` (doanh thu, lãi gộp) | `SoLieuTongQuan` | có | có | có | | |
-| `don_ban` (số đơn bán) | `SoLieuTongQuan` | | | có | | |
+| `don_ban` (số đơn bán) | `SoLieuTongQuan` | có | có | có | | |
 | `don_cho` (chờ xác nhận, đang giao) | `SoLieuTongQuan` | có | có | có | có | |
-| `gia_tri_ton` | `SoLieuTongQuan` | | | có | | |
+| `gia_tri_ton` | `SoLieuTongQuan` | có | có | có | | |
 | `theo_chuoi` | `DoanhThuTheoChuoi` | có | | có | | |
-| `ban_chay` | `HangBanChay` | | | có | | |
-| `hang_sap_het` | `HangSapHet` | | có | có | | có |
+| `ban_chay` | `HangBanChay` | có | có | có | | |
+| `hang_sap_het` | `HangSapHet` | có | có | có | | có |
 
 #### Điều CON 1 cần giữ
 
