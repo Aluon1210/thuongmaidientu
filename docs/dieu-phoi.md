@@ -8,7 +8,7 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 | 2 | KHO-09 máy chủ (2, 3, 4) | CON 2 | xong, đã gộp, kiểm tra đạt | `92bcddd` |
 | 3 | KHO-09 giao diện (1) | CON 1 | xong, đã gộp, kiểm tra đạt | `a0079a5` |
 | 4 | BC-11 máy chủ (1, 2) | CON 2 | xong, đã gộp, kiểm tra đạt | `d2e9bd1` |
-| 5 | BC-11 giao diện (3, 4) | CON 1 | đã giao | – |
+| 5 | BC-11 giao diện (3, 4) | CON 1 | xong `27bf9f8`, chờ kiểm tra | – |
 | 6 | KHO-11 máy chủ (1, 4, 5) | CON 2 | chưa giao | – |
 
 **Hàng đợi sau lượt 6** (chủ cho giao tự động theo Trello, 24/12; đã loại thẻ vướng QĐ): KHO-05 (3) CON 2 → KHO-11 (2, 3) CON 1 → KHO-12 CON 1 → KHO-13 → QUAY-01 → QUAY-02 → QUAY-06 → QUAY-11 → VH-06 CON 2 → KH-01 → ND-01 → ND-02 CON 1 → WEB-04. Thẻ không ghi con: CON 2 làm trước, CON 1 làm tiếp, chia mục theo phần 3 của `phan-cong-the.md`.
