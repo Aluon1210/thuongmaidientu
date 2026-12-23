@@ -205,7 +205,7 @@ Xếp theo thứ tự thẻ trong [phan-cong-the.md](phan-cong-the.md).
 
 ### KHO-09 · Cửa hàng chọn sản phẩm
 
-**Trạng thái:** phần máy chủ đã giao, 24/12/2026. CON 1 làm trang cho quản lý (mục 1).
+**Trạng thái:** đã giao đủ, 24/12/2026. Trang cho quản lý ở `/admin/chon-hang` (`App\Filament\Pages\ChonHang`).
 
 **Quyền:** `ChonHang:SanPham` (vai trò mẫu Quản lý; chủ luôn được). Trang của CON 1 dùng `canAccess()` = `can('chonHang', SanPham::class)`, không cấp thêm quyền trang.
 

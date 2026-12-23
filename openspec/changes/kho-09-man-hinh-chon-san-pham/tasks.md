@@ -6,8 +6,8 @@
 
 ## 2. Nghiệm thu
 
-- [ ] 2.1 Thử trên trang thật, cả 375 điểm ảnh, dọn dữ liệu thử
+- [x] 2.1 Thử trên trang thật, cả 375 điểm ảnh, dọn dữ liệu thử
 - [ ] 2.2 `composer ci:check`, `npm run build`, `openspec validate --all --strict`
 - [ ] 2.3 Cập nhật `docs/nghiep-vu.md`, `docs/api-contract.md`; lưu trữ hồ sơ
 
-Bước tiếp: 2.1
+Bước tiếp: 2.2, lưu trữ hồ sơ, báo CON TỔNG
