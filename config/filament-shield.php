@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use App\Filament\Pages\ChonHang;
 use App\Filament\Pages\TongQuan;
 use App\Filament\Widgets\DoanhThuTheoChuoi;
 use App\Filament\Widgets\HangBanChay;
@@ -222,6 +223,8 @@ return [
         'prefix' => 'view',
         'exclude' => [
             TongQuan::class,
+            // Dung quyen ChonHang:SanPham o muc custom_permissions.
+            ChonHang::class,
         ],
     ],
 
