@@ -7,6 +7,6 @@
 
 ## 2. Nghiệm thu
 
-- [ ] 2.1 `composer ci:check`, `openspec validate --all --strict`, mục 10 của `nghiep-vu.md`
+- [x] 2.1 `composer ci:check`, `openspec validate --all --strict`, mục 10 của `nghiep-vu.md`
 
-Bước tiếp: chạy `composer ci:check`, lưu trữ hồ sơ, báo CON TỔNG
+Bước tiếp: không còn, phần máy chủ đã xong; CON 1 làm mục 3, 4 của thẻ
