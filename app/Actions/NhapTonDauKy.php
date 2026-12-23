@@ -14,6 +14,8 @@ use Illuminate\Validation\ValidationException;
  */
 class NhapTonDauKy
 {
+    public function __construct(private GhiKho $kho) {}
+
     /**
      * @param  array<int, array{so_luong: int, gia_von: int}>  $dong  khoa la id bien the; so luong 0 thi bo qua
      * @return int id phieu kiem ke
@@ -31,7 +33,7 @@ class NhapTonDauKy
         }
 
         return DB::transaction(function () use ($donVi, $dong, $nguoi, $ghiChu): int {
-            // Chi muc khong trung (don_vi_id, bien_the_id) chan hai nguoi nhap cung luc.
+            // Hai nguoi nhap cung luc: MariaDB khoa cheo mot nguoi, lan thu lai thay dong da co.
             if (DB::table('ton_kho')->where('don_vi_id', $donVi->id)->whereIn('bien_the_id', array_keys($dong))->lockForUpdate()->exists()) {
                 throw ValidationException::withMessages(['dong' => 'Có biến thể đã nhập tồn ở đơn vị này.']);
             }
@@ -49,29 +51,16 @@ class NhapTonDauKy
                 ...$moc,
             ]);
 
-            foreach ($dong as $bienThe => ['so_luong' => $soLuong, 'gia_von' => $giaVon]) {
-                $khoa = ['don_vi_id' => $donVi->id, 'bien_the_id' => $bienThe];
+            DB::table('chi_tiet_phieu_kiem_ke')->insert(array_map(fn (int $bienThe): array => [
+                'phieu_kiem_ke_id' => $phieu,
+                'bien_the_id' => $bienThe,
+                'so_luong_he_thong' => 0,
+                'so_luong_dem' => $dong[$bienThe]['so_luong'],
+            ], array_keys($dong)));
 
-                DB::table('chi_tiet_phieu_kiem_ke')->insert([
-                    'phieu_kiem_ke_id' => $phieu,
-                    'bien_the_id' => $bienThe,
-                    'so_luong_he_thong' => 0,
-                    'so_luong_dem' => $soLuong,
-                ]);
-                DB::table('ton_kho')->insert([...$khoa, 'so_luong' => $soLuong, 'gia_von_binh_quan' => $giaVon, ...$moc]);
-                DB::table('bien_dong_kho')->insert([
-                    ...$khoa,
-                    'so_luong' => $soLuong,
-                    'gia_von' => $giaVon,
-                    'ton_sau' => $soLuong,
-                    'loai_chung_tu' => 'phieu_kiem_ke',
-                    'chung_tu_id' => $phieu,
-                    'nguoi_thuc_hien_id' => $nguoi->id,
-                    ...$moc,
-                ]);
-            }
+            $this->kho->ghi($donVi->id, $dong, 'phieu_kiem_ke', $phieu, $nguoi);
 
             return $phieu;
-        });
+        }, 5);
     }
 }
