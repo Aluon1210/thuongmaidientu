@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Models\User;
+use App\Support\DanhMucWeb;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -89,6 +90,8 @@ class GhiKho
                 : DB::table('ton_kho')->insert($khoa + $moi + $moc);
         }
         DB::table('bien_dong_kho')->insert($soKho);
+        // Ton ghi bang DB::table nen khong co su kien model.
+        DanhMucWeb::xoaDem();
 
         return $giaVonDaGhi;
     }

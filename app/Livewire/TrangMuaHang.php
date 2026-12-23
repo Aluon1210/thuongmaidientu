@@ -15,7 +15,7 @@ use Livewire\Component;
  * Phan chung cua trang chu va trang cua hang: khu vuc giao, them vao gio va hop chon bien the.
  * Giao dien di kem: partials/chon-khu-vuc, partials/the-san-pham, partials/hop-chon.
  *
- * @property-read array{nhom: array<string, array<string, mixed>>, sanPham: list<array<string, mixed>>, cuaHang: array<int, \stdClass>} $danhMuc
+ * @property-read array{nhom: array<string, array<string, mixed>>, cuaHang: array<int, \stdClass>} $danhMuc
  * @property-read list<array{id: int, ten: string, gia: int, con: bool}> $bienTheDeChon
  */
 abstract class TrangMuaHang extends Component
@@ -115,14 +115,14 @@ abstract class TrangMuaHang extends Component
     }
 
     /**
-     * Menu, san pham dang ban va cua hang; doc mot lan cho moi yeu cau.
+     * Menu va cua hang; doc mot lan cho moi yeu cau.
      *
-     * @return array{nhom: array<string, array<string, mixed>>, sanPham: list<array<string, mixed>>, cuaHang: array<int, \stdClass>}
+     * @return array{nhom: array<string, array<string, mixed>>, cuaHang: array<int, \stdClass>}
      */
     #[Computed]
     public function danhMuc(): array
     {
-        return DanhMucWeb::doc();
+        return DanhMucWeb::khung();
     }
 
     /**

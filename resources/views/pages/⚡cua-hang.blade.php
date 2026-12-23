@@ -2,6 +2,7 @@
 
 use App\Livewire\TrangMuaHang;
 use App\Support\DanhMucWeb;
+use App\Support\LocSanPham;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -20,6 +21,9 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
     ];
 
     private const MOI_LAN = 12;
+
+    /** Cuon toi cuoi thi tu tai den chung nay san pham, sau do cho bam nut de con xuong duoc chan trang. */
+    public const TU_TAI_DEN = 48;
 
     /** Cac bo loc nhieu lua chon: HOAC trong cung nhom, VA giua cac nhom. */
     private const NHOM_NHIEU_LUA_CHON = ['con', 'gia', 'tt', 'bh', 'sao', 'kho'];
@@ -154,40 +158,38 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
     }
 
     /** Ket qua, so dem tung lua chon va cac bo loc dang bat; tinh mot lan cho moi lan ve. */
+    /** Lan tai do cuon trang, tach rieng de giao dien an khoi Xem them trong luc cho (khoi bi khung cho day lech). */
+    public function tuTai(): void
+    {
+        $this->xemThem();
+    }
+
     #[Computed]
     public function trang(): array
     {
         $nhomLoc = $this->nhomLoc();
-        $tatCa = $this->danhMuc['sanPham'];
-
-        // So dem bo qua chinh nhom cua lua chon, de thay tick them se ra bao nhieu san pham.
-        $dem = [];
+        $chon = [];
         foreach ($nhomLoc as $nl) {
-            foreach ($tatCa as $sp) {
-                if ($this->khop($sp, $nhomLoc, $nl['khoa'])) {
-                    foreach ($this->giaTri($nl['khoa'], $sp) as $g) {
-                        $dem[$nl['khoa']][$g] = ($dem[$nl['khoa']][$g] ?? 0) + 1;
-                    }
-                }
-            }
+            $chon[$nl['khoa']] = $this->dangChon($nl['khoa']);
         }
 
-        $demNhom = [];
-        foreach ($tatCa as $sp) {
-            foreach (array_filter([$sp['cha'], $sp['nhom']]) as $id) {
-                $demNhom[$id] = ($demNhom[$id] ?? 0) + 1;
+        $dieuKien = [$this->nhom, $chon, $this->q, $this->tu, $this->den, $this->khuVuc];
+        $kq = DanhMucWeb::nho('trang:'.md5(serialize([$dieuKien, $this->sap, $this->hien])), function () use ($dieuKien, $nhomLoc): array {
+            $tenThuocTinh = [];
+            foreach (array_keys($this->luaChon()['tt']) as $ten) {
+                $tenThuocTinh[Str::slug($ten)][] = $ten;
             }
-        }
+            $loc = new LocSanPham(...[...$dieuKien, $this->danhMuc['cuaHang'], $tenThuocTinh]);
 
-        $ketQua = array_values(array_filter($tatCa, fn (array $sp) => $this->khop($sp, $nhomLoc)));
-        $km = fn (array $sp) => $this->ganNhat($sp)['km'] ?? INF;
-        usort($ketQua, match ($this->sap) {
-            'ban' => fn ($a, $b) => $b['ban'] <=> $a['ban'],
-            'moi' => fn ($a, $b) => $b['ra'] <=> $a['ra'],
-            'gia-tang' => fn ($a, $b) => $a['gia'] <=> $b['gia'],
-            'gia-giam' => fn ($a, $b) => $b['gia'] <=> $a['gia'],
-            'sao' => fn ($a, $b) => [$b['sao'], $b['dg']] <=> [$a['sao'], $a['dg']],
-            default => fn ($a, $b) => $km($a) <=> $km($b),
+            // So dem bo qua chinh nhom cua lua chon, de thay tick them se ra bao nhieu san pham.
+            $dem = [];
+            foreach ($nhomLoc as $nl) {
+                $dem[$nl['khoa']] = $loc->dem($nl['khoa']);
+            }
+
+            $tatCa = LocSanPham::demNhom();
+
+            return ['id' => $loc->id($this->sap, $this->hien), 'tong' => $loc->tong(), 'dem' => $dem, 'nhom' => $tatCa['nhom'], 'tong_tat_ca' => $tatCa['tong']];
         });
 
         $soChon = [];
@@ -210,11 +212,11 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
 
         return [
             'nhomLoc' => $nhomLoc,
-            'dem' => $dem,
-            'demNhom' => $demNhom,
-            'tongTatCa' => count($tatCa),
-            'tong' => count($ketQua),
-            'sanPham' => array_map(fn (array $sp) => $sp + ['gan' => $this->ganNhat($sp)], array_slice($ketQua, 0, $this->hien)),
+            'dem' => $kq['dem'],
+            'demNhom' => $kq['nhom'],
+            'tongTatCa' => $kq['tong_tat_ca'],
+            'tong' => $kq['tong'],
+            'sanPham' => array_map(fn (array $sp) => $sp + ['gan' => $this->ganNhat($sp)], DanhMucWeb::sanPham($kq['id'], $this->danhMuc['cuaHang'])),
             'dangLoc' => $dangLoc,
             'soChon' => $soChon,
         ];
@@ -246,7 +248,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
     private function nhomLoc(): array
     {
         $nhom = $this->danhMuc['nhom'][$this->nhom] ?? null;
-        $sanPham = $this->sanPhamTrongNhom();
+        $coSan = $this->luaChon();
         $ds = [];
 
         if ($nhom) {
@@ -256,11 +258,9 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
 
         if ($nhom) {
             $thuocTinh = [];
-            foreach ($sanPham as $sp) {
-                foreach ($sp['tt'] as $ten => $cacGiaTri) {
-                    foreach ($cacGiaTri as $g) {
-                        $thuocTinh[$ten][Str::slug($ten).':'.$g] = $g;
-                    }
+            foreach ($coSan['tt'] as $ten => $cacGiaTri) {
+                foreach ($cacGiaTri as $g) {
+                    $thuocTinh[$ten][Str::slug($ten).':'.$g] = $g;
                 }
             }
             foreach ($thuocTinh as $ten => $luaChon) {
@@ -268,8 +268,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
             }
         }
 
-        $baoHanh = array_unique(array_column($sanPham, 'bh'));
-        sort($baoHanh);
+        $baoHanh = $coSan['bh'];
         $ds[] = ['khoa' => 'bh', 'bien' => 'bh', 'ten' => 'Bảo hành', 'lua_chon' => array_combine(
             array_map('strval', $baoHanh),
             array_map(fn (int $t) => $t ? $t.' tháng' : 'Không bảo hành', $baoHanh),
@@ -283,61 +282,10 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
         return $ds;
     }
 
-    private function sanPhamTrongNhom(): array
+    /** Thuoc tinh va bao hanh co trong nhom dang xem. */
+    private function luaChon(): array
     {
-        return array_values(array_filter(
-            $this->danhMuc['sanPham'],
-            fn (array $sp) => $this->nhom === '' || $sp['cha'] === $this->nhom,
-        ));
-    }
-
-    private function khop(array $sp, array $nhomLoc, ?string $boQua = null): bool
-    {
-        if ($this->nhom !== '' && $sp['cha'] !== $this->nhom) {
-            return false;
-        }
-        foreach (preg_split('/\s+/', DanhMucWeb::khongDau($this->q), -1, PREG_SPLIT_NO_EMPTY) as $tu) {
-            if (! str_contains($sp['tim'], $tu)) {
-                return false;
-            }
-        }
-        if (($this->tu !== '' && $sp['gia'] < (int) $this->tu) || ($this->den !== '' && $sp['gia'] > (int) $this->den)) {
-            return false;
-        }
-        foreach ($nhomLoc as $nl) {
-            $chon = $nl['khoa'] === $boQua ? [] : $this->dangChon($nl['khoa']);
-            if ($chon && ! array_intersect($chon, $this->giaTri($nl['khoa'], $sp))) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /** Cac gia tri cua mot san pham trong mot nhom loc. */
-    private function giaTri(string $khoa, array $sp): array
-    {
-        if (str_starts_with($khoa, 'tt:')) {
-            $slug = substr($khoa, 3);
-            foreach ($sp['tt'] as $ten => $cacGiaTri) {
-                if (Str::slug($ten) === $slug) {
-                    return array_map(fn ($g) => $slug.':'.$g, $cacGiaTri);
-                }
-            }
-
-            return [];
-        }
-
-        $km = $khoa === 'kho' ? ($this->ganNhat($sp)['km'] ?? INF) : INF;
-
-        return match ($khoa) {
-            'con' => [$sp['nhom']],
-            'gia' => [DanhMucWeb::mucGia($sp['gia'])],
-            'bh' => [(string) $sp['bh']],
-            'sao' => array_values(array_filter(['4.5', '4'], fn ($m) => $sp['sao'] >= (float) $m)),
-            'kho' => $km <= 5 ? ['giao', 'gan'] : ($km < DanhMucWeb::BAN_KINH_GIAO ? ['giao'] : []),
-            default => [],
-        };
+        return DanhMucWeb::nho('lua-chon:'.$this->nhom, fn (): array => LocSanPham::luaChon($this->nhom));
     }
 
     private function dangChon(string $khoa): array
@@ -575,11 +523,23 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
                     </div>
                 @endif
 
-                <ul class="luoi-sp" wire:loading.class="dang-tai">
+                <ul class="luoi-sp" wire:loading.class="dang-tai" wire:target.except="xemThem, tuTai">
                     @foreach ($trang['sanPham'] as $sp)
                         @include('partials.the-san-pham')
                     @endforeach
                 </ul>
+
+                {{-- Khung cho trong luc tai them. --}}
+                <ul class="luoi-sp luoi-cho" aria-hidden="true" wire:loading.grid wire:target="xemThem, tuTai">
+                    @for ($i = 0; $i < 3; $i++)
+                        <li class="sp sp--cho"><div class="sp__anh"></div><div class="sp__than"><i></i><i></i><i></i></div></li>
+                    @endfor
+                </ul>
+
+                @if ($trang['tong'] > $hien && $hien < $this::TU_TAI_DEN)
+                    {{-- Khoa theo so dang hien de moi trang moi co mot moc moi. --}}
+                    <div wire:key="moc-{{ $hien }}" x-intersect.once.margin.300px="$wire.tuTai()"></div>
+                @endif
 
                 @if ($trang['tongTatCa'] === 0)
                     <div class="trong">
@@ -593,7 +553,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
                         @endif
                     </div>
                 @else
-                    <div class="xem-them">
+                    <div class="xem-them" wire:loading.remove wire:target="tuTai">
                         <p class="so">Đang xem {{ min($hien, $trang['tong']) }} / {{ $trang['tong'] }} sản phẩm</p>
                         <progress max="{{ $trang['tong'] }}" value="{{ min($hien, $trang['tong']) }}" aria-hidden="true"></progress>
                         @if ($trang['tong'] > $hien)

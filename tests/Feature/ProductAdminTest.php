@@ -17,7 +17,6 @@ use App\Models\OrgUnit;
 use App\Models\Role;
 use App\Models\SanPham;
 use App\Models\User;
-use App\Support\DanhMucWeb;
 use BezhanSalleh\FilamentShield\Resources\Roles\Pages\EditRole;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\RoleSeeder;
@@ -115,10 +114,11 @@ class ProductAdminTest extends TestCase
             ->assertHasNoFormErrors();
 
         $this->assertSame('2026-12-23 05:00:00', $sanPham->refresh()->dang_luc?->format('Y-m-d H:i:s'));
-        $this->assertCount(0, DanhMucWeb::doc()['sanPham']);
+        $tong = fn (): int => Livewire::test('pages::cua-hang')->instance()->trang['tong'];
+        $this->assertSame(0, $tong());
 
         $this->travelTo('2026-12-23 05:00:01');
-        $this->assertCount(1, DanhMucWeb::doc()['sanPham']);
+        $this->assertSame(1, $tong());
 
         $khac = $this->taoSanPham('SP2');
         $khac->update(['trang_thai' => 'da_dang']);

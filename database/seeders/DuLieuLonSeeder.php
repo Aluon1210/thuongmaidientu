@@ -1,0 +1,62 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Enums\OrgUnitType;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
+
+/**
+ * 1.000 san pham de do toc do trang khach (WEB-11). Chi chay tren co so du lieu do rieng.
+ * Chay sau DemoSanPhamSeeder. Ton ghi thang vao ton_kho, khong co so kho, nen khong dung de thu nghiep vu kho.
+ */
+class DuLieuLonSeeder extends Seeder
+{
+    public const SO_SAN_PHAM = 1000;
+
+    public function run(): void
+    {
+        $csdl = DB::getDatabaseName();
+        if ($csdl !== ':memory:' && ! str_contains($csdl, '_do_') && ! str_ends_with($csdl, '_kiem_thu')) {
+            throw new RuntimeException("Khong sinh du lieu lon vao $csdl: chi chay tren co so du lieu do rieng.");
+        }
+
+        $nhom = DB::table('nhom_hang')->whereNotNull('nhom_cha_id')->pluck('id')->all();
+        $cuaHang = DB::table('org_units')->where('type', OrgUnitType::Store->value)->pluck('id')->all();
+        $moc = ['created_at' => now(), 'updated_at' => now()];
+
+        DB::transaction(function () use ($nhom, $cuaHang, $moc): void {
+            for ($i = DB::table('san_pham')->count(); $i < self::SO_SAN_PHAM; $i++) {
+                $sanPham = DB::table('san_pham')->insertGetId([
+                    'nhom_hang_id' => $nhom[$i % count($nhom)],
+                    'ten' => sprintf('Sản phẩm thử %04d', $i),
+                    'duong_dan' => sprintf('san-pham-thu-%04d', $i),
+                    'ten_thuoc_tinh_1' => 'Màu',
+                    'so_thang_bao_hanh' => [0, 6, 12, 24][$i % 4],
+                    'trang_thai' => 'da_dang',
+                    'dang_luc' => now()->subMinutes($i),
+                    ...$moc,
+                ]);
+
+                foreach (['Đen', 'Trắng', 'Xanh'] as $j => $mau) {
+                    $bienThe = DB::table('bien_the')->insertGetId([
+                        'san_pham_id' => $sanPham,
+                        'ma_hang' => sprintf('THU%04d-%d', $i, $j),
+                        'thuoc_tinh_1' => $mau,
+                        'gia_ban' => (($i * 137) % 400 + 1) * 100_000,
+                        ...$moc,
+                    ]);
+                    // Cu muoi san pham co mot cai het hang o moi cua hang.
+                    if ($i % 10 !== 0) {
+                        DB::table('ton_kho')->insert(['don_vi_id' => $cuaHang[($i + $j) % count($cuaHang)], 'bien_the_id' => $bienThe, 'so_luong' => 5, ...$moc]);
+                    }
+                }
+
+                if ($i % 3 === 0) {
+                    DB::table('danh_gia')->insert(['san_pham_id' => $sanPham, 'ho_ten' => 'Khách thử', 'so_sao' => $i % 5 + 1, 'trang_thai' => 'da_duyet', ...$moc]);
+                }
+            }
+        });
+    }
+}

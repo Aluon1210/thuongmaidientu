@@ -155,6 +155,12 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 /* Luoi san pham */
 .luoi-sp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; transition: opacity .15s; }
 .luoi-sp.dang-tai { opacity: .55; }
+.luoi-cho { display: none; }
+.sp--cho .sp__anh { background: var(--vien); }
+.sp--cho .sp__than i { height: 12px; margin-top: 10px; border-radius: 6px; background: var(--vien); }
+.sp--cho .sp__than i:last-child { width: 50%; }
+@media (prefers-reduced-motion: no-preference) { .sp--cho { animation: nhap-nhay 1.2s ease-in-out infinite alternate; } }
+@keyframes nhap-nhay { to { opacity: .5; } }
 .sp { position: relative; display: flex; flex-direction: column; border-radius: 20px; background: var(--mat); border: 1px solid var(--vien); overflow: hidden; transition: border-color .15s, box-shadow .2s; }
 .sp:hover { border-color: var(--vien-dam); box-shadow: var(--bong); }
 .sp__anh { position: relative; display: grid; place-items: center; aspect-ratio: 1 / 0.86; background: var(--nen); }
