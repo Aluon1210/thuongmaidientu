@@ -7,6 +7,7 @@ use App\Models\ChiTietPhieuNhapHang;
 use App\Models\PhieuNhapHang;
 use App\Models\Role;
 use App\Models\User;
+use App\Settings\BusinessSettings;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;
@@ -183,6 +184,119 @@ class NhapHangTest extends TestCase
         $this->assertFalse($thuKho->can('view', $cuaB01));
         $this->assertTrue($thuKho->can('view', $cuaA01));
         $this->assertSame([$cuaA01->id], PhieuNhapHang::query()->trongPhamVi($thuKho)->pluck('id')->all());
+        $this->assertSame(0, DB::table('bien_dong_kho')->count());
+    }
+
+    /** Ban nhap mot cai, thue KCT, nen tong tien dung bang gia nhap. */
+    private function phieuTri(int $tien, ?User $nguoi = null, string $ma = 'A01'): PhieuNhapHang
+    {
+        return app(NhapHang::class)->luu($nguoi ?? $this->thuKho(), $this->duLieu([['bien_the_id' => $this->may, 'so_luong' => 1, 'gia_nhap' => $tien, 'thue_suat' => 'KCT']], $ma));
+    }
+
+    private function quanLy(): User
+    {
+        return $this->lamViec('ql.a01@example.com', 'A01');
+    }
+
+    public function test_bang_han_muc_thi_nhap_kho_ngay_vuot_mot_dong_thi_cho_duyet(): void
+    {
+        $nhap = app(NhapHang::class);
+
+        $bang = $nhap->hoanThanh($this->thuKho(), $this->phieuTri(20_000_000)->id);
+        $vuot = $nhap->hoanThanh($this->thuKho(), $this->phieuTri(20_000_001)->id);
+
+        $this->assertSame(['hoan_thanh', 'cho_duyet'], [$bang->trang_thai, $vuot->trang_thai]);
+        $this->assertNull($vuot->hoan_thanh_luc);
+        $this->assertSame(1, $this->ton('A01', $this->may));
+        $this->assertSame(1, DB::table('bien_dong_kho')->count());
+        // Cho duyet thi khoa: khong sua, khong gui lai.
+        $this->assertThrows(fn () => $nhap->luu($this->thuKho(), $this->duLieu(), $vuot->id), ValidationException::class);
+        $this->assertThrows(fn () => $nhap->hoanThanh($this->thuKho(), $vuot->id), ValidationException::class);
+
+        // Han muc doc tu Cai dat, khong viet cung trong ma.
+        app(BusinessSettings::class)->fill(['purchase_approval_amount' => 500])->save();
+        $this->assertSame('cho_duyet', $nhap->hoanThanh($this->thuKho(), $this->phieuTri(501)->id)->trang_thai);
+    }
+
+    public function test_quan_ly_duyet_thi_nhap_kho_mot_lan(): void
+    {
+        $nhap = app(NhapHang::class);
+        $phieu = $nhap->hoanThanh($this->thuKho(), $this->phieuTri(25_000_000)->id);
+        $quanLy = $this->quanLy();
+        $this->assertTrue($nhap->duocDuyet($quanLy, $phieu));
+
+        $duyet = $nhap->duyet($quanLy, $phieu->id);
+
+        $this->assertSame(['hoan_thanh', $quanLy->id], [$duyet->trang_thai, $duyet->nguoi_duyet_id]);
+        $this->assertNotNull($duyet->hoan_thanh_luc);
+        $this->assertSame(1, $this->ton('A01', $this->may));
+        $this->assertFalse($nhap->duocDuyet($quanLy, $duyet));
+        $this->assertThrows(fn () => $nhap->duyet($quanLy, $phieu->id), ValidationException::class);
+        $this->assertThrows(fn () => $nhap->tuChoi($quanLy, $phieu->id, 'Muộn'), ValidationException::class);
+        $this->assertSame(1, DB::table('bien_dong_kho')->count());
+    }
+
+    public function test_tu_choi_ve_ban_nhap_giu_ly_do_gui_lai_thi_xoa(): void
+    {
+        $nhap = app(NhapHang::class);
+        $phieu = $nhap->hoanThanh($this->thuKho(), $this->phieuTri(25_000_000)->id);
+        foreach (['', '   ', str_repeat('a', 256)] as $sai) {
+            $this->assertThrows(fn () => $nhap->tuChoi($this->quanLy(), $phieu->id, $sai), ValidationException::class);
+        }
+
+        $tuChoi = $nhap->tuChoi($this->quanLy(), $phieu->id, ' Sai giá ');
+
+        $this->assertSame(['ban_nhap', 'Sai giá'], [$tuChoi->trang_thai, $tuChoi->ly_do_tu_choi]);
+        $this->assertSame(0, DB::table('bien_dong_kho')->count());
+
+        $nhap->luu($this->thuKho(), $this->duLieu(), $phieu->id);
+        $xong = $nhap->hoanThanh($this->thuKho(), $phieu->id);
+        $this->assertSame(['hoan_thanh', null, null], [$xong->trang_thai, $xong->ly_do_tu_choi, $xong->nguoi_duyet_id]);
+    }
+
+    public function test_khong_tu_duyet_khong_duyet_cheo_cua_hang_chu_duoc(): void
+    {
+        $nhap = app(NhapHang::class);
+        foreach (['ViewAny', 'View', 'Create', 'Update'] as $viec) {
+            Role::findByName('Quản lý', 'web')->givePermissionTo(Permission::findOrCreate($viec.':PhieuNhapHang', 'web'));
+        }
+        $tuLap = $nhap->hoanThanh($this->quanLy(), $this->phieuTri(25_000_000, $this->quanLy())->id);
+        // Thu kho lap, quan ly sua gia roi gui: nguoi sua cuoi cung khong tu duyet.
+        $coSua = $this->phieuTri(1000);
+        $nhap->luu($this->quanLy(), $this->duLieu([['bien_the_id' => $this->may, 'so_luong' => 1, 'gia_nhap' => 25_000_000]]), $coSua->id);
+        $nhap->hoanThanh($this->thuKho(), $coSua->id);
+        $chu = $this->lamViec('chu@example.com', 'DN');
+        $cuaB01 = $nhap->hoanThanh($chu, $this->phieuTri(25_000_000, $chu, 'B01')->id);
+
+        $viec = [
+            [$this->quanLy(), $tuLap->id, 'phiếu mình lập'],
+            [$this->quanLy(), $coSua->id, 'lập hoặc sửa'],
+            [$this->quanLy(), $cuaB01->id, 'không có quyền duyệt'],
+            [$this->thuKho(), $coSua->id, 'không có quyền duyệt'],
+        ];
+        foreach ($viec as [$nguoi, $id, $loiNhan]) {
+            foreach ([fn () => $nhap->duyet($nguoi, $id), fn () => $nhap->tuChoi($nguoi, $id, 'Không')] as $lam) {
+                $this->assertThrows($lam, fn (AuthorizationException $loi): bool => str_contains($loi->getMessage(), $loiNhan));
+            }
+        }
+        $this->assertFalse($nhap->duocDuyet($this->quanLy(), $coSua->refresh()));
+        $this->assertSame(0, DB::table('bien_dong_kho')->count());
+        $this->assertSame(3, DB::table('phieu_nhap_hang')->where('trang_thai', 'cho_duyet')->count());
+
+        foreach ([$tuLap, $coSua, $cuaB01] as $phieu) {
+            $this->assertSame('hoan_thanh', $nhap->duyet($chu, $phieu->id)->trang_thai);
+        }
+    }
+
+    public function test_don_vi_ngung_hoat_dong_thi_khong_duyet_duoc(): void
+    {
+        $nhap = app(NhapHang::class);
+        $phieu = $nhap->hoanThanh($this->thuKho(), $this->phieuTri(25_000_000)->id);
+        DB::table('org_units')->where('id', $this->donVi('A01'))->update(['is_active' => false]);
+        $chu = $this->lamViec('chu@example.com', 'DN');
+
+        $this->assertThrows(fn () => $nhap->duyet($chu, $phieu->id), ValidationException::class);
+        $this->assertSame('ban_nhap', $nhap->tuChoi($chu, $phieu->id, 'Cửa hàng đóng')->trang_thai);
         $this->assertSame(0, DB::table('bien_dong_kho')->count());
     }
 

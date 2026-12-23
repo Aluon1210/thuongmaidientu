@@ -17,7 +17,7 @@ Giá nhập trên phiếu MUST là giá chưa thuế GTGT. Máy chủ MUST tự 
 
 ### Requirement: Hoàn thành phiếu ghi kho một lần
 
-Hoàn thành phiếu nháp MUST tăng tồn, ghi sổ kho theo giá chưa thuế, tính lại giá vốn bình quân và đổi trạng thái trong cùng một giao dịch.
+Hoàn thành phiếu nháp không vượt hạn mức, hoặc duyệt phiếu đang chờ duyệt, MUST tăng tồn, ghi sổ kho theo giá chưa thuế, tính lại giá vốn bình quân và đổi trạng thái trong cùng một giao dịch.
 
 #### Scenario: Giá vốn bình quân
 
@@ -45,4 +45,42 @@ Lưu và hoàn thành MUST cần quyền tương ứng và đơn vị của phi�
 #### Scenario: Khác cửa hàng
 
 - **WHEN** người chỉ có phạm vi A01 mở, sửa hoặc hoàn thành phiếu của B01
+- **THEN** bị từ chối
+
+### Requirement: Phiếu vượt hạn mức phải chờ duyệt
+
+Khi hoàn thành, phiếu có tổng tiền gồm thuế lớn hơn hạn mức trong Cài đặt MUST chuyển sang chờ duyệt, không đổi tồn, không ghi sổ kho và không sửa được.
+
+#### Scenario: Đúng bằng hạn mức
+
+- **WHEN** tổng tiền phiếu bằng hạn mức
+- **THEN** phiếu hoàn thành ngay và tồn tăng
+
+#### Scenario: Vượt 1 đồng
+
+- **WHEN** tổng tiền phiếu lớn hơn hạn mức 1đ
+- **THEN** phiếu chờ duyệt, tồn không đổi
+
+### Requirement: Duyệt và từ chối phiếu chờ duyệt
+
+Chỉ người được duyệt theo quy tắc duyệt chung MUST duyệt hoặc từ chối được phiếu đang chờ. Người lập và người sửa cuối MUST NOT tự duyệt, trừ chủ. Từ chối MUST kèm lý do và đưa phiếu về bản nháp.
+
+#### Scenario: Tự duyệt
+
+- **WHEN** người lập hoặc người sửa cuối, không phải chủ, duyệt phiếu
+- **THEN** bị từ chối, tồn không đổi
+
+#### Scenario: Từ chối
+
+- **WHEN** quản lý từ chối kèm lý do
+- **THEN** phiếu về bản nháp, giữ lý do, sửa và gửi lại được
+
+#### Scenario: Hai người cùng duyệt
+
+- **WHEN** hai yêu cầu duyệt cùng một phiếu chạy cùng lúc
+- **THEN** tồn chỉ cộng một lần
+
+#### Scenario: Khác cửa hàng
+
+- **WHEN** quản lý cửa hàng A01 duyệt phiếu của B01
 - **THEN** bị từ chối

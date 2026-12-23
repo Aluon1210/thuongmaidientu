@@ -7,6 +7,8 @@ use App\Models\OrgUnit;
 use App\Models\PhieuNhapHang;
 use App\Models\SanPham;
 use App\Models\User;
+use App\Settings\BusinessSettings;
+use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -14,11 +16,11 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Cho duy nhat ghi phieu nhap hang: luu ban nhap (may chu tinh tien va thue) va hoan thanh (ghi kho).
+ * Cho duy nhat ghi phieu nhap hang: luu ban nhap (may chu tinh tien va thue), hoan thanh, duyet va tu choi.
  */
 class NhapHang
 {
-    public function __construct(private GhiKho $kho) {}
+    public function __construct(private GhiKho $kho, private QuyTacDuyet $quyTac) {}
 
     /**
      * @param  array<string, mixed>  $duLieu  don_vi_id, nha_cung_cap_id, ghi_chu, dong: [bien_the_id, so_luong, gia_nhap, thue_suat]
@@ -64,6 +66,7 @@ class NhapHang
                 'ghi_chu' => $duLieu['ghi_chu'] ?? null,
                 'tong_tien' => $tongTien,
                 'tien_thue' => $tienThue,
+                'nguoi_sua_id' => $nguoi->id,
                 'updated_at' => now(),
             ];
 
@@ -82,7 +85,7 @@ class NhapHang
     }
 
     /**
-     * Nhap vao kho: tang ton, ghi so kho, tinh gia von binh quan theo gia chua thue.
+     * Gui ban nhap: tong tien (gom thue) khong vuot han muc thi ghi kho ngay, vuot thi chuyen cho duyet.
      *
      * @throws AuthorizationException
      * @throws ValidationException
@@ -91,22 +94,101 @@ class NhapHang
     {
         $phieu = $this->phieuDuocSua($nguoi, $id);
         $this->donViNhanHang($nguoi, $phieu->don_vi_id);
+        // Doc truoc giao dich: doc thuong ben trong roi moi khoa ton thi MariaDB bao loi 1020.
+        $hanMuc = app(BusinessSettings::class)->purchase_approval_amount;
 
-        DB::transaction(function () use ($nguoi, $phieu): void {
-            $this->khoaBanNhap($phieu);
+        DB::transaction(function () use ($nguoi, $phieu, $hanMuc): void {
+            $khoa = $this->khoaBanNhap($phieu);
+            // Gui lai thi xoa dau vet lan tu choi truoc.
+            $moi = ['nguoi_duyet_id' => null, 'duyet_luc' => null, 'ly_do_tu_choi' => null, 'updated_at' => now()];
 
-            // Khoa ca dong hang: doc thuong truoc khi khoa ton thi MariaDB bao loi 1020.
-            $dong = DB::table('chi_tiet_phieu_nhap_hang')->where('phieu_nhap_hang_id', $phieu->id)->lockForUpdate()->get()
-                ->mapWithKeys(fn (\stdClass $d): array => [(int) $d->bien_the_id => ['so_luong' => (int) $d->so_luong, 'gia_von' => (int) $d->gia_nhap]])
-                ->all();
+            if ((int) $khoa->tong_tien > $hanMuc) {
+                $moi['trang_thai'] = 'cho_duyet';
+            } else {
+                $this->ghiKho($phieu->don_vi_id, $phieu->id, $nguoi);
+                $moi += ['trang_thai' => 'hoan_thanh', 'hoan_thanh_luc' => now()];
+            }
 
-            $this->kho->ghi($phieu->don_vi_id, $dong, 'phieu_nhap_hang', $phieu->id, $nguoi);
-
-            DB::table('phieu_nhap_hang')->where('id', $phieu->id)
-                ->update(['trang_thai' => 'hoan_thanh', 'hoan_thanh_luc' => now(), 'updated_at' => now()]);
+            DB::table('phieu_nhap_hang')->where('id', $phieu->id)->update($moi);
         }, 5);
 
         return $phieu->refresh();
+    }
+
+    /**
+     * Duyet phieu cho duyet: ghi kho trong cung giao dich.
+     *
+     * @throws AuthorizationException
+     * @throws ValidationException
+     */
+    public function duyet(User $nguoi, int $id): PhieuNhapHang
+    {
+        return $this->xetDuyet($nguoi, $id, 'hoan_thanh', function (\stdClass $khoa) use ($nguoi): void {
+            $this->ghiKho((int) $khoa->don_vi_id, (int) $khoa->id, $nguoi);
+            DB::table('phieu_nhap_hang')->where('id', $khoa->id)->update(['hoan_thanh_luc' => now()]);
+        });
+    }
+
+    /**
+     * Tu choi phieu cho duyet: ve ban nhap de sua va gui lai.
+     *
+     * @throws AuthorizationException
+     * @throws ValidationException
+     */
+    public function tuChoi(User $nguoi, int $id, string $lyDo): PhieuNhapHang
+    {
+        Validator::make(['ly_do' => trim($lyDo)], ['ly_do' => ['required', 'string', 'max:255']], [], ['ly_do' => 'lý do'])->validate();
+
+        return $this->xetDuyet($nguoi, $id, 'ban_nhap', function (\stdClass $khoa) use ($lyDo): void {
+            DB::table('phieu_nhap_hang')->where('id', $khoa->id)->update(['ly_do_tu_choi' => trim($lyDo)]);
+        });
+    }
+
+    /** De an, hien nut Duyet va Tu choi. Khong goi lap tren tung dong danh sach. */
+    public function duocDuyet(User $nguoi, PhieuNhapHang $phieu): bool
+    {
+        return $phieu->trang_thai === 'cho_duyet'
+            && $this->quyTac->duocDuyet($nguoi, $phieu->donVi, $phieu->nguoi_tao_id)
+            && $this->quyTac->duocDuyet($nguoi, $phieu->donVi, $phieu->nguoi_sua_id);
+    }
+
+    /** @param  Closure(\stdClass): void  $kemTheo */
+    private function xetDuyet(User $nguoi, int $id, string $trangThaiSau, Closure $kemTheo): PhieuNhapHang
+    {
+        $phieu = PhieuNhapHang::query()->with('donVi')->find($id) ?? $this->daXuLy();
+
+        // QuyTacDuyet chi chan nguoi lap; nguoi sua cuoi cung khong tu duyet (chu thi duoc).
+        if (! $this->quyTac->duocDuyet($nguoi, $phieu->donVi, $phieu->nguoi_sua_id)) {
+            $this->quyTac->kiem($nguoi, $phieu->donVi);
+
+            throw new AuthorizationException('Bạn không được tự duyệt phiếu mình lập hoặc sửa.');
+        }
+
+        if ($trangThaiSau === 'hoan_thanh' && ! $phieu->donVi->is_active) {
+            throw ValidationException::withMessages(['don_vi_id' => 'Chỉ cửa hàng và kho đang hoạt động mới nhận hàng.']);
+        }
+
+        $this->quyTac->duyetPhieu('phieu_nhap_hang', $id, $nguoi, $trangThaiSau, function (\stdClass $khoa) use ($phieu, $kemTheo): void {
+            // Phieu bi tu choi, sua roi gui lai giua luc kiem quyen va luc khoa.
+            if ((int) $khoa->nguoi_sua_id !== (int) $phieu->nguoi_sua_id) {
+                $this->daXuLy();
+            }
+
+            $kemTheo($khoa);
+        });
+
+        return $phieu->refresh();
+    }
+
+    /** Goi trong giao dich da khoa phieu. */
+    private function ghiKho(int $donVi, int $id, User $nguoi): void
+    {
+        // Khoa ca dong hang: doc thuong truoc khi khoa ton thi MariaDB bao loi 1020.
+        $dong = DB::table('chi_tiet_phieu_nhap_hang')->where('phieu_nhap_hang_id', $id)->lockForUpdate()->get()
+            ->mapWithKeys(fn (\stdClass $d): array => [(int) $d->bien_the_id => ['so_luong' => (int) $d->so_luong, 'gia_von' => (int) $d->gia_nhap]])
+            ->all();
+
+        $this->kho->ghi($donVi, $dong, 'phieu_nhap_hang', $id, $nguoi);
     }
 
     private function phieuDuocSua(User $nguoi, int $id): PhieuNhapHang

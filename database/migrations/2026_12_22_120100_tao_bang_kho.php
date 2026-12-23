@@ -67,8 +67,11 @@ return new class extends Migration
             $table->bigInteger('tien_thue')->default(0);
             $table->string('ghi_chu')->nullable();
             $table->foreignId('nguoi_tao_id')->constrained('users');
+            // Nguoi sua cuoi: cung nhu nguoi lap, khong tu duyet.
+            $table->foreignId('nguoi_sua_id')->nullable()->constrained('users');
             $table->foreignId('nguoi_duyet_id')->nullable()->constrained('users');
             $table->timestamp('duyet_luc')->nullable();
+            $table->string('ly_do_tu_choi')->nullable();
             $table->timestamp('hoan_thanh_luc')->nullable();
             $table->timestamps();
 

@@ -92,7 +92,7 @@ Xếp theo thứ tự thẻ trong [phan-cong-the.md](phan-cong-the.md).
 - **Lỗi:** `AuthorizationException` như trên; `ValidationException`, khóa `phieu`: "Phiếu đã được xử lý hoặc đã đổi. Xem lại phiếu." (không tồn tại, không còn chờ duyệt, hoặc đơn vị, người lập đã đổi). Lỗi từ `$kemTheo` thì phiếu vẫn chờ duyệt.
 - **Bấm hai lần hoặc hai người cùng bấm:** chỉ một lần duyệt có hiệu lực, `$kemTheo` chạy một lần.
 - **Nút Filament:** tắt `databaseTransaction(false)` để giao dịch còn được thử lại.
-- **Nơi gọi:** chưa có; KHO-03, KHO-06, KHO-11, QUAY-06 sẽ gọi.
+- **Nơi gọi:** `NhapHang::duyet`, `tuChoi` (KHO-03); KHO-06, KHO-11, QUAY-06 sẽ gọi.
 - **Kiểm thử:** `QuyTacDuyetTest`, `GhiKhoCungLucTest` (MariaDB).
 
 ### KHO-08 · Xem sổ kho và đối soát
@@ -126,7 +126,7 @@ Xếp theo thứ tự thẻ trong [phan-cong-the.md](phan-cong-the.md).
 
 #### `PhieuNhapHang` (chỉ đọc từ giao diện)
 
-- **Cột:** `don_vi_id`, `nha_cung_cap_id`, `trang_thai` (`TRANG_THAI` cho nhãn), `tong_tien` (gồm thuế), `tien_thue`, `ghi_chu`, `nguoi_tao_id`, `hoan_thanh_luc`. Tiền hàng chưa thuế = `tong_tien - tien_thue`.
+- **Cột:** `don_vi_id`, `nha_cung_cap_id`, `trang_thai` (`TRANG_THAI` cho nhãn), `tong_tien` (gồm thuế), `tien_thue`, `ghi_chu`, `nguoi_tao_id`, `nguoi_sua_id`, `nguoi_duyet_id`, `duyet_luc`, `ly_do_tu_choi`, `hoan_thanh_luc`. Tiền hàng chưa thuế = `tong_tien - tien_thue`.
 - **Dòng (`chiTiet`):** `bien_the_id`, `so_luong`, `gia_nhap` (**chưa thuế**), `thue_suat`.
 - **Phạm vi:** danh sách **phải** gọi `trongPhamVi($user)`; nạp `with(['donVi', 'nhaCungCap', 'nguoiTao'])`; phân trang. Mở từng phiếu qua `PhieuNhapHangPolicy`.
 - **Không ghi thẳng:** không có `fillable`. Trang tạo và sửa của Filament phải ghi đè `handleRecordCreation`, `handleRecordUpdate` để gọi `NhapHang::luu`; ô lặp dòng hàng **không** dùng `->relationship()`, tự nạp dữ liệu từ `chiTiet` khi sửa.
@@ -140,13 +140,39 @@ Xếp theo thứ tự thẻ trong [phan-cong-the.md](phan-cong-the.md).
 
 #### `NhapHang::hoanThanh(User $nguoi, int $id): PhieuNhapHang`
 
-- **Dùng để:** nhận hàng vào kho: tăng tồn, ghi sổ kho (`loai_chung_tu = phieu_nhap_hang`), tính giá vốn bình quân theo giá chưa thuế. Một giao dịch.
+- **Dùng để:** nút Hoàn thành. Tổng tiền vượt hạn mức thì chỉ chuyển sang chờ duyệt (xem KHO-03), giao diện báo theo `trang_thai` trả về. Không vượt thì nhận hàng vào kho: tăng tồn, ghi sổ kho (`loai_chung_tu = phieu_nhap_hang`), tính giá vốn bình quân theo giá chưa thuế. Một giao dịch.
 - **Bấm hai lần hoặc hai người cùng bấm:** chỉ một lần có hiệu lực.
 - **Nút Filament:** tắt `databaseTransaction(false)` để giao dịch còn được thử lại.
-- **Chưa có hạn mức duyệt:** phiếu nào cũng hoàn thành được cho đến khi làm KHO-03.
 
 #### Lỗi của cả hai hàm
 
 - `AuthorizationException`: không có quyền, hoặc đơn vị ngoài phạm vi.
 - `ValidationException`, khóa theo ô (`don_vi_id`, `nha_cung_cap_id`, `dong`, `dong.<khóa dòng>.<ô>`); khóa `phieu`: "Phiếu đã được xử lý hoặc đã đổi. Xem lại phiếu."
+- **Kiểm thử:** `NhapHangTest`, `GhiKhoCungLucTest` (MariaDB).
+
+### KHO-03 · Duyệt phiếu vượt hạn mức
+
+**Trạng thái:** phần máy chủ đã giao, 23/12/2026. Con 1 làm nút Duyệt, Từ chối (mục 3).
+
+- **Hạn mức:** `purchase_approval_amount` trong Cài đặt (mặc định 20.000.000đ), so với `tong_tien` **gồm thuế**. Bằng hạn mức thì không cần duyệt, vượt 1đ thì cần.
+- **Phiếu `cho_duyet`:** chưa đổi tồn, không sửa và không gửi lại được. Người lập không tự rút.
+- **Quyền:** `Duyet:ChungTu` có phạm vi bao trùm đơn vị của phiếu (NM-07), không xét đơn vị đang chọn. Người lập và người sửa cuối không tự duyệt, tự từ chối; chủ thì được. Vai trò Quản lý chưa có `View:PhieuNhapHang` (KHO-05) nên chưa mở được phiếu trên giao diện.
+
+#### `NhapHang::duocDuyet(User $nguoi, PhieuNhapHang $phieu): bool`
+
+- **Dùng để:** ẩn hiện hai nút: phiếu đang chờ và người này được duyệt. Chỉ gọi trên trang một phiếu, không gọi từng dòng danh sách.
+
+#### `NhapHang::duyet(User $nguoi, int $id): PhieuNhapHang`
+
+- **Dùng để:** duyệt và nhận hàng vào kho trong một giao dịch; ghi `nguoi_duyet_id`, `duyet_luc`, `hoan_thanh_luc`.
+
+#### `NhapHang::tuChoi(User $nguoi, int $id, string $lyDo): PhieuNhapHang`
+
+- **Dùng để:** đưa phiếu về `ban_nhap`, lưu `ly_do_tu_choi` (bắt buộc, tối đa 255); `nguoi_duyet_id`, `duyet_luc` là người và giờ từ chối. Gửi lại thì ba giá trị này bị xóa.
+
+#### Chung cho `duyet` và `tuChoi`
+
+- **Lỗi:** `AuthorizationException` (không có quyền, khác phạm vi, tự duyệt); `ValidationException`, khóa `ly_do`, `don_vi_id` (đơn vị đã ngừng hoạt động, chỉ khi duyệt) hoặc `phieu` (không còn chờ duyệt).
+- **Bấm hai lần hoặc hai người cùng bấm:** chỉ một việc có hiệu lực.
+- **Nút Filament:** tắt `databaseTransaction(false)`.
 - **Kiểm thử:** `NhapHangTest`, `GhiKhoCungLucTest` (MariaDB).
