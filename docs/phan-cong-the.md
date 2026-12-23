@@ -24,7 +24,7 @@
 - **Thẻ không bị chặn** khi mọi thẻ ở cột "Phải xong trước" đã được gộp vào `main` và cột "Quyết định đang chặn" không còn mã nào. Người làm tiếp còn phải chờ phần của con trước được gộp vào `main`.
 - **Gián tiếp:** thẻ này không cần quyết định đó, nhưng một thẻ phải xong trước nó thì cần.
 - **†** là phụ thuộc chưa ghi trên Trello: suy ra từ nội dung thẻ, hoặc vì hai thẻ sửa cùng một tệp.
-- **‡** là thẻ mới, chưa có trên Trello, nội dung ở [phần 4](#4-thẻ-chưa-có-trên-trello).
+- **‡** là thẻ thêm sau kế hoạch ban đầu, đã có trên Trello, nội dung ở [phần 4](#4-thẻ-thêm-sau-kế-hoạch-ban-đầu).
 - Có câu trả lời cho một quyết định thì xóa mã đó khỏi bảng.
 - **Đã chốt sau ngày lập bảng:** QĐ-03 (chủ chốt 23/12/2026): giá nhập ghi trên phiếu là giá **chưa thuế** GTGT, thuế ghi riêng. Kế toán chưa xác nhận.
 
@@ -79,7 +79,7 @@
 | VH-03 | Nạp dữ liệu công ty | 8 | Con 1 | VH-01 | QĐ-16; gián tiếp: QĐ-17 |
 | VH-04 | Báo lỗi và theo dõi | 8 | Con 3 | VH-01 | gián tiếp: QĐ-17 |
 | VH-05 | Rà soát bảo mật | 8 | Con 2 | QUAY-16† | gián tiếp: QĐ-08, QĐ-09, QĐ-13 |
-| WEB-11 | Tải dần và bộ nhớ đệm trang khách ‡ | 8 | Con 2 → Con 3 | – | – |
+| WEB-11 | Tải dần và bộ nhớ đệm trang khách ‡ | 8 | Con 3 | – | – |
 | VH-06 | Thử với dữ liệu lớn | 8 | Con 2 | WEB-11† | – |
 | VH-07 | Hướng dẫn và tập huấn | 8 | Con 1 | VH-03 | QĐ-15; gián tiếp: QĐ-16, QĐ-17 |
 | WEB-01 | Công tắc đặt hàng trực tuyến | 8 | Con 3 | – | – |
@@ -149,7 +149,6 @@ Số là thứ tự mục trong danh sách "Việc con" của thẻ trên Trello
 | QUAY-15 | Con 2: 1, 2, 4 | Con 1: 3 | Mục 1 cần chủ đăng ký tài khoản thử |
 | QUAY-16 | Con 2: 1, 2, 3, 5 (máy chủ), 6 | Con 1: 4, 5 (giao diện) |  |
 | HD-02 | Con 2: 1, 2, 3, 6 | Con 1: 4, 5 |  |
-| WEB-11 | Con 2: 1, 2, 3 | Con 3: 4, 5 | Số mục theo phần 4 |
 | KH-01 | Con 2: 1, 4 | Con 1: 2, 3 |  |
 | KH-03 | Con 2: 2 (máy chủ), 3, 4 | Con 1: 1, 2 (giao diện) |  |
 | KH-04 | Con 1: 1, 2, 3 (giao diện), 4 | Con 3: 3 (giao diện) | Con 1 hiện hạng ở quầy, con 3 hiện ở trang tài khoản khách |
@@ -165,9 +164,9 @@ Số là thứ tự mục trong danh sách "Việc con" của thẻ trên Trello
 | ND-06 | Con 2: 1 (máy chủ), 3, 4 | Con 1: 2; Con 3: 1 (giao diện) | Con 1 làm màn hình duyệt và trả lời, con 3 làm biểu mẫu gửi |
 | ND-07 | Con 1: 1 (giao diện) | Con 3: 1 (giao diện), 2, 3 | Con 1 nối vào màn hình duyệt của ND-06, con 3 làm biểu mẫu gửi và phần hiện bình luận |
 
-## 4. Thẻ chưa có trên Trello
+## 4. Thẻ thêm sau kế hoạch ban đầu
 
-BC-11 và WEB-11 được chủ duyệt ngày 23/12/2026. Con chỉ bắt đầu sau khi thẻ đã được tạo trên Trello với nội dung dưới đây.
+BC-11 và WEB-11 được chủ duyệt ngày 23/12/2026. Hai thẻ đã được tạo trên Trello ngày 24/12/2026 với nội dung dưới đây: [BC-11](https://trello.com/c/KrVw4oDT), [WEB-11](https://trello.com/c/A5jEfuDc). VH-10 chưa có thẻ.
 
 ### BC-11 · Bảng tổng quan cho 3 vai trò (5) · Đợt 2 · Con 2 → Con 1
 
@@ -192,16 +191,18 @@ BC-11 và WEB-11 được chủ duyệt ngày 23/12/2026. Con chỉ bắt đầu
 - Khi làm xong, sửa mục 10 của `nghiep-vu.md`, vì mục này đang ghi chủ, quản lý và kế toán xem cùng một màn hình.
 - Không gồm biểu đồ theo ngày (BC-04) và ô chờ duyệt (BC-05).
 
-### WEB-11 · Tải dần và bộ nhớ đệm trang khách (5) · Đợt 8 · Con 2 → Con 3
+### WEB-11 · Tải dần và bộ nhớ đệm trang khách (5) · Đợt 8 · Con 3
+
+**Con 3 làm trọn thẻ** (chủ chốt 24/12/2026), gồm cả phần máy chủ, để không phải chờ con 2.
 
 **Hiện có:** nút "Xem thêm" hiện từng 12 sản phẩm, nhưng mỗi lần bấm máy chủ vẫn nạp toàn bộ sản phẩm rồi mới lọc (`DanhMucWeb::doc()`). Chỉ số "Đã bán" có bộ nhớ đệm, 10 phút.
 
 - Việc con:
-  1. Con 2 lọc, sắp xếp và phân trang ngay trong truy vấn.
-  2. Con 2 thêm bộ nhớ đệm cho danh mục, tự xóa khi sản phẩm, giá hoặc tồn đổi.
-  3. Con 2 viết kiểm thử giá và còn hàng luôn đúng sau khi đổi.
-  4. Con 3 tự tải thêm khi cuộn, có khung chờ, vẫn giữ nút "Xem thêm".
-  5. Con 3 thử ở 375 điểm ảnh với mạng chậm.
+  1. Lọc, sắp xếp và phân trang ngay trong truy vấn.
+  2. Thêm bộ nhớ đệm cho danh mục, tự xóa khi sản phẩm, giá hoặc tồn đổi.
+  3. Viết kiểm thử giá và còn hàng luôn đúng sau khi đổi.
+  4. Tự tải thêm khi cuộn, có khung chờ, vẫn giữ nút "Xem thêm".
+  5. Thử ở 375 điểm ảnh với mạng chậm.
 - Nghiệm thu: 1.000 sản phẩm mở dưới 2 giây; đổi giá trong `/admin` thì trang khách hiện giá mới ngay.
 - Mục 1 thay cho mục 3 của VH-06 (chuyển phần lọc sang cơ sở dữ liệu). VH-06 làm sau thẻ này và chỉ còn đo.
 
