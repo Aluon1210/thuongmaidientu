@@ -57,7 +57,7 @@ final class LocSanPham
             default => $this->sapGan($q),
         };
 
-        return $q->orderBy('san_pham.id')->limit($gioiHan)->pluck('san_pham.id')->map(fn ($id) => (int) $id)->all();
+        return array_values($q->orderBy('san_pham.id')->limit($gioiHan)->pluck('san_pham.id')->map(fn ($id) => (int) $id)->all());
     }
 
     public function tong(): int
@@ -68,7 +68,7 @@ final class LocSanPham
     /**
      * So san pham cua tung gia tri trong mot bo loc, bo qua chinh bo loc do.
      *
-     * @return array<string, int>
+     * @return array<array-key, int>
      */
     public function dem(string $khoa): array
     {
@@ -94,8 +94,9 @@ final class LocSanPham
         $cot = match ($khoa) {
             'con' => 'san_pham.nhom_hang_id',
             'gia' => $this->cotMucGia(),
-            'bh' => 'san_pham.so_thang_bao_hanh',
+            default => 'san_pham.so_thang_bao_hanh',
         };
+        // @phpstan-ignore argument.type (chi noi hang so cua ma va so tu co so du lieu)
         $dong = $q->selectRaw("$cot as g, count(*) as so")->groupBy('g')->pluck('so', 'g');
 
         $dem = [];
@@ -149,7 +150,7 @@ final class LocSanPham
             foreach ($dong as $d) {
                 foreach ([[$d->t1, $d->g1], [$d->t2, $d->g2]] as [$ten, $giaTri]) {
                     if ($ten !== null && $giaTri !== null && $giaTri !== '') {
-                        $tt[$ten][$giaTri] = (string) $giaTri;
+                        $tt[(string) $ten][(string) $giaTri] = (string) $giaTri;
                     }
                 }
             }
@@ -157,7 +158,7 @@ final class LocSanPham
 
         $bh = $loc->truyVan()->distinct()->orderBy('san_pham.so_thang_bao_hanh')->pluck('san_pham.so_thang_bao_hanh');
 
-        return ['tt' => array_map(array_values(...), $tt), 'bh' => $bh->map(fn ($t) => (int) $t)->all()];
+        return ['tt' => array_map(array_values(...), $tt), 'bh' => array_values($bh->map(fn ($t) => (int) $t)->all())];
     }
 
     /** San pham dang ban co it nhat mot bien the dang ban, kem gia thap nhat. */
@@ -204,6 +205,8 @@ final class LocSanPham
                     }
                 }),
                 'bh' => $q->whereIn('san_pham.so_thang_bao_hanh', array_map(intval(...), $giaTri)),
+                // Noi thang so thuc: rang buoc tham so se thanh chuoi va so sanh sai tren SQLite.
+                // @phpstan-ignore argument.type (chi noi hang so cua ma va so tu co so du lieu)
                 'sao' => $this->kemDanhGia($q)->whereRaw('sp_sao.sao >= '.min(array_map(floatval(...), $giaTri))),
                 // "Con trong 5 km" nam trong "giao duoc", nen chon ca hai la lay vong rong.
                 'kho' => $this->conHangTai($q, $this->idCuaHangTrong(in_array('giao', $giaTri, true) ? 'giao' : 'gan')),
@@ -319,12 +322,14 @@ final class LocSanPham
             ->where('ton_kho.so_luong', '>', 0)
             ->whereIn('ton_kho.don_vi_id', array_keys($km))
             ->groupBy('b.san_pham_id')
+            // @phpstan-ignore argument.type (chi noi hang so cua ma va so tu co so du lieu)
             ->selectRaw("b.san_pham_id, min(case ton_kho.don_vi_id$khi end) as hang");
 
         return $q->leftJoinSub($gan, 'gan_nhat', 'gan_nhat.san_pham_id', '=', 'san_pham.id')
             ->orderByRaw('case when gan_nhat.hang is null then 1 else 0 end, gan_nhat.hang');
     }
 
+    // shortcut: noi so da ban vao CASE, cau SQL dai theo so san pham da ban; toi vai nghin thi luu san tong theo san pham.
     private function sapBanChay(Builder $q): Builder
     {
         $khi = '';
@@ -332,6 +337,7 @@ final class LocSanPham
             $khi .= ' when '.(int) $id.' then '.(int) $so;
         }
 
+        // @phpstan-ignore argument.type (chi noi hang so cua ma va so tu co so du lieu)
         return $khi === '' ? $q : $q->orderByRaw("case san_pham.id$khi else 0 end desc");
     }
 

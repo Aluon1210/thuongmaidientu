@@ -244,7 +244,7 @@ final class DanhMucWeb
                 ->mapWithKeys(fn (\stdClass $sp) => [$sp->id => self::khongDau($sp->ten.' '.implode(' ', array_column(self::chuoiNhom($sp->nhom_hang_id, $nhomTheoId), 'ten')))])
                 ->all();
         });
-        $tu = preg_split('/\s+/', self::khongDau($cau), -1, PREG_SPLIT_NO_EMPTY);
+        $tu = preg_split('/\s+/', self::khongDau($cau), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
         return array_keys(array_filter($chiMuc, fn (string $chuoi): bool => array_all($tu, fn (string $t): bool => str_contains($chuoi, $t))));
     }

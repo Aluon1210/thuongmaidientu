@@ -158,6 +158,12 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
     }
 
     /** Ket qua, so dem tung lua chon va cac bo loc dang bat; tinh mot lan cho moi lan ve. */
+    /** Lan tai do cuon trang, tach rieng de giao dien an khoi Xem them trong luc cho (khoi bi khung cho day lech). */
+    public function tuTai(): void
+    {
+        $this->xemThem();
+    }
+
     #[Computed]
     public function trang(): array
     {
@@ -517,14 +523,14 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
                     </div>
                 @endif
 
-                <ul class="luoi-sp" wire:loading.class="dang-tai" wire:target.except="xemThem">
+                <ul class="luoi-sp" wire:loading.class="dang-tai" wire:target.except="xemThem, tuTai">
                     @foreach ($trang['sanPham'] as $sp)
                         @include('partials.the-san-pham')
                     @endforeach
                 </ul>
 
                 {{-- Khung cho trong luc tai them. --}}
-                <ul class="luoi-sp luoi-cho" aria-hidden="true" wire:loading.grid wire:target="xemThem">
+                <ul class="luoi-sp luoi-cho" aria-hidden="true" wire:loading.grid wire:target="xemThem, tuTai">
                     @for ($i = 0; $i < 3; $i++)
                         <li class="sp sp--cho"><div class="sp__anh"></div><div class="sp__than"><i></i><i></i><i></i></div></li>
                     @endfor
@@ -532,7 +538,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
 
                 @if ($trang['tong'] > $hien && $hien < $this::TU_TAI_DEN)
                     {{-- Khoa theo so dang hien de moi trang moi co mot moc moi. --}}
-                    <div wire:key="moc-{{ $hien }}" x-intersect.once.margin.300px="$wire.xemThem()"></div>
+                    <div wire:key="moc-{{ $hien }}" x-intersect.once.margin.300px="$wire.tuTai()"></div>
                 @endif
 
                 @if ($trang['tongTatCa'] === 0)
@@ -547,7 +553,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
                         @endif
                     </div>
                 @else
-                    <div class="xem-them">
+                    <div class="xem-them" wire:loading.remove wire:target="tuTai">
                         <p class="so">Đang xem {{ min($hien, $trang['tong']) }} / {{ $trang['tong'] }} sản phẩm</p>
                         <progress max="{{ $trang['tong'] }}" value="{{ min($hien, $trang['tong']) }}" aria-hidden="true"></progress>
                         @if ($trang['tong'] > $hien)
