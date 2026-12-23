@@ -1,4 +1,4 @@
-# bang-tong-quan Specification
+# Bảng tổng quan
 
 ## Purpose
 
