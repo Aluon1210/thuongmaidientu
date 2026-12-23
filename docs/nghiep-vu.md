@@ -163,6 +163,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 
 - **Nguồn hàng:** cửa hàng tự nhập từ nhà cung cấp, **và** kho chuỗi nhập rồi chia về cửa hàng.
 - **Nhà cung cấp và công nợ:** theo dõi số tiền còn nợ từng nhà cung cấp.
+- **Danh sách nhà cung cấp dùng chung toàn công ty:** xem theo quyền; thêm, sửa, xóa cần quyền và đang làm ở cấp công ty. Ngừng hợp tác thì tắt. Đã có phiếu nhập hoặc phiếu chi thì không xóa được.
 - **Giá vốn tính theo bình quân.**
 - **Phiếu:** nhập hàng, chuyển kho, kiểm kê. Tồn kho chỉ đổi qua phiếu.
 - **Chuyển kho cần duyệt. Nhập hàng vượt hạn mức cần duyệt** (hạn mức trong Cài đặt, mặc định 20 triệu).
@@ -349,7 +350,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 |---|---|---|
 | **1. Tổ chức** | Cây đơn vị có tọa độ, phân công nhiều nơi, chọn "đang làm ở", vai trò do chủ tự tạo, chống tự nâng quyền, trang Cài đặt | **Xong** |
 | **2. Sản phẩm** | Danh mục, biến thể, mã vạch, giá, bảo hành, thuế suất, cửa hàng chọn sản phẩm | Có màn hình quản trị, kho ảnh và tồn đầu kỳ (mục 13.7). Chưa có: cửa hàng chọn sản phẩm |
-| **3. Kho** | Nhà cung cấp và công nợ, phiếu nhập, chuyển kho, kiểm kê, giá vốn, cảnh báo, tra cứu "còn hàng ở đâu" | Đã có cơ sở dữ liệu, chưa có màn hình |
+| **3. Kho** | Nhà cung cấp và công nợ, phiếu nhập, chuyển kho, kiểm kê, giá vốn, cảnh báo, tra cứu "còn hàng ở đâu" | Đã có cơ sở dữ liệu và màn hình nhà cung cấp (chỉ chủ dùng được cho tới khi thêm quyền kho). Chưa có: công nợ, phiếu nhập, chuyển kho, kiểm kê |
 | **4. Bán tại quầy** | Màn hình bán, thanh toán, in hóa đơn, ca và chốt két, duyệt bằng PIN, đổi trả, khách thân thiết, ghi nhận người bán, bảo hành và tra cứu hóa đơn | Đã có cơ sở dữ liệu, chưa có màn hình |
 | **5. Trang web** | Trang sản phẩm, còn hàng ở đâu, đặt hàng, gán cửa hàng gần nhất, giao hàng, thanh toán trực tuyến | Khách đặt thu hộ và xem đơn được (mục 13.8); cửa hàng được báo và xử lý đơn (mục 13.10). Chưa có: QR, chuyển đơn sang cửa hàng khác |
 | **6. Báo cáo, chỉ tiêu, hóa đơn điện tử** | Bảng tổng quan, chỉ tiêu và hoa hồng, kết nối nhà cung cấp hóa đơn | Đã có bảng tổng quan và xếp hạng cửa hàng (mục 10). Chưa có: chỉ tiêu, hoa hồng, hóa đơn điện tử |

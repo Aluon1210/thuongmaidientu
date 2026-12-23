@@ -85,7 +85,7 @@ class AdminPanelProvider extends PanelProvider
                 SetActiveOrgUnit::class,
             ], isPersistent: true)
             ->renderHook(PanelsRenderHook::GLOBAL_SEARCH_BEFORE, fn (): View|string => self::activeUnitSwitcher())
-            ->navigationGroups(['Bán hàng', 'Hàng hóa', 'Tổ chức', 'Báo cáo', 'Hệ thống'])
+            ->navigationGroups(['Bán hàng', 'Hàng hóa', 'Kho', 'Tổ chức', 'Báo cáo', 'Hệ thống'])
             ->plugins([
                 // Trang quan ly vai tro va quyen: chu doanh nghiep tu tao them vai tro o day.
                 FilamentShieldPlugin::make()
