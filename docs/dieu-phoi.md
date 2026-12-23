@@ -6,7 +6,7 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 |---|---|---|---|---|
 | 1 | KHO-08 giao diện (1, 2, 3) | CON 1 | xong, đã gộp, kiểm tra đạt | `1de15b1` |
 | 2 | KHO-09 máy chủ (2, 3, 4) | CON 2 | xong, đã gộp, kiểm tra đạt | `92bcddd` |
-| 3 | KHO-09 giao diện (1) | CON 1 | đã giao | – |
+| 3 | KHO-09 giao diện (1) | CON 1 | xong `1d1838b`, chờ kiểm tra | – |
 | 4 | BC-11 máy chủ (1, 2) | CON 2 | chưa giao | – |
 | 5 | BC-11 giao diện (3, 4) | CON 1 | chưa giao | – |
 | 6 | KHO-11 máy chủ (1, 4, 5) | CON 2 | chưa giao | – |
