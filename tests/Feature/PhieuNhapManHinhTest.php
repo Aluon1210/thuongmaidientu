@@ -248,7 +248,7 @@ class PhieuNhapManHinhTest extends TestCase
 
     public function test_no_permission_no_screen(): void
     {
-        $this->actingAs($this->nhanVien('thukho.a01@example.com'))
+        $this->actingAs($this->nhanVien('thungan.a01@example.com'))
             ->get(PhieuNhapHangResource::getUrl('index'))
             ->assertForbidden();
     }

@@ -268,6 +268,12 @@ return [
         'XuLy:DonHang' => 'Xử lý đơn trực tuyến',
         'Duyet:ChungTu' => 'Duyệt phiếu kho, giảm giá, hủy đơn',
         'View:TongQuan' => 'Xem bảng tổng quan (gồm lãi gộp)',
+        // shortcut: chua co tai nguyen Filament nen khai o day, khong thi luu vai tro la mat quyen; go khi co tai nguyen.
+        'ViewAny:PhieuChiNhaCungCap' => 'Xem danh sách phiếu chi và công nợ',
+        'View:PhieuChiNhaCungCap' => 'Xem phiếu chi',
+        'Create:PhieuChiNhaCungCap' => 'Ghi phiếu chi',
+        'ViewAny:BienDongKho' => 'Xem sổ kho',
+        'View:BienDongKho' => 'Xem một dòng sổ kho',
     ],
 
     /*

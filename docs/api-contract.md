@@ -99,7 +99,7 @@ Xếp theo thứ tự thẻ trong [phan-cong-the.md](phan-cong-the.md).
 
 **Trạng thái:** phần máy chủ đã giao, 23/12/2026. Con 1 làm trang xem sổ kho, bộ lọc, mở chứng từ gốc và hiện cảnh báo.
 
-**Quyền:** `ViewAny:BienDongKho` (xem danh sách, đối soát), `View:BienDongKho` (xem từng dòng). Chưa vai trò mẫu nào có (KHO-05 gán); chủ doanh nghiệp xem được.
+**Quyền:** `ViewAny:BienDongKho` (xem danh sách, đối soát), `View:BienDongKho` (xem từng dòng). Vai trò mẫu: Thủ kho, Kế toán, Quản lý (KHO-05); chủ luôn được.
 
 #### `BienDongKho` (bảng `bien_dong_kho`, chỉ đọc)
 
@@ -122,7 +122,7 @@ Xếp theo thứ tự thẻ trong [phan-cong-the.md](phan-cong-the.md).
 
 **Trạng thái:** phần máy chủ đã giao, 23/12/2026. Con 1 làm biểu mẫu (mục 1 phần giao diện, mục 3).
 
-**Quyền:** `ViewAny:`, `View:`, `Create:`, `Update:PhieuNhapHang`. Chưa vai trò mẫu nào có (KHO-05 gán); chủ doanh nghiệp dùng được. Không xóa phiếu.
+**Quyền:** `ViewAny:`, `View:`, `Create:`, `Update:PhieuNhapHang`. Vai trò mẫu (KHO-05): Thủ kho và Quản lý đủ bốn quyền, Kế toán chỉ xem; chủ luôn được. Không xóa phiếu.
 
 #### `PhieuNhapHang` (chỉ đọc từ giao diện)
 
@@ -185,7 +185,7 @@ Xếp theo thứ tự thẻ trong [phan-cong-the.md](phan-cong-the.md).
 
 **Trạng thái:** phần máy chủ đã giao, 23/12/2026. Con 1 làm màn hình ghi phiếu chi và trang công nợ (mục 2, 3, 4).
 
-**Quyền:** `ViewAny:`, `View:`, `Create:PhieuChiNhaCungCap`, **và** đang làm ở đơn vị gốc; chủ luôn được. Chưa vai trò mẫu nào có (KHO-05). Công nợ và lịch sử chi là số liệu toàn công ty: **chỉ hiện khi `can('viewAny', PhieuChiNhaCungCap::class)`**, kể cả cột trên danh sách nhà cung cấp.
+**Quyền:** `ViewAny:`, `View:`, `Create:PhieuChiNhaCungCap`, **và** đang làm ở đơn vị gốc; chủ luôn được. Vai trò mẫu: Kế toán, Quản lý (KHO-05); phiếu chi và công nợ chỉ mở khi đang làm ở đơn vị gốc. Công nợ và lịch sử chi là số liệu toàn công ty: **chỉ hiện khi `can('viewAny', PhieuChiNhaCungCap::class)`**, kể cả cột trên danh sách nhà cung cấp.
 
 #### Công nợ và lịch sử
 

@@ -91,10 +91,7 @@ class DoiSoatKhoTest extends TestCase
 
     public function test_khong_co_quyen_thi_bi_tu_choi(): void
     {
-        foreach (['thukho.a01@example.com', 'thungan.a01@example.com', 'ketoan@example.com'] as $email) {
-            $ma = str_contains($email, 'a01') ? 'A01' : 'DN';
-            $this->assertThrows(fn () => $this->lech($email, $ma), AuthorizationException::class);
-        }
+        $this->assertThrows(fn () => $this->lech('thungan.a01@example.com', 'A01'), AuthorizationException::class);
         // Quan ly A01 dang lam thu ngan o A02.
         $this->assertThrows(fn () => $this->lech('ql.a01@example.com', 'A02'), AuthorizationException::class);
     }

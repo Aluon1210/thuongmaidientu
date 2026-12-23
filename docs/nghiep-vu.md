@@ -97,12 +97,12 @@ Doanh nghiệp
 
 **5 vai trò mẫu ban đầu:**
 
-| Vai trò | Quyền ở giai đoạn 1 |
+| Vai trò | Quyền mặc định |
 |---|---|
 | Chủ doanh nghiệp | Mọi quyền |
-| Quản lý | Xem, tạo, sửa, xóa đơn vị và nhân viên trong phạm vi của mình; xem bảng tổng quan (gồm lãi gộp) và xếp hạng cửa hàng; xem và xử lý đơn trực tuyến |
-| Kế toán | Xem đơn vị, nhân viên, bảng tổng quan (gồm lãi gộp), xếp hạng cửa hàng và đơn trực tuyến |
-| Thủ kho | Chưa có quyền (sẽ thêm ở giai đoạn kho) |
+| Quản lý | Xem, tạo, sửa, xóa đơn vị và nhân viên trong phạm vi của mình; xem bảng tổng quan (gồm lãi gộp) và xếp hạng cửa hàng; xem và xử lý đơn trực tuyến; duyệt chứng từ; mọi quyền của Thủ kho và Kế toán |
+| Kế toán | Xem đơn vị, nhân viên, bảng tổng quan (gồm lãi gộp), xếp hạng cửa hàng, đơn trực tuyến, phiếu nhập và sổ kho; thêm, sửa nhà cung cấp, xem công nợ và ghi phiếu chi (những việc này chỉ khi đang làm ở cấp công ty) |
+| Thủ kho | Xem nhà cung cấp, sản phẩm, sổ kho; lập, sửa, hoàn thành phiếu nhập trong phạm vi |
 | Thu ngân | Xem và xử lý đơn trực tuyến; bán tại quầy thêm ở giai đoạn 4 |
 
 ### 3.3 Phạm vi dữ liệu
