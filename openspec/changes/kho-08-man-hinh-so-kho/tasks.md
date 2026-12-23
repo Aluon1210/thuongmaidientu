@@ -2,7 +2,7 @@
 
 ## 1. Màn hình
 
-- [ ] 1.1 Trang sổ kho, lọc theo cửa hàng, sản phẩm, ngày (mục 1 của thẻ)
+- [x] 1.1 Trang sổ kho, lọc theo cửa hàng, sản phẩm, ngày (mục 1 của thẻ)
 - [ ] 1.2 Mở chứng từ gốc từ mỗi dòng (mục 2)
 - [ ] 1.3 Cảnh báo khi tồn lệch sổ kho (mục 3, phần giao diện)
 
@@ -12,4 +12,4 @@
 - [ ] 2.2 `composer ci:check`, `npm run build`, `openspec validate --all --strict`
 - [ ] 2.3 Cập nhật `docs/nghiep-vu.md`, `docs/api-contract.md`
 
-Bước tiếp: 1.1
+Bước tiếp: 1.2
