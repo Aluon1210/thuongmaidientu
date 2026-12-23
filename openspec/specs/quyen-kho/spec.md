@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Quyền kho mặc định của các vai trò mẫu.
+Quy định quyền kho mặc định của các vai trò mẫu (Quản lý, Thủ kho, Kế toán, Thu ngân) để nhập hàng, xem sổ kho và ghi phiếu chi đúng người, đúng phạm vi đơn vị.
 
 ## Requirements
 
