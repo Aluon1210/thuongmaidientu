@@ -220,6 +220,17 @@ class GhiKhoCungLucTest extends TestCase
         $this->assertTonKhopSoKho('A02', $this->may, 5);
     }
 
+    public function test_hai_nguoi_cung_quet_mot_mat_hang_thi_du_ca_hai_luot(): void
+    {
+        $chu = $this->nhanVien('chu@example.com')->id;
+        $phieu = DB::table('phieu_kiem_ke')->insertGetId(['don_vi_id' => $this->donVi('A02'), 'loai' => 'kiem_ke', 'nguoi_tao_id' => $chu, 'created_at' => now(), 'updated_at' => now()]);
+
+        $ketQua = $this->chayCungLuc('A02', $this->may, array_fill(0, 2, ['cong-dem', $phieu, $chu, $this->may]));
+
+        $this->assertSame(['xong', 'xong'], $ketQua, implode("\n", $ketQua));
+        $this->assertSame(2, (int) DB::table('chi_tiet_phieu_kiem_ke')->where('phieu_kiem_ke_id', $phieu)->value('so_luong_dem'));
+    }
+
     public function test_hai_nguoi_cung_lap_phieu_kiem_ke_chi_mot_phieu(): void
     {
         $donVi = $this->donVi('A02');

@@ -62,41 +62,86 @@ class KiemKe
     }
 
     /**
-     * Chi gui dong vua dem: so he thong luc dem lay vao luc luu. Dong co so khong doi thi giu nguyen.
+     * Ghi so TONG cua dong. Chi gui dong vua dem: so he thong luc dem lay vao luc luu. Dong co so khong doi thi giu nguyen.
      *
      * @param  array<int, int|null>  $dem  id bien the => so dem; null la bo dem
+     * @param  array<int, int|null>|null  $soCu  so nguoi dung dang thay; khac so dang luu thi khong ghi dong nao
      *
      * @throws AuthorizationException
      * @throws ValidationException
      */
-    public function ghiSoDem(User $nguoi, int $id, array $dem): PhieuKiemKe
+    public function ghiSoDem(User $nguoi, int $id, array $dem, ?array $soCu = null): PhieuKiemKe
     {
         $phieu = $this->phieuDuocSua($nguoi, $id);
-        Validator::make(['dem' => $dem], [
+        Validator::make(['dem' => $dem, 'so_cu' => $soCu], [
             'dem' => ['required', 'array', 'max:2000'],
             'dem.*' => ['nullable', 'integer', 'min:0', 'max:1000000'],
-        ], [], ['dem' => 'số đếm', 'dem.*' => 'số đếm'])->validate();
+            'so_cu.*' => ['nullable', 'integer'],
+        ], [], ['dem' => 'số đếm', 'dem.*' => 'số đếm', 'so_cu.*' => 'số đang thấy'])->validate();
 
-        // whereKey ep chuoi "12abc" thanh 12 nen phai chan khoa khong phai so.
-        if (! ctype_digit(implode('', array_keys($dem))) || BienThe::query()->whereKey(array_keys($dem))->count() !== count($dem)) {
+        return $this->luuDem($nguoi, $phieu, array_keys($dem), function (array $dangCo) use ($dem, $soCu): array {
+            foreach ($soCu === null ? [] : array_keys($dem) as $bienThe) {
+                // Thieu khoa la nguoi dung thay "chua dem".
+                $thay = isset($soCu[$bienThe]) ? (int) $soCu[$bienThe] : null;
+                if ($thay !== ($dangCo[$bienThe] ?? null)) {
+                    throw ValidationException::withMessages(['dem' => $this->tenHang($bienThe).' vừa được người khác đếm. Tải lại phiếu rồi nhập lại.']);
+                }
+            }
+
+            return $dem;
+        });
+    }
+
+    /**
+     * Cong them vao so dang co (chua dem la 0), an toan khi hai nguoi cung quet.
+     *
+     * @throws AuthorizationException
+     * @throws ValidationException
+     */
+    public function congSoDem(User $nguoi, int $id, int $bienThe, int $them = 1): PhieuKiemKe
+    {
+        $phieu = $this->phieuDuocSua($nguoi, $id);
+        Validator::make(['dem' => $them], ['dem' => ['integer', 'min:1', 'max:1000000']], [], ['dem' => 'số đếm thêm'])->validate();
+
+        return $this->luuDem($nguoi, $phieu, [$bienThe], function (array $dangCo) use ($bienThe, $them): array {
+            $tong = ($dangCo[$bienThe] ?? 0) + $them;
+            if ($tong > 1000000) {
+                throw ValidationException::withMessages(['dem' => 'Số đếm không được quá 1.000.000.']);
+            }
+
+            return [$bienThe => $tong];
+        });
+    }
+
+    /**
+     * Phan ghi chung. $tinh nhan so dang luu (da khoa) va tra ve so moi.
+     *
+     * @param  list<int|string>  $bienTheIds
+     * @param  Closure(array<int, int|null>): array<int, int|null>  $tinh
+     */
+    private function luuDem(User $nguoi, PhieuKiemKe $phieu, array $bienTheIds, Closure $tinh): PhieuKiemKe
+    {
+        // whereKey ep chuoi "12abc" thanh 12 nen phai chan khoa khong phai so nguyen.
+        $ids = array_values(array_filter($bienTheIds, is_int(...)));
+        if ($ids !== $bienTheIds || BienThe::query()->whereKey($ids)->count() !== count($ids)) {
             throw ValidationException::withMessages(['dem' => 'Có mặt hàng không tồn tại.']);
         }
 
-        DB::transaction(function () use ($nguoi, $phieu, $dem): void {
+        DB::transaction(function () use ($nguoi, $phieu, $ids, $tinh): void {
             $this->khoaPhieu($phieu, 'ban_nhap');
-            ksort($dem);
-            $ton = $this->kho->khoa($phieu->don_vi_id, array_keys($dem));
+            sort($ids);
+            $ton = $this->kho->khoa($phieu->don_vi_id, $ids);
             $cu = DB::table('chi_tiet_phieu_kiem_ke')->where('phieu_kiem_ke_id', $phieu->id)
-                ->whereIn('bien_the_id', array_keys($dem))->lockForUpdate()->get()->keyBy('bien_the_id');
+                ->whereIn('bien_the_id', $ids)->lockForUpdate()->get()->keyBy('bien_the_id');
+            $dangCo = $cu->map(fn (\stdClass $d): ?int => $d->so_luong_dem === null ? null : (int) $d->so_luong_dem)->all();
             $moi = [];
             $coDoi = false;
 
-            foreach ($dem as $bienThe => $so) {
+            foreach ($tinh($dangCo) as $bienThe => $so) {
                 $so = $so === null ? null : (int) $so;
                 $dong = $cu->get($bienThe);
-                $soCu = $dong?->so_luong_dem === null ? null : (int) $dong->so_luong_dem;
 
-                if ($so === $soCu) {
+                if ($so === ($dangCo[$bienThe] ?? null)) {
                     continue;
                 }
                 $coDoi = true;

@@ -1,6 +1,6 @@
 <?php
 
-// Mot "nguoi bam nut" chay o tien trinh rieng cho GhiKhoCungLucTest: xac-nhan <don> <nguoi> | khach-huy <don> <khach> | nhap-ton <don vi> <nguoi> <bien the> | duyet <phieu nhap> <nguoi> <bien the> | hoan-thanh <phieu nhap> <chu> | duyet-nhap, tu-choi-nhap <phieu nhap> <chu> | chi <nha cung cap> <nguoi> <so tien> | duyet-kiem-ke <phieu> <chu> | kiem-ke <don vi> <chu>.
+// Mot "nguoi bam nut" chay o tien trinh rieng cho GhiKhoCungLucTest: xac-nhan <don> <nguoi> | khach-huy <don> <khach> | nhap-ton <don vi> <nguoi> <bien the> | duyet <phieu nhap> <nguoi> <bien the> | hoan-thanh <phieu nhap> <chu> | duyet-nhap, tu-choi-nhap <phieu nhap> <chu> | chi <nha cung cap> <nguoi> <so tien> | duyet-kiem-ke <phieu> <chu> | kiem-ke <don vi> <chu> | cong-dem <phieu> <chu> <bien the>.
 
 use App\Actions\ChiNhaCungCap;
 use App\Actions\GhiKho;
@@ -45,6 +45,8 @@ try {
         app(NhapHang::class)->tuChoi($nguoi, (int) $doiTuong, 'Sai giá');
     } elseif ($viec === 'duyet-kiem-ke') {
         app(KiemKe::class)->duyet($nguoi, (int) $doiTuong);
+    } elseif ($viec === 'cong-dem') {
+        app(KiemKe::class)->congSoDem($nguoi->workAt(OrgUnit::query()->whereNull('parent_id')->firstOrFail()), (int) $doiTuong, (int) $argv[4]);
     } elseif ($viec === 'kiem-ke') {
         app(KiemKe::class)->batDau($nguoi->workAt(OrgUnit::query()->whereNull('parent_id')->firstOrFail()), (int) $doiTuong);
     } elseif ($viec === 'duyet') {

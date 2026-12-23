@@ -180,6 +180,49 @@ class KiemKeTest extends TestCase
         $this->assertSame([4, 4], [$this->ton('A02', $this->may), $this->ton('A02', $this->op)]);
     }
 
+    public function test_cong_don_so_dem_va_ban_giua_hai_lan_quet(): void
+    {
+        $thuKho = $this->thuKho();
+        $id = $this->kiemKe()->batDau($thuKho, $this->donVi('A02'))->id;
+        $this->kiemKe()->congSoDem($thuKho, $id, $this->may, 2);
+        $this->ban($this->may);
+        // Ban cai chua quet: con 2 cai de quet, lay lai so he thong o lan cuoi nen khong lech.
+        $this->kiemKe()->congSoDem($this->thuKho(), $id, $this->may);
+        $phieu = $this->kiemKe()->congSoDem($this->thuKho(), $id, $this->may);
+
+        $this->assertSame([4, 0], [$phieu->chiTiet->firstWhere('bien_the_id', $this->may)->so_luong_dem, $phieu->chiTiet->firstWhere('bien_the_id', $this->may)->chenhLech()]);
+
+        // Hang ngoai phieu van cong duoc.
+        $ngoai = (int) DB::table('bien_the')->whereNotIn('id', [$this->may, $this->op])->value('id');
+        $this->assertSame(1, $this->kiemKe()->congSoDem($thuKho, $id, $ngoai)->chiTiet->firstWhere('bien_the_id', $ngoai)->so_luong_dem);
+
+        foreach ([0, -1, 1000001] as $them) {
+            $this->biTuChoi(fn () => $this->kiemKe()->congSoDem($thuKho, $id, $this->may, $them));
+        }
+        $this->biTuChoi(fn () => $this->kiemKe()->congSoDem($thuKho, $id, $this->may, 999999));
+        $this->biTuChoi(fn () => $this->kiemKe()->congSoDem($thuKho, $id, 999999));
+        $this->biTuChoi(fn () => $this->kiemKe()->congSoDem($this->nguoi('ketoan@example.com', 'DN'), $id, $this->may), AuthorizationException::class);
+    }
+
+    public function test_so_dang_thay_da_cu_thi_khong_ghi_dong_nao(): void
+    {
+        $thuKho = $this->thuKho();
+        $id = $this->kiemKe()->batDau($thuKho, $this->donVi('A02'))->id;
+        $this->kiemKe()->ghiSoDem($thuKho, $id, [$this->may => 3], [$this->may => null]);
+
+        foreach ([[$this->may => 2, $this->op => null], [$this->op => null]] as $soCu) {
+            $loi = $this->biTuChoi(fn () => $this->kiemKe()->ghiSoDem($thuKho, $id, [$this->op => 1, $this->may => 9], $soCu));
+            $this->assertStringContainsString('vừa được người khác đếm', $loi);
+        }
+        $dem = fn (): array => PhieuKiemKe::query()->findOrFail($id)->chiTiet->pluck('so_luong_dem', 'bien_the_id')->all();
+        $this->assertSame([$this->may => 3, $this->op => null], $dem());
+
+        $this->kiemKe()->ghiSoDem($thuKho, $id, [$this->may => 4, $this->op => 1], [$this->may => 3]);
+        $this->assertSame([$this->may => 4, $this->op => 1], $dem());
+        $this->kiemKe()->gui($thuKho, $id);
+        $this->biTuChoi(fn () => $this->kiemKe()->congSoDem($thuKho, $id, $this->may));
+    }
+
     public function test_thieu_hon_so_con_luc_duyet_thi_khong_ghi_gi(): void
     {
         $id = $this->phieuChoDuyet([$this->may => 0, $this->op => 4]);
