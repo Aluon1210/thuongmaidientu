@@ -2,9 +2,15 @@
 
 namespace App\Filament\Resources\NhaCungCap;
 
+use App\Filament\Resources\NhaCungCap\Pages\CongNoNhaCungCap;
 use App\Filament\Resources\NhaCungCap\Pages\ManageNhaCungCap;
+use App\Filament\Resources\NhaCungCap\RelationManagers\PhieuChiRelationManager;
+use App\Filament\Resources\NhaCungCap\RelationManagers\PhieuNhapRelationManager;
 use App\Models\NhaCungCap;
+use App\Models\PhieuChiNhaCungCap;
+use App\Support\DonCuaKhach;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
@@ -18,10 +24,14 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Gate;
 use UnitEnum;
 
 class NhaCungCapResource extends Resource
 {
+    public const GIO = 'Asia/Ho_Chi_Minh';
+
     protected static ?string $model = NhaCungCap::class;
 
     protected static ?string $slug = 'nha-cung-cap';
@@ -37,6 +47,12 @@ class NhaCungCapResource extends Resource
     protected static ?string $pluralModelLabel = 'nhà cung cấp';
 
     protected static ?string $recordTitleAttribute = 'ten';
+
+    /** Cong no la so lieu toan cong ty: mot cong cho cot, nut, trang va hai bang lich su. */
+    public static function xemCongNo(): bool
+    {
+        return Gate::allows('viewAny', PhieuChiNhaCungCap::class);
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -57,19 +73,32 @@ class NhaCungCapResource extends Resource
     {
         return $table
             ->defaultSort('ten')
+            ->stackedOnMobile()
             ->emptyStateHeading('Chưa có nhà cung cấp nào')
+            ->modifyQueryUsing(fn (Builder $query): Builder => self::xemCongNo() ? $query->scopes('kemCongNo') : $query)
             ->columns([
                 // Giu be rong toi thieu de ten khong bi bop thanh moi dong mot tu tren dien thoai.
                 TextColumn::make('ten')->label('Tên')->searchable()->sortable()->wrap()->extraCellAttributes(['style' => 'min-width: 11rem']),
                 TextColumn::make('so_dien_thoai')->label('Số điện thoại')->searchable()->placeholder('—'),
                 TextColumn::make('dia_chi')->label('Địa chỉ')->placeholder('—')->wrap()->visibleFrom('md'),
                 TextColumn::make('ma_so_thue')->label('Mã số thuế')->placeholder('—')->visibleFrom('lg'),
+                TextColumn::make('con_no')
+                    ->label('Còn nợ')
+                    ->alignEnd()
+                    ->formatStateUsing(fn (int $state): string => DonCuaKhach::tien($state))
+                    ->sortable(query: fn (Builder $query, string $direction): Builder => $direction === 'desc' ? $query->orderByDesc('con_no') : $query->orderBy('con_no'))
+                    ->visible(fn (): bool => self::xemCongNo()),
                 IconColumn::make('dang_hoat_dong')->label('Hoạt động')->boolean(),
             ])
             ->filters([
                 TernaryFilter::make('dang_hoat_dong')->label('Đang hoạt động'),
             ])
             ->recordActions([
+                Action::make('congNo')
+                    ->label('Công nợ')
+                    ->icon(Heroicon::OutlinedBanknotes)
+                    ->url(fn (NhaCungCap $record): string => static::getUrl('cong-no', ['record' => $record]))
+                    ->visible(fn (): bool => self::xemCongNo()),
                 // Nguoi chi duoc xem can doc ghi chu; ai sua duoc thi da co nut sua.
                 ViewAction::make()->hidden(fn (NhaCungCap $record): bool => static::canEdit($record)),
                 EditAction::make(),
@@ -77,8 +106,17 @@ class NhaCungCapResource extends Resource
             ]);
     }
 
+    public static function getRelations(): array
+    {
+        return [PhieuNhapRelationManager::class, PhieuChiRelationManager::class];
+    }
+
     public static function getPages(): array
     {
-        return ['index' => ManageNhaCungCap::route('/')];
+        // Khoa 'cong-no' chu khong phai 'view': nut Xem cua nguoi khong co quyen cong no van mo hop thoai.
+        return [
+            'index' => ManageNhaCungCap::route('/'),
+            'cong-no' => CongNoNhaCungCap::route('/{record}/cong-no'),
+        ];
     }
 }

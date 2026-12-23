@@ -183,7 +183,7 @@ Xếp theo thứ tự thẻ trong [phan-cong-the.md](phan-cong-the.md).
 
 ### KHO-04 · Công nợ và phiếu chi
 
-**Trạng thái:** phần máy chủ đã giao, 23/12/2026. Con 1 làm màn hình ghi phiếu chi và trang công nợ (mục 2, 3, 4).
+**Trạng thái:** phần máy chủ, màn hình ghi phiếu chi và trang công nợ đã giao, 24/12/2026.
 
 **Quyền:** `ViewAny:`, `View:`, `Create:PhieuChiNhaCungCap`, **và** đang làm ở đơn vị gốc; chủ luôn được. Vai trò mẫu: Kế toán, Quản lý (KHO-05); phiếu chi và công nợ chỉ mở khi đang làm ở đơn vị gốc. Công nợ và lịch sử chi là số liệu toàn công ty: **chỉ hiện khi `can('viewAny', PhieuChiNhaCungCap::class)`**, kể cả cột trên danh sách nhà cung cấp.
 

@@ -1,7 +1,7 @@
 # Tổng hợp nghiệp vụ: hệ thống quản lý chuỗi bán lẻ
 
 **Cập nhật:** 23/12/2026
-**Trạng thái:** giai đoạn 1 (tổ chức và phân quyền) đã xong. Đã có màn hình quản trị sản phẩm và nhà cung cấp, trang web đặt hàng thu hộ, xử lý đơn trực tuyến, bảng tổng quan và xếp hạng cửa hàng. Chưa có: phiếu kho và công nợ, bán tại quầy, hóa đơn điện tử; phần chỉ tiêu và hoa hồng đang chờ chốt.
+**Trạng thái:** giai đoạn 1 (tổ chức và phân quyền) đã xong. Đã có màn hình quản trị sản phẩm, nhà cung cấp, phiếu nhập và công nợ, trang web đặt hàng thu hộ, xử lý đơn trực tuyến, bảng tổng quan và xếp hạng cửa hàng. Chưa có: chuyển kho, kiểm kê, bán tại quầy, hóa đơn điện tử; phần chỉ tiêu và hoa hồng đang chờ chốt.
 
 Tài liệu này gom mọi quyết định nghiệp vụ đã thống nhất, phần đã làm và phần còn lại. Mục nào ghi **(chờ chốt)** là đề xuất, chưa phải quyết định.
 
@@ -162,7 +162,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 *(Giai đoạn 3)*
 
 - **Nguồn hàng:** cửa hàng tự nhập từ nhà cung cấp, **và** kho chuỗi nhập rồi chia về cửa hàng.
-- **Nhà cung cấp và công nợ:** theo dõi số tiền còn nợ từng nhà cung cấp. Nợ tính chung toàn công ty từ phiếu nhập đã hoàn thành (gồm thuế) trừ phiếu chi; xem và ghi phiếu chi cần quyền và đang làm ở cấp công ty; không chi quá số nợ; không lấy tiền từ két. Phiếu chi không sửa, chỉ chủ xóa được khi ghi nhầm.
+- **Nhà cung cấp và công nợ:** theo dõi số tiền còn nợ từng nhà cung cấp. Nợ tính chung toàn công ty từ phiếu nhập đã hoàn thành (gồm thuế) trừ phiếu chi; xem và ghi phiếu chi cần quyền và đang làm ở cấp công ty; không chi quá số nợ; không lấy tiền từ két. Phiếu chi không sửa, chỉ chủ xóa được khi ghi nhầm. Danh sách nhà cung cấp có cột còn nợ; trang công nợ của từng nhà cung cấp hiện đã nhập, đã trả, còn nợ, hai bảng lịch sử và nút ghi phiếu chi.
 - **Danh sách nhà cung cấp dùng chung toàn công ty:** xem theo quyền; thêm, sửa, xóa cần quyền và đang làm ở cấp công ty. Ngừng hợp tác thì tắt. Đã có phiếu nhập hoặc phiếu chi thì không xóa được.
 - **Màn hình phiếu nhập:** lập bản nháp bằng cách quét mã hoặc tìm tên, gõ giá chưa thuế, xem trước tiền thuế và tổng, rồi hoàn thành để hàng vào kho. Phiếu vượt hạn mức thì chờ duyệt: người được duyệt bấm Duyệt hoặc Từ chối kèm lý do, người lập thấy lý do trên phiếu bị trả về. Phiếu đã hoàn thành chỉ xem.
 - **Giá vốn tính theo bình quân.**
@@ -356,7 +356,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 |---|---|---|
 | **1. Tổ chức** | Cây đơn vị có tọa độ, phân công nhiều nơi, chọn "đang làm ở", vai trò do chủ tự tạo, chống tự nâng quyền, trang Cài đặt | **Xong** |
 | **2. Sản phẩm** | Danh mục, biến thể, mã vạch, giá, bảo hành, thuế suất, cửa hàng chọn sản phẩm | Có màn hình quản trị, kho ảnh và tồn đầu kỳ (mục 13.7). Chưa có: cửa hàng chọn sản phẩm |
-| **3. Kho** | Nhà cung cấp và công nợ, phiếu nhập, chuyển kho, kiểm kê, giá vốn, cảnh báo, tra cứu "còn hàng ở đâu" | Đã có cơ sở dữ liệu, màn hình nhà cung cấp và phiếu nhập (chỉ chủ dùng được cho tới khi thêm quyền kho). Chưa có: công nợ, chuyển kho, kiểm kê |
+| **3. Kho** | Nhà cung cấp và công nợ, phiếu nhập, chuyển kho, kiểm kê, giá vốn, cảnh báo, tra cứu "còn hàng ở đâu" | Đã có cơ sở dữ liệu, màn hình nhà cung cấp, công nợ và phiếu nhập (chỉ chủ dùng được cho tới khi thêm quyền kho). Chưa có: chuyển kho, kiểm kê |
 | **4. Bán tại quầy** | Màn hình bán, thanh toán, in hóa đơn, ca và chốt két, duyệt bằng PIN, đổi trả, khách thân thiết, ghi nhận người bán, bảo hành và tra cứu hóa đơn | Đã có cơ sở dữ liệu, chưa có màn hình |
 | **5. Trang web** | Trang sản phẩm, còn hàng ở đâu, đặt hàng, gán cửa hàng gần nhất, giao hàng, thanh toán trực tuyến | Khách đặt thu hộ và xem đơn được (mục 13.8); cửa hàng được báo và xử lý đơn (mục 13.9). Chưa có: QR, chuyển đơn sang cửa hàng khác |
 | **6. Báo cáo, chỉ tiêu, hóa đơn điện tử** | Bảng tổng quan, chỉ tiêu và hoa hồng, kết nối nhà cung cấp hóa đơn | Đã có bảng tổng quan và xếp hạng cửa hàng (mục 10). Chưa có: chỉ tiêu, hoa hồng, hóa đơn điện tử |
