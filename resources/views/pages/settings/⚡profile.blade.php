@@ -38,13 +38,7 @@ new #[Title('Profile settings')] class extends Component {
 
         $validated = $this->validate($this->profileRules($user->id));
 
-        $user->fill($validated);
-
-        if ($user->isDirty('email')) {
-            $user->email_verified_at = null;
-        }
-
-        $user->save();
+        $user->capNhatThongTin($validated);
 
         Flux::toast(variant: 'success', text: __('Profile updated.'));
     }
@@ -126,6 +120,18 @@ new #[Title('Profile settings')] class extends Component {
 
             </div>
         </form>
+
+        {{-- Ho so nhan vien chi doc: nhan vien khong tu sua, khach khong co ma nen khong thay khoi nay. --}}
+        @if (Auth::user()->ma_nhan_vien)
+            <div class="my-6 w-full space-y-2" data-test="staff-profile">
+                <flux:heading>Hồ sơ nhân viên</flux:heading>
+                <flux:text>Mã nhân viên: <span class="font-medium">{{ Auth::user()->ma_nhan_vien }}</span></flux:text>
+                <flux:text>Số CCCD: <span class="font-medium">{{ Auth::user()->so_cccd ?? 'Chưa có' }}</span></flux:text>
+                <flux:text>Ngày cấp: <span class="font-medium">{{ Auth::user()->ngay_cap_cccd?->format('d/m/Y') ?? 'Chưa có' }}</span></flux:text>
+                <flux:text>Nơi cấp: <span class="font-medium">{{ Auth::user()->noi_cap_cccd ?? 'Chưa có' }}</span></flux:text>
+                <flux:text>Cần sửa thông tin này thì báo quản lý của bạn.</flux:text>
+            </div>
+        @endif
 
         @if ($this->showDeleteUser)
             <livewire:pages::settings.delete-user-form />

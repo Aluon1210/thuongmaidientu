@@ -31,6 +31,26 @@
                 placeholder="email@example.com"
             />
 
+            <flux:input
+                name="so_dien_thoai"
+                :label="__('Phone number')"
+                :value="old('so_dien_thoai')"
+                type="tel"
+                required
+                autocomplete="tel"
+                placeholder="0912 345 678"
+            />
+
+            <flux:input
+                name="dia_chi"
+                :label="__('Delivery address')"
+                :value="old('dia_chi')"
+                type="text"
+                required
+                maxlength="255"
+                autocomplete="street-address"
+            />
+
             <!-- Password -->
             <flux:input
                 name="password"

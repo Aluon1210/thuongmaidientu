@@ -22,6 +22,10 @@ class UsersTable
         return $table
             ->defaultSort('name')
             ->columns([
+                TextColumn::make('ma_nhan_vien')
+                    ->label('Mã NV')
+                    ->searchable()
+                    ->sortable(),
                 TextColumn::make('name')
                     ->label('Họ tên')
                     ->searchable()
@@ -59,7 +63,7 @@ class UsersTable
                             'assignments',
                             fn (Builder $assignments): Builder => $assignments->whereIn(
                                 'org_unit_id',
-                                OrgUnit::query()->whereBetween('_lft', [$unit->_lft, $unit->_rgt])->select('id'),
+                                OrgUnit::queryWithin($unit)->select('id'),
                             ),
                         );
                     }),

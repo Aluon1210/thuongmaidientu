@@ -3,7 +3,20 @@
 use App\Http\Controllers\SwitchActiveOrgUnitController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
+Route::livewire('/', 'pages::trang-chu')->name('home');
+
+// Trang cua hang cong khai: danh muc, bo loc, sap xep. Du lieu doc qua App\Support\DanhMucWeb.
+Route::livewire('cua-hang', 'pages::cua-hang')->name('cua-hang');
+Route::livewire('san-pham/{duongDan}', 'pages::san-pham')->name('san-pham');
+
+// Gio hang mo cho moi nguoi; dat hang moi can dang nhap va xac nhan email (kiem tra trong trang).
+Route::livewire('gio-hang', 'pages::gio-hang')->name('gio-hang');
+
+Route::middleware('auth')->prefix('tai-khoan')->group(function () {
+    Route::livewire('/', 'pages::tai-khoan')->name('tai-khoan');
+    Route::livewire('don-hang', 'pages::don-hang')->name('don-hang');
+    Route::livewire('don-hang/{don}', 'pages::chi-tiet-don')->whereNumber('don')->name('don-hang.xem');
+});
 
 // Bo chon "Dang lam o" tren thanh tren cung cua /admin.
 Route::post('admin/active-unit/{orgUnit}', SwitchActiveOrgUnitController::class)

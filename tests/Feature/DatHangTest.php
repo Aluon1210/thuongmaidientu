@@ -1,0 +1,194 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use App\Support\GioHang;
+use Database\Seeders\DemoOrgSeeder;
+use Database\Seeders\DemoSanPhamSeeder;
+use Database\Seeders\RoleSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Livewire\Features\SupportTesting\Testable;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class DatHangTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private int $bienThe;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed([RoleSeeder::class, DemoOrgSeeder::class, DemoSanPhamSeeder::class]);
+        $this->bienThe = $this->bienTheCua('iphone-17-256gb');
+        DB::table('ton_kho')->delete();
+        $this->ton('A02', $this->bienThe, 5);
+    }
+
+    public function test_them_vao_gio_hoi_bien_the_khi_co_nhieu_va_chan_qua_gioi_han(): void
+    {
+        $trang = Livewire::test('pages::cua-hang')
+            ->call('themVaoGio', 'iphone-17-256gb')
+            ->assertSee('Chọn phiên bản')
+            ->call('themBienThe', $this->bienThe)
+            ->assertSee('Đã thêm');
+        $this->assertSame([$this->bienThe => 1], GioHang::lay());
+
+        for ($i = 0; $i < 12; $i++) {
+            $trang->call('themBienThe', $this->bienThe);
+        }
+        $this->assertSame(GioHang::TOI_DA_MOI_MON, GioHang::tongSoLuong());
+    }
+
+    public function test_khong_them_bien_the_ngung_ban_va_bo_khoi_gio(): void
+    {
+        $this->assertTrue(GioHang::them($this->bienThe));
+        DB::table('bien_the')->where('id', $this->bienThe)->update(['dang_hoat_dong' => false]);
+
+        $this->assertFalse(GioHang::them($this->bienThe));
+        $this->get(route('gio-hang'))->assertOk()->assertSee('không còn bán')->assertSee('Giỏ hàng đang trống');
+        $this->assertSame([], GioHang::lay());
+    }
+
+    public function test_gio_con_nguyen_sau_khi_dang_nhap(): void
+    {
+        $khach = User::factory()->create();
+        GioHang::them($this->bienThe);
+
+        $this->withSession(['gio_hang' => GioHang::lay(), 'url.intended' => route('gio-hang')])
+            ->post(route('login.store'), ['email' => $khach->email, 'password' => 'password'])
+            ->assertRedirect(route('gio-hang'))
+            ->assertSessionHas('gio_hang', [$this->bienThe => 1]);
+    }
+
+    public function test_khach_chua_dang_nhap_hoac_chua_xac_nhan_email_khong_dat_duoc(): void
+    {
+        GioHang::them($this->bienThe);
+        Livewire::test('pages::gio-hang')->call('datHang')->assertRedirect(route('login'));
+
+        Livewire::actingAs(User::factory()->unverified()->create())
+            ->test('pages::gio-hang')->call('datHang')->assertRedirect(route('verification.notice'));
+
+        $this->assertSame(0, DB::table('don_hang')->count());
+    }
+
+    public function test_dat_hang_tao_don_dong_va_thanh_toan_thu_ho(): void
+    {
+        $khach = User::factory()->create();
+        GioHang::them($this->bienThe);
+        GioHang::them($this->bienThe);
+
+        $this->dien($khach)->call('datHang')->assertHasNoErrors()->assertRedirect();
+
+        $don = DB::table('don_hang')->sole();
+        $this->assertSame(['truc_tuyen', 'cho_xac_nhan', $khach->id], [$don->kenh, $don->trang_thai, (int) $don->nguoi_tao_id]);
+        $this->assertSame($this->donVi('A02'), (int) $don->don_vi_id);
+        $this->assertSame('0912345678', $don->so_dien_thoai_nhan);
+        $gia = (int) DB::table('bien_the')->where('id', $this->bienThe)->value('gia_ban');
+        $this->assertSame(2 * $gia, (int) $don->tong_tien);
+        // iPhone co bao hanh: moi may mot dong, gia von lay tu ton kho.
+        $this->assertSame([1, 1], DB::table('chi_tiet_don_hang')->pluck('so_luong')->map(fn ($s) => (int) $s)->all());
+        $this->assertSame(1000, (int) DB::table('chi_tiet_don_hang')->value('gia_von'));
+        $thanhToan = DB::table('thanh_toan')->sole();
+        $this->assertSame(['thu_ho', 'cho_thanh_toan', 2 * $gia], [$thanhToan->hinh_thuc, $thanhToan->trang_thai, (int) $thanhToan->so_tien]);
+        // Khong tru ton, khong lien ket tai khoan voi so chua xac minh.
+        $this->assertSame(5, (int) DB::table('ton_kho')->value('so_luong'));
+        $this->assertNull(DB::table('khach_hang')->where('id', $don->khach_hang_id)->value('tai_khoan_id'));
+        $this->assertSame([], GioHang::lay());
+    }
+
+    public function test_bam_dup_chi_tao_mot_don(): void
+    {
+        $khach = User::factory()->create();
+        GioHang::them($this->bienThe);
+        $gio = GioHang::lay();
+        $this->dien($khach)->call('datHang')->assertHasNoErrors();
+
+        session(['gio_hang' => $gio]);
+        $this->dien($khach)->call('datHang')->assertHasErrors('dat_hang');
+
+        $this->assertSame(1, DB::table('don_hang')->count());
+    }
+
+    public function test_thong_tin_sai_khong_tao_don(): void
+    {
+        GioHang::them($this->bienThe);
+
+        Livewire::actingAs(User::factory()->create())->test('pages::gio-hang')
+            ->set('ten', '')->set('so_dien_thoai', '123')->set('dia_chi', '')
+            ->call('datHang')
+            ->assertHasErrors(['ten', 'so_dien_thoai', 'dia_chi']);
+
+        $this->assertSame(0, DB::table('don_hang')->count());
+    }
+
+    public function test_gia_doi_thi_bao_tong_moi_va_bam_lai_moi_dat(): void
+    {
+        GioHang::them($this->bienThe);
+        $trang = $this->dien(User::factory()->create());
+        DB::table('bien_the')->where('id', $this->bienThe)->update(['gia_ban' => 1_000_000]);
+
+        $trang->call('datHang')->assertHasErrors('dat_hang')->assertSet('tongDaXem', 1_000_000);
+        $this->assertSame(0, DB::table('don_hang')->count());
+
+        $trang->call('datHang')->assertHasNoErrors();
+        $this->assertSame(1_000_000, (int) DB::table('don_hang')->value('tong_tien'));
+    }
+
+    public function test_chon_cua_hang_xa_hon_khi_cua_hang_gan_thieu_mon(): void
+    {
+        $sac = $this->bienTheCua('iphone-air-256gb');
+        $this->ton('A01', $this->bienThe, 5);
+        $this->ton('A01', $sac, 5);
+        GioHang::them($this->bienThe);
+        GioHang::them($sac);
+
+        $this->dien(User::factory()->create())->call('datHang')->assertHasNoErrors();
+
+        $this->assertSame($this->donVi('A01'), (int) DB::table('don_hang')->value('don_vi_id'));
+    }
+
+    public function test_khong_cua_hang_nao_du_thi_chi_ra_mon_thieu(): void
+    {
+        $air = $this->bienTheCua('iphone-air-256gb');
+        // Chi co o TP.HCM, ngoai ban kinh giao cua Cau Giay.
+        $this->ton('A11', $air, 5);
+        GioHang::them($this->bienThe);
+        GioHang::them($air);
+
+        $trang = $this->dien(User::factory()->create())->call('datHang')->assertHasErrors('dat_hang');
+
+        $loi = $trang->errors()->first('dat_hang');
+        $this->assertStringContainsString('iPhone Air', $loi);
+        $this->assertStringNotContainsString('iPhone 17', $loi);
+        $this->assertSame(0, DB::table('don_hang')->count());
+        // Khoa duoc nha khi that bai, nen dat lai duoc ngay.
+        $this->assertTrue(Cache::lock('dat-hang:'.auth()->id(), 1)->get());
+    }
+
+    private function dien(User $khach): Testable
+    {
+        return Livewire::actingAs($khach)->test('pages::gio-hang')
+            ->set('ten', 'Nguyễn An')->set('so_dien_thoai', '+84 912 345 678')->set('dia_chi', '1 Cầu Giấy');
+    }
+
+    private function bienTheCua(string $duongDan): int
+    {
+        return (int) DB::table('bien_the')->join('san_pham', 'san_pham.id', '=', 'bien_the.san_pham_id')
+            ->where('san_pham.duong_dan', $duongDan)->orderBy('bien_the.id')->value('bien_the.id');
+    }
+
+    private function donVi(string $ma): int
+    {
+        return (int) DB::table('org_units')->where('code', $ma)->value('id');
+    }
+
+    private function ton(string $ma, int $bienThe, int $soLuong): void
+    {
+        DB::table('ton_kho')->insert(['don_vi_id' => $this->donVi($ma), 'bien_the_id' => $bienThe, 'so_luong' => $soLuong, 'gia_von_binh_quan' => 1000]);
+    }
+}

@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\OrgUnitType;
 use App\Models\OrgUnit;
 use App\Models\User;
 
@@ -24,7 +25,7 @@ class OrgUnitPolicy
 
     public function create(User $user): bool
     {
-        return $user->can('Create:OrgUnit');
+        return $user->can('Create:OrgUnit') && ! $this->worksAtProvince($user);
     }
 
     public function update(User $user, OrgUnit $unit): bool
@@ -37,6 +38,13 @@ class OrgUnitPolicy
         return $user->can('Delete:OrgUnit')
             && $user->canAccessUnit($unit)
             && ! $unit->is($user->activeUnit())
+            && ! $this->worksAtProvince($user)
             && $unit->canBeDeleted();
+    }
+
+    /** Quan ly tinh khong tao, chuyen hay xoa don vi: cua hang thuoc cay cua chuoi. */
+    private function worksAtProvince(User $user): bool
+    {
+        return $user->activeUnit()?->type === OrgUnitType::Province;
     }
 }

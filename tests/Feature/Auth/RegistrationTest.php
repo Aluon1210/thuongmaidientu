@@ -29,13 +29,29 @@ class RegistrationTest extends TestCase
         $response = $this->post(route('register.store'), [
             'name' => 'John Doe',
             'email' => 'test@example.com',
+            'so_dien_thoai' => '+84 912 345 678',
+            'dia_chi' => '1 Cầu Giấy, Hà Nội',
             'password' => 'password',
             'password_confirmation' => 'password',
         ]);
 
         $response->assertSessionHasNoErrors()
-            ->assertRedirect(route('dashboard', absolute: false));
+            ->assertRedirect(route('home', absolute: false));
 
         $this->assertAuthenticated();
+        $this->assertDatabaseHas('users', ['email' => 'test@example.com', 'so_dien_thoai' => '0912345678', 'dia_chi' => '1 Cầu Giấy, Hà Nội']);
+    }
+
+    public function test_dang_ky_thieu_so_dien_thoai_hoac_dia_chi_thi_bi_tu_choi(): void
+    {
+        $this->post(route('register.store'), [
+            'name' => 'John Doe',
+            'email' => 'test@example.com',
+            'so_dien_thoai' => '123',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertSessionHasErrors(['so_dien_thoai', 'dia_chi']);
+
+        $this->assertGuest();
     }
 }

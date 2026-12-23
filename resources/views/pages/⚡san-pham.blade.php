@@ -1,0 +1,363 @@
+<?php
+
+use App\Livewire\TrangMuaHang;
+use App\Support\DanhMucWeb;
+use App\Support\GioHang;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\Url;
+
+new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
+{
+    #[Locked]
+    public string $duongDan = '';
+
+    /** Phien ban dang chon, nam tren dia chi trang de gui cho nguoi khac. */
+    #[Url(keep: true)]
+    public string $bt = '';
+
+    public function mount(string $duongDan): void
+    {
+        $this->duongDan = $duongDan;
+        $this->docKhuVuc();
+        $this->nhoKhuVuc();
+        // Ma phien ban khong thuoc san pham nay thi ve phien ban mac dinh.
+        $this->bt = (string) $this->dangChon['id'];
+    }
+
+    public function updatedKhuVuc(): void
+    {
+        $this->nhoKhuVuc();
+    }
+
+    public function updatedBt(): void
+    {
+        $this->bt = (string) $this->dangChon['id'];
+    }
+
+    /** Thong tin chung giong the san pham; chua dang hoac ngung ban thi khong tim thay. */
+    #[Computed]
+    public function sanPham(): array
+    {
+        return collect($this->danhMuc['sanPham'])->firstWhere('ma', $this->duongDan) ?? abort(404);
+    }
+
+    #[Computed]
+    public function chiTiet(): array
+    {
+        return DanhMucWeb::chiTiet($this->duongDan, array_keys($this->danhMuc['cuaHang'])) ?? abort(404);
+    }
+
+    /** Phien ban theo tham so bt; khong co thi phien ban dau tien giao duoc, roi den phien ban dau tien. */
+    #[Computed]
+    public function dangChon(): array
+    {
+        $bienThe = collect($this->chiTiet['bienThe']);
+
+        return $bienThe->firstWhere('id', (int) $this->bt)
+            ?? $bienThe->first(fn (array $b) => DanhMucWeb::giaoDuoc(DanhMucWeb::ganNhat($this->khuVuc, $b['kho'], $this->danhMuc['cuaHang'])))
+            ?? $bienThe->first();
+    }
+
+    /**
+     * Mot hang nut cho moi thuoc tinh. Bam mot gia tri thi giu thuoc tinh con lai neu co phien ban khop.
+     *
+     * @return list<array{ten: string, luaChon: list<array{nhan: string, id: int, gia: int, chon: bool}>}>
+     */
+    #[Computed]
+    public function nhomChon(): array
+    {
+        $bienThe = collect($this->chiTiet['bienThe']);
+        $chon = $this->dangChon;
+        $nhom = [];
+
+        foreach ([0, 1] as $i) {
+            $giaTri = $bienThe->pluck("tt.$i")->filter()->unique();
+            if ($bienThe->count() < 2 || $giaTri->isEmpty()) {
+                continue;
+            }
+            $nhom[] = [
+                'ten' => $this->chiTiet['tenThuocTinh'][$i],
+                'luaChon' => array_values($giaTri->map(function (string $v) use ($bienThe, $chon, $i) {
+                    $cungGiaTri = $bienThe->where("tt.$i", $v);
+                    $dich = $cungGiaTri->firstWhere('tt.'.(1 - $i), $chon['tt'][1 - $i]) ?? $cungGiaTri->first();
+
+                    return ['nhan' => $v, 'id' => $dich['id'], 'gia' => $dich['gia'], 'chon' => $chon['tt'][$i] === $v];
+                })->all()),
+            ];
+        }
+
+        return $nhom;
+    }
+
+    /** Toi da 5 san pham cung nhom, nhom con trung thi xep truoc. */
+    #[Computed]
+    public function cungNhom(): array
+    {
+        $sp = $this->sanPham;
+
+        return collect($this->danhMuc['sanPham'])
+            ->where('cha', $sp['cha'])
+            ->where('ma', '!=', $sp['ma'])
+            ->sortByDesc(fn (array $k) => $k['nhom'] === $sp['nhom'])
+            ->take(5)
+            ->map(fn (array $k) => $k + ['gan' => $this->ganNhat($k)])
+            ->values()
+            ->all();
+    }
+
+    /** Them phien ban dang chon roi sang gio hang; them khong duoc thi o lai, thong bao noi vi sao. */
+    public function muaNgay(): void
+    {
+        $truoc = GioHang::tongSoLuong();
+        $this->themBienThe($this->dangChon['id']);
+
+        if (GioHang::tongSoLuong() > $truoc) {
+            $this->redirectRoute('gio-hang');
+        }
+    }
+
+    public function render()
+    {
+        return $this->view()->title($this->sanPham['ten']);
+    }
+}; ?>
+
+@php
+    $sp = $this->sanPham;
+    $ct = $this->chiTiet;
+    $chon = $this->dangChon;
+    $dsNhom = $this->danhMuc['nhom'];
+    [$nen, $than, $man, $phu] = $sp['mau'];
+    $gan = \App\Support\DanhMucWeb::ganNhat($khuVuc, $chon['kho'], $this->danhMuc['cuaHang']);
+    $giaoDuoc = \App\Support\DanhMucWeb::giaoDuoc($gan);
+    $dsAnh = array_values($ct['anh']);
+    $idAnh = isset($ct['anh'][$chon['anhId']]) ? $chon['anhId'] : $ct['anhDaiDienId'];
+    $viTriAnh = (int) array_search($idAnh, array_keys($ct['anh']), true);
+    $cuaHang = collect($this->danhMuc['cuaHang'])
+        ->map(fn ($c) => ['c' => $c, 'km' => \App\Support\DanhMucWeb::khoangCach($khuVuc, $c), 'con' => in_array($c->id, $chon['kho'], true)])
+        ->sortBy(fn (array $d) => $d['km'] ?? INF)
+        ->values();
+    $gia = number_format($chon['gia'], 0, ',', '.').'đ';
+@endphp
+
+<div x-data="{ dinh: false }" x-on:scroll.window.passive="dinh = $refs.mua.getBoundingClientRect().bottom < 0">
+    <x-dau-trang>
+        @include('partials.chon-khu-vuc')
+
+        <form class="tim" role="search" action="{{ route('cua-hang') }}">
+            <svg class="bt" aria-hidden="true"><use href="#i-tim"/></svg>
+            <input type="search" name="q" maxlength="80" placeholder="Tìm iPhone 17, tai nghe…" aria-label="Tìm sản phẩm">
+        </form>
+
+        <x-slot:duoi>
+            <nav class="khung danh-muc-ngang" aria-label="Danh mục">
+                @foreach ($dsNhom as $idNhom => $n)
+                    <a href="{{ route('cua-hang', ['nhom' => $idNhom]) }}">{{ $n['ten'] }}</a>
+                @endforeach
+            </nav>
+        </x-slot:duoi>
+    </x-dau-trang>
+
+    <main class="khung">
+        <nav class="duong-di" aria-label="Đường dẫn">
+            <a href="{{ route('home') }}">Trang chủ</a>
+            @isset($dsNhom[$sp['cha']])
+                <span aria-hidden="true">›</span>
+                <a href="{{ route('cua-hang', ['nhom' => $sp['cha']]) }}">{{ $dsNhom[$sp['cha']]['ten'] }}</a>
+            @endisset
+            <span aria-hidden="true">›</span>
+            <span aria-current="page">{{ $sp['ten'] }}</span>
+        </nav>
+
+        <div class="ct-dau">
+            <h1>{{ $sp['ten'] }}</h1>
+            @if ($sp['dg'])
+                <a class="sp__sao" href="#danh-gia">
+                    <span aria-hidden="true">★</span>{{ number_format($sp['sao'], 1, ',', '') }}
+                    <span class="sp__dg so">({{ $sp['dg'] }} đánh giá)</span>
+                </a>
+            @endif
+            @if ($sp['ban'] > 0)
+                <span class="phu so">Đã bán {{ number_format($sp['ban'], 0, ',', '.') }}</span>
+            @endif
+            <nav aria-label="Phần trên trang">
+                <a href="#con-o-dau">Còn ở đâu</a>
+                @if ($ct['moTa'] !== '')
+                    <a href="#mo-ta">Mô tả</a>
+                @endif
+                @if ($ct['danhGia']->isNotEmpty())
+                    <a href="#danh-gia">Đánh giá</a>
+                @endif
+            </nav>
+        </div>
+
+        <div class="chi-tiet">
+            <div class="ct-o-anh" wire:key="anh-{{ $chon['id'] }}" x-data="{ ds: @js($dsAnh), i: {{ $viTriAnh }} }">
+                <div class="ct-anh" style="--nen: {{ $nen }}">
+                    @if ($dsAnh)
+                        <img src="{{ $dsAnh[$viTriAnh]['url'] }}" x-bind:src="ds[i].url" alt="{{ $dsAnh[$viTriAnh]['moTa'] }}" x-bind:alt="ds[i].moTa">
+                    @else
+                        <svg style="--than: {{ $than }}; --man: {{ $man }}; --phu: {{ $phu }}" aria-hidden="true"><use href="#{{ $sp['hinh'] }}"/></svg>
+                    @endif
+                    @if (count($dsAnh) > 1)
+                        <button type="button" class="ct-anh__lui" aria-label="Ảnh trước" x-on:click="i = (i + ds.length - 1) % ds.length">‹</button>
+                        <button type="button" class="ct-anh__toi" aria-label="Ảnh sau" x-on:click="i = (i + 1) % ds.length">›</button>
+                        <span class="ct-anh__so so" aria-live="polite" x-text="(i + 1) + '/' + ds.length">{{ $viTriAnh + 1 }}/{{ count($dsAnh) }}</span>
+                    @endif
+                </div>
+                @if (count($dsAnh) > 1)
+                    <div class="ct-anh-nho">
+                        @foreach ($dsAnh as $a)
+                            <button type="button" aria-label="Xem ảnh {{ $loop->iteration }}: {{ $a['moTa'] }}" x-on:click="i = {{ $loop->index }}" x-bind:aria-pressed="i === {{ $loop->index }}">
+                                <img src="{{ $a['nho'] }}" alt="" loading="lazy">
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+
+            <div class="ct-o-mua">
+                <div class="the">
+                    <div class="ct-hop-gia">
+                        <p class="ct-gia so">{{ $gia }}</p>
+                        <p class="phu">Một giá ở mọi cửa hàng, đã gồm thuế GTGT.</p>
+                    </div>
+
+                    @foreach ($this->nhomChon as $nhom)
+                        <div class="ct-chon" role="group" aria-labelledby="nhom-{{ $loop->index }}" wire:key="nhom-{{ $loop->index }}">
+                            <b id="nhom-{{ $loop->index }}">{{ $nhom['ten'] }}</b>
+                            @foreach ($nhom['luaChon'] as $l)
+                                <button type="button" wire:key="chon-{{ $loop->parent->index }}-{{ $loop->index }}" wire:click="$set('bt', '{{ $l['id'] }}')" aria-pressed="{{ $l['chon'] ? 'true' : 'false' }}">
+                                    <span>{{ $l['nhan'] }}</span>
+                                    {{-- Gia chi ghi o hang cuoi de khong lap lai. --}}
+                                    @if ($loop->parent->last)
+                                        <small class="so">{{ number_format($l['gia'], 0, ',', '.') }}đ</small>
+                                    @endif
+                                </button>
+                            @endforeach
+                        </div>
+                    @endforeach
+
+                    <p @class(['sp__con', 'con-xanh' => $giaoDuoc, 'con-xam' => ! $giaoDuoc])>
+                        <i @class(['cham', 'cham-xanh' => $giaoDuoc, 'cham-xam' => ! $giaoDuoc])></i>
+                        @if (! $gan)
+                            Tạm hết hàng ở mọi cửa hàng
+                        @elseif ($giaoDuoc)
+                            Còn ở {{ $gan['ten'] }} · {{ number_format($gan['km'], 1, ',', '') }} km
+                        @elseif ($gan['km'] === null)
+                            Còn ở {{ $gan['ten'] }}
+                        @else
+                            Hết quanh bạn · còn ở {{ $gan['ten'] }}
+                        @endif
+                    </p>
+
+                    <div class="ct-nut" x-ref="mua">
+                        <button type="button" class="nut nut-chinh ct-mua-ngay" wire:click="muaNgay" wire:loading.attr="disabled" @disabled(! $giaoDuoc)>Mua ngay</button>
+                        <button type="button" class="nut nut-vien" wire:click="themBienThe({{ $chon['id'] }})" wire:loading.attr="disabled" @disabled(! $giaoDuoc)>
+                            <svg class="bt" aria-hidden="true"><use href="#i-tui"/></svg>Thêm vào giỏ
+                        </button>
+                    </div>
+                </div>
+
+                <section class="the" id="con-o-dau" aria-labelledby="con-o-dau-ten">
+                    <h2 id="con-o-dau-ten">Còn ở đâu <span class="phu so">{{ $cuaHang->where('con', true)->count() }}/{{ $cuaHang->count() }} cửa hàng còn hàng</span></h2>
+                    <ul class="ct-kho">
+                        @foreach ($cuaHang as ['c' => $c, 'km' => $km, 'con' => $con])
+                            <li wire:key="kho-{{ $c->id }}">
+                                <b>{{ $c->name }}</b>
+                                <span @class(['sp__con', 'con-xanh' => $con, 'con-xam' => ! $con])>{{ $con ? 'Còn' : 'Hết' }}</span>
+                                <span class="phu">{{ implode(' · ', array_filter([$km === null ? null : number_format($km, 1, ',', '.').' km', $c->address])) }}</span>
+                                <span class="ct-kho__lien-ket">
+                                    @if ($c->phone)
+                                        <a class="chu-lien-ket" href="tel:{{ preg_replace('/[^0-9+]/', '', $c->phone) }}" aria-label="Gọi {{ $c->name }}, {{ $c->phone }}">{{ $c->phone }}</a>
+                                    @endif
+                                    @if ($c->latitude !== null && $c->longitude !== null)
+                                        <a class="chu-lien-ket" href="https://www.google.com/maps/search/?api=1&query={{ (float) $c->latitude }},{{ (float) $c->longitude }}" target="_blank" rel="noopener" aria-label="Chỉ đường đến {{ $c->name }}, mở trang mới">Chỉ đường</a>
+                                    @endif
+                                </span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
+            </div>
+
+            <div class="ct-o-duoi">
+                <section class="the" aria-labelledby="yen-tam">
+                    <h2 id="yen-tam">Yên tâm khi mua</h2>
+                    <ul class="ct-cam-ket">
+                        <li>{{ $sp['bh'] ? 'Bảo hành '.$sp['bh'].' tháng' : 'Sản phẩm không bảo hành' }}</li>
+                        <li>Một giá ở mọi cửa hàng, đã gồm thuế GTGT</li>
+                        <li>Trả tiền khi nhận hàng</li>
+                        <li>Giao từ cửa hàng còn hàng gần bạn, trong {{ \App\Support\DanhMucWeb::BAN_KINH_GIAO }} km</li>
+                    </ul>
+                </section>
+
+                @if ($ct['moTa'] !== '')
+                    <section class="the" id="mo-ta" aria-labelledby="mo-ta-ten" x-data="{ mo: false, dai: false }" x-init="dai = $refs.nd.scrollHeight > 240">
+                        <h2 id="mo-ta-ten">Mô tả</h2>
+                        <p class="ct-mo-ta" id="mo-ta-nd" x-ref="nd" x-bind:class="{ gon: dai && ! mo }">{{ $ct['moTa'] }}</p>
+                        <button type="button" class="nut nut-vien nut-nho" x-cloak x-show="dai" x-on:click="mo = ! mo" x-bind:aria-expanded="mo" aria-controls="mo-ta-nd" x-text="mo ? 'Thu gọn' : 'Xem thêm'"></button>
+                    </section>
+                @endif
+
+                @if ($ct['danhGia']->isNotEmpty())
+                    <section class="the" id="danh-gia" aria-labelledby="danh-gia-ten">
+                        <h2 id="danh-gia-ten">Đánh giá {{ $sp['ten'] }}</h2>
+                        <div class="ct-tong-sao">
+                            <p><b class="so">{{ number_format($sp['sao'], 1, ',', '') }}</b>/5<span class="phu so">{{ $sp['dg'] }} đánh giá</span></p>
+                            <ul>
+                                @foreach ([5, 4, 3, 2, 1] as $so)
+                                    <li class="so">
+                                        <span>{{ $so }} ★</span>
+                                        <progress max="{{ $sp['dg'] }}" value="{{ $ct['soSao'][$so] ?? 0 }}" aria-label="{{ $so }} sao: {{ $ct['soSao'][$so] ?? 0 }} đánh giá"></progress>
+                                        <span aria-hidden="true">{{ $ct['soSao'][$so] ?? 0 }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                        <ul class="ct-danh-gia">
+                            @foreach ($ct['danhGia'] as $d)
+                                <li>
+                                    <p><b>{{ $d->ho_ten }}</b> · <span class="ct-sao" aria-hidden="true">{{ str_repeat('★', (int) $d->so_sao) }}</span><span class="an-chu">{{ $d->so_sao }} trên 5 sao</span></p>
+                                    @if ($d->noi_dung)
+                                        <p class="ct-mo-ta">{{ $d->noi_dung }}</p>
+                                    @endif
+                                    <span class="phu">{{ \App\Support\DonCuaKhach::ngay($d->created_at) }}</span>
+                                    @if ($d->tra_loi)
+                                        <p class="ct-tra-loi"><b>Cửa hàng trả lời:</b> {{ $d->tra_loi }}</p>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endif
+            </div>
+        </div>
+
+        @if ($this->cungNhom)
+            <section class="ct-cung-nhom" aria-labelledby="cung-nhom">
+                <h2 id="cung-nhom">Sản phẩm cùng nhóm</h2>
+                <ul class="luoi-sp">
+                    @foreach ($this->cungNhom as $khac)
+                        @include('partials.the-san-pham', ['sp' => $khac])
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+    </main>
+
+    <div class="ct-dinh" x-cloak x-show="dinh">
+        <div class="khung">
+            <p><b>{{ $sp['ten'] }}</b><span class="phu">{{ count($ct['bienThe']) > 1 ? $chon['ten'] : '' }}</span></p>
+            <b class="ct-dinh__gia so">{{ $gia }}</b>
+            <button type="button" class="nut nut-vien" wire:click="themBienThe({{ $chon['id'] }})" wire:loading.attr="disabled" @disabled(! $giaoDuoc) aria-label="Thêm vào giỏ">
+                <svg class="bt" aria-hidden="true"><use href="#i-tui"/></svg><span>Thêm vào giỏ</span>
+            </button>
+            <button type="button" class="nut nut-chinh" wire:click="muaNgay" wire:loading.attr="disabled" @disabled(! $giaoDuoc)>Mua ngay</button>
+        </div>
+    </div>
+
+    @include('partials.hop-chon')
+</div>

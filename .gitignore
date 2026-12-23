@@ -27,7 +27,12 @@ yarn-error.log
 /.zed
 /.agents
 /.amp
-/.claude
+/.claude/*
+!/.claude/skills/
+/.claude/skills/*
+!/.claude/skills/thiet-ke-chuc-nang/
+/.claude/skills/thiet-ke-chuc-nang/*
+!/.claude/skills/thiet-ke-chuc-nang/SKILL.md
 /.codex
 /.cursor
 /.factory

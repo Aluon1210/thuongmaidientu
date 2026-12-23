@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Models\OrgUnit;
+use App\Models\User;
+use App\Support\BaoCaoBanHang;
+use Filament\Forms\Components\Select;
+use Filament\Pages\Dashboard;
+use Filament\Pages\Dashboard\Concerns\HasFiltersForm;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Auth;
+
+/**
+ * Trang dau /admin: bang tong quan theo pham vi nguoi xem (thiet ke: bang-tong-quan).
+ * Ai vao duoc /admin cung mo duoc trang; so lieu va bo loc can quyen "View:TongQuan".
+ */
+class TongQuan extends Dashboard
+{
+    use HasFiltersForm;
+
+    // Giu ten duong dan "filament.admin.pages.dashboard" ma cho doi "Dang lam o" chuyen ve.
+    protected static ?string $slug = 'dashboard';
+
+    public function filtersForm(Schema $schema): Schema
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        return $schema->components([
+            Section::make()
+                ->columnSpanFull()
+                ->columns(['default' => 1, 'md' => 2, 'xl' => 4])
+                ->visible($user->can(BaoCaoBanHang::QUYEN_TONG_QUAN))
+                ->schema([
+                    Select::make('don_vi_id')
+                        ->label('Đơn vị')
+                        ->placeholder('Mọi đơn vị trong phạm vi')
+                        ->options(fn (): array => OrgUnit::treeOptions($user)),
+                    ...XepHangCuaHang::oKy(),
+                ]),
+        ]);
+    }
+
+    /** Khong nho bo loc: doi noi lam viec thi don vi da chon co the nam ngoai pham vi moi. */
+    public function persistsFiltersInSession(): bool
+    {
+        return false;
+    }
+}

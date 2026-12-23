@@ -22,7 +22,7 @@ class OrgUnitsTable
 
         return $table
             // Sap theo _lft de hien dung thu tu cay; withDepth de thut le ten theo cap.
-            ->modifyQueryUsing(fn (QueryBuilder $query): QueryBuilder => $query->withDepth()->withCount('assignments'))
+            ->modifyQueryUsing(fn (QueryBuilder $query): QueryBuilder => $query->withDepth()->withCount('assignments')->with('province'))
             ->defaultSort('_lft')
             ->defaultPaginationPageOption(50)
             ->columns([
@@ -37,6 +37,9 @@ class OrgUnitsTable
                 TextColumn::make('code')
                     ->label('Mã')
                     ->searchable(),
+                TextColumn::make('province.name')
+                    ->label('Tỉnh')
+                    ->placeholder('—'),
                 TextColumn::make('assignments_count')
                     ->label('Nhân viên'),
                 TextColumn::make('phone')
@@ -68,6 +71,11 @@ class OrgUnitsTable
     {
         $user = Auth::user();
         $unit = $user instanceof User && ! $user->isOwner() ? $user->activeUnit() : null;
+
+        // Quan ly tinh thay cua hang cua nhieu chuoi, khong thut le.
+        if ($unit?->type === OrgUnitType::Province) {
+            return PHP_INT_MAX;
+        }
 
         return $unit?->depth() ?? 0;
     }

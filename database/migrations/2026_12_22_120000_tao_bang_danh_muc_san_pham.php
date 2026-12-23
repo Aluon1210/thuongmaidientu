@@ -13,10 +13,27 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Album chi de sap xep anh trong trang quan tri.
+        Schema::create('album_anh', function (Blueprint $table) {
+            $table->id();
+            $table->string('ten');
+            $table->timestamps();
+        });
+
+        // Mot anh trong kho; tep that nam o bang media (bo suu tap "tep").
+        Schema::create('anh', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('album_anh_id')->nullable()->constrained('album_anh')->nullOnDelete();
+            $table->string('van_ban_thay_the')->nullable();
+            $table->timestamps();
+        });
+
         Schema::create('nhom_hang', function (Blueprint $table) {
             $table->id();
             $table->foreignId('nhom_cha_id')->nullable()->constrained('nhom_hang');
             $table->string('ten');
+            // Cho phep trong; nhieu nhom chua co duong dan van luu duoc.
+            $table->string('duong_dan')->nullable()->unique();
             $table->timestamps();
         });
 
@@ -34,7 +51,13 @@ return new class extends Migration
             // Ma thue suat GTGT: 0, 5, 8, 10, KCT, KKKNT. Gia ban da gom thue.
             $table->string('thue_suat', 10)->default('10');
             $table->boolean('dang_hoat_dong')->default(true);
+            // ban_nhap, cho_duyet, da_dang; dang hien = da_dang va dang_luc <= hien tai va dang_hoat_dong.
+            $table->string('trang_thai', 20)->default('ban_nhap');
+            $table->timestamp('dang_luc')->nullable();
+            $table->foreignId('anh_dai_dien_id')->nullable()->constrained('anh');
             $table->timestamps();
+
+            $table->index(['trang_thai', 'dang_luc']);
         });
 
         Schema::create('bien_the', function (Blueprint $table) {
@@ -47,6 +70,7 @@ return new class extends Migration
             $table->string('thuoc_tinh_2', 50)->nullable();
             // Tien tinh bang dong, mot gia chung cho moi cua hang.
             $table->bigInteger('gia_ban');
+            $table->foreignId('anh_id')->nullable()->constrained('anh');
             $table->boolean('dang_hoat_dong')->default(true);
             $table->timestamps();
         });
@@ -57,5 +81,7 @@ return new class extends Migration
         Schema::dropIfExists('bien_the');
         Schema::dropIfExists('san_pham');
         Schema::dropIfExists('nhom_hang');
+        Schema::dropIfExists('anh');
+        Schema::dropIfExists('album_anh');
     }
 };

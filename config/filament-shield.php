@@ -1,10 +1,13 @@
 <?php
 
 declare(strict_types=1);
+use App\Filament\Pages\TongQuan;
+use App\Filament\Widgets\DoanhThuTheoChuoi;
+use App\Filament\Widgets\HangBanChay;
+use App\Filament\Widgets\HangSapHet;
+use App\Filament\Widgets\SoLieuTongQuan;
 use BezhanSalleh\FilamentShield\Resources\Roles\RoleResource;
-use Filament\Pages\Dashboard;
 use Filament\Widgets\AccountWidget;
-use Filament\Widgets\FilamentInfoWidget;
 
 return [
 
@@ -27,7 +30,7 @@ return [
             'pages' => true,
             'widgets' => true,
             'resources' => true,
-            'custom_permissions' => false,
+            'custom_permissions' => true,
         ],
     ],
 
@@ -218,7 +221,7 @@ return [
         'subject' => 'class',
         'prefix' => 'view',
         'exclude' => [
-            Dashboard::class,
+            TongQuan::class,
         ],
     ],
 
@@ -238,7 +241,11 @@ return [
         'prefix' => 'view',
         'exclude' => [
             AccountWidget::class,
-            FilamentInfoWidget::class,
+            // Bang tong quan dung chung quyen View:TongQuan o muc custom_permissions.
+            SoLieuTongQuan::class,
+            DoanhThuTheoChuoi::class,
+            HangBanChay::class,
+            HangSapHet::class,
         ],
     ],
 
@@ -256,7 +263,11 @@ return [
     |
     */
 
-    'custom_permissions' => [],
+    'custom_permissions' => [
+        'NhapTonDauKy:SanPham' => 'Nhập tồn đầu kỳ',
+        'XuLy:DonHang' => 'Xử lý đơn trực tuyến',
+        'View:TongQuan' => 'Xem bảng tổng quan (gồm lãi gộp)',
+    ],
 
     /*
     |--------------------------------------------------------------------------

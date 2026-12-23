@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ filled($title ?? null) ? $title.' - '.config('app.name', 'Laravel') : config('app.name', 'Laravel') }}</title>
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link rel="stylesheet" href="https://fonts.bunny.net/css?family=be-vietnam-pro:400,500,600,700|bricolage-grotesque:500,600,700&display=swap">
+    @vite('resources/css/cua-hang.css')
+</head>
+<body>
+    @include('partials.cua-hang-bieu-tuong')
+
+    {{ $slot }}
+
+    <footer class="chan-trang">
+        <div class="khung chan-trang__luoi">
+            <div>
+                <a class="logo logo--sang" href="{{ route('home') }}">{{ config('app.name', 'Laravel') }}<span>.</span></a>
+                <p>Một giá ở mọi cửa hàng, đã gồm thuế GTGT.</p>
+            </div>
+            <nav aria-label="Danh mục sản phẩm">
+                <h3>Mua sắm</h3>
+                @foreach (\App\Support\DanhMucWeb::nhom() as $idNhom => $nhomChan)
+                    <a href="{{ route('cua-hang', ['nhom' => $idNhom]) }}">{{ $nhomChan['ten'] }}</a>
+                @endforeach
+            </nav>
+        </div>
+    </footer>
+</body>
+</html>

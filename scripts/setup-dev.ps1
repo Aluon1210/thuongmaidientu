@@ -60,7 +60,8 @@ if (-not (Test-Path (Join-Path $herdBin 'php.bat'))) {
 $env:Path = "$herdBin;$env:Path"
 
 $phpVersion = (& php -r 'echo PHP_VERSION;')
-if ([version]$phpVersion -lt [version]'8.3') { throw "PHP $phpVersion qua cu, Laravel 13 can PHP 8.3 tro len." }
+# Muc toi thieu lay theo vendor/composer/platform_check.php (thu vien trong composer.lock can 8.4.1).
+if ([version]$phpVersion -lt [version]'8.4.1') { throw "PHP $phpVersion qua cu, thu vien cua du an can PHP 8.4.1 tro len." }
 Write-Ok "PHP $phpVersion (Herd)"
 
 $phpModules = & php -m
@@ -139,6 +140,11 @@ if (Test-Path 'database\database.sqlite') {
 Invoke-Native 'config:clear' { php artisan config:clear --no-interaction }
 Invoke-Native 'migrate' { php artisan migrate --force --no-interaction }
 Write-Ok 'Da tao bang trong MariaDB'
+
+# Anh san pham nam o storage\app\public, trang web doc qua lien ket nay.
+if (-not (Test-Path 'public\storage')) {
+    Invoke-Native 'storage:link' { php artisan storage:link --no-interaction }
+} else { Write-Ok 'Lien ket public\storage da co' }
 
 # ---------------------------------------------------------------------------
 if (-not $SkipFilament) {

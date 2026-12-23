@@ -1,0 +1,86 @@
+/* Nen tang dung chung: bien mau, chu, nut, bieu tuong. Trang chu va trang quan tri cung dung. */
+:root {
+  --giay: #f4f3ef;
+  --mat: #ffffff;
+  --mat-2: #faf9f6;
+  --muc: #15181e;
+  --muc-2: #565c66;
+  --muc-3: #6b717b;
+  --vien: #e3e1da;
+  --vien-dam: #cfccc3;
+  --cam: #c2410c;
+  --cam-dam: #9a3412;
+  --cam-nhat: #fff1e8;
+  --xanh: #1e7f4f;
+  --xanh-nhat: #e5f2ea;
+  --vang: #92590a;
+  --vang-nhat: #fdf3d7;
+  --do: #b42318;
+  --do-nhat: #fdecea;
+  --du-lieu: #257de0;
+  --du-lieu-nhat: #d6e6fa;
+  --r-1: 8px;
+  --r-2: 14px;
+  --r-3: 24px;
+  --bong: 0 1px 2px rgb(21 24 30 / 0.06), 0 10px 30px -14px rgb(21 24 30 / 0.22);
+  --chu: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --chu-tieu-de: "Bricolage Grotesque", "Be Vietnam Pro", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--chu);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--muc);
+  background: var(--giay);
+  -webkit-font-smoothing: antialiased;
+}
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3, h4 { margin: 0; font-weight: 600; line-height: 1.15; }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+.so { font-variant-numeric: tabular-nums; }
+.an-chu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+:focus-visible { outline: 2px solid var(--cam); outline-offset: 2px; border-radius: 6px; }
+
+.bt { width: 20px; height: 20px; flex: none; }
+.bt-nho { width: 16px; height: 16px; flex: none; }
+
+.nut {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; padding: 0 20px; border-radius: 999px;
+  border: 1px solid transparent; font-weight: 600; font-size: 15px; white-space: nowrap;
+  transition: background-color .15s ease, border-color .15s ease, transform .1s ease;
+}
+.nut:active { transform: scale(.98); }
+.nut-chinh { background: var(--cam); color: #fff; }
+.nut-chinh:hover { background: var(--cam-dam); }
+.nut-vien { background: var(--mat); border-color: var(--vien-dam); }
+.nut-vien:hover { border-color: var(--muc); }
+.nut-toi { background: var(--muc); color: #fff; }
+.nut-toi:hover { background: #2a2f38; }
+.nut-nho { height: 34px; padding: 0 14px; font-size: 14px; }
+
+/* Dai bao ban mau: giup nguoi xem chuyen giua 4 trang */
+.dai-mau {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px;
+  padding: 7px 24px; background: var(--muc); color: #c9ccd2; font-size: 13px;
+}
+.dai-mau strong { color: #fff; font-weight: 600; }
+.dai-mau nav { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
+.dai-mau a { padding: 2px 10px; border-radius: 999px; }
+.dai-mau a:hover { color: #fff; background: rgb(255 255 255 / .1); }
+.dai-mau a[aria-current="page"] { color: var(--muc); background: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+}

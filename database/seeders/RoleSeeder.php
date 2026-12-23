@@ -29,10 +29,12 @@ class RoleSeeder extends Seeder
         'Quản lý' => [
             'ViewAny:OrgUnit', 'View:OrgUnit', 'Create:OrgUnit', 'Update:OrgUnit', 'Delete:OrgUnit',
             'ViewAny:User', 'View:User', 'Create:User', 'Update:User', 'Delete:User',
+            'View:XepHangCuaHang', 'View:TongQuan',
+            'ViewAny:DonHang', 'View:DonHang', 'XuLy:DonHang',
         ],
-        'Kế toán' => ['ViewAny:OrgUnit', 'View:OrgUnit', 'ViewAny:User', 'View:User'],
+        'Kế toán' => ['ViewAny:OrgUnit', 'View:OrgUnit', 'ViewAny:User', 'View:User', 'View:XepHangCuaHang', 'View:TongQuan', 'ViewAny:DonHang', 'View:DonHang'],
         'Thủ kho' => [],
-        'Thu ngân' => [],
+        'Thu ngân' => ['ViewAny:DonHang', 'View:DonHang', 'XuLy:DonHang'],
     ];
 
     public function run(): void

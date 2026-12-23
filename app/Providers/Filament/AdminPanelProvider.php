@@ -11,13 +11,11 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
-use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -46,18 +44,16 @@ class AdminPanelProvider extends PanelProvider
             // Tao/sua ban ghi trong mot transaction: vd tao nhan vien ma phan cong bi tu choi
             // thi khong de lai tai khoan thieu phan cong.
             ->databaseTransactions()
+            // Chuong thong bao (don moi), tu lam moi moi 30 giay.
+            ->databaseNotifications()
             ->colors([
                 'primary' => Color::Amber,
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
-            ->pages([
-                Dashboard::class,
-            ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
                 AccountWidget::class,
-                FilamentInfoWidget::class,
             ])
             ->middleware([
                 DisableBladeIconComponents::class,
@@ -77,7 +73,7 @@ class AdminPanelProvider extends PanelProvider
                 SetActiveOrgUnit::class,
             ], isPersistent: true)
             ->renderHook(PanelsRenderHook::GLOBAL_SEARCH_BEFORE, fn (): View|string => self::activeUnitSwitcher())
-            ->navigationGroups(['Tổ chức', 'Hệ thống'])
+            ->navigationGroups(['Bán hàng', 'Hàng hóa', 'Tổ chức', 'Báo cáo', 'Hệ thống'])
             ->plugins([
                 // Trang quan ly vai tro va quyen: chu doanh nghiep tu tao them vai tro o day.
                 FilamentShieldPlugin::make()

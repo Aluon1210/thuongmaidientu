@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Users\Schemas;
 use App\Models\OrgUnit;
 use App\Models\Role;
 use App\Models\User;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -49,6 +50,37 @@ class UserForm
                             ->helperText('Nhân viên nghỉ việc thì tắt: không đăng nhập được nhưng vẫn giữ lịch sử.')
                             ->default(true)
                             ->disabled(fn (?User $record): bool => self::isSelf($record)),
+                    ]),
+
+                Section::make('Hồ sơ')
+                    ->columnSpanFull()
+                    ->columns(2)
+                    ->description('Số CCCD được mã hóa khi lưu. Chỉ người sửa được nhân viên này và chính nhân viên đó xem được.')
+                    // Khong ai tu sua ho so cua minh, ke ca chu.
+                    ->disabled(fn (?User $record): bool => self::isSelf($record))
+                    ->schema([
+                        TextInput::make('ma_nhan_vien')
+                            ->label('Mã nhân viên')
+                            ->required()
+                            ->maxLength(20)
+                            ->unique(ignoreRecord: true)
+                            // Chi la goi y; trung thi bao loi de nguoi tao sua.
+                            ->default(fn (): string => User::staffCode((int) User::query()->max('id') + 1))
+                            ->validationMessages([
+                                'required' => 'Nhập mã nhân viên.',
+                                'unique' => 'Mã nhân viên này đã được dùng.',
+                            ]),
+                        TextInput::make('so_cccd')
+                            ->label('Số CCCD')
+                            ->regex('/^\d{12}$/')
+                            ->validationMessages(['regex' => 'Số CCCD phải gồm đúng 12 chữ số.']),
+                        DatePicker::make('ngay_cap_cccd')
+                            ->label('Ngày cấp CCCD')
+                            ->maxDate(now())
+                            ->validationMessages(['before_or_equal' => 'Ngày cấp không được sau hôm nay.']),
+                        TextInput::make('noi_cap_cccd')
+                            ->label('Nơi cấp CCCD')
+                            ->maxLength(255),
                     ]),
 
                 Section::make('Phân công')

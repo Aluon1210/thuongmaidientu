@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Ca lam, don hang, thanh toan, lich su diem va ma PIN duyet (thiet ke: thiet-ke-co-so-du-lieu, muc 2).
+ * Ca lam, don hang, thanh toan, lich su diem (thiet ke: thiet-ke-co-so-du-lieu, muc 2).
  * Don tra hang la mot don am tro ve don goc; hoan tien la thanh toan am.
  * Khoa ngoai khong ghi hanh vi xoa thi mac dinh chan xoa, de giu lich su chung tu.
  */
@@ -113,19 +113,10 @@ return new class extends Migration
             $table->foreignId('nguoi_tao_id')->nullable()->constrained('users');
             $table->timestamps();
         });
-
-        Schema::table('users', function (Blueprint $table) {
-            // Ma PIN duyet tren may ban hang, luu dang da bam.
-            $table->string('ma_pin')->nullable()->after('password');
-        });
     }
 
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn('ma_pin');
-        });
-
         Schema::dropIfExists('lich_su_diem');
         Schema::dropIfExists('thanh_toan');
         Schema::dropIfExists('chi_tiet_don_hang');

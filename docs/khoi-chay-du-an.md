@@ -1,0 +1,120 @@
+# Khởi chạy dự án
+
+Hướng dẫn cài và chạy dự án trên máy phát triển Windows. PHP và trang web chạy bằng Laravel Herd, các dịch vụ (cơ sở dữ liệu, bộ nhớ đệm, tìm kiếm, thư) chạy bằng Docker. Dự án **không dùng Apache và MySQL của XAMPP**, dù thư mục nằm trong `C:\xampp\htdocs`.
+
+Chạy mọi lệnh trong **PowerShell** tại thư mục dự án. Trong Git Bash, lệnh `php` vẫn trỏ vào PHP của XAMPP.
+
+## 1. Thành phần
+
+| Thành phần | Vai trò |
+|---|---|
+| Laravel Herd | PHP từ 8.4.1 trở lên (cần `intl`, `redis`, `pdo_mysql`), Composer, và máy chủ web cho `http://khoinghiep.test` |
+| Docker Desktop | Chạy các dịch vụ trong `docker-compose.yml`: MariaDB 11.8 (cổng 3306), Redis 7 (6379), Meilisearch (7700), Mailpit (1025 nhận thư, 8025 xem thư) |
+| Node | Dựng tài nguyên giao diện bằng Vite |
+| Git | Quản lý mã nguồn |
+
+Mật khẩu trong `docker-compose.yml` chỉ dùng trên máy phát triển.
+
+## 2. Cài lần đầu
+
+1. Cài Herd (https://herd.laravel.com/windows), Docker Desktop, Node và Git. Mở Docker Desktop và đợi đến khi hiện Running.
+2. Chạy kịch bản cài đặt. Kịch bản chạy lại bao nhiêu lần cũng được, bước nào xong sẽ bỏ qua. Nó kiểm tra công cụ, cài thư viện PHP, tạo `.env`, bật dịch vụ Docker, tạo bảng, dựng giao diện và gắn tên miền `khoinghiep.test`:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\setup-dev.ps1
+   ```
+
+3. Tạo dữ liệu mẫu (vai trò, cây tổ chức, tài khoản thử, sản phẩm và tồn kho mẫu). Chạy lại vẫn an toàn, không tạo trùng:
+
+   ```powershell
+   php artisan migrate --seed
+   ```
+
+Tài khoản mẫu chỉ được tạo khi `APP_ENV=local`, ví dụ `chu@example.com` (chủ doanh nghiệp), `thungan.a01@example.com` (thu ngân). Danh sách đầy đủ và mật khẩu chung nằm trong `database/seeders/DemoOrgSeeder.php`.
+
+## 3. Mỗi lần làm việc
+
+1. Mở Docker Desktop, rồi bật các dịch vụ:
+
+   ```powershell
+   docker compose up -d --wait
+   ```
+
+2. Mở Herd. Herd tự phục vụ `http://khoinghiep.test`.
+3. Khi sửa giao diện (CSS, JS, Blade), chạy thêm ở một cửa sổ khác để trang tự cập nhật:
+
+   ```powershell
+   npm run dev
+   ```
+
+Dừng các dịch vụ Docker khi không dùng:
+
+```powershell
+docker compose stop
+```
+
+## 4. Địa chỉ
+
+| Trang | Địa chỉ |
+|---|---|
+| Trang web | http://khoinghiep.test |
+| Trang quản trị | http://khoinghiep.test/admin |
+| Hộp thư thử (Mailpit) | http://localhost:8025 |
+| Meilisearch | http://localhost:7700 |
+
+## 5. Kiểm tra trước khi lưu phiên bản
+
+Bộ kiểm tra chung gồm Pint, PHPStan/Larastan và PHPUnit:
+
+```powershell
+composer ci:check
+```
+
+Pint báo lỗi định dạng thì để nó tự sửa:
+
+```powershell
+composer lint
+```
+
+Đổi tài nguyên giao diện hoặc cấu hình Vite thì dựng lại:
+
+```powershell
+npm run build
+```
+
+## 6. Xử lý sự cố
+
+| Triệu chứng | Nguyên nhân | Cách xử lý |
+|---|---|---|
+| `khoinghiep.test` hiện trang của XAMPP hoặc WordPress, hoặc báo 404 với `Server: Apache` | Apache của XAMPP (dịch vụ `Apache2.4`) chiếm cổng 80 | Tắt dịch vụ và chuyển sang chạy tay (lệnh 6.1), rồi `herd restart` |
+| `Access denied for user 'khoinghiep'` | MySQL của XAMPP (dịch vụ `mysql`) chiếm cổng 3306, MariaDB trong Docker không mở được cổng | Tắt dịch vụ (lệnh 6.1), rồi tạo lại container MariaDB (lệnh 6.2). Dữ liệu nằm trong volume nên không mất |
+| `Composer detected issues in your platform ... >= 8.4.1` | Lệnh `php` trỏ vào PHP 8.2 của XAMPP | Trong biến môi trường Path, đưa `%USERPROFILE%\.config\herd\bin` lên trước `C:\xampp\php` (hoặc xóa `C:\xampp\php`), rồi mở cửa sổ PowerShell mới |
+| `khoinghiep.test` không kết nối được | Herd chưa chạy | Mở Herd, hoặc `herd restart` |
+| Ảnh sản phẩm tải lên được nhưng không hiện | Thiếu liên kết `public/storage` | `php artisan storage:link` |
+| Khung tải ảnh ghi tối đa 2 MB thay vì 5 MB | PHP giới hạn dung lượng tải lên (`upload_max_filesize`) | Tìm tệp `php.ini` bằng `php --ini`, đặt `upload_max_filesize = 5M`, rồi `herd restart` |
+| Pint báo lỗi `bootstrap/providers.php` sau khi cài gói | Laravel ghi tên lớp đầy đủ khi tự thêm nhà cung cấp dịch vụ | `composer lint` |
+
+**6.1.** Tắt Apache và MySQL của XAMPP, không cho tự bật khi khởi động máy (PowerShell mở bằng quyền quản trị):
+
+```powershell
+Stop-Service Apache2.4, mysql; Set-Service Apache2.4 -StartupType Manual; Set-Service mysql -StartupType Manual
+```
+
+**6.2.** Tạo lại container MariaDB để mở cổng 3306, rồi kiểm tra:
+
+```powershell
+docker compose up -d --force-recreate --wait mariadb
+```
+
+```powershell
+docker port khoinghiep-mariadb-1
+```
+
+Kết quả đúng là `3306/tcp -> 127.0.0.1:3306`.
+
+## 7. Ảnh sản phẩm trên máy chủ thật
+
+- Chạy một lần `php artisan storage:link`, nếu không ảnh tải lên sẽ không hiện.
+- Đặt `APP_URL` đúng tên miền thật, vì địa chỉ ảnh được ghép từ giá trị này.
+- Đặt `upload_max_filesize` của PHP từ 5M trở lên (`post_max_size` lớn hơn mức đó).
+- Ảnh nằm ở thư mục `storage/app/public`, không nằm trong cơ sở dữ liệu. Bản sao lưu theo `config/backup.php` đã gồm thư mục này; nếu sao lưu bằng cách khác thì nhớ lấy cả thư mục đó.

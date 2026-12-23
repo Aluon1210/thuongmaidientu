@@ -1,0 +1,95 @@
+<?php
+
+use App\Support\DonCuaKhach;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+
+new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Component {
+    #[Locked]
+    public int $maDon = 0;
+
+    public function mount(int $don): void
+    {
+        $this->maDon = $don;
+    }
+
+    /** Don cua nguoi khac hoac khong ton tai deu la 404, va duoc kiem tra lai o moi yeu cau. */
+    #[Computed]
+    public function don(): object
+    {
+        return DonCuaKhach::truyVan(Auth::user())->where('don_hang.id', $this->maDon)->first() ?? abort(404);
+    }
+
+    #[Computed]
+    public function dong()
+    {
+        return DB::table('chi_tiet_don_hang')->where('don_hang_id', $this->don->id)->orderBy('id')
+            ->get(['id', 'ten_hang', 'so_luong', 'don_gia', 'bao_hanh_den', 'so_seri']);
+    }
+}; ?>
+
+@php $don = $this->don; @endphp
+
+<div>
+    <x-dau-trang />
+
+    <main class="khung trang tk">
+        <x-cot-tai-khoan muc="don-hang" />
+
+        <div class="tk-than">
+        <nav class="duong-dan" aria-label="Vị trí trang">
+            <ol>
+                <li><a href="{{ route('don-hang') }}">Đơn hàng đã mua</a></li>
+                <li aria-current="page">{{ DonCuaKhach::ma($don->id) }}</li>
+            </ol>
+        </nav>
+        <div class="dau-nhom">
+            <h1>Đơn {{ DonCuaKhach::ma($don->id) }}</h1>
+            <span class="dau-nhom__so">{{ $don->don_goc_id ? 'Trả hàng' : DonCuaKhach::TRANG_THAI[$don->trang_thai] ?? $don->trang_thai }}</span>
+        </div>
+
+            @if (session('da_dat'))
+                <p class="hop-bao" role="status">Đã đặt hàng. {{ $don->cua_hang }} sẽ giao đơn này; bạn trả {{ DonCuaKhach::tien($don->tong_tien) }} khi nhận.</p>
+            @endif
+
+            <section class="the" aria-label="Món hàng">
+                <p class="phu">{{ DonCuaKhach::ngay($don->created_at) }} · {{ DonCuaKhach::KENH[$don->kenh] ?? $don->kenh }} · {{ $don->cua_hang }}</p>
+                <ul class="ds-dong">
+                    @foreach ($this->dong as $d)
+                        <li wire:key="dong-{{ $d->id }}">
+                            <div>
+                                <b>{{ $d->ten_hang }}</b>
+                                @if ($d->so_seri) <span class="phu">Số sê-ri: {{ $d->so_seri }}</span> @endif
+                                @if ($d->bao_hanh_den) <span class="phu">Bảo hành đến {{ Carbon::parse($d->bao_hanh_den)->format('d/m/Y') }}</span> @endif
+                            </div>
+                            <span class="so">{{ $d->so_luong }} × {{ DonCuaKhach::tien($d->don_gia) }}</span>
+                            <b class="so thanh-tien">{{ DonCuaKhach::tien($d->so_luong * $d->don_gia) }}</b>
+                        </li>
+                    @endforeach
+                </ul>
+                @if ($don->tien_giam_gia)
+                    <p class="tong"><span>Giảm giá</span><span class="so">-{{ DonCuaKhach::tien($don->tien_giam_gia) }}</span></p>
+                @endif
+                @if ($don->tien_tru_diem)
+                    <p class="tong"><span>Trừ bằng điểm</span><span class="so">-{{ DonCuaKhach::tien($don->tien_tru_diem) }}</span></p>
+                @endif
+                <p class="tong"><span>Tổng tiền</span><b class="so">{{ DonCuaKhach::tien($don->tong_tien) }}</b></p>
+            </section>
+
+            @if ($don->kenh === 'truc_tuyen' && (int) $don->nguoi_tao_id === auth()->id())
+                <section class="the" aria-label="Người nhận">
+                    <h2>Người nhận</h2>
+                    <p>{{ $don->ten_nguoi_nhan }} · <span class="so">{{ $don->so_dien_thoai_nhan }}</span></p>
+                    <p>{{ $don->dia_chi_giao }}</p>
+                    @if ($don->ghi_chu) <p class="phu">Ghi chú: {{ $don->ghi_chu }}</p> @endif
+                </section>
+            @endif
+        </div>
+    </main>
+</div>

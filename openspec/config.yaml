@@ -11,23 +11,29 @@ context: |
   Tên bảng, cột và mã lưu trong cơ sở dữ liệu của bảng mới đặt bằng tiếng Việt không dấu theo mục Ngôn ngữ trong AGENTS.md.
   Tên lớp, hàm, lệnh, đường dẫn tệp, tên riêng của thư viện và các bảng, cột có sẵn giữ nguyên, đặt trong dấu `code`.
   Đọc AGENTS.md và openspec/specs/architecture-first/spec.md trước khi đề xuất hoặc triển khai.
+  Với yêu cầu tác động đến giao diện, dùng kỹ năng dự án `thiet-ke-chuc-nang` ngay từ bước khảo sát theo AGENTS.md, kể cả khi người dùng không nêu tên kỹ năng.
 skillsScope: project
 
 rules:
   proposal:
     - Nêu tác nhân, mục tiêu nghiệp vụ, phạm vi và tiêu chí nghiệm thu.
+    - Khi đổi giao diện, nêu người dùng vào từ đâu, cần hoàn thành việc gì và luồng nào khác chịu tác động.
   specs:
     - Mô tả hành vi quan sát được, gồm luồng thành công và các trường hợp từ chối liên quan.
+    - Với màn hình thay đổi, viết kịch bản cho thao tác chính và trạng thái tác động đến kết quả của người dùng, chẳng hạn dữ liệu rỗng, nhập sai hoặc ngoài phạm vi đơn vị.
   design:
     - Ghi kết quả khảo sát theo AGENTS.md, điểm tái sử dụng và các nơi gọi bị tác động.
     - Mô tả luồng dữ liệu, hợp đồng, quyền và tệp thay đổi cơ sở dữ liệu ở những phần liên quan.
+    - Với giao diện, ghi nguồn đã xem, kỹ năng thực dùng hoặc cách thay thế, quyết định rút ra và điểm còn cần chốt. Gắn từng hành động chính với dữ liệu, quyền, phản hồi và cách dùng trên thiết bị liên quan.
     - Dành một mục ghi nhận người duyệt, nội dung đã duyệt và tham chiếu xác nhận thực tế.
   tasks:
     - Sắp xếp công việc theo phụ thuộc, kèm kiểm thử hồi quy và tài liệu bị ảnh hưởng.
+    - Khi đổi giao diện, đưa thao tác nghiệm thu qua điểm vào thật vào danh sách việc, kèm điều kiện dữ liệu, vai trò, thiết bị liên quan và kết quả mong đợi.
 operations:
   apply:
     guidance:
       - Kiểm tra phê duyệt thực tế cho thiết kế hiện hành theo bước 6 trước khi sửa mã.
+      - Với giao diện, dùng kỹ năng phù hợp cho phần việc đã duyệt và ghi kết quả thực tế khi đi lại luồng trên trình duyệt, cùng phần chưa kiểm chứng.
   archive:
     guidance:
       - Ghi kết quả rà soát, kiểm thử và cập nhật đặc tả trước khi lưu trữ.

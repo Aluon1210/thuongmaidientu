@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\OrgUnitType;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
@@ -37,7 +38,13 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
+ * @property string|null $so_dien_thoai Khach tu khai, chua xac minh
+ * @property string|null $dia_chi
  * @property bool $is_active
+ * @property string|null $ma_nhan_vien
+ * @property string|null $so_cccd Luu dang ma hoa, doc ra la so goc
+ * @property Carbon|null $ngay_cap_cccd
+ * @property string|null $noi_cap_cccd
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
@@ -46,8 +53,8 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $updated_at
  * @property-read Collection<int, StaffAssignment> $assignments
  */
-#[Fillable(['name', 'email', 'password', 'is_active'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Fillable(['name', 'email', 'password', 'so_dien_thoai', 'dia_chi', 'is_active', 'ma_nhan_vien', 'so_cccd', 'ngay_cap_cccd', 'noi_cap_cccd'])]
+#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'so_cccd'])]
 class User extends Authenticatable implements FilamentUser, MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
@@ -123,7 +130,8 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Pas
     }
 
     /**
-     * Don vi nay co nam trong pham vi dang lam viec khong (chinh don vi do hoac don vi con).
+     * Don vi nay co nam trong pham vi dang lam viec khong (chinh don vi do hoac don vi con;
+     * voi quan ly tinh, cac cua hang gan voi tinh la don vi con).
      */
     public function canAccessUnit(OrgUnit $unit): bool
     {
@@ -133,7 +141,13 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Pas
 
         $active = $this->activeUnit();
 
-        return $active !== null && ($unit->is($active) || $unit->isDescendantOf($active));
+        if ($active === null || $unit->is($active)) {
+            return $active !== null;
+        }
+
+        return $active->type === OrgUnitType::Province
+            ? $unit->province_id === $active->id
+            : $unit->isDescendantOf($active);
     }
 
     /**
@@ -172,7 +186,8 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Pas
 
         $sameLevel = $role->is($myRole) || $mine->diff($theirs)->isEmpty();
 
-        return ! $sameLevel || $unit->isDescendantOf($myUnit);
+        // Da qua canAccessUnit, nen khac don vi cua minh nghia la don vi cap duoi.
+        return ! $sameLevel || ! $unit->is($myUnit);
     }
 
     /**
@@ -257,10 +272,35 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Pas
         });
     }
 
+    /**
+     * Luu ho ten, email da kiem tra hop le; doi email thi phai xac nhan lai.
+     *
+     * @param  array<string, mixed>  $duLieu
+     */
+    public function capNhatThongTin(array $duLieu): void
+    {
+        $this->fill($duLieu);
+
+        if ($this->isDirty('email')) {
+            $this->email_verified_at = null;
+        }
+
+        $this->save();
+    }
+
+    /**
+     * Ma nhan vien mac dinh theo so thu tu tai khoan, vi du NV0007.
+     */
+    public static function staffCode(int $id): string
+    {
+        return 'NV'.str_pad((string) $id, 4, '0', STR_PAD_LEFT);
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['name', 'email', 'is_active'])
+            // Khong ghi CCCD vao nhat ky.
+            ->logOnly(['name', 'email', 'is_active', 'ma_nhan_vien'])
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
     }
@@ -276,6 +316,8 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Pas
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'so_cccd' => 'encrypted',
+            'ngay_cap_cccd' => 'date',
         ];
     }
 

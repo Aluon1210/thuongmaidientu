@@ -1,0 +1,24 @@
+{{-- Dau trang chung cua cac trang cua hang. Slot mac dinh nam giua logo va gio hang; slot "duoi" la thanh danh muc. --}}
+@props(['duoi' => null])
+
+<header class="dau-trang">
+    <div class="khung dau-trang__hang">
+        <a class="logo" href="{{ route('home') }}" aria-label="{{ config('app.name') }} — về trang chủ">{{ config('app.name') }}<span>.</span></a>
+
+        {{ $slot }}
+
+        @php $soMon = \App\Support\GioHang::tongSoLuong(); @endphp
+        <nav class="dau-trang__lien-ket" aria-label="Tiện ích">
+            <a href="{{ route('gio-hang') }}" class="gio" aria-label="Giỏ hàng, {{ $soMon }} món">
+                <svg class="bt" aria-hidden="true"><use href="#i-tui"/></svg><span>Giỏ hàng</span>
+                <b class="gio__so so">{{ $soMon }}</b>
+            </a>
+            @auth
+                <a href="{{ route('tai-khoan') }}" class="dang-nhap" aria-label="Tài khoản"><svg class="bt" aria-hidden="true"><use href="#i-nguoi"/></svg><span>Tài khoản</span></a>
+            @else
+                <a href="{{ route('login') }}" class="dang-nhap" aria-label="Đăng nhập"><svg class="bt" aria-hidden="true"><use href="#i-nguoi"/></svg><span>Đăng nhập</span></a>
+            @endauth
+        </nav>
+    </div>
+    {{ $duoi }}
+</header>

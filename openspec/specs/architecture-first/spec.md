@@ -40,3 +40,30 @@ Người thực hiện, kể cả trợ lý AI, MUST thực hiện chín bước
 
 - **WHEN** OpenSpec báo các hồ sơ đã sẵn sàng và chưa có xác nhận của người có thẩm quyền
 - **THEN** người thực hiện chỉ tiếp tục khảo sát hoặc hoàn thiện thiết kế và chờ xác nhận ở bước 6. Trạng thái của công cụ dòng lệnh và kết quả kiểm tra hồ sơ chỉ xác nhận cấu trúc hồ sơ.
+
+### Requirement: Thiết kế giao diện dựa trên luồng nghiệp vụ và nguồn đã kiểm tra
+
+Khi thay đổi hành vi người dùng nhìn thấy hoặc thao tác được, trợ lý MUST tự chọn kỹ năng thiết kế phù hợp theo `AGENTS.md` và liên kết phương án với nghiệp vụ, mã hiện hành và căn cứ thiết kế. Mức độ ghi chép tuân theo quy mô thay đổi ở quy trình trên.
+
+#### Scenario: Người dùng mô tả chức năng mà không chỉ tên kỹ năng
+
+- **WHEN** người dùng yêu cầu thêm hoặc sửa màn hình, biểu mẫu, điều hướng hay luồng thao tác
+- **THEN** trợ lý xác định tác nhân, điểm vào, mục tiêu và kết quả của thao tác, đối chiếu với dữ liệu, quyền và chức năng liên quan, rồi gọi kỹ năng khả dụng cho phần việc
+- **Và** thiết kế nêu nguồn đã kiểm tra, quyết định rút ra, trạng thái cần xử lý và cách nghiệm thu trước khi trình duyệt ở bước 6.
+
+#### Scenario: Bản mẫu gợi ý hành vi chưa được chốt
+
+- **WHEN** ảnh khảo sát, dữ liệu mẫu hoặc gợi ý của kỹ năng khác với nghiệp vụ đã duyệt hay chưa có căn cứ trong dự án
+- **THEN** trợ lý ghi điều quan sát được, dẫn nguồn và xác định nội dung có thể áp dụng trong phạm vi hiện tại
+- **Và** nếu cần thay đổi nghiệp vụ, trợ lý ghi rõ quyết định còn mở và trình người có thẩm quyền trước khi triển khai phần đó.
+
+#### Scenario: Trợ lý nhận việc thiếu kỹ năng hoặc công cụ trình duyệt
+
+- **WHEN** công cụ cần cho một phần thiết kế hoặc rà soát không khả dụng trong phiên nhận việc
+- **THEN** trợ lý dùng hướng dẫn dùng chung và phương tiện tương đương hiện có, ghi cách đã dùng, kết quả quan sát được và phần chưa thể xác minh.
+
+#### Scenario: Kiểm tra giao diện sau triển khai
+
+- **WHEN** màn hình đã sẵn sàng để rà soát ở bước 8
+- **THEN** trợ lý thực hiện lại thao tác trong thiết kế qua điểm vào thực tế, với vai trò, dữ liệu và kích thước màn hình liên quan
+- **Và** ghi kết quả theo tiêu chí nghiệm thu và phần chưa kiểm chứng vào hồ sơ hoặc ghi chú của thay đổi.

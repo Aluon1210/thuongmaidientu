@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ghé. — Máy chính hãng, có sẵn ở cửa hàng gần bạn (bản mẫu)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
+  <link rel="stylesheet" href="css/nen-tang.css">
+  <link rel="stylesheet" href="css/trang-chu.css">
+</head>
+<body>
+<script src="js/bieu-tuong.js"></script>
+
+<div class="dai-mau">
+  <span><strong>Bản mẫu giao diện</strong> · tên thương hiệu, giá và cửa hàng đều là dữ liệu minh họa</span>
+  <nav aria-label="Các trang mẫu">
+    <a href="index.html" aria-current="page">Trang chủ</a>
+    <a href="quan-tri-chu.html">Chủ doanh nghiệp</a>
+    <a href="quan-tri-vung.html">Quản lý vùng</a>
+    <a href="quan-tri-cua-hang.html">Quản lý cửa hàng</a>
+  </nav>
+</div>
+
+<header class="dau-trang">
+  <div class="khung dau-trang__hang">
+    <a class="logo" href="index.html" aria-label="ghé. — về trang chủ">ghé<span>.</span></a>
+
+    <label class="vi-tri">
+      <svg class="bt" aria-hidden="true"><use href="#i-ghim"/></svg>
+      <span class="vi-tri__chu">
+        <small>Giao đến</small>
+        <select id="chon-khu-vuc" aria-label="Khu vực giao hàng">
+          <option value="Cầu Giấy" data-gan="A02 Cầu Giấy · 1,2 km">Cầu Giấy, Hà Nội</option>
+          <option value="Hoàn Kiếm" data-gan="A01 Hoàn Kiếm · 0,8 km">Hoàn Kiếm, Hà Nội</option>
+          <option value="Hải Châu" data-gan="B01 Đà Nẵng · 1,5 km">Hải Châu, Đà Nẵng</option>
+          <option value="Quận 1" data-gan="A11 Quận 1 · 0,6 km">Quận 1, TP.HCM</option>
+        </select>
+      </span>
+    </label>
+
+    <form class="tim" role="search" action="#co-san">
+      <svg class="bt" aria-hidden="true"><use href="#i-tim"/></svg>
+      <input type="search" placeholder="Tìm iPhone 17, tai nghe…" aria-label="Tìm sản phẩm">
+      <button type="button" class="tim__quet" aria-label="Quét mã vạch"><svg class="bt" aria-hidden="true"><use href="#i-ma-vach"/></svg></button>
+    </form>
+
+    <nav class="dau-trang__lien-ket" aria-label="Tiện ích">
+      <a href="#bao-hanh"><svg class="bt" aria-hidden="true"><use href="#i-khien"/></svg><span>Tra cứu bảo hành</span></a>
+      <a href="#cua-hang"><svg class="bt" aria-hidden="true"><use href="#i-cua-hang"/></svg><span>Cửa hàng</span></a>
+      <a href="#" class="gio"><svg class="bt" aria-hidden="true"><use href="#i-tui"/></svg><span>Giỏ hàng</span><b class="gio__so so" id="so-gio" aria-live="polite">0</b></a>
+      <a href="#" class="dang-nhap"><svg class="bt" aria-hidden="true"><use href="#i-nguoi"/></svg><span>Đăng nhập</span></a>
+    </nav>
+  </div>
+  <nav class="khung danh-muc-ngang" aria-label="Danh mục">
+    <a href="#co-san">Điện thoại</a><a href="#co-san">Laptop</a><a href="#co-san">Máy tính bảng</a><a href="#co-san">Đồng hồ</a><a href="#co-san">Âm thanh</a><a href="#co-san">Màn hình</a><a href="#co-san">Phụ kiện</a>
+  </nav>
+</header>
+
+<main>
+  <!-- 1. Mo dau: mot cau hua, mot san pham, mot ket qua (con hang o dau) -->
+  <section class="khung mo-dau">
+    <div class="mo-dau__chu">
+      <h1>Máy chính hãng, có sẵn ở cửa hàng gần bạn.</h1>
+      <p>Giá trên web là giá tại quầy, ở mọi cửa hàng. Đặt trực tuyến, nhân viên cửa hàng gần nhất mang máy đến tận nơi.</p>
+      <div class="mo-dau__nut">
+        <a class="nut nut-chinh" href="#co-san">Xem máy có sẵn gần bạn <svg class="bt-nho" aria-hidden="true"><use href="#i-phai"/></svg></a>
+        <a class="nut nut-vien" href="#bao-hanh">Tra cứu bảo hành</a>
+      </div>
+      <ul class="mo-dau__y">
+        <li><svg class="bt" aria-hidden="true"><use href="#i-qr"/></svg>Trả bằng QR hoặc khi nhận hàng</li>
+        <li><svg class="bt" aria-hidden="true"><use href="#i-khien"/></svg>Bảo hành ở mọi cửa hàng</li>
+        <li><svg class="bt" aria-hidden="true"><use href="#i-nhan"/></svg>Điểm thưởng dùng chung hai chuỗi</li>
+      </ul>
+    </div>
+
+    <div class="mo-dau__san-khau" aria-label="Ví dụ: iPhone 17 còn hàng gần Cầu Giấy">
+      <svg class="mo-dau__may" style="--than:#22252c;--man:#ff9a62" aria-hidden="true"><use href="#sp-dien-thoai"/></svg>
+      <div class="the-con-hang">
+        <div class="the-con-hang__dau">
+          <div>
+            <p class="the-con-hang__ten">iPhone 17 256GB</p>
+            <p class="the-con-hang__phu">Xanh xô thơm · bảo hành 12 tháng</p>
+          </div>
+          <p class="the-con-hang__gia so">22.990.000đ</p>
+        </div>
+        <p class="the-con-hang__nhan">Còn hàng quanh <span data-khu-vuc>Cầu Giấy</span></p>
+        <ul>
+          <li><i class="cham cham-xanh"></i><span>A02 · Cầu Giấy</span><span class="so">1,2 km</span><b class="so">4 máy</b></li>
+          <li><i class="cham cham-xanh"></i><span>A01 · Hoàn Kiếm</span><span class="so">3,8 km</span><b class="so">2 máy</b></li>
+          <li><i class="cham cham-xam"></i><span>A03 · Hà Đông</span><span class="so">9,4 km</span><b>Hết</b></li>
+        </ul>
+        <p class="the-con-hang__chan"><svg class="bt-nho" aria-hidden="true"><use href="#i-xe"/></svg>Đặt ngay, A02 xác nhận và giao tận nơi</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Danh muc -->
+  <section class="khung danh-muc" aria-labelledby="tieu-de-danh-muc">
+    <h2 id="tieu-de-danh-muc" class="an-chu">Danh mục</h2>
+    <ul>
+      <li><a href="#co-san" data-loc="dien-thoai"><span><svg class="bt" aria-hidden="true"><use href="#i-dien-thoai"/></svg></span>Điện thoại<small class="so">128 mẫu</small></a></li>
+      <li><a href="#co-san" data-loc="laptop"><span><svg class="bt" aria-hidden="true"><use href="#i-laptop"/></svg></span>Laptop<small class="so">74 mẫu</small></a></li>
+      <li><a href="#co-san" data-loc="may-tinh-bang"><span><svg class="bt" aria-hidden="true"><use href="#i-may-tinh-bang"/></svg></span>Máy tính bảng<small class="so">31 mẫu</small></a></li>
+      <li><a href="#co-san" data-loc="dong-ho"><span><svg class="bt" aria-hidden="true"><use href="#i-dong-ho"/></svg></span>Đồng hồ<small class="so">42 mẫu</small></a></li>
+      <li><a href="#co-san" data-loc="am-thanh"><span><svg class="bt" aria-hidden="true"><use href="#i-tai-nghe"/></svg></span>Âm thanh<small class="so">56 mẫu</small></a></li>
+      <li><a href="#co-san"><span><svg class="bt" aria-hidden="true"><use href="#i-man-hinh"/></svg></span>Màn hình<small class="so">23 mẫu</small></a></li>
+      <li><a href="#co-san" data-loc="phu-kien"><span><svg class="bt" aria-hidden="true"><use href="#i-phu-kien"/></svg></span>Phụ kiện<small class="so">310 mẫu</small></a></li>
+      <li><a href="#co-san"><span><svg class="bt" aria-hidden="true"><use href="#i-loa"/></svg></span>Loa<small class="so">18 mẫu</small></a></li>
+    </ul>
+  </section>
+
+  <!-- 3. Co san gan ban -->
+  <section class="khung co-san" id="co-san" aria-labelledby="tieu-de-co-san">
+    <div class="dau-muc">
+      <div>
+        <h2 id="tieu-de-co-san">Có sẵn quanh <span data-khu-vuc>Cầu Giấy</span></h2>
+        <p>Sắp theo cửa hàng gần nhất còn hàng. Số lượng cập nhật theo phiếu kho của từng cửa hàng.</p>
+      </div>
+      <label class="cong-tac">
+        <input type="checkbox" id="chi-gan">
+        <span class="cong-tac__nut" aria-hidden="true"></span>
+        Chỉ máy còn ở cửa hàng gần tôi
+      </label>
+    </div>
+
+    <div class="loc" role="group" aria-label="Lọc theo loại">
+      <button type="button" aria-pressed="true" data-loai="">Tất cả</button>
+      <button type="button" aria-pressed="false" data-loai="dien-thoai">Điện thoại</button>
+      <button type="button" aria-pressed="false" data-loai="laptop">Laptop</button>
+      <button type="button" aria-pressed="false" data-loai="may-tinh-bang">Máy tính bảng</button>
+      <button type="button" aria-pressed="false" data-loai="dong-ho">Đồng hồ</button>
+      <button type="button" aria-pressed="false" data-loai="am-thanh">Âm thanh</button>
+      <button type="button" aria-pressed="false" data-loai="phu-kien">Phụ kiện</button>
+    </div>
+
+    <ul class="luoi-sp" id="luoi-sp">
+      <li class="sp" data-loai="dien-thoai" data-gan="1">
+        <a href="#" class="sp__anh" style="--nen:#f3e8df"><svg style="--than:#22252c;--man:#ff9a62" aria-hidden="true"><use href="#sp-dien-thoai"/></svg></a>
+        <div class="sp__than">
+          <h3><a href="#">iPhone 17 256GB</a></h3>
+          <p class="sp__bien-the">256GB · 512GB · 5 màu</p>
+          <p class="sp__gia so">22.990.000đ</p>
+          <p class="sp__con con-xanh"><i class="cham cham-xanh"></i>Còn ở A02 Cầu Giấy · 1,2 km</p>
+          <p class="sp__bh">Bảo hành 12 tháng</p>
+        </div>
+        <button class="sp__them" type="button" aria-label="Thêm iPhone 17 256GB vào giỏ"><svg class="bt" aria-hidden="true"><use href="#i-cong"/></svg></button>
+      </li>
+      <li class="sp" data-loai="dien-thoai" data-gan="1">
+        <a href="#" class="sp__anh" style="--nen:#e6ebf2"><svg style="--than:#39404d;--man:#9db3d8" aria-hidden="true"><use href="#sp-dien-thoai"/></svg></a>
+        <div class="sp__than">
+          <h3><a href="#">Samsung Galaxy S26 Ultra 12GB/256GB</a></h3>
+          <p class="sp__bien-the">256GB · 512GB · 4 màu</p>
+          <p class="sp__gia so">29.990.000đ</p>
+          <p class="sp__con con-xanh"><i class="cham cham-xanh"></i>Còn ở A01 Hoàn Kiếm · 3,8 km</p>
+          <p class="sp__bh">Bảo hành 12 tháng</p>
+        </div>
+        <button class="sp__them" type="button" aria-label="Thêm Samsung Galaxy S26 Ultra vào giỏ"><svg class="bt" aria-hidden="true"><use href="#i-cong"/></svg></button>
+      </li>
+      <li class="sp" data-loai="dien-thoai" data-gan="1">
+        <a href="#" class="sp__anh" style="--nen:#e2efe8"><svg style="--than:#1d5f50;--man:#b4dfcd" aria-hidden="true"><use href="#sp-dien-thoai"/></svg></a>
+        <div class="sp__than">
+          <h3><a href="#">Xiaomi Redmi Note 17 4GB/128GB</a></h3>
+          <p class="sp__bien-the">128GB · 256GB · 3 màu</p>
+          <p class="sp__gia so">5.290.000đ</p>
+          <p class="sp__con con-xanh"><i class="cham cham-xanh"></i>Còn ở A02 Cầu Giấy · 1,2 km</p>
+          <p class="sp__bh">Bảo hành 18 tháng</p>
+        </div>
+        <button class="sp__them" type="button" aria-label="Thêm Xiaomi Redmi Note 17 vào giỏ"><svg class="bt" aria-hidden="true"><use href="#i-cong"/></svg></button>
+      </li>
+      <li class="sp" data-loai="laptop" data-gan="1">
+        <a href="#" class="sp__anh" style="--nen:#ecedef"><svg style="--than:#b9bdc4;--man:#263450;--phu:#cfd2d7" aria-hidden="true"><use href="#sp-laptop"/></svg></a>
+        <div class="sp__than">
+          <h3><a href="#">MacBook Air M5 13 inch 16GB/512GB</a></h3>
+          <p class="sp__bien-the">16GB · 24GB · 4 màu</p>
+          <p class="sp__gia so">31.490.000đ</p>
+          <p class="sp__con con-xanh"><i class="cham cham-xanh"></i>Còn ở A01 Hoàn Kiếm · 3,8 km</p>
+          <p class="sp__bh">Bảo hành 12 tháng</p>
+        </div>
+        <button class="sp__them" type="button" aria-label="Thêm MacBook Air M5 vào giỏ"><svg class="bt" aria-hidden="true"><use href="#i-cong"/></svg></button>
+      </li>
+      <li class="sp" data-loai="may-tinh-bang" data-gan="0">
+        <a href="#" class="sp__anh" style="--nen:#eef1f6"><svg style="--than:#9aa6bc;--man:#dbe4f4" aria-hidden="true"><use href="#sp-may-tinh-bang"/></svg></a>
+        <div class="sp__than">
+          <h3><a href="#">iPad Air M4 11 inch Wi-Fi 128GB</a></h3>
+          <p class="sp__bien-the">128GB · 256GB · 4 màu</p>
+          <p class="sp__gia so">16.990.000đ</p>
+          <p class="sp__con con-xam"><i class="cham cham-xam"></i>Hết quanh bạn · còn ở B01 Đà Nẵng</p>
+          <p class="sp__bh">Bảo hành 12 tháng</p>
+        </div>
+        <button class="sp__them" type="button" disabled aria-label="iPad Air M4 tạm hết ở khu vực của bạn"><svg class="bt" aria-hidden="true"><use href="#i-cong"/></svg></button>
+      </li>
+      <li class="sp" data-loai="dong-ho" data-gan="1">
+        <a href="#" class="sp__anh" style="--nen:#f1ece4"><svg style="--than:#2a2d33;--man:#111318;--phu:#d7c8b3" aria-hidden="true"><use href="#sp-dong-ho"/></svg></a>
+        <div class="sp__than">
+          <h3><a href="#">Apple Watch Series 11 GPS 42mm</a></h3>
+          <p class="sp__bien-the">42mm · 46mm · 3 màu</p>
+          <p class="sp__gia so">10.490.000đ</p>
+          <p class="sp__con con-xanh"><i class="cham cham-xanh"></i>Còn ở A02 Cầu Giấy · 1,2 km</p>
+          <p class="sp__bh">Bảo hành 12 tháng</p>
+        </div>
+        <button class="sp__them" type="button" aria-label="Thêm Apple Watch Series 11 vào giỏ"><svg class="bt" aria-hidden="true"><use href="#i-cong"/></svg></button>
+      </li>
+      <li class="sp" data-loai="am-thanh" data-gan="1">
+        <a href="#" class="sp__anh" style="--nen:#e9e7e3"><svg style="--than:#3b3a38;--phu:#8d8a84" aria-hidden="true"><use href="#sp-tai-nghe"/></svg></a>
+        <div class="sp__than">
+          <h3><a href="#">Tai nghe chống ồn Sony WH-1000XM6</a></h3>
+          <p class="sp__bien-the">2 màu</p>
+          <p class="sp__gia so">8.990.000đ</p>
+          <p class="sp__con con-xanh"><i class="cham cham-xanh"></i>Còn ở A01 Hoàn Kiếm · 3,8 km</p>
+          <p class="sp__bh">Bảo hành 12 tháng</p>
+        </div>
+        <button class="sp__them" type="button" aria-label="Thêm tai nghe Sony WH-1000XM6 vào giỏ"><svg class="bt" aria-hidden="true"><use href="#i-cong"/></svg></button>
+      </li>
+      <li class="sp" data-loai="phu-kien" data-gan="1">
+        <a href="#" class="sp__anh" style="--nen:#e8eef0"><svg style="--than:#f7f7f5;--man:#7cc4d9;--phu:#c9ced2" aria-hidden="true"><use href="#sp-sac"/></svg></a>
+        <div class="sp__than">
+          <h3><a href="#">Sạc nhanh Anker Nano 45W USB-C</a></h3>
+          <p class="sp__bien-the">3 màu</p>
+          <p class="sp__gia so">550.000đ</p>
+          <p class="sp__con con-xanh"><i class="cham cham-xanh"></i>Còn ở A02 Cầu Giấy · 1,2 km</p>
+          <p class="sp__bh">Bảo hành 18 tháng</p>
+        </div>
+        <button class="sp__them" type="button" aria-label="Thêm sạc Anker Nano 45W vào giỏ"><svg class="bt" aria-hidden="true"><use href="#i-cong"/></svg></button>
+      </li>
+    </ul>
+    <p class="trong" id="trong" hidden>Chưa có máy nào thuộc loại này còn ở cửa hàng gần bạn. Bỏ chọn “Chỉ máy còn ở cửa hàng gần tôi” để xem các cửa hàng khác.</p>
+  </section>
+
+  <!-- 4. Mot gia: doi mot dieu kien (noi mua), ket qua khong doi -->
+  <section class="khung mot-gia" aria-labelledby="tieu-de-mot-gia">
+    <div class="mot-gia__chu">
+      <h2 id="tieu-de-mot-gia">Một giá, mua ở đâu cũng vậy.</h2>
+      <p>Giá niêm yết trên web cũng là giá tại quầy của cả hai chuỗi. Không mã giảm giá, không khung giờ vàng: bạn không phải canh giờ để mua đúng giá.</p>
+      <p class="ghi-chu">Giá đã gồm thuế GTGT.</p>
+    </div>
+    <div class="bien-lai" aria-label="Cùng một máy, giá ở bốn nơi">
+      <p class="bien-lai__ten">Samsung Galaxy S26 Ultra 12GB/256GB</p>
+      <dl>
+        <div><dt><svg class="bt-nho" aria-hidden="true"><use href="#i-tim"/></svg>Trên web</dt><dd class="so">29.990.000đ</dd></div>
+        <div><dt><svg class="bt-nho" aria-hidden="true"><use href="#i-cua-hang"/></svg>A01 · Hoàn Kiếm, Hà Nội</dt><dd class="so">29.990.000đ</dd></div>
+        <div><dt><svg class="bt-nho" aria-hidden="true"><use href="#i-cua-hang"/></svg>B01 · Hải Châu, Đà Nẵng</dt><dd class="so">29.990.000đ</dd></div>
+        <div><dt><svg class="bt-nho" aria-hidden="true"><use href="#i-cua-hang"/></svg>A11 · Quận 1, TP.HCM</dt><dd class="so">29.990.000đ</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 5. Dat truc tuyen: trang thai don dung theo nghiep vu -->
+  <section class="khung dat-hang" aria-labelledby="tieu-de-dat-hang">
+    <h2 id="tieu-de-dat-hang">Đặt trên web, cửa hàng gần nhất mang đến.</h2>
+    <ol class="hanh-trinh">
+      <li><h3>Bạn đặt hàng</h3><p>Trả bằng QR ngay trên web, hoặc trả tiền khi nhận máy.</p></li>
+      <li><h3>Chờ xác nhận</h3><p>Hệ thống chuyển đơn cho cửa hàng gần bạn nhất còn hàng.</p></li>
+      <li><h3>Đang giao</h3><p>Nhân viên của chính cửa hàng đó mang máy đến. Đơn ghi rõ tên người giao.</p></li>
+      <li><h3>Đã giao</h3><p>Hạn bảo hành tính từ ngày bạn nhận máy.</p></li>
+    </ol>
+  </section>
+
+  <!-- 6. Tra cuu bao hanh: thu ngay tren trang -->
+  <section class="bao-hanh" id="bao-hanh" aria-labelledby="tieu-de-bao-hanh">
+    <div class="khung bao-hanh__luoi">
+      <div>
+        <h2 id="tieu-de-bao-hanh">Mất hóa đơn vẫn tra được bảo hành.</h2>
+        <p>Nhập số điện thoại, mã hóa đơn hoặc số sê-ri/IMEI. Kết quả giống nhau ở mọi cửa hàng của cả hai chuỗi.</p>
+        <form class="tra-cuu" id="tra-cuu" novalidate>
+          <label for="o-tra-cuu" class="an-chu">Số điện thoại, mã hóa đơn hoặc số sê-ri</label>
+          <input id="o-tra-cuu" type="text" inputmode="text" autocomplete="off" placeholder="0912 345 678 · DH000456 · IMEI" aria-describedby="loi-tra-cuu">
+          <button class="nut nut-chinh" type="submit">Tra cứu</button>
+        </form>
+        <p class="tra-cuu__loi" id="loi-tra-cuu" role="alert"></p>
+        <p class="ghi-chu ghi-chu--toi">Đề xuất cho giai đoạn 5. Nghiệp vụ hiện tại mới có tra cứu tại quầy; mở cho khách tự tra cần chốt cách xác minh (ví dụ mã gửi qua tin nhắn).</p>
+      </div>
+      <div class="ket-qua" id="ket-qua" aria-live="polite">
+        <div class="ket-qua__cho">
+          <svg class="bt" aria-hidden="true"><use href="#i-khien"/></svg>
+          <p>Kết quả hiện ở đây: ngày mua, cửa hàng, từng món và hạn bảo hành.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. He thong cua hang -->
+  <section class="khung cua-hang" id="cua-hang" aria-labelledby="tieu-de-cua-hang">
+    <div class="dau-muc">
+      <div>
+        <h2 id="tieu-de-cua-hang">7 cửa hàng ở 3 thành phố.</h2>
+        <p>Nhân viên ở bất kỳ cửa hàng nào cũng tra được máy còn ở đâu và chỉ bạn đến nơi gần nhất.</p>
+      </div>
+      <div class="tab" role="tablist" aria-label="Chọn miền">
+        <button role="tab" aria-selected="true" data-mien="">Tất cả</button>
+        <button role="tab" aria-selected="false" data-mien="bac">Miền Bắc</button>
+        <button role="tab" aria-selected="false" data-mien="trung">Miền Trung</button>
+        <button role="tab" aria-selected="false" data-mien="nam">Miền Nam</button>
+      </div>
+    </div>
+    <div class="cua-hang__luoi">
+      <ul class="ds-cua-hang" id="ds-cua-hang">
+        <li data-mien="bac"><b class="ma">A01</b><div><h3>Hoàn Kiếm</h3><p>12 Tràng Tiền, Hoàn Kiếm, Hà Nội · 024 3000 0101</p></div><a href="#">Chỉ đường</a></li>
+        <li data-mien="bac"><b class="ma">A02</b><div><h3>Cầu Giấy</h3><p>88 Trần Duy Hưng, Cầu Giấy, Hà Nội · 024 3000 0102</p></div><a href="#">Chỉ đường</a></li>
+        <li data-mien="bac"><b class="ma">A03</b><div><h3>Hà Đông</h3><p>5 Quang Trung, Hà Đông, Hà Nội · 024 3000 0103</p></div><a href="#">Chỉ đường</a></li>
+        <li data-mien="trung"><b class="ma ma-b">B01</b><div><h3>Hải Châu</h3><p>210 Hùng Vương, Hải Châu, Đà Nẵng · 0236 300 0201</p></div><a href="#">Chỉ đường</a></li>
+        <li data-mien="trung"><b class="ma ma-b">B02</b><div><h3>Sơn Trà</h3><p>45 Ngô Quyền, Sơn Trà, Đà Nẵng · 0236 300 0202</p></div><a href="#">Chỉ đường</a></li>
+        <li data-mien="nam"><b class="ma">A11</b><div><h3>Quận 1</h3><p>150 Lê Lợi, Quận 1, TP.HCM · 028 3000 0111</p></div><a href="#">Chỉ đường</a></li>
+        <li data-mien="nam"><b class="ma">A12</b><div><h3>Thủ Đức</h3><p>9 Võ Văn Ngân, Thủ Đức, TP.HCM · 028 3000 0112</p></div><a href="#">Chỉ đường</a></li>
+      </ul>
+      <figure class="truc-bac-nam" aria-label="Sơ đồ vị trí cửa hàng theo trục Bắc – Nam">
+        <svg viewBox="0 0 220 420" aria-hidden="true">
+          <path d="M120 22 C 70 70, 60 120, 104 168 S 170 250, 130 300 S 70 370, 96 402" fill="none" stroke="var(--vien-dam)" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/>
+          <g class="nut-tp" data-mien="bac"><circle cx="112" cy="40" r="9"/><text x="132" y="36">Hà Nội</text><text x="132" y="52" class="phu">A01 · A02 · A03</text></g>
+          <g class="nut-tp" data-mien="trung"><circle cx="152" cy="232" r="9"/><text x="70" y="228" text-anchor="end" class="trai">Đà Nẵng</text><text x="70" y="244" text-anchor="end" class="phu trai">B01 · B02</text></g>
+          <g class="nut-tp" data-mien="nam"><circle cx="92" cy="380" r="9"/><text x="112" y="376">TP.HCM</text><text x="112" y="392" class="phu">A11 · A12</text></g>
+        </svg>
+        <figcaption>Sơ đồ minh họa, không theo tỉ lệ</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 8. Thanh vien -->
+  <section class="khung thanh-vien" aria-labelledby="tieu-de-thanh-vien">
+    <div class="thanh-vien__chu">
+      <h2 id="tieu-de-thanh-vien">Tích điểm ở chuỗi nào cũng dùng được.</h2>
+      <p>Nhận diện bằng số điện thoại, không cần thẻ. Cứ <b class="so">10.000đ</b> được 1 điểm, mỗi điểm đổi được <b class="so">100đ</b> cho lần mua sau.</p>
+    </div>
+    <div class="thang-hang">
+      <p class="thang-hang__nhan">Hạng xét theo tổng chi tiêu 12 tháng gần nhất</p>
+      <div class="thang-hang__truc" role="img" aria-label="Bạc từ 5 triệu, Vàng từ 20 triệu, Kim cương từ 50 triệu đồng">
+        <span class="moc moc-bac" style="--vt:10%"><b>Bạc</b><small class="so">từ 5 triệu</small></span>
+        <span class="moc moc-vang" style="--vt:40%"><b>Vàng</b><small class="so">từ 20 triệu</small></span>
+        <span class="moc moc-kc" style="--vt:100%"><b>Kim cương</b><small class="so">từ 50 triệu</small></span>
+      </div>
+      <p class="ghi-chu">Mốc tạm, chờ chủ doanh nghiệp chốt. Mọi con số chỉnh được trong trang Cài đặt.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="chan-trang">
+  <div class="khung chan-trang__luoi">
+    <div>
+      <a class="logo logo--sang" href="index.html">ghé<span>.</span></a>
+      <p>Máy chính hãng, một giá ở mọi cửa hàng.</p>
+    </div>
+    <nav aria-label="Mua sắm"><h3>Mua sắm</h3><a href="#co-san">Điện thoại</a><a href="#co-san">Laptop</a><a href="#co-san">Máy tính bảng</a><a href="#co-san">Phụ kiện</a></nav>
+    <nav aria-label="Hỗ trợ"><h3>Hỗ trợ</h3><a href="#bao-hanh">Tra cứu bảo hành</a><a href="#">Đổi trả hàng</a><a href="#">Hướng dẫn đặt hàng</a><a href="#">Thanh toán QR</a></nav>
+    <nav aria-label="Cửa hàng"><h3>Cửa hàng</h3><a href="#cua-hang">Miền Bắc</a><a href="#cua-hang">Miền Trung</a><a href="#cua-hang">Miền Nam</a></nav>
+  </div>
+  <p class="khung chan-trang__cuoi">Bản mẫu giao diện. Tên “ghé.”, giá, địa chỉ và số điện thoại là dữ liệu minh họa.</p>
+</footer>
+
+<script src="js/trang-chu.js"></script>
+</body>
+</html>

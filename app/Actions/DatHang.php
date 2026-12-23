@@ -1,0 +1,218 @@
+<?php
+
+namespace App\Actions;
+
+use App\Enums\OrgUnitType;
+use App\Filament\Resources\DonHang\DonHangResource;
+use App\Models\DonHang;
+use App\Models\Role;
+use App\Models\User;
+use App\Support\DanhMucWeb;
+use App\Support\DonCuaKhach;
+use Closure;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification as NotificationFacade;
+use Illuminate\Validation\ValidationException;
+use Throwable;
+
+/**
+ * Tao don truc tuyen thu ho tu gio hang (thiet ke: mua-hang-va-tai-khoan-khach).
+ * Gia, gia von, thue suat doc lai tu co so du lieu. Khong tru ton kho: cua hang xac nhan moi tru.
+ * Dat xong thi bao cua hang duoc gan.
+ */
+class DatHang
+{
+    /**
+     * @param  array<int, int>  $gio  [bien_the_id => so_luong]
+     * @param  array{ten: string, so_dien_thoai: string, dia_chi: string, ghi_chu?: string|null}  $nguoiNhan
+     * @param  int  $tongDaXem  Tong tien khach dang thay; khac gia hien tai thi khong tao don.
+     * @return int id don hang
+     *
+     * @throws ValidationException
+     */
+    public function handle(User $khach, array $gio, string $khuVuc, array $nguoiNhan, int $tongDaXem): int
+    {
+        if ($gio === []) {
+            $this->tuChoi('Giỏ hàng đang trống.');
+        }
+
+        // Giu khoa sau khi dat xong de yeu cau bam dup (con mang gio cu) khong tao don thu hai.
+        $khoa = Cache::lock('dat-hang:'.$khach->id, 10);
+        if (! $khoa->get()) {
+            $this->tuChoi('Đơn vừa được gửi. Xem lịch sử đơn hàng trước khi đặt lại.');
+        }
+
+        try {
+            $don = DB::transaction(fn (): int => $this->tao($khach, $gio, $khuVuc, $nguoiNhan, $tongDaXem));
+        } catch (Throwable $e) {
+            $khoa->release();
+
+            throw $e;
+        }
+
+        // Don da luu: loi thong bao chi ghi nhat ky, khong lam hong viec dat hang.
+        rescue(fn () => $this->baoCuaHang($don));
+
+        return $don;
+    }
+
+    /**
+     * Bao chuong cho nhan vien xu ly don tai cua hang duoc gan; khong co ai thi bao chu.
+     * sendNow: thong bao cua Filament mac dinh vao hang doi, du an chua chay tien trinh hang doi.
+     */
+    private function baoCuaHang(int $id): void
+    {
+        $don = DonHang::query()->with('donVi')->findOrFail($id);
+        $co = fn (Closure $phanCong) => User::query()->where('is_active', true)->whereHas('assignments', $phanCong)->get();
+
+        $nguoi = $co(fn (Builder $q) => $q->where('org_unit_id', $don->don_vi_id)->whereHas('role.permissions', fn (Builder $p) => $p->where('name', XuLyDonHang::QUYEN)));
+        if ($nguoi->isEmpty()) {
+            $nguoi = $co(fn (Builder $q) => $q->whereHas('role', fn (Builder $r) => $r->where('name', Role::OWNER)));
+        }
+
+        NotificationFacade::sendNow($nguoi, Notification::make()
+            ->title('Đơn mới '.$don->ma())
+            ->body($don->donVi->name.' · '.DonCuaKhach::tien($don->tong_tien))
+            ->actions([Action::make('xem')->label('Xem đơn')->url(DonHangResource::getUrl('view', ['record' => $id], panel: 'admin'))->markAsRead()])
+            ->toDatabase());
+    }
+
+    /**
+     * @param  array<int, int>  $gio
+     * @param  array{ten: string, so_dien_thoai: string, dia_chi: string, ghi_chu?: string|null}  $nguoiNhan
+     */
+    private function tao(User $khach, array $gio, string $khuVuc, array $nguoiNhan, int $tongDaXem): int
+    {
+        $bienThe = DanhMucWeb::bienTheDangBan()->whereIn('bien_the.id', array_keys($gio))->get()->keyBy('id');
+        if ($bienThe->count() !== count($gio)) {
+            $this->tuChoi('Một món trong giỏ không còn bán. Kiểm tra lại giỏ rồi đặt lại.');
+        }
+
+        $tong = 0;
+        foreach ($gio as $id => $soLuong) {
+            $tong += (int) $bienThe[$id]->gia_ban * $soLuong;
+        }
+        if ($tong !== $tongDaXem) {
+            $this->tuChoi('Giỏ hàng hoặc giá vừa thay đổi. Xem lại tổng tiền rồi bấm đặt hàng lại.');
+        }
+
+        [$donVi, $ton] = $this->chonCuaHang($gio, $bienThe, $khuVuc);
+        $luc = now();
+        $moc = ['created_at' => $luc, 'updated_at' => $luc];
+
+        $don = DB::table('don_hang')->insertGetId([
+            'kenh' => 'truc_tuyen',
+            'trang_thai' => 'cho_xac_nhan',
+            'don_vi_id' => $donVi,
+            'khach_hang_id' => $this->khachHang($khach, $nguoiNhan),
+            'nguoi_tao_id' => $khach->id,
+            'tien_hang' => $tong,
+            'tong_tien' => $tong,
+            'ghi_chu' => $nguoiNhan['ghi_chu'] ?? null,
+            'ten_nguoi_nhan' => $nguoiNhan['ten'],
+            'so_dien_thoai_nhan' => $nguoiNhan['so_dien_thoai'],
+            'dia_chi_giao' => $nguoiNhan['dia_chi'],
+            ...$moc,
+        ]);
+
+        foreach ($gio as $id => $soLuong) {
+            $b = $bienThe[$id];
+            $dong = [
+                'don_hang_id' => $don,
+                'bien_the_id' => $id,
+                'ten_hang' => DanhMucWeb::tenBienThe($b),
+                'don_gia' => $b->gia_ban,
+                'gia_von' => $ton[$id]->gia_von_binh_quan,
+                'thue_suat' => $b->thue_suat,
+            ];
+            // Hang bao hanh moi may mot dong de sau nay ghi so se-ri.
+            $moiMay = $b->so_thang_bao_hanh > 0;
+            for ($i = 0; $i < ($moiMay ? $soLuong : 1); $i++) {
+                DB::table('chi_tiet_don_hang')->insert($dong + ['so_luong' => $moiMay ? 1 : $soLuong]);
+            }
+        }
+
+        DB::table('thanh_toan')->insert([
+            'don_hang_id' => $don,
+            'hinh_thuc' => 'thu_ho',
+            'trang_thai' => 'cho_thanh_toan',
+            'so_tien' => $tong,
+            ...$moc,
+        ]);
+
+        return $don;
+    }
+
+    /**
+     * Cua hang gan khu vuc giao nhat co du moi mon; khong tach don.
+     *
+     * @param  array<int, int>  $gio
+     * @param  Collection<int|string, \stdClass>  $bienThe
+     * @return array{int, Collection<int|string, \stdClass>} [don vi, ton kho theo bien the]
+     */
+    private function chonCuaHang(array $gio, Collection $bienThe, string $khuVuc): array
+    {
+        $cuaHang = DB::table('org_units')
+            ->where('type', OrgUnitType::Store->value)
+            ->where('is_active', true)
+            ->get(['id', 'latitude', 'longitude'])
+            ->map(fn (\stdClass $c): array => ['id' => (int) $c->id, 'km' => DanhMucWeb::khoangCach($khuVuc, $c)])
+            ->filter(fn (array $c): bool => $c['km'] !== null && $c['km'] < DanhMucWeb::BAN_KINH_GIAO)
+            ->sortBy('km')
+            ->pluck('id');
+
+        $ton = DB::table('ton_kho')
+            ->whereIn('don_vi_id', $cuaHang)
+            ->whereIn('bien_the_id', array_keys($gio))
+            ->get(['don_vi_id', 'bien_the_id', 'so_luong', 'gia_von_binh_quan'])
+            ->groupBy('don_vi_id');
+
+        // Ghi nho mon thieu cua cua hang dap ung duoc nhieu mon nhat (bang nhau thi gan hon) de bao khach.
+        $itThieuNhat = array_keys($gio);
+        foreach ($cuaHang as $id) {
+            $taiDay = ($ton->get($id) ?? collect())->keyBy('bien_the_id');
+            $thieu = array_keys(array_filter($gio, fn (int $soLuong, int $b): bool => ($taiDay->get($b)->so_luong ?? 0) < $soLuong, ARRAY_FILTER_USE_BOTH));
+            if ($thieu === []) {
+                return [$id, $taiDay];
+            }
+            if (count($thieu) < count($itThieuNhat)) {
+                $itThieuNhat = $thieu;
+            }
+        }
+
+        $ten = array_map(fn (int $b): string => DanhMucWeb::tenBienThe($bienThe[$b]), $itThieuNhat);
+        $this->tuChoi('Không cửa hàng nào giao được đến khu vực này có đủ: '.implode('; ', $ten).'. Giảm số lượng, bỏ món hoặc đổi khu vực giao.');
+    }
+
+    /**
+     * Tai khoan da xac minh so thi dung khach da lien ket; chua thi tim hoac tao theo so nguoi nhan, khong lien ket.
+     *
+     * @param  array{ten: string, so_dien_thoai: string, dia_chi: string, ghi_chu?: string|null}  $nguoiNhan
+     */
+    private function khachHang(User $khach, array $nguoiNhan): int
+    {
+        $lienKet = DB::table('khach_hang')->where('tai_khoan_id', $khach->id)->value('id');
+        if ($lienKet !== null) {
+            return (int) $lienKet;
+        }
+
+        DB::table('khach_hang')->insertOrIgnore([
+            'so_dien_thoai' => $nguoiNhan['so_dien_thoai'],
+            'ten' => $nguoiNhan['ten'],
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return (int) DB::table('khach_hang')->where('so_dien_thoai', $nguoiNhan['so_dien_thoai'])->value('id');
+    }
+
+    private function tuChoi(string $thongBao): never
+    {
+        throw ValidationException::withMessages(['dat_hang' => $thongBao]);
+    }
+}

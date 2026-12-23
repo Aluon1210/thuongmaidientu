@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Kalnoy\Nestedset\NodeTrait;
@@ -24,6 +25,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property int $_lft
  * @property int $_rgt
  * @property OrgUnitType $type
+ * @property int|null $province_id
  * @property string $name
  * @property string $code
  * @property string|null $phone
@@ -36,7 +38,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property Carbon|null $updated_at
  * @property-read OrgUnit|null $parent
  */
-#[Fillable(['parent_id', 'type', 'name', 'code', 'phone', 'address', 'coordinates', 'is_active'])]
+#[Fillable(['parent_id', 'province_id', 'type', 'name', 'code', 'phone', 'address', 'coordinates', 'is_active'])]
 class OrgUnit extends Model
 {
     /** @use HasFactory<OrgUnitFactory> */
@@ -51,6 +53,7 @@ class OrgUnit extends Model
     {
         return [
             'type' => OrgUnitType::class,
+            'province_id' => 'integer',
             'latitude' => 'float',
             'longitude' => 'float',
             'is_active' => 'boolean',
@@ -68,7 +71,7 @@ class OrgUnit extends Model
         // NodeTrait xoa ca nhanh con khi xoa mot don vi, nen chan truoc.
         static::deleting(function (OrgUnit $unit): void {
             if (! $unit->canBeDeleted()) {
-                throw new LogicException('Không thể xóa đơn vị đang có đơn vị con hoặc nhân viên. Hãy tắt hoạt động thay vì xóa.');
+                throw new LogicException('Không thể xóa đơn vị đang có đơn vị con, nhân viên hoặc cửa hàng gắn vào. Hãy tắt hoạt động thay vì xóa.');
             }
         });
     }
@@ -81,6 +84,22 @@ class OrgUnit extends Model
     public function assignments(): HasMany
     {
         return $this->hasMany(StaffAssignment::class);
+    }
+
+    /** @return BelongsTo<OrgUnit, $this> */
+    public function province(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'province_id');
+    }
+
+    /**
+     * Cac cua hang gan voi tinh nay (thuoc chuoi nao cung duoc).
+     *
+     * @return HasMany<OrgUnit, $this>
+     */
+    public function provinceStores(): HasMany
+    {
+        return $this->hasMany(self::class, 'province_id');
     }
 
     /**
@@ -111,8 +130,6 @@ class OrgUnit extends Model
     /**
      * Don vi ma nguoi dung duoc thay: don vi dang lam viec va moi don vi con. Chu doanh nghiep thay tat ca.
      *
-     * Cay luu theo nested set: con chau cua X la cac don vi co _lft nam giua X._lft va X._rgt.
-     *
      * @return Builder<OrgUnit>
      */
     public static function queryVisibleTo(User $user): Builder
@@ -128,14 +145,30 @@ class OrgUnit extends Model
             return $query->whereRaw('1 = 0');
         }
 
-        return $query->whereBetween('_lft', [$own->_lft, $own->_rgt]);
+        return static::queryWithin($own);
+    }
+
+    /**
+     * Don vi $unit va moi don vi ben duoi no. Voi tinh: chinh no va cac cua hang gan voi no.
+     * Cay luu theo nested set: con chau cua X la cac don vi co _lft nam giua X._lft va X._rgt.
+     *
+     * @return Builder<OrgUnit>
+     */
+    public static function queryWithin(OrgUnit $unit): Builder
+    {
+        if ($unit->type === OrgUnitType::Province) {
+            return OrgUnit::query()->where(fn (Builder $query) => $query->whereKey($unit->id)->orWhere('province_id', $unit->id));
+        }
+
+        return OrgUnit::query()->whereBetween('_lft', [$unit->_lft, $unit->_rgt]);
     }
 
     public function canBeDeleted(): bool
     {
         return ! $this->isRoot()
             && ! $this->children()->exists()
-            && ! $this->assignments()->exists();
+            && ! $this->assignments()->exists()
+            && ! $this->provinceStores()->exists();
     }
 
     /**
@@ -179,7 +212,7 @@ class OrgUnit extends Model
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['parent_id', 'type', 'name', 'code', 'phone', 'address', 'latitude', 'longitude', 'is_active'])
+            ->logOnly(['parent_id', 'province_id', 'type', 'name', 'code', 'phone', 'address', 'latitude', 'longitude', 'is_active'])
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
     }
@@ -188,6 +221,11 @@ class OrgUnit extends Model
     {
         if ($this->exists && $this->isDirty('type')) {
             throw new LogicException('Không được đổi loại của đơn vị đã tạo.');
+        }
+
+        if ($this->province_id !== null && ($this->type !== OrgUnitType::Store
+            || ! static::query()->whereKey($this->province_id)->where('type', OrgUnitType::Province->value)->exists())) {
+            throw new LogicException('Chỉ cửa hàng gắn được vào một đơn vị tỉnh.');
         }
 
         $parent = $this->parent_id ? static::query()->find($this->parent_id) : null;

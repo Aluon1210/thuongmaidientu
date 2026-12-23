@@ -8,6 +8,7 @@ export default defineConfig({
         laravel({
             input: [
                 'resources/css/app.css',
+                'resources/css/cua-hang.css',
                 'resources/js/app.js',
                 'resources/js/passkeys.js',
             ],

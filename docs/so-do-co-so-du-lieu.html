@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Sơ đồ quan hệ cơ sở dữ liệu</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 24px; color: #222; }
+p, ul { max-width: 920px; line-height: 1.6; }
+nav a { margin-right: 16px; }
+.so-do { overflow: auto; border: 1px solid #ddd; border-radius: 8px; padding: 12px; margin: 12px 0 40px; }
+</style>
+</head>
+<body>
+<h1>Sơ đồ quan hệ cơ sở dữ liệu</h1>
+<p>Tạo ngày 23/12/2026 từ cơ sở dữ liệu MariaDB đang chạy: 31 bảng nghiệp vụ, 66 khóa ngoại. Danh sách cột kèm quy tắc chi tiết ở <code>docs/co-so-du-lieu.md</code>.</p>
+<ul>
+<li><b>PK</b> khóa chính, <b>FK</b> khóa ngoại, <b>UK</b> không trùng. Chữ <b>→ tên bảng</b> cạnh một cột nghĩa là cột đó trỏ tới bảng nằm ở phần khác của trang.</li>
+<li>Đầu đường nối có vạch: bắt buộc phải có; có vòng tròn: có thể không có; hình chân gà: nhiều dòng. Chữ trên đường nối là tên cột khóa ngoại.</li>
+<li>Không vẽ <code>created_at</code>, <code>updated_at</code> (bảng nào cũng có) và các bảng của Laravel, thư viện (phiên đăng nhập, hàng đợi, quyền, <code>media</code>, <code>seo</code>, <code>activity_log</code>…). Tệp ảnh của bảng <code>anh</code> nằm ở <code>media</code>, nối bằng quan hệ đa hình nên không có đường nối.</li>
+</ul>
+<nav><a href="#tong-quan">Tổng quan</a>
+<a href="#to-chuc">Tổ chức và phân quyền</a>
+<a href="#san-pham">Sản phẩm, kho ảnh và nội dung trang web</a>
+<a href="#kho">Kho và nhà cung cấp</a>
+<a href="#ban-hang">Khách hàng và bán hàng</a></nav>
+<h2 id="tong-quan">Tổng quan</h2>
+<p>Chỉ có tên bảng và đường nối. Gần như bảng nghiệp vụ nào cũng có cột người thực hiện trỏ về <code>users</code>; để sơ đồ gọn, phần tổng quan không vẽ các đường đó.</p>
+<div class="so-do"><pre class="mermaid">
+erDiagram
+  org_units |o..o{ org_units : ""
+  org_units |o..o{ roles : ""
+  org_units ||..o{ model_has_roles : ""
+  roles ||--o{ model_has_roles : ""
+  nhom_hang |o--o{ nhom_hang : ""
+  anh |o--o{ san_pham : ""
+  nhom_hang |o--o{ san_pham : ""
+  anh |o--o{ bien_the : ""
+  san_pham ||--o{ bien_the : ""
+  album_anh |o--o{ anh : ""
+  anh ||--o{ san_pham_anh : ""
+  san_pham ||--o{ san_pham_anh : ""
+  san_pham ||--o{ danh_gia : ""
+  chuyen_muc |o--o{ chuyen_muc : ""
+  anh |o--o{ bai_viet : ""
+  bai_viet ||--o{ bai_viet_chuyen_muc : ""
+  chuyen_muc ||--o{ bai_viet_chuyen_muc : ""
+  bai_viet ||--o{ binh_luan : ""
+  bien_the ||--o{ ton_kho : ""
+  org_units ||--o{ ton_kho : ""
+  bien_the ||--o{ bien_dong_kho : ""
+  org_units ||--o{ bien_dong_kho : ""
+  org_units ||--o{ phieu_nhap_hang : ""
+  nha_cung_cap ||--o{ phieu_nhap_hang : ""
+  bien_the ||--o{ chi_tiet_phieu_nhap_hang : ""
+  phieu_nhap_hang ||--o{ chi_tiet_phieu_nhap_hang : ""
+  nha_cung_cap ||--o{ phieu_chi_nha_cung_cap : ""
+  org_units ||--o{ phieu_chi_nha_cung_cap : ""
+  org_units ||--o{ phieu_chuyen_kho : ""
+  bien_the ||--o{ chi_tiet_phieu_chuyen_kho : ""
+  phieu_chuyen_kho ||--o{ chi_tiet_phieu_chuyen_kho : ""
+  org_units ||--o{ phieu_kiem_ke : ""
+  bien_the ||--o{ chi_tiet_phieu_kiem_ke : ""
+  phieu_kiem_ke ||--o{ chi_tiet_phieu_kiem_ke : ""
+  don_hang |o--o{ don_hang : ""
+  org_units ||--o{ don_hang : ""
+  khach_hang |o--o{ don_hang : ""
+  bien_the ||--o{ chi_tiet_don_hang : ""
+  don_hang ||--o{ chi_tiet_don_hang : ""
+  chi_tiet_don_hang |o--o{ chi_tiet_don_hang : ""
+  ca_lam |o--o{ thanh_toan : ""
+  don_hang ||--o{ thanh_toan : ""
+  org_units ||--o{ ca_lam : ""
+  don_hang |o--o{ lich_su_diem : ""
+  khach_hang ||--o{ lich_su_diem : ""
+</pre></div>
+<h2 id="to-chuc">Tổ chức và phân quyền</h2>
+<p>Chuỗi, vùng, cửa hàng và kho đều nằm chung bảng <code>org_units</code>, phân biệt bằng cột <code>type</code> (<code>company</code> doanh nghiệp, <code>chain</code> chuỗi, <code>region</code> vùng hoặc chi nhánh, <code>store</code> cửa hàng, <code>warehouse</code> kho) và xếp thành cây qua <code>parent_id</code>. Ví dụ dữ liệu mẫu: Công ty Demo → Chuỗi A → Miền Bắc → Cửa hàng A01. Nhân viên là <code>users</code>; mỗi dòng <code>model_has_roles</code> là một phân công: người nào làm vai trò gì ở đơn vị nào. Đường nét đứt là quan hệ không có khóa ngoại trong cơ sở dữ liệu (do thư viện phân quyền và cây đơn vị quản lý).</p>
+<div class="so-do"><pre class="mermaid">
+erDiagram
+  org_units |o..o{ org_units : "parent_id"
+  org_units |o..o{ roles : "org_unit_id"
+  org_units ||..o{ model_has_roles : "org_unit_id"
+  users ||..o{ model_has_roles : "model_id"
+  roles ||--o{ model_has_roles : "role_id"
+  org_units {
+    bigint id PK
+    int _lft
+    int _rgt
+    int parent_id
+    varchar type
+    varchar name
+    varchar code UK
+    varchar phone
+    varchar address
+    decimal latitude
+    decimal longitude
+    tinyint is_active
+  }
+  users {
+    bigint id PK
+    varchar name
+    varchar email UK
+    timestamp email_verified_at
+    varchar password
+    varchar ma_pin
+    varchar ma_nhan_vien UK
+    text so_cccd
+    date ngay_cap_cccd
+    varchar noi_cap_cccd
+    tinyint is_active
+    text two_factor_secret
+    text two_factor_recovery_codes
+    timestamp two_factor_confirmed_at
+    varchar remember_token
+  }
+  roles {
+    bigint id PK
+    bigint org_unit_id
+    varchar name
+    varchar guard_name
+  }
+  model_has_roles {
+    bigint role_id PK, FK
+    varchar model_type PK
+    bigint model_id PK
+    bigint org_unit_id PK
+  }
+</pre></div>
+<h2 id="san-pham">Sản phẩm, kho ảnh và nội dung trang web</h2>
+<div class="so-do"><pre class="mermaid">
+erDiagram
+  nhom_hang |o--o{ nhom_hang : "nhom_cha_id"
+  anh |o--o{ san_pham : "anh_dai_dien_id"
+  nhom_hang |o--o{ san_pham : "nhom_hang_id"
+  anh |o--o{ bien_the : "anh_id"
+  san_pham ||--o{ bien_the : "san_pham_id"
+  album_anh |o--o{ anh : "album_anh_id"
+  anh ||--o{ san_pham_anh : "anh_id"
+  san_pham ||--o{ san_pham_anh : "san_pham_id"
+  san_pham ||--o{ danh_gia : "san_pham_id"
+  chuyen_muc |o--o{ chuyen_muc : "chuyen_muc_cha_id"
+  anh |o--o{ bai_viet : "anh_dai_dien_id"
+  bai_viet ||--o{ bai_viet_chuyen_muc : "bai_viet_id"
+  chuyen_muc ||--o{ bai_viet_chuyen_muc : "chuyen_muc_id"
+  bai_viet ||--o{ binh_luan : "bai_viet_id"
+  nhom_hang {
+    bigint id PK
+    bigint nhom_cha_id FK
+    varchar ten
+    varchar duong_dan UK
+  }
+  san_pham {
+    bigint id PK
+    bigint nhom_hang_id FK
+    varchar ten
+    varchar duong_dan UK
+    text mo_ta
+    varchar ten_thuoc_tinh_1
+    varchar ten_thuoc_tinh_2
+    smallint so_thang_bao_hanh
+    varchar thue_suat
+    tinyint dang_hoat_dong
+    varchar trang_thai
+    timestamp dang_luc
+    bigint anh_dai_dien_id FK
+  }
+  bien_the {
+    bigint id PK
+    bigint san_pham_id FK
+    varchar ma_hang UK
+    varchar ma_vach UK
+    varchar thuoc_tinh_1
+    varchar thuoc_tinh_2
+    bigint gia_ban
+    tinyint dang_hoat_dong
+    bigint anh_id FK
+  }
+  album_anh {
+    bigint id PK
+    varchar ten
+  }
+  anh {
+    bigint id PK
+    bigint album_anh_id FK
+    varchar van_ban_thay_the
+  }
+  san_pham_anh {
+    bigint san_pham_id PK, FK
+    bigint anh_id PK, FK
+    smallint thu_tu
+  }
+  danh_gia {
+    bigint id PK
+    bigint san_pham_id FK
+    bigint tai_khoan_id FK "→ users"
+    varchar ho_ten
+    varchar email
+    tinyint so_sao
+    text noi_dung
+    varchar trang_thai
+    text tra_loi
+    timestamp tra_loi_luc
+  }
+  chuyen_muc {
+    bigint id PK
+    bigint chuyen_muc_cha_id FK
+    varchar ten
+    varchar duong_dan UK
+  }
+  bai_viet {
+    bigint id PK
+    varchar loai
+    bigint nguoi_viet_id FK "→ users"
+    varchar tieu_de
+    varchar duong_dan UK
+    longtext noi_dung
+    bigint anh_dai_dien_id FK
+    varchar trang_thai
+    timestamp dang_luc
+    timestamp deleted_at
+  }
+  bai_viet_chuyen_muc {
+    bigint bai_viet_id PK, FK
+    bigint chuyen_muc_id PK, FK
+  }
+  binh_luan {
+    bigint id PK
+    bigint bai_viet_id FK
+    bigint tai_khoan_id FK "→ users"
+    varchar ho_ten
+    varchar email
+    text noi_dung
+    varchar trang_thai
+    text tra_loi
+    timestamp tra_loi_luc
+  }
+</pre></div>
+<h2 id="kho">Kho và nhà cung cấp</h2>
+<div class="so-do"><pre class="mermaid">
+erDiagram
+  nha_cung_cap ||--o{ phieu_nhap_hang : "nha_cung_cap_id"
+  phieu_nhap_hang ||--o{ chi_tiet_phieu_nhap_hang : "phieu_nhap_hang_id"
+  nha_cung_cap ||--o{ phieu_chi_nha_cung_cap : "nha_cung_cap_id"
+  phieu_chuyen_kho ||--o{ chi_tiet_phieu_chuyen_kho : "phieu_chuyen_kho_id"
+  phieu_kiem_ke ||--o{ chi_tiet_phieu_kiem_ke : "phieu_kiem_ke_id"
+  ton_kho {
+    bigint id PK
+    bigint don_vi_id FK "→ org_units"
+    bigint bien_the_id FK "→ bien_the"
+    int so_luong
+    bigint gia_von_binh_quan
+    int ton_toi_thieu
+  }
+  bien_dong_kho {
+    bigint id PK
+    bigint don_vi_id FK "→ org_units"
+    bigint bien_the_id FK "→ bien_the"
+    int so_luong
+    bigint gia_von
+    int ton_sau
+    varchar loai_chung_tu
+    bigint chung_tu_id
+    bigint nguoi_thuc_hien_id FK "→ users"
+  }
+  nha_cung_cap {
+    bigint id PK
+    varchar ten
+    varchar so_dien_thoai
+    varchar dia_chi
+    varchar ma_so_thue
+    text ghi_chu
+    tinyint dang_hoat_dong
+  }
+  phieu_nhap_hang {
+    bigint id PK
+    bigint don_vi_id FK "→ org_units"
+    bigint nha_cung_cap_id FK
+    varchar trang_thai
+    bigint tong_tien
+    varchar ghi_chu
+    bigint nguoi_tao_id FK "→ users"
+    bigint nguoi_duyet_id FK "→ users"
+    timestamp duyet_luc
+    timestamp hoan_thanh_luc
+  }
+  chi_tiet_phieu_nhap_hang {
+    bigint id PK
+    bigint phieu_nhap_hang_id FK
+    bigint bien_the_id FK "→ bien_the"
+    int so_luong
+    bigint gia_nhap
+  }
+  phieu_chi_nha_cung_cap {
+    bigint id PK
+    bigint nha_cung_cap_id FK
+    bigint don_vi_id FK "→ org_units"
+    bigint so_tien
+    varchar hinh_thuc
+    timestamp chi_luc
+    varchar ghi_chu
+    bigint nguoi_tao_id FK "→ users"
+  }
+  phieu_chuyen_kho {
+    bigint id PK
+    bigint tu_don_vi_id FK "→ org_units"
+    bigint den_don_vi_id FK "→ org_units"
+    varchar trang_thai
+    varchar ghi_chu
+    bigint nguoi_tao_id FK "→ users"
+    bigint nguoi_duyet_id FK "→ users"
+    timestamp duyet_luc
+    timestamp xuat_luc
+    timestamp nhan_luc
+    bigint nguoi_nhan_id FK "→ users"
+  }
+  chi_tiet_phieu_chuyen_kho {
+    bigint id PK
+    bigint phieu_chuyen_kho_id FK
+    bigint bien_the_id FK "→ bien_the"
+    int so_luong
+    bigint gia_von
+  }
+  phieu_kiem_ke {
+    bigint id PK
+    bigint don_vi_id FK "→ org_units"
+    varchar trang_thai
+    varchar ghi_chu
+    bigint nguoi_tao_id FK "→ users"
+    bigint nguoi_duyet_id FK "→ users"
+    timestamp duyet_luc
+    timestamp hoan_thanh_luc
+  }
+  chi_tiet_phieu_kiem_ke {
+    bigint id PK
+    bigint phieu_kiem_ke_id FK
+    bigint bien_the_id FK "→ bien_the"
+    int so_luong_he_thong
+    int so_luong_dem
+  }
+</pre></div>
+<h2 id="ban-hang">Khách hàng và bán hàng</h2>
+<div class="so-do"><pre class="mermaid">
+erDiagram
+  don_hang |o--o{ don_hang : "don_goc_id"
+  khach_hang |o--o{ don_hang : "khach_hang_id"
+  don_hang ||--o{ chi_tiet_don_hang : "don_hang_id"
+  chi_tiet_don_hang |o--o{ chi_tiet_don_hang : "dong_goc_id"
+  ca_lam |o--o{ thanh_toan : "ca_lam_id"
+  don_hang ||--o{ thanh_toan : "don_hang_id"
+  don_hang |o--o{ lich_su_diem : "don_hang_id"
+  khach_hang ||--o{ lich_su_diem : "khach_hang_id"
+  khach_hang {
+    bigint id PK
+    bigint tai_khoan_id FK, UK "→ users"
+    varchar so_dien_thoai UK
+    varchar ten
+    varchar email
+    varchar dia_chi
+    text ghi_chu
+  }
+  don_hang {
+    bigint id PK
+    varchar kenh
+    varchar trang_thai
+    bigint don_vi_id FK "→ org_units"
+    bigint khach_hang_id FK
+    bigint don_goc_id FK
+    bigint nguoi_tao_id FK "→ users"
+    bigint nguoi_ban_id FK "→ users"
+    bigint tien_hang
+    bigint tien_giam_gia
+    bigint nguoi_duyet_giam_gia_id FK "→ users"
+    bigint tien_tru_diem
+    bigint tong_tien
+    varchar ghi_chu
+    varchar ten_nguoi_nhan
+    varchar so_dien_thoai_nhan
+    varchar dia_chi_giao
+    decimal vi_do_giao
+    decimal kinh_do_giao
+    bigint nguoi_giao_id FK "→ users"
+    timestamp bat_dau_giao_luc
+    timestamp hoan_thanh_luc
+    timestamp huy_luc
+    bigint nguoi_huy_id FK "→ users"
+    bigint nguoi_duyet_huy_id FK "→ users"
+    varchar ly_do_huy
+  }
+  chi_tiet_don_hang {
+    bigint id PK
+    bigint don_hang_id FK
+    bigint bien_the_id FK "→ bien_the"
+    bigint dong_goc_id FK
+    varchar ten_hang
+    int so_luong
+    bigint don_gia
+    bigint gia_von
+    varchar thue_suat
+    date bao_hanh_den
+    varchar so_seri
+  }
+  thanh_toan {
+    bigint id PK
+    bigint don_hang_id FK
+    bigint ca_lam_id FK
+    varchar hinh_thuc
+    varchar trang_thai
+    bigint so_tien
+    varchar ma_giao_dich UK
+    bigint nguoi_thu_id FK "→ users"
+    timestamp thanh_toan_luc
+  }
+  ca_lam {
+    bigint id PK
+    bigint don_vi_id FK "→ org_units"
+    bigint thu_ngan_id FK "→ users"
+    bigint tien_dau_ca
+    timestamp mo_luc
+    timestamp dong_luc
+    bigint tien_mat_du_kien
+    bigint tien_mat_dem_duoc
+    varchar ghi_chu
+    bigint nguoi_xac_nhan_id FK "→ users"
+    timestamp xac_nhan_luc
+  }
+  lich_su_diem {
+    bigint id PK
+    bigint khach_hang_id FK
+    bigint don_hang_id FK
+    int so_diem
+    varchar ly_do
+    bigint nguoi_tao_id FK "→ users"
+  }
+</pre></div>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "strict", er: { useMaxWidth: false } });
+</script>
+</body>
+</html>

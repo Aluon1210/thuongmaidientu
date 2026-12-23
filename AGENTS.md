@@ -6,7 +6,7 @@
 
 - **Viết toàn bộ bằng tiếng Việt có dấu:** tài liệu, hồ sơ OpenSpec, nhãn và thông báo trên giao diện, câu trả lời cho người dùng. Không dùng từ tiếng Anh khi đã có từ tiếng Việt; dùng bảng thuật ngữ bên dưới.
 - **Tên bảng, tên cột và mã lưu trong cơ sở dữ liệu** (trạng thái, kênh, phương thức…) của các bảng mới: tiếng Việt không dấu, chữ thường nối bằng gạch dưới, ví dụ `phieu_nhap`, `nguoi_duyet_id`, `cho_duyet`. Chọn từ không bị hiểu hai nghĩa khi bỏ dấu (viết `ban_nhap` cho "bản nháp", không viết `nhap`). Quy ước chi tiết ở `docs/co-so-du-lieu.md`.
-- **Giữ nguyên:** cột `id`, `created_at`, `updated_at` (Laravel và thư viện cần); các bảng có sẵn của Laravel, thư viện và giai đoạn 1 (`users`, `org_units`, `roles`, `media`…); tên lớp, hàm, biến, lệnh, đường dẫn tệp và tên riêng của sản phẩm hoặc thư viện (Laravel, Filament, OpenSpec, MariaDB…), đặt trong dấu `code`. Các chữ viết tắt đã quen dùng trong kinh doanh như QR, PIN, IMEI cũng giữ nguyên.
+- **Giữ nguyên:** cột `id`, `created_at`, `updated_at`, `deleted_at` (Laravel và thư viện cần); các bảng có sẵn của Laravel, thư viện và giai đoạn 1 (`users`, `org_units`, `roles`, `media`…); tên lớp, hàm, biến, lệnh, đường dẫn tệp và tên riêng của sản phẩm hoặc thư viện (Laravel, Filament, OpenSpec, MariaDB…), đặt trong dấu `code`. Các chữ viết tắt đã quen dùng trong kinh doanh như QR, PIN, IMEI cũng giữ nguyên.
 - **Hồ sơ OpenSpec:** chỉ giữ những từ khóa công cụ bắt buộc phải đọc được (liệt kê trong `openspec/config.yaml`), ngoài ra viết tiếng Việt.
 - **Chú thích trong mã và nội dung lưu phiên bản (commit):** tiếng Việt không dấu, theo cách mã hiện có đang viết.
 - Tài liệu cũ còn từ tiếng Anh thì chuyển sang tiếng Việt khi có dịp sửa tới.
@@ -45,6 +45,12 @@
 
 Khi thư mục `.codegraph/` có ở gốc dự án, dùng `codegraph_explore` hoặc `codegraph explore "<tệp, tên hàm hoặc câu hỏi>"` **trước khi** tìm kiếm văn bản hoặc đọc mã để định vị chức năng. Ghi lại điểm vào, phần có thể dùng lại, nơi gọi và kiểm thử liên quan. Đối chiếu với mã hiện tại đối với đường dẫn, lớp kiểm tra yêu cầu, quy tắc phân quyền, cấu hình thư viện và các liên kết động của Livewire/Filament. Khi chưa có chỉ mục, dùng công cụ tìm kiếm thông thường. Việc tạo chỉ mục do người dùng quyết định.
 <!-- CODEGRAPH_END -->
+
+## Khi yêu cầu liên quan đến giao diện
+
+Khi người dùng yêu cầu thêm, sửa hoặc rà soát màn hình, điều hướng, biểu mẫu hay luồng thao tác trên trang web hoặc trang quản trị, chủ động gọi kỹ năng dự án `thiet-ke-chuc-nang` ngay từ lúc khảo sát. Người dùng có thể mô tả nhu cầu bằng tiếng Việt hoặc gọi trực tiếp `/thiet-ke-chuc-nang` trong Claude Code. Nếu công cụ hiện tại không nạp kỹ năng này, đọc và thực hiện [hướng dẫn thiết kế chức năng](.claude/skills/thiet-ke-chuc-nang/SKILL.md). Với thay đổi chỉ xử lý phía máy chủ, theo quy trình kiến trúc hiện tại.
+
+Khi giao việc cho trợ lý khác, chuyển mục tiêu, nguồn đã kiểm tra, quyết định đã duyệt, câu hỏi còn mở và kỹ năng phù hợp với phần việc. Trợ lý nhận việc kiểm tra công cụ khả dụng trong phiên của mình và trả lại kết quả cùng căn cứ để người phụ trách đối chiếu với hồ sơ `OpenSpec`.
 
 ## Ranh giới kiến trúc hiện tại
 

@@ -22,9 +22,12 @@ Bảng và cột mới đặt bằng tiếng Việt không dấu, chữ thườn
 | `so_luong*` | Số lượng (`integer`, có dấu) | `so_luong_dem` |
 | Mã lưu trữ | Trạng thái, kênh, hình thức: cụm từ không dấu, không dùng từ hai nghĩa khi bỏ dấu | `ban_nhap` (không viết `nhap`), `cho_duyet` |
 
-Giữ nguyên tiếng Anh: `id`, `created_at`, `updated_at` (Laravel tự điền), các bảng có sẵn của Laravel, thư viện và giai đoạn 1 (`users`, `org_units`, `roles`, `model_has_roles`, `media`, `activity_log`…), và cột `email`.
+Giữ nguyên tiếng Anh: `id`, `created_at`, `updated_at`, `deleted_at` (Laravel tự điền; `deleted_at` là cột xóa mềm, tức thùng rác), các bảng có sẵn của Laravel, thư viện và giai đoạn 1 (`users`, `org_units`, `roles`, `model_has_roles`, `media`, `activity_log`…), và cột `email`.
 
-Khóa ngoại không ghi hành vi xóa thì mặc định **chặn xóa** bản ghi đang được trỏ tới. Chỉ có hai ngoại lệ: các bảng `chi_tiet_*` bị xóa theo chứng từ (`cascadeOnDelete`), và `khach_hang.tai_khoan_id` tự để trống khi tài khoản bị xóa (`nullOnDelete`).
+Khóa ngoại không ghi hành vi xóa thì mặc định **chặn xóa** bản ghi đang được trỏ tới. Các ngoại lệ:
+
+- **Xóa theo** (`cascadeOnDelete`): các bảng `chi_tiet_*` theo chứng từ; `bai_viet_chuyen_muc`, `binh_luan` theo bài viết; `san_pham_anh`, `danh_gia` theo sản phẩm.
+- **Tự để trống** (`nullOnDelete`): `khach_hang.tai_khoan_id`, `binh_luan.tai_khoan_id`, `danh_gia.tai_khoan_id` khi tài khoản bị xóa; `anh.album_anh_id` khi album bị xóa.
 
 ## 2. Lưu ý khi viết lớp dữ liệu
 
@@ -33,12 +36,12 @@ Laravel mặc định đoán tên bảng và khóa ngoại theo tiếng Anh số
 - Mỗi lớp khai báo tên bảng: `protected $table = 'san_pham';`. Tên lớp vẫn tiếng Anh, ví dụ `Product`.
 - Tệp thay đổi cơ sở dữ liệu luôn ghi rõ bảng được trỏ: `foreignId('san_pham_id')->constrained('san_pham')`.
 - Quan hệ luôn ghi rõ cột khóa ngoại: `belongsTo(Product::class, 'san_pham_id')`, `hasMany(ProductVariant::class, 'san_pham_id')`.
-- Quan hệ đa hình của `bien_dong_kho` ghi rõ cột: `morphTo('chung_tu', 'loai_chung_tu', 'chung_tu_id')`, và khai báo bảng ánh xạ tên ngắn bằng `Relation::enforceMorphMap` (`phieu_nhap_hang`, `phieu_chuyen_kho`, `phieu_kiem_ke`, `don_hang`).
+- Quan hệ đa hình của `bien_dong_kho` ghi rõ cột: `morphTo('chung_tu', 'loai_chung_tu', 'chung_tu_id')`, và khai báo bảng ánh xạ tên ngắn bằng `Relation::morphMap` trong `AppServiceProvider`. Đã khai: `anh` (bảng `media`), `san_pham`, `bien_the`, `nhom_hang`, `don_hang`. Khi làm lớp dữ liệu tương ứng thì thêm `phieu_nhap_hang`, `phieu_chuyen_kho`, `phieu_kiem_ke`, `bai_viet`, `chuyen_muc`. Không dùng `enforceMorphMap`: hàm này bắt mọi lớp phải có tên ngắn, trong khi bảng phân công đang lưu tên lớp `App\Models\User`.
 - Quên một chỗ thì báo lỗi ngay khi chạy (bảng hoặc cột không tồn tại); kiểm thử của giai đoạn đó sẽ bắt được.
 
 ## 3. Thêm bảng, cột hoặc quan hệ mới
 
-1. Tạo **tệp thay đổi cơ sở dữ liệu mới**, kể cả khi sửa lỗi. Không sửa tệp đã chạy trên máy chủ.
+1. **Khi chưa có máy chủ thật:** sửa thẳng tệp tạo bảng, không tạo tệp vá thêm cột; dữ liệu mẫu cũng sửa thẳng trong `database/seeders/`. Tệp đã chạy không tự chạy lại, nên máy phát triển phải chạy `php artisan migrate:fresh --seed` (**xóa hết dữ liệu**) hoặc sửa tay trong cơ sở dữ liệu. **Khi máy chủ thật đã chạy:** tạo tệp thay đổi mới, kể cả khi sửa lỗi.
 2. Chỉ thêm: thêm bảng, thêm cột cho phép trống hoặc có giá trị mặc định. Bảng mới trỏ vào bảng cũ, không đổi bảng cũ. Ví dụ bảng chỉ tiêu và hoa hồng sau này chỉ trỏ vào `don_hang`, `users`, `nhom_hang`.
 3. Khi buộc phải đổi hoặc bỏ cột, làm ba bước, mỗi bước một lần triển khai: thêm cột mới và ghi cả hai cột → chuyển dữ liệu cũ và chuyển chỗ đọc sang cột mới → bỏ cột cũ.
 4. Trạng thái mới chỉ là một mã chuỗi mới; không dùng kiểu `enum` của cơ sở dữ liệu nên không cần tệp thay đổi.
@@ -56,7 +59,18 @@ Sơ đồ chỉ ghi khóa và vài cột chính; danh sách cột đầy đủ x
 
 `org_units` là cây đơn vị (doanh nghiệp → chuỗi → vùng → cửa hàng hoặc kho), lưu bằng cột `parent_id`, `_lft`, `_rgt`. Mỗi dòng `model_has_roles` là một phân công: người + vai trò + đơn vị (`org_unit_id`). Mọi bảng nghiệp vụ bên dưới có `don_vi_id` trỏ `org_units` để lọc phạm vi theo cây.
 
-### 4.2 Danh mục sản phẩm (tệp `2026_12_22_120000_tao_bang_danh_muc_san_pham`)
+`org_units.province_id` (cho trống, khóa ngoại tự trỏ) gắn cửa hàng vào một đơn vị loại `province`. Đây là nhóm xuyên chuỗi, không phải quan hệ cha con: phạm vi của quản lý tỉnh là chính đơn vị tỉnh và các dòng có `province_id` bằng nó (`OrgUnit::queryWithin`).
+
+**Liên hệ của khách** nằm trên `users`: `so_dien_thoai`, `dia_chi` là thông tin tự khai lúc đăng ký, **chưa xác minh** (số đã xác minh nằm ở `khach_hang`, liên kết qua `tai_khoan_id`).
+
+**Hồ sơ nhân viên** nằm trên `users` (tệp `0001_01_01_000000_create_users_table`); tài khoản khách để trống các cột này:
+
+- `ma_nhan_vien` chuỗi 20, không trùng. Mặc định `NV` + số thứ tự tài khoản đủ 4 chữ số (`User::staffCode()`), sửa được.
+- `so_cccd` lưu **dạng mã hóa** bằng `APP_KEY` (kiểu ép `encrypted`), nằm trong `$hidden` của `User` nên không ra khi chuyển thành mảng hoặc JSON; không tìm và không chặn trùng được theo cột này. Mất hoặc đổi `APP_KEY` mà không đưa khóa cũ vào `APP_PREVIOUS_KEYS` thì không đọc lại được, nên phải sao lưu `APP_KEY` cùng cơ sở dữ liệu.
+- `ngay_cap_cccd` kiểu ngày, `noi_cap_cccd` chuỗi.
+- Nhật ký thay đổi ghi `ma_nhan_vien`, không ghi các cột CCCD.
+
+### 4.2 Danh mục sản phẩm (tệp `2026_12_22_120000_tao_bang_danh_muc_san_pham`, gồm cả kho ảnh)
 
 ```mermaid
 erDiagram
@@ -64,12 +78,18 @@ erDiagram
     nhom_hang |o--o{ san_pham : "nhom_hang_id"
     san_pham ||--|{ bien_the : "san_pham_id"
 
+    nhom_hang {
+        string duong_dan "không trùng, cho phép trống"
+    }
     san_pham {
         string duong_dan "không trùng"
         smallint so_thang_bao_hanh "0 = không bảo hành"
         string thue_suat "0, 5, 8, 10, KCT, KKKNT"
         string ten_thuoc_tinh_1
         string ten_thuoc_tinh_2
+        string trang_thai "ban_nhap, cho_duyet, da_dang"
+        timestamp dang_luc "ở tương lai = hẹn giờ"
+        bigint anh_dai_dien_id "trỏ anh"
     }
     bien_the {
         string ma_hang "không trùng"
@@ -77,11 +97,12 @@ erDiagram
         string thuoc_tinh_1
         string thuoc_tinh_2
         bigint gia_ban "một giá chung"
+        bigint anh_id "trỏ anh"
     }
 ```
 
 - Biến thể là đơn vị bán và lưu kho; tồn kho, chi tiết phiếu và chi tiết đơn đều trỏ `bien_the`, không trỏ `san_pham`.
-- Ảnh sản phẩm dùng bảng `media` có sẵn.
+- `dang_hoat_dong` là "còn kinh doanh" (quầy và trang web); `trang_thai` chỉ quyết định việc hiện trên trang web. Ảnh sản phẩm, bộ ảnh, ảnh biến thể lấy từ kho ảnh: xem 4.6.
 
 ### 4.3 Kho (tệp `2026_12_22_120100_tao_bang_kho`)
 
@@ -194,7 +215,67 @@ erDiagram
 - **Điểm:** số điểm hiện có = tổng `lich_su_diem.so_diem`; hạng thành viên tính từ đơn trong 12 tháng. Không lưu số dư.
 - **Ca làm:** theo từng thu ngân; chênh lệch két = `tien_mat_dem_duoc` − `tien_mat_du_kien`, không lưu riêng.
 - **Duyệt bằng mã PIN:** `users.ma_pin` lưu mã đã băm; đơn lưu `nguoi_duyet_giam_gia_id`, `nguoi_duyet_huy_id`.
-- Mã trạng thái đơn: `cho_xac_nhan`, `dang_giao`, `hoan_thanh`, `giao_that_bai`, `da_huy`.
+- Mã trạng thái đơn: `cho_xac_nhan`, `dang_giao`, `hoan_thanh`, `giao_that_bai`, `da_huy`. Đơn trực tuyến: trừ tồn khi sang `dang_giao`, cộng lại khi `giao_that_bai`; `ly_do_huy` giữ cả lý do hủy và lý do giao không thành.
+- **Thông báo trong trang quản trị** nằm ở bảng `notifications` có sẵn của Laravel.
+
+### 4.6 Nội dung trang web (tệp `2026_12_22_130000_tao_bang_noi_dung_trang_web`)
+
+Quản lý theo cách WordPress (nháp, chờ duyệt, đăng, hẹn giờ, thùng rác, chuyên mục, kho ảnh, bình luận có duyệt) nhưng mỗi loại nội dung là một bảng có cột rõ ràng. Một trang web chung cho cả doanh nghiệp, nên các bảng này không có `don_vi_id`.
+
+```mermaid
+erDiagram
+    album_anh |o--o{ anh : "album_anh_id (trống khi xóa album)"
+    anh ||--o{ san_pham_anh : "anh_id"
+    san_pham ||--o{ san_pham_anh : "san_pham_id"
+    anh |o--o{ san_pham : "anh_dai_dien_id"
+    anh |o--o{ bien_the : "anh_id"
+    anh |o--o{ bai_viet : "anh_dai_dien_id"
+    users ||--o{ bai_viet : "nguoi_viet_id"
+    chuyen_muc ||--o{ chuyen_muc : "chuyen_muc_cha_id"
+    bai_viet ||--o{ bai_viet_chuyen_muc : "bai_viet_id"
+    chuyen_muc ||--o{ bai_viet_chuyen_muc : "chuyen_muc_id"
+    bai_viet ||--o{ binh_luan : "bai_viet_id"
+    san_pham ||--o{ danh_gia : "san_pham_id"
+    users |o--o{ binh_luan : "tai_khoan_id"
+    users |o--o{ danh_gia : "tai_khoan_id"
+
+    anh {
+        string van_ban_thay_the "chữ mô tả ảnh"
+    }
+    san_pham_anh {
+        smallint thu_tu "thứ tự trong bộ ảnh"
+    }
+    bai_viet {
+        string loai "bai_viet, trang"
+        string duong_dan "không trùng, kể cả trong thùng rác"
+        longtext noi_dung
+        string trang_thai "ban_nhap, cho_duyet, da_dang"
+        timestamp dang_luc
+        timestamp deleted_at "thùng rác"
+    }
+    chuyen_muc {
+        string duong_dan "không trùng"
+    }
+    binh_luan {
+        string ho_ten
+        string email "khách vãng lai"
+        string trang_thai "cho_duyet, da_duyet, thu_rac"
+        text tra_loi "cửa hàng trả lời"
+    }
+    danh_gia {
+        tinyint so_sao "1-5, kiểm tra ở nghiệp vụ"
+        string trang_thai "cho_duyet, da_duyet, thu_rac"
+        text tra_loi "cửa hàng trả lời"
+    }
+```
+
+- **Đang hiện trên trang web:** `trang_thai = 'da_dang'` và `dang_luc <= hiện tại`; bài viết thêm điều kiện `deleted_at` trống, sản phẩm thêm `dang_hoat_dong`. Hẹn giờ là `da_dang` với `dang_luc` ở tương lai, không cần tác vụ định kỳ.
+- **Kho ảnh:** mỗi dòng `anh` có đúng một tệp trong bảng `media` (bộ sưu tập `tep`), thư viện tạo ảnh thu nhỏ qua hàng đợi. Một ảnh dùng được cho nhiều sản phẩm, biến thể, bài viết. Ảnh đang là ảnh đại diện, ảnh biến thể hoặc nằm trong bộ ảnh thì **không xóa được**; ảnh chèn trong `bai_viet.noi_dung` chỉ là đường dẫn, không được bảo vệ.
+- **Album** chỉ để sắp xếp trong trang quản trị; mỗi ảnh tối đa một album.
+- **Trang tĩnh** (`loai = 'trang'`) không có chuyên mục và không nhận bình luận: kiểm tra ở nghiệp vụ.
+- **Bình luận, đánh giá:** chỉ dòng `da_duyet` hiện trên trang web; điểm đánh giá trung bình tính lúc đọc từ các dòng `da_duyet`. `email` của khách vãng lai không hiện trên trang web.
+- **Thùng rác** chỉ có ở bài viết. Sản phẩm vẫn "ngừng bán thì tắt, không xóa".
+- SEO của sản phẩm, nhóm hàng, bài viết, chuyên mục dùng bảng `seo` có sẵn; lịch sử sửa dùng `activity_log`.
 
 ## 5. Tra cứu đơn để bảo hành và xuất hóa đơn
 

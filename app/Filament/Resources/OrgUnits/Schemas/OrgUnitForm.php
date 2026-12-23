@@ -40,10 +40,18 @@ class OrgUnitForm
                             ->searchable()
                             ->helperText('Chỉ hiện các đơn vị trong phạm vi của bạn và hợp lệ với loại đã chọn.')
                             ->hidden(fn (Get $get): bool => $get('type') === OrgUnitType::Company || $get('type') === OrgUnitType::Company->value)
-                            // Quan ly khong tu chuyen don vi cua chinh minh sang cho khac.
+                            // Quan ly khong tu chuyen don vi cua chinh minh sang cho khac; quan ly tinh khong chuyen cua hang.
                             ->disabled(fn (?OrgUnit $record): bool => $record !== null
                                 && ! self::user()->isOwner()
-                                && $record->is(self::user()->activeUnit())),
+                                && ($record->is(self::user()->activeUnit()) || self::worksAtProvince())),
+
+                        // Gan tinh la trao quyen xem cua hang, nen chi chu doi duoc (o bi khoa khong duoc luu).
+                        Select::make('province_id')
+                            ->label('Tỉnh / Thành phố')
+                            ->options(fn (): array => OrgUnit::query()->where('type', OrgUnitType::Province->value)->orderBy('name')->pluck('name', 'id')->all())
+                            ->helperText('Quản lý tỉnh thấy các cửa hàng gắn với tỉnh mình. Chỉ chủ doanh nghiệp đổi được.')
+                            ->visible(fn (Get $get): bool => in_array($get('type'), [OrgUnitType::Store, OrgUnitType::Store->value], true))
+                            ->disabled(fn (): bool => ! self::user()->isOwner()),
                     ]),
 
                 Section::make('Thông tin')
@@ -94,7 +102,9 @@ class OrgUnitForm
         // Chi co mot doanh nghiep goc (tao bang seeder), nen form chi cho tao cac loai con.
         $types = $record?->type === OrgUnitType::Company
             ? [OrgUnitType::Company]
-            : array_filter(OrgUnitType::cases(), fn (OrgUnitType $type): bool => $type !== OrgUnitType::Company);
+            : array_filter(OrgUnitType::cases(), fn (OrgUnitType $type): bool => $type !== OrgUnitType::Company
+                // Don vi tinh nam ngay duoi doanh nghiep nen chi chu tao duoc.
+                && ($type !== OrgUnitType::Province || $record !== null || self::user()->isOwner()));
 
         return collect($types)
             ->mapWithKeys(fn (OrgUnitType $type): array => [$type->value => $type->getLabel()])
@@ -115,8 +125,18 @@ class OrgUnitForm
             return [];
         }
 
+        // Don vi cha nam ngoai pham vi quan ly tinh: chi hien ten, o da khoa.
+        if ($record?->parent !== null && self::worksAtProvince()) {
+            return [$record->parent->id => $record->parent->name];
+        }
+
         return OrgUnit::treeOptions(self::user(), fn (OrgUnit $unit): bool => in_array($unit->type, $type->allowedParents(), true)
             && ($record === null || $unit->_lft < $record->_lft || $unit->_lft > $record->_rgt));
+    }
+
+    private static function worksAtProvince(): bool
+    {
+        return self::user()->activeUnit()?->type === OrgUnitType::Province;
     }
 
     private static function user(): User

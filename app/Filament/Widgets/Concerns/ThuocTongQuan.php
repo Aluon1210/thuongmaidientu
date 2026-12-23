@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Filament\Widgets\Concerns;
+
+use App\Models\OrgUnit;
+use App\Models\User;
+use App\Support\BaoCaoBanHang;
+use Filament\Widgets\Concerns\InteractsWithPageFilters;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
+
+/**
+ * Phan chung cua cac thanh phan tren bang tong quan: quyen xem, bo loc cua trang va pham vi don vi.
+ */
+trait ThuocTongQuan
+{
+    use InteractsWithPageFilters;
+
+    public static function canView(): bool
+    {
+        return Auth::user()?->can(BaoCaoBanHang::QUYEN_TONG_QUAN) ?? false;
+    }
+
+    /** @return array<string, mixed> */
+    private function loc(): array
+    {
+        return $this->pageFilters ?? [];
+    }
+
+    /** @return Builder<OrgUnit> chi lay cot id, de dung trong whereIn */
+    private function donViTinhSo(): Builder
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        return BaoCaoBanHang::phamVi($user, $this->loc())->select('org_units.id');
+    }
+}

@@ -65,11 +65,13 @@ Doanh nghiệp
 | Doanh nghiệp | Không có cha. Chỉ có **một** doanh nghiệp gốc. |
 | Chuỗi | Doanh nghiệp |
 | Vùng / Chi nhánh | Doanh nghiệp, chuỗi hoặc vùng |
+| Tỉnh / Thành phố | Doanh nghiệp (không chứa đơn vị con trong cây) |
 | Cửa hàng | Doanh nghiệp, chuỗi hoặc vùng |
 | Kho | Doanh nghiệp, chuỗi hoặc vùng |
 
 **Quy tắc:**
 
+- **Quản lý theo tỉnh, xuyên chuỗi:** mỗi cửa hàng (vẫn nằm trong chuỗi của nó) được **chủ** gắn vào một tỉnh. Người làm tại đơn vị tỉnh thấy mọi cửa hàng gắn với tỉnh đó, của mọi chuỗi, và coi chúng là đơn vị cấp dưới khi phân công (bổ nhiệm được quản lý cửa hàng). Họ sửa được thông tin cửa hàng nhưng không tạo, chuyển hay xóa đơn vị. Tỉnh còn cửa hàng thì không xóa được.
 - Mỗi đơn vị có **tên, mã ngắn không trùng** (ví dụ `A01`, dùng trên hóa đơn và phiếu kho), điện thoại, địa chỉ.
 - **Cửa hàng và kho có tọa độ** (vĩ độ, kinh độ), dán thẳng từ Google Maps. Tọa độ dùng để tìm cửa hàng gần khách nhất.
 - **Không đổi loại đơn vị** sau khi tạo.
@@ -97,10 +99,10 @@ Doanh nghiệp
 | Vai trò | Quyền ở giai đoạn 1 |
 |---|---|
 | Chủ doanh nghiệp | Mọi quyền |
-| Quản lý | Xem, tạo, sửa, xóa đơn vị và nhân viên trong phạm vi của mình |
-| Kế toán | Xem đơn vị và nhân viên |
+| Quản lý | Xem, tạo, sửa, xóa đơn vị và nhân viên trong phạm vi của mình; xem bảng tổng quan (gồm lãi gộp) và xếp hạng cửa hàng; xem và xử lý đơn trực tuyến |
+| Kế toán | Xem đơn vị, nhân viên, bảng tổng quan (gồm lãi gộp), xếp hạng cửa hàng và đơn trực tuyến |
 | Thủ kho | Chưa có quyền (sẽ thêm ở giai đoạn kho) |
-| Thu ngân | Chưa có quyền (sẽ thêm ở giai đoạn bán hàng) |
+| Thu ngân | Xem và xử lý đơn trực tuyến; bán tại quầy thêm ở giai đoạn 4 |
 
 ### 3.3 Phạm vi dữ liệu
 
@@ -128,6 +130,9 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 - **Nhân viên không tự xóa được tài khoản.** Xóa tài khoản trong trang quản trị chỉ dùng cho tài khoản tạo nhầm.
 - **Mật khẩu nhân viên** theo cùng luật với khách: khi chạy thật cần 12 ký tự, có chữ hoa, số và ký hiệu.
 - Tài khoản do quản lý tạo được coi là đã xác nhận email.
+- **Hồ sơ nhân viên:** mã nhân viên (bắt buộc, không trùng, điền sẵn `NV` + số thứ tự, sửa được) và số CCCD, ngày cấp, nơi cấp (không bắt buộc). Số CCCD được mã hóa khi lưu.
+- **Ai thấy CCCD:** chỉ người sửa được nhân viên đó (quản lý trong phạm vi, chủ). Kế toán chỉ xem danh sách, không thấy CCCD. Danh sách nhân viên có cột mã nhân viên, không có CCCD; nhật ký thay đổi không ghi CCCD.
+- **Nhân viên tự xem** mã và CCCD của mình ở trang hồ sơ cá nhân, không tự sửa. Không ai tự sửa hồ sơ của chính mình, kể cả chủ.
 - Mọi lần đổi phân công được **ghi lại** (ai đổi, đổi từ gì sang gì).
 
 ---
@@ -142,6 +147,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 - **Thời hạn bảo hành** (tính bằng tháng) đặt **theo từng sản phẩm**, áp dụng cho mọi biến thể; 0 là không bảo hành và là mặc định.
 - **Thuế suất GTGT** đặt theo từng sản phẩm: `0`, `5`, `8`, `10`, `KCT` (không chịu thuế) hoặc `KKKNT` (không kê khai, tính nộp thuế); mặc định `10`. Kế toán xác nhận thuế suất từng nhóm mặt hàng khi nhập sản phẩm.
 - **Ngừng bán thì tắt, không xóa.** Biến thể đã có tồn kho, phiếu hoặc đơn không xóa được.
+- **Ảnh** chọn từ kho ảnh dùng chung: mỗi sản phẩm có ảnh đại diện và bộ ảnh có thứ tự, mỗi biến thể có một ảnh riêng (mục 7.1).
 - **Quản lý cửa hàng chọn sản phẩm** từ danh mục chung đưa vào cửa hàng mình. Cửa hàng **không tự tạo sản phẩm**. Hàng thật về cửa hàng qua phiếu nhập.
 - **Tra cứu "còn hàng ở đâu":** khi khách hỏi món cửa hàng không có, nhân viên quét mã hoặc gõ tên. Màn hình hiện các cửa hàng (mọi chuỗi) còn hàng, sắp theo khoảng cách gần nhất, kèm địa chỉ và điện thoại, để tư vấn khách đến cửa hàng gần nhất.
 
@@ -213,6 +219,14 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 - **Nhân viên cửa hàng tự giao**, không qua hãng vận chuyển, không có nhận tại cửa hàng.
 - Trạng thái đơn: *Chờ xác nhận → Đang giao → Đã giao / Giao không thành* (hoặc Hủy). Đơn ghi rõ người giao.
 
+### 7.1 Nội dung trang web (quản lý theo kiểu WordPress)
+
+- **Một trang web chung** cho cả doanh nghiệp; văn phòng quản lý toàn bộ nội dung.
+- **Sản phẩm đăng lên trang web** có trạng thái *Bản nháp → Chờ duyệt → Đã đăng* và thời điểm đăng; đặt giờ ở tương lai là hẹn giờ, đến giờ tự hiện. Sản phẩm mới mặc định là bản nháp: bán được ở quầy nhưng chưa lên trang web. Tắt "đang bán" thì sản phẩm biến mất khỏi cả quầy và trang web.
+- **Bài viết** gồm tin tức và trang tĩnh (Giới thiệu, Liên hệ, Chính sách đổi trả…), cùng trạng thái và hẹn giờ như sản phẩm. Tin tức thuộc một hoặc nhiều chuyên mục phân cấp. Xóa bài thì vào thùng rác, khôi phục được.
+- **Kho ảnh dùng chung** như Media Library của WordPress: ảnh tải lên vào kho, khi cần thì chọn ảnh có sẵn hoặc tải ảnh mới. Ảnh xếp vào album để dễ tìm (mỗi ảnh một album, khách không thấy album). Sản phẩm có ảnh đại diện và bộ ảnh có thứ tự, mỗi biến thể có ảnh riêng, bài viết có ảnh đại diện. Ảnh đang dùng không xóa được.
+- **Bình luận dưới tin tức và đánh giá sản phẩm (1–5 sao)** phải duyệt trước khi hiện; cửa hàng trả lời được. Khách có tài khoản hoặc khách vãng lai (họ tên, email) đều gửi được; email không hiện trên trang web.
+
 ---
 
 ## 8. Khách hàng thân thiết
@@ -256,15 +270,15 @@ Mặc định chỉ chủ vào được trang Cài đặt. Các giai đoạn sau
 
 *(Giai đoạn 6)*
 
-**Bảng tổng quan của chủ doanh nghiệp:**
+**Đã có: Xếp hạng cửa hàng** (`/admin`, nhóm "Báo cáo"): các cửa hàng trong phạm vi người xem, xếp theo doanh thu đơn hoàn thành trong kỳ (giờ Việt Nam), đã trừ hàng trả, kèm số đơn, chuỗi và tỉnh. Kỳ: tháng này, tháng trước hoặc khoảng ngày. Hiện chỉ đơn trực tuyến hoàn thành được (mục 13.10); bán tại quầy chưa có.
 
-- Doanh thu theo chuỗi và theo cửa hàng
-- Lãi gộp
-- Tồn kho
-- Hàng bán chạy
-- Hàng sắp hết
+**Đã có: Bảng tổng quan** (trang đầu `/admin`). Giám đốc (chính là chủ), quản lý các cấp và kế toán xem cùng một màn hình, mỗi người trong phạm vi của mình; lọc được theo kỳ và theo đơn vị. Cần quyền "Xem bảng tổng quan".
 
-Lọc được theo thời gian và theo đơn vị. Mỗi cấp quản lý xem cùng màn hình, trong phạm vi của mình.
+- **Theo kỳ:** doanh thu (cùng cách tính với xếp hạng cửa hàng), lãi gộp, số đơn bán, doanh thu theo chuỗi, 10 hàng bán chạy.
+- **Hiện tại:** đơn trực tuyến chờ xác nhận và đang giao, giá trị tồn kho theo giá vốn bình quân, hàng hết và sắp hết.
+- **Lãi gộp** = doanh thu trừ giá vốn, **chưa tách thuế GTGT** nên cao hơn lãi thật. Muốn tách thì kế toán phải chốt giá vốn nhập vào đã gồm thuế hay chưa.
+- **Sắp hết** là còn không quá mức tồn tối thiểu. Chưa có màn hình đặt mức này nên hiện chỉ báo hàng đã hết.
+- **Chưa có:** biểu đồ theo ngày, so với kỳ trước, hàng chờ duyệt.
 
 ---
 
@@ -330,11 +344,11 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 | Giai đoạn | Nội dung | Trạng thái |
 |---|---|---|
 | **1. Tổ chức** | Cây đơn vị có tọa độ, phân công nhiều nơi, chọn "đang làm ở", vai trò do chủ tự tạo, chống tự nâng quyền, trang Cài đặt | **Xong** |
-| **2. Sản phẩm** | Danh mục, biến thể, mã vạch, giá, bảo hành, thuế suất, cửa hàng chọn sản phẩm | Đã có cơ sở dữ liệu, chưa có màn hình |
+| **2. Sản phẩm** | Danh mục, biến thể, mã vạch, giá, bảo hành, thuế suất, cửa hàng chọn sản phẩm | Có màn hình quản trị, kho ảnh và tồn đầu kỳ (mục 13.7). Chưa có: cửa hàng chọn sản phẩm |
 | **3. Kho** | Nhà cung cấp và công nợ, phiếu nhập, chuyển kho, kiểm kê, giá vốn, cảnh báo, tra cứu "còn hàng ở đâu" | Đã có cơ sở dữ liệu, chưa có màn hình |
 | **4. Bán tại quầy** | Màn hình bán, thanh toán, in hóa đơn, ca và chốt két, duyệt bằng PIN, đổi trả, khách thân thiết, ghi nhận người bán, bảo hành và tra cứu hóa đơn | Đã có cơ sở dữ liệu, chưa có màn hình |
-| **5. Trang web** | Trang sản phẩm, còn hàng ở đâu, đặt hàng, gán cửa hàng gần nhất, giao hàng, thanh toán trực tuyến | Đã có cơ sở dữ liệu, chưa có màn hình |
-| **6. Báo cáo, chỉ tiêu, hóa đơn điện tử** | Bảng tổng quan, chỉ tiêu và hoa hồng, kết nối nhà cung cấp hóa đơn | Chưa làm |
+| **5. Trang web** | Trang sản phẩm, còn hàng ở đâu, đặt hàng, gán cửa hàng gần nhất, giao hàng, thanh toán trực tuyến | Khách đặt thu hộ và xem đơn được (mục 13.8); cửa hàng được báo và xử lý đơn (mục 13.10). Chưa có: QR, chuyển đơn sang cửa hàng khác |
+| **6. Báo cáo, chỉ tiêu, hóa đơn điện tử** | Bảng tổng quan, chỉ tiêu và hoa hồng, kết nối nhà cung cấp hóa đơn | Đã có bảng tổng quan và xếp hạng cửa hàng (mục 10). Chưa có: chỉ tiêu, hoa hồng, hóa đơn điện tử |
 
 ### 13.1 Giai đoạn 1: đã có gì
 
@@ -361,7 +375,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 8. Quy tắc đặt đơn vị trong cây chưa có kiểm thử.
 9. Cờ "Đang hoạt động" của đơn vị chưa có tác dụng (cửa hàng đã đóng vẫn gán được nhân viên).
 10. Hai hàm không dùng trong `OrgUnitType` (`canHaveChildren`, `allowedChildren`).
-11. Tám thư viện đã cài nhưng chưa dùng (scout + meilisearch, barcode, sitemap, sluggable, schema-org, laravel-seo, medialibrary). Giữ những thứ giai đoạn 2 sẽ dùng.
+11. Bảy thư viện đã cài nhưng chưa dùng (scout + meilisearch, barcode, sitemap, sluggable, schema-org, laravel-seo). Giữ những thứ giai đoạn 2 sẽ dùng.
 
 ### 13.3 Cơ sở dữ liệu cho giai đoạn 2–5 (22/12/2026)
 
@@ -369,6 +383,53 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 - **Tên bảng và cột bằng tiếng Việt không dấu**, ví dụ `phieu_nhap_hang`, `chi_tiet_don_hang`.
 - Cơ sở dữ liệu tự chặn mã hàng, mã vạch, số điện thoại khách, mã giao dịch thanh toán bị trùng, và chặn xóa dữ liệu đã có chứng từ; 15 kiểm thử tự động kiểm tra các ràng buộc này.
 - Sơ đồ quan hệ, quy ước đặt tên và cách thêm bảng mới: [docs/co-so-du-lieu.md](co-so-du-lieu.md).
+
+### 13.4 Cơ sở dữ liệu nội dung trang web (22/12/2026)
+
+- **8 bảng mới** (kho ảnh, album, bộ ảnh sản phẩm, bài viết, chuyên mục, bài viết – chuyên mục, bình luận, đánh giá) và **5 cột mới** (trạng thái đăng, thời điểm đăng, ảnh đại diện của sản phẩm; đường dẫn nhóm hàng; ảnh biến thể). Quy tắc ở mục 7.1. Kho ảnh, album và đăng sản phẩm đã có màn hình (mục 13.7); bài viết, bình luận, đánh giá thì chưa.
+- Cơ sở dữ liệu tự chặn đường dẫn trùng, chặn xóa ảnh đang dùng, chuyên mục còn bài, người viết bài; 11 kiểm thử tự động mới kiểm tra các ràng buộc này. Hồ sơ OpenSpec: `noi-dung-trang-web`.
+
+### 13.5 Hồ sơ nhân viên (23/12/2026)
+
+- **4 cột mới trên `users`:** mã nhân viên, số CCCD (mã hóa khi lưu), ngày cấp, nơi cấp. Nhân viên đang có được cấp mã `NV` + số thứ tự tài khoản.
+- Màn hình Nhân viên có thêm phần "Hồ sơ" và cột mã nhân viên; trang hồ sơ cá nhân hiện mã và CCCD ở dạng chỉ đọc. Quy tắc ở mục 3.5. Hồ sơ OpenSpec: `ho-so-nhan-vien`.
+
+### 13.6 Giao diện trang cửa hàng (23/12/2026)
+
+- **Trang `/cua-hang`** (ai cũng xem được, không cần đăng nhập): cây danh mục hai cấp, hàng chip hãng hoặc loại, bộ lọc theo hãng, mức giá (có ô tự nhập khoảng giá), thuộc tính biến thể (dung lượng, màu, kích cỡ…), bảo hành, số sao, còn hàng quanh khu vực giao; sắp xếp theo cửa hàng gần nhất, bán chạy, mới nhất, giá, đánh giá; xem thêm từng 12 sản phẩm. Bộ lọc nằm trên đường dẫn nên gửi liên kết vẫn ra đúng kết quả. Trên điện thoại, bộ lọc mở thành bảng toàn màn hình.
+- **Đọc dữ liệu thật** qua `app/Support/DanhMucWeb.php`: chỉ hiện sản phẩm đã đăng và còn kinh doanh, tồn kho tại cửa hàng, đánh giá đã duyệt. Máy phát triển có sẵn sản phẩm mẫu (`DemoSanPhamSeeder`); máy chủ thật trống cho đến khi chủ nhập hàng trong `/admin` (mục 13.7). Sản phẩm có ảnh đại diện thì hiện ảnh, chưa có thì dùng hình vẽ theo nhóm. Giỏ hàng và đặt hàng ở mục 13.8. Thành phần giao diện: `resources/views/pages/⚡cua-hang.blade.php`; kiểm thử: `tests/Feature/StorefrontTest.php`.
+- **Hãng là nhóm hàng con** (ví dụ Điện thoại › iPhone) vì bảng `san_pham` không có cột hãng. Lọc theo thông số kỹ thuật (RAM, màn hình, chip…) cần bảng thông số mới, chưa làm.
+- **Việc còn lại** (cần hồ sơ OpenSpec riêng): vị trí thật của khách để tính khoảng cách (mục 15).
+
+### 13.7 Màn hình sản phẩm (23/12/2026)
+
+- **Mục "Hàng hóa" trong `/admin`:** Sản phẩm (kèm biến thể, giá, đăng web và hẹn giờ theo giờ Việt Nam), Nhóm hàng (hai cấp), Kho ảnh, Album ảnh.
+- **Ai làm được gì:** xem thì cần quyền xem; tạo, sửa, xóa thì cần quyền tương ứng **và** phải đang làm ở đơn vị gốc, nên cửa hàng không tự tạo sản phẩm. Nhập tồn đầu kỳ là quyền riêng, chủ cấp ở trang Vai trò, thẻ "Custom Permissions". Vai trò mặc định chưa được cấp quyền nào về hàng hóa.
+- **Không xóa được:** biến thể đã lưu (chỉ tắt "Đang bán"), sản phẩm đã có tồn kho hoặc chứng từ, nhóm còn sản phẩm hoặc nhóm con, ảnh đang dùng.
+- **Ảnh:** JPG, PNG, WebP; tối đa 5 MB (hoặc mức PHP của máy chủ cho phép, nếu thấp hơn) và 4096 điểm ảnh mỗi cạnh. Ảnh thu nhỏ 400 điểm ảnh tạo ngay khi tải lên.
+- **Tồn đầu kỳ:** nút trên trang sửa sản phẩm; mỗi biến thể ở mỗi cửa hàng hoặc kho nhập được một lần, ghi thành phiếu kiểm kê hoàn thành và sổ kho. Nhập sai thì chờ màn hình kiểm kê ở giai đoạn 3.
+- **Chưa có:** nhập từ Excel, in mã vạch, cửa hàng chọn sản phẩm. Bộ ảnh, ảnh biến thể, mô tả và đánh giá đã duyệt hiện ở trang chi tiết sản phẩm.
+- Hồ sơ OpenSpec: `man-hinh-san-pham`; kiểm thử: `tests/Feature/ProductAdminTest.php`.
+
+### 13.8 Giỏ hàng, đặt hàng và tài khoản khách (23/12/2026)
+
+- **Trang chủ `/`** (thay đổi `trang-chu`): phần mở đầu có sản phẩm còn ở cửa hàng nào, ô danh mục, tối đa 8 sản phẩm giao được đến khu vực đã chọn (cửa hàng gần trước), một giá, các bước đặt hàng, danh sách cửa hàng có liên kết chỉ đường. Địa chỉ, điện thoại cửa hàng nhập ở `/admin`. Tên trang web là "ghé" (`APP_NAME`; máy chủ thật cũng phải đặt). **Giỏ hàng** `/gio-hang` lưu trong phiên đăng nhập, mỗi món tối đa 10, giỏ tối đa 20 dòng; sản phẩm nhiều biến thể thì chọn biến thể khi thêm.
+- **Trang sản phẩm `/san-pham/{đường dẫn}`:** mở từ ảnh hoặc tên trên thẻ; chọn phiên bản theo từng thuộc tính, xem từng cửa hàng còn hay hết, "Mua ngay" (vào giỏ rồi mở giỏ hàng) hoặc thêm vào giỏ, thanh mua dính đáy, bảo hành, mô tả, điểm và 20 đánh giá đã duyệt mới nhất, tối đa 5 sản phẩm cùng nhóm. Chưa có: viết đánh giá, bảng thông số kỹ thuật.
+- **Đặt hàng** cần đăng nhập và email đã xác nhận, chỉ thu hộ. Một cửa hàng giao cả đơn: cửa hàng gần khu vực giao nhất có đủ mọi món, **trong bán kính 100 km**; không tách đơn, chưa trừ tồn kho. Đơn ở trạng thái *Chờ xác nhận*.
+- **Tài khoản** `/tai-khoan`: sửa họ tên, email; xác minh số điện thoại bằng mã 6 số (hạn 5 phút, sai 5 lần thì hủy, gửi tối đa 1 lần mỗi phút và 5 lần mỗi ngày); số nhận hàng và địa chỉ sửa được bất cứ lúc nào và điền sẵn vào giỏ hàng.
+- **Đơn hàng đã mua** `/tai-khoan/don-hang`: đơn tự đặt trên trang web, và khi đã xác minh số thì mọi đơn của số đó, kể cả tại quầy. Lọc theo tab trạng thái và khoảng ngày (mặc định 12 tháng); "Đã hủy" gồm cả giao không thành. Điểm tích lũy chỉ hiện khi đã có ghi nhận điểm.
+- **Đăng nhập, đăng ký** bằng tiếng Việt, xong thì về `/`. Đăng ký **bắt buộc số điện thoại và địa chỉ**; đây là thông tin tự khai, muốn xem đơn tại quầy vẫn phải xác minh số.
+- **Chưa dùng cho khách thật được:** cửa hàng chỉ được báo trong `/admin` (mục 13.10), chưa có thư hay tin nhắn; chưa chọn nhà cung cấp tin nhắn (máy phát triển ghi mã vào `storage/logs`, máy chủ thật báo chưa mở); máy chủ thật cần đặt `APP_LOCALE=vi` và cấu hình gửi thư.
+- Hồ sơ OpenSpec: `mua-hang-va-tai-khoan-khach`; kiểm thử: `tests/Feature/DatHangTest.php`, `tests/Feature/TaiKhoanKhachTest.php`.
+
+### 13.10 Cửa hàng xử lý đơn trực tuyến (23/12/2026)
+
+- **Bán hàng › Đơn trực tuyến** trong `/admin`: thẻ lọc Chờ xác nhận, Đang giao, Đã kết thúc, Tất cả; mỗi người chỉ thấy đơn trong phạm vi đơn vị đang làm (quản lý tỉnh thấy mọi cửa hàng trong tỉnh).
+- **Báo đơn mới:** chuông trên thanh trên cùng cho nhân viên có quyền xử lý đơn tại cửa hàng được gán (không ai thì báo chủ) và số đơn chờ cạnh tên mục. Không ai mở `/admin` thì không ai biết.
+- **Xác nhận và giao:** chọn người giao (nhân viên tại cửa hàng), ghi sê-ri (không bắt buộc), **trừ tồn** và ghi sổ kho. Không đủ tồn thì không xác nhận được.
+- **Đã giao, đã thu tiền:** đơn hoàn thành, thu hộ thành đã thanh toán (người thu là người giao), ghi hạn bảo hành; doanh thu hiện ở xếp hạng cửa hàng.
+- **Giao không thành** (bấm khi hàng đã về cửa hàng): cộng lại tồn. **Hủy:** chỉ khi chưa giao, cần lý do. Đã kết thúc thì chưa sửa lại được.
+- Hồ sơ OpenSpec: `man-hinh-don-truc-tuyen`; kiểm thử: `tests/Feature/XuLyDonHangTest.php`, `DonHangAdminTest.php`, `BaoDonMoiTest.php`.
 
 ---
 
@@ -387,6 +448,8 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 - Hãng vận chuyển, nhận hàng tại cửa hàng.
 - Tính lương.
 - Bán phần mềm cho nhiều doanh nghiệp.
+- Trên trang web: thẻ (tag), sản phẩm nổi bật và ghim bài, bình luận trả lời lồng nhau, trang cha – trang con, album ảnh hiện cho khách, mỗi chuỗi một trang web riêng.
+- Hồ sơ nhân viên: số điện thoại, địa chỉ, ngày sinh, ngày vào làm và nghỉ việc, ảnh, ảnh chụp CCCD, tài khoản ngân hàng, liên hệ khẩn cấp, tìm theo số CCCD.
 
 ---
 
@@ -425,8 +488,9 @@ Công ty Demo (DN)
 │   │   └── Cửa hàng A11 - Quận 1 (A11)
 │   └── Kho Chuỗi A (A-KHO)
 └── Chuỗi B (B)
-    └── Miền Trung (B-MT)
-        └── Cửa hàng B01 - Đà Nẵng (B01)
+    ├── Miền Trung (B-MT)
+    │   └── Cửa hàng B01 - Đà Nẵng (B01)
+    └── Cửa hàng B02 - Hà Đông (B02)
 ```
 
 | Email | Phân công |
@@ -439,6 +503,7 @@ Công ty Demo (DN)
 | thungan.a01@example.com | Thu ngân tại A01 |
 | thukho.a01@example.com | Thủ kho tại A01 |
 | ql.chuoib@example.com | Quản lý tại Chuỗi B |
+| ql.hanoi@example.com | Quản lý tại tỉnh Hà Nội (A01, A02, B02) |
 
 ### 16.2 Lệnh hữu ích
 

@@ -19,6 +19,8 @@ return new class extends Migration
             // Them parent_id, _lft, _rgt de truy van "moi don vi con" bang mot cau lenh.
             NestedSet::columns($table);
             $table->string('type', 20)->index();
+            // Tinh cua cua hang: nhom xuyen qua cac chuoi, de quan ly tinh thay duoc (khong phai quan he cha con).
+            $table->foreignId('province_id')->nullable()->constrained('org_units');
             $table->string('name');
             $table->string('code', 30)->unique();
             $table->string('phone', 30)->nullable();
@@ -43,19 +45,10 @@ return new class extends Migration
             'created_at' => now(),
             'updated_at' => now(),
         ]);
-
-        Schema::table('users', function (Blueprint $table) {
-            // Nhan vien nghi viec thi tat, khong xoa, de giu lich su don hang/phieu.
-            $table->boolean('is_active')->default(true)->after('password');
-        });
     }
 
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn('is_active');
-        });
-
         Schema::dropIfExists('org_units');
     }
 };

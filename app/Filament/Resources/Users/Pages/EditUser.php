@@ -31,6 +31,8 @@ class EditUser extends EditRecord
      */
     protected function mutateFormDataBeforeFill(array $data): array
     {
+        // so_cccd nam trong $hidden cua User nen khong co san trong $data.
+        $data['so_cccd'] = $this->record->so_cccd;
         $data['assignments'] = $this->record->assignments
             ->map(fn (StaffAssignment $assignment): array => [
                 'org_unit_id' => $assignment->org_unit_id,

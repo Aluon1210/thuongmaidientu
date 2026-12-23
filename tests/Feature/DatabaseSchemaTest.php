@@ -178,7 +178,156 @@ class DatabaseSchemaTest extends TestCase
         $this->assertSame(2, DB::table('chi_tiet_don_hang')->where('so_seri', 'SN-0001')->count());
     }
 
+    // --- Noi dung trang web (thay doi OpenSpec noi-dung-trang-web) ---
+
+    public function test_trung_duong_dan_bai_viet_bi_tu_choi_ke_ca_bai_trong_thung_rac(): void
+    {
+        $this->baiViet(['duong_dan' => 'gioi-thieu', 'deleted_at' => now()]);
+
+        $this->assertBiTuChoi(fn () => $this->baiViet(['duong_dan' => 'gioi-thieu']));
+    }
+
+    public function test_trung_duong_dan_chuyen_muc_va_nhom_hang_bi_tu_choi_nhung_nhieu_nhom_chua_co_duong_dan_van_luu_duoc(): void
+    {
+        $this->chuyenMuc(['duong_dan' => 'khuyen-mai']);
+        $this->assertBiTuChoi(fn () => $this->chuyenMuc(['duong_dan' => 'khuyen-mai']));
+
+        $this->nhomHang(['duong_dan' => 'tai-nghe']);
+        $this->assertBiTuChoi(fn () => $this->nhomHang(['duong_dan' => 'tai-nghe']));
+
+        $this->nhomHang();
+        $this->nhomHang();
+        $this->assertSame(2, DB::table('nhom_hang')->whereNull('duong_dan')->count());
+    }
+
+    public function test_gan_trung_chuyen_muc_hoac_trung_anh_vao_bo_anh_bi_tu_choi(): void
+    {
+        $lienKetChuyenMuc = ['bai_viet_id' => $this->baiViet(), 'chuyen_muc_id' => $this->chuyenMuc()];
+        DB::table('bai_viet_chuyen_muc')->insert($lienKetChuyenMuc);
+        $this->assertBiTuChoi(fn () => DB::table('bai_viet_chuyen_muc')->insert($lienKetChuyenMuc));
+
+        $lienKetAnh = ['san_pham_id' => $this->sanPham(), 'anh_id' => $this->anh()];
+        DB::table('san_pham_anh')->insert($lienKetAnh);
+        $this->assertBiTuChoi(fn () => DB::table('san_pham_anh')->insert($lienKetAnh + ['thu_tu' => 1]));
+    }
+
+    public function test_khong_xoa_duoc_chuyen_muc_con_bai_viet_hoac_chuyen_muc_con(): void
+    {
+        $chuyenMuc = $this->chuyenMuc();
+        DB::table('bai_viet_chuyen_muc')->insert(['bai_viet_id' => $this->baiViet(), 'chuyen_muc_id' => $chuyenMuc]);
+        $this->assertBiTuChoi(fn () => DB::table('chuyen_muc')->where('id', $chuyenMuc)->delete());
+
+        $chuyenMucCha = $this->chuyenMuc();
+        $this->chuyenMuc(['chuyen_muc_cha_id' => $chuyenMucCha]);
+        $this->assertBiTuChoi(fn () => DB::table('chuyen_muc')->where('id', $chuyenMucCha)->delete());
+    }
+
+    public function test_khong_xoa_duoc_nguoi_viet_bai(): void
+    {
+        $nguoiViet = $this->nguoiDung();
+        $this->baiViet(['nguoi_viet_id' => $nguoiViet]);
+
+        $this->assertBiTuChoi(fn () => DB::table('users')->where('id', $nguoiViet)->delete());
+    }
+
+    public function test_xoa_han_bai_viet_thi_mat_binh_luan_va_lien_ket_nhung_chuyen_muc_con(): void
+    {
+        $baiViet = $this->baiViet();
+        $chuyenMuc = $this->chuyenMuc();
+        DB::table('bai_viet_chuyen_muc')->insert(['bai_viet_id' => $baiViet, 'chuyen_muc_id' => $chuyenMuc]);
+        $this->binhLuan(['bai_viet_id' => $baiViet]);
+        $this->binhLuan(['bai_viet_id' => $baiViet]);
+
+        DB::table('bai_viet')->where('id', $baiViet)->delete();
+
+        $this->assertSame(0, DB::table('binh_luan')->count());
+        $this->assertSame(0, DB::table('bai_viet_chuyen_muc')->count());
+        $this->assertTrue(DB::table('chuyen_muc')->where('id', $chuyenMuc)->exists());
+    }
+
+    public function test_xoa_san_pham_thi_mat_danh_gia_va_bo_anh_nhung_anh_con_trong_kho(): void
+    {
+        $sanPham = $this->sanPham();
+        $anh = $this->anh();
+        DB::table('san_pham_anh')->insert(['san_pham_id' => $sanPham, 'anh_id' => $anh]);
+        $this->danhGia(['san_pham_id' => $sanPham]);
+
+        DB::table('san_pham')->where('id', $sanPham)->delete();
+
+        $this->assertSame(0, DB::table('danh_gia')->count());
+        $this->assertSame(0, DB::table('san_pham_anh')->count());
+        $this->assertTrue(DB::table('anh')->where('id', $anh)->exists());
+    }
+
+    public function test_khong_xoa_duoc_anh_dang_dung_nhung_xoa_duoc_anh_khong_dung(): void
+    {
+        $xoaAnh = fn (int $anh) => DB::table('anh')->where('id', $anh)->delete();
+
+        $anh = $this->anh();
+        $this->sanPham(['anh_dai_dien_id' => $anh]);
+        $this->assertBiTuChoi(fn () => $xoaAnh($anh));
+
+        $anh = $this->anh();
+        $this->baiViet(['anh_dai_dien_id' => $anh]);
+        $this->assertBiTuChoi(fn () => $xoaAnh($anh));
+
+        $anh = $this->anh();
+        $this->bienThe(['anh_id' => $anh]);
+        $this->assertBiTuChoi(fn () => $xoaAnh($anh));
+
+        $anh = $this->anh();
+        DB::table('san_pham_anh')->insert(['san_pham_id' => $this->sanPham(), 'anh_id' => $anh]);
+        $this->assertBiTuChoi(fn () => $xoaAnh($anh));
+
+        $this->assertSame(1, $xoaAnh($this->anh()));
+    }
+
+    public function test_xoa_album_thi_anh_con_va_khong_thuoc_album_nao(): void
+    {
+        $album = DB::table('album_anh')->insertGetId(['ten' => 'Khai trương']);
+        $anh = $this->anh(['album_anh_id' => $album]);
+
+        DB::table('album_anh')->where('id', $album)->delete();
+
+        $this->assertNull(DB::table('anh')->find($anh)->album_anh_id);
+    }
+
+    public function test_xoa_tai_khoan_thi_binh_luan_va_danh_gia_con_va_mat_lien_ket(): void
+    {
+        $taiKhoan = $this->nguoiDung();
+        $binhLuan = $this->binhLuan(['tai_khoan_id' => $taiKhoan]);
+        $danhGia = $this->danhGia(['tai_khoan_id' => $taiKhoan]);
+
+        DB::table('users')->where('id', $taiKhoan)->delete();
+
+        $this->assertNull(DB::table('binh_luan')->find($binhLuan)->tai_khoan_id);
+        $this->assertNull(DB::table('danh_gia')->find($danhGia)->tai_khoan_id);
+    }
+
+    public function test_gia_tri_mac_dinh_cua_noi_dung_trang_web(): void
+    {
+        $this->assertSame('ban_nhap', DB::table('san_pham')->find($this->sanPham())->trang_thai);
+
+        $baiViet = DB::table('bai_viet')->find($this->baiViet());
+        $this->assertSame('bai_viet', $baiViet->loai);
+        $this->assertSame('ban_nhap', $baiViet->trang_thai);
+
+        $this->assertSame('cho_duyet', DB::table('binh_luan')->find($this->binhLuan())->trang_thai);
+        $this->assertSame('cho_duyet', DB::table('danh_gia')->find($this->danhGia())->trang_thai);
+    }
+
     // --- Ham dung chung ---
+
+    // --- Ho so nhan vien (thay doi OpenSpec ho-so-nhan-vien) ---
+
+    public function test_trung_ma_nhan_vien_bi_tu_choi_nhung_nhieu_tai_khoan_chua_co_ma_van_luu_duoc(): void
+    {
+        User::factory()->count(2)->create();
+        User::factory()->create(['ma_nhan_vien' => 'NV0100']);
+
+        $this->assertSame(2, User::query()->whereNull('ma_nhan_vien')->count());
+        $this->assertBiTuChoi(fn () => User::factory()->create(['ma_nhan_vien' => 'NV0100']));
+    }
 
     private function assertBiTuChoi(callable $thaoTac): void
     {
@@ -225,6 +374,48 @@ class DatabaseSchemaTest extends TestCase
             'san_pham_id' => $this->sanPham(),
             'ma_hang' => fake()->unique()->bothify('MH-#####'),
             'gia_ban' => 150_000,
+        ]);
+    }
+
+    /** @param  array<string, mixed>  $cot */
+    private function anh(array $cot = []): int
+    {
+        return DB::table('anh')->insertGetId($cot + ['van_ban_thay_the' => 'Ảnh']);
+    }
+
+    /** @param  array<string, mixed>  $cot */
+    private function chuyenMuc(array $cot = []): int
+    {
+        return DB::table('chuyen_muc')->insertGetId($cot + ['ten' => 'Chuyên mục', 'duong_dan' => fake()->unique()->slug()]);
+    }
+
+    /** @param  array<string, mixed>  $cot */
+    private function baiViet(array $cot = []): int
+    {
+        return DB::table('bai_viet')->insertGetId($cot + [
+            'nguoi_viet_id' => $this->nguoiDung(),
+            'tieu_de' => 'Bài viết',
+            'duong_dan' => fake()->unique()->slug(),
+        ]);
+    }
+
+    /** @param  array<string, mixed>  $cot */
+    private function binhLuan(array $cot = []): int
+    {
+        return DB::table('binh_luan')->insertGetId($cot + [
+            'bai_viet_id' => $this->baiViet(),
+            'ho_ten' => 'Khách',
+            'noi_dung' => 'Bình luận',
+        ]);
+    }
+
+    /** @param  array<string, mixed>  $cot */
+    private function danhGia(array $cot = []): int
+    {
+        return DB::table('danh_gia')->insertGetId($cot + [
+            'san_pham_id' => $this->sanPham(),
+            'ho_ten' => 'Khách',
+            'so_sao' => 5,
         ]);
     }
 

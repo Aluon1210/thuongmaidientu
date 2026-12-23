@@ -1,0 +1,304 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Filament\Pages\TongQuan;
+use App\Filament\Pages\XepHangCuaHang;
+use App\Filament\Widgets\DoanhThuTheoChuoi;
+use App\Filament\Widgets\HangBanChay;
+use App\Filament\Widgets\HangSapHet;
+use App\Filament\Widgets\SoLieuTongQuan;
+use App\Models\BienThe;
+use App\Models\OrgUnit;
+use App\Models\TonKho;
+use App\Models\User;
+use BezhanSalleh\FilamentShield\Facades\FilamentShield;
+use Database\Seeders\DemoOrgSeeder;
+use Database\Seeders\RoleSeeder;
+use Filament\Facades\Filament;
+use Filament\Widgets\StatsOverviewWidget\Stat;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Livewire\Features\SupportTesting\Testable;
+use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+/**
+ * Bang tong quan. Du lieu mau: chuoi A co A01, A02 (Ha Noi), A11; chuoi B co B01, B02 (Ha Noi).
+ */
+class TongQuanTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const THANH_PHAN = [SoLieuTongQuan::class, DoanhThuTheoChuoi::class, HangBanChay::class, HangSapHet::class];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed([RoleSeeder::class, DemoOrgSeeder::class]);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $this->travelTo('2026-12-23 05:00:00');
+    }
+
+    public function test_doanh_thu_lai_gop_so_don_da_tru_hang_tra_va_theo_gio_viet_nam(): void
+    {
+        $may = $this->bienThe('May');
+        $goc = $this->don('A01', 1_000_000, '2026-12-10 03:00:00', [[$may, 5, 120_000]]);
+        $this->don('A01', -200_000, '2026-12-11 03:00:00', [[$may, -1, 120_000]], donGoc: $goc);
+        // 30/11 23:30 gio Viet Nam: thang truoc. 30/11 17:00 UTC la 0 gio 01/12: thang nay.
+        $this->don('A01', 7_000_000, '2026-11-30 16:30:00', [[$may, 1, 5_000_000]]);
+        $this->don('A01', 90_000_000, null, [[$may, 1, 1]], trangThai: 'dang_giao');
+        $this->lamViec('ql.a01@example.com', 'A01');
+
+        $this->assertSoLieu(['Doanh thu' => '800.000đ', 'Lãi gộp' => '320.000đ', 'Đơn bán' => '1']);
+        $this->assertSoLieu(['Doanh thu' => '7.000.000đ', 'Lãi gộp' => '2.000.000đ', 'Đơn bán' => '1'], ['ky' => 'thang-truoc']);
+        $this->assertSoLieu(['Doanh thu' => '-200.000đ', 'Đơn bán' => '0'], ['ky' => 'khac', 'tu' => '2026-12-11', 'den' => '2026-12-11']);
+
+        // Cung ky, cung pham vi thi bang xep hang cua hang.
+        Livewire::test(XepHangCuaHang::class)->assertTableColumnStateSet('doanh_thu', 800_000, $this->unit('A01'));
+    }
+
+    /** @return array<string, array{string, string, string}> */
+    public static function phamVi(): array
+    {
+        return [
+            'quan ly cua hang' => ['ql.a01@example.com', 'A01', '1.000đ'],
+            'quan ly vung' => ['ql.mienbac@example.com', 'A-MB', '11.000đ'],
+            'quan ly chuoi' => ['ql.chuoia@example.com', 'A', '111.000đ'],
+            'quan ly tinh' => ['ql.hanoi@example.com', 'T-HN', '10.011.000đ'],
+            'ke toan' => ['ketoan@example.com', 'DN', '11.111.000đ'],
+            'chu' => ['chu@example.com', 'DN', '11.111.000đ'],
+        ];
+    }
+
+    #[DataProvider('phamVi')]
+    public function test_moi_nguoi_chi_thay_so_trong_pham_vi_cua_minh(string $email, string $ma, string $doanhThu): void
+    {
+        $this->banMoiCuaHang();
+        $this->lamViec($email, $ma);
+
+        $this->assertSoLieu(['Doanh thu' => $doanhThu]);
+    }
+
+    public function test_loc_don_vi_khong_vuot_pham_vi(): void
+    {
+        $this->banMoiCuaHang();
+        $may = $this->bienThe('Het');
+        $this->ton('B01', $may, 0, 5);
+
+        $this->lamViec('ql.a01@example.com', 'A01');
+        foreach ([$this->unit('B01')->id, 'abc', ['x'], 999999] as $chon) {
+            $this->assertSoLieu(['Doanh thu' => '0đ', 'Đơn bán' => '0'], ['don_vi_id' => $chon]);
+            Livewire::test(HangSapHet::class, ['pageFilters' => ['don_vi_id' => $chon]])->assertCountTableRecords(0);
+            Livewire::test(HangBanChay::class, ['pageFilters' => ['don_vi_id' => $chon]])->assertCountTableRecords(0);
+        }
+        // Chon cap tren cua minh thi van chi ra so cua minh.
+        $this->assertSoLieu(['Doanh thu' => '1.000đ'], ['don_vi_id' => $this->unit('A')->id]);
+
+        $this->lamViec('chu@example.com', 'DN');
+        $this->assertSoLieu(['Doanh thu' => '10.011.000đ'], ['don_vi_id' => $this->unit('T-HN')->id]);
+    }
+
+    public function test_don_cho_ton_kho_va_hang_sap_het_la_hien_tai(): void
+    {
+        $sap = $this->bienThe('Sap');
+        $het = $this->bienThe('Het');
+        $du = $this->bienThe('Du');
+        $ngung = $this->bienThe('Ngung', dangBan: false);
+        $tonSap = $this->ton('A01', $sap, 2, 3, 100_000);
+        $tonHet = $this->ton('A01', $het, 0, 0, 100_000);
+        $tonDu = $this->ton('A01', $du, 4, 3, 50_000);
+        $tonNgung = $this->ton('A01', $ngung, 0, 3);
+        $tonNoiKhac = $this->ton('A02', $sap, 0, 3);
+        $this->don('A01', 5, null, trangThai: 'cho_xac_nhan', kenh: 'truc_tuyen');
+        $this->don('A01', 5, null, trangThai: 'cho_xac_nhan', kenh: 'truc_tuyen');
+        $this->don('A01', 5, null, trangThai: 'dang_giao', kenh: 'truc_tuyen');
+        $this->don('A02', 5, null, trangThai: 'cho_xac_nhan', kenh: 'truc_tuyen');
+        $this->lamViec('ql.a01@example.com', 'A01');
+
+        // Doi ky khong doi cac so hien tai.
+        foreach (['thang-nay', 'thang-truoc'] as $ky) {
+            $this->assertSoLieu(['Đơn chờ xác nhận' => '2', 'Đơn đang giao' => '1', 'Giá trị tồn kho' => '400.000đ'], ['ky' => $ky])
+                ->assertSee('/admin/don-hang?tab=cho');
+        }
+
+        Livewire::test(HangSapHet::class)
+            ->assertCanSeeTableRecords([$tonHet, $tonSap], inOrder: true)
+            ->assertCanNotSeeTableRecords([$tonDu, $tonNgung, $tonNoiKhac])
+            ->assertTableColumnStateSet('tinh_trang', 'Hết hàng', $tonHet)
+            ->assertTableColumnStateSet('tinh_trang', 'Sắp hết', $tonSap)
+            ->assertSee('2 / 3');
+    }
+
+    public function test_doi_bo_loc_thi_danh_sach_sap_het_ve_trang_dau(): void
+    {
+        for ($i = 0; $i < 11; $i++) {
+            $this->ton('A01', $this->bienThe('H'.$i), 0, 0);
+        }
+        $this->lamViec('ql.a01@example.com', 'A01');
+
+        $bang = Livewire::test(HangSapHet::class)->call('gotoPage', 2);
+        $this->assertCount(1, $bang->instance()->getTableRecords());
+
+        $bang->instance()->updatedPageFilters();
+        $bang->instance()->flushCachedTableRecords();
+        $this->assertCount(10, $bang->instance()->getTableRecords());
+    }
+
+    public function test_ban_chay_xep_theo_so_luong_da_tru_hang_tra_va_toi_da_10(): void
+    {
+        $nhieu = $this->bienThe('Nhieu');
+        $tra = $this->bienThe('Tra');
+        $traHet = $this->bienThe('TraHet');
+        $goc = $this->don('A01', 1, '2026-12-10 03:00:00', [[$nhieu, 6, 1], [$tra, 8, 1], [$traHet, 2, 1]]);
+        $this->don('A01', -1, '2026-12-11 03:00:00', [[$tra, -3, 1], [$traHet, -2, 1]], donGoc: $goc);
+        $this->lamViec('ql.a01@example.com', 'A01');
+
+        Livewire::test(HangBanChay::class)
+            ->assertCanSeeTableRecords(BienThe::query()->whereKey([$nhieu, $tra])->get(), inOrder: true)
+            ->assertCountTableRecords(2)
+            ->assertTableColumnStateSet('da_ban', 5, $tra)
+            ->assertTableColumnStateSet('tien_hang', 500_000, $tra);
+
+        for ($i = 0; $i < 12; $i++) {
+            $this->don('A01', 1, '2026-12-12 03:00:00', [[$this->bienThe('H'.$i), 10, 1]]);
+        }
+        $this->assertCount(10, Livewire::test(HangBanChay::class)->instance()->getTableRecords());
+    }
+
+    public function test_doanh_thu_theo_chuoi(): void
+    {
+        $this->banMoiCuaHang();
+        $a = $this->unit('A');
+        $b = $this->unit('B');
+
+        $this->lamViec('chu@example.com', 'DN');
+        Livewire::test(DoanhThuTheoChuoi::class)
+            ->assertCanSeeTableRecords([$b, $a], inOrder: true)
+            ->assertTableColumnStateSet('doanh_thu', 11_000_000, $b)
+            ->assertTableColumnStateSet('doanh_thu', 111_000, $a)
+            ->assertTableColumnStateSet('so_don', 3, $a);
+        // Chuoi chua ban duoc van co dong 0d.
+        Livewire::test(DoanhThuTheoChuoi::class, ['pageFilters' => ['ky' => 'thang-truoc']])
+            ->assertCountTableRecords(2)
+            ->assertTableColumnStateSet('doanh_thu', 0, $a);
+        // Loc theo vung: chi chuoi cua vung do, chi tien cua vung do.
+        Livewire::test(DoanhThuTheoChuoi::class, ['pageFilters' => ['don_vi_id' => $this->unit('A-MB')->id]])
+            ->assertCanNotSeeTableRecords([$b])
+            ->assertTableColumnStateSet('doanh_thu', 11_000, $a);
+
+        $this->lamViec('ql.chuoia@example.com', 'A');
+        Livewire::test(DoanhThuTheoChuoi::class)->assertCanSeeTableRecords([$a])->assertCanNotSeeTableRecords([$b]);
+
+        $this->lamViec('ql.a01@example.com', 'A01');
+        $this->assertFalse(DoanhThuTheoChuoi::canView());
+        $this->assertTrue(HangBanChay::canView());
+    }
+
+    public function test_khong_co_quyen_thi_khong_thay_so_lieu_hay_bo_loc(): void
+    {
+        foreach (['thukho.a01@example.com', 'thungan.a01@example.com'] as $email) {
+            $this->flushSession();
+            $this->lamViec($email, 'A01');
+
+            $this->get('/admin')->assertOk()->assertDontSee('Mọi đơn vị trong phạm vi');
+            foreach (self::THANH_PHAN as $thanhPhan) {
+                $this->assertFalse($thanhPhan::canView());
+                Livewire::test($thanhPhan)->assertForbidden();
+            }
+        }
+    }
+
+    public function test_chua_co_du_lieu_va_ngay_loc_sai_khong_loi(): void
+    {
+        $this->lamViec('ql.a01@example.com', 'A01');
+
+        $this->get('/admin')->assertOk()->assertSee('Mọi đơn vị trong phạm vi')->assertDontSee('filamentphp.com/docs');
+        $this->get('/admin?filters[ky]=khac&filters[tu]=abc&filters[don_vi_id]=xyz')->assertOk();
+        $this->assertSoLieu(['Doanh thu' => '0đ', 'Lãi gộp' => '0đ', 'Giá trị tồn kho' => '0đ'], ['ky' => 'khac', 'tu' => 'abc', 'den' => ['x']]);
+        Livewire::test(HangBanChay::class)->assertSee('Chưa bán được hàng nào trong kỳ');
+        Livewire::test(HangSapHet::class)->assertSee('Không có hàng nào hết hoặc sắp hết');
+    }
+
+    public function test_bo_loc_chi_liet_ke_don_vi_trong_pham_vi_va_shield_chi_co_mot_quyen(): void
+    {
+        $this->lamViec('ql.mienbac@example.com', 'A-MB');
+        Livewire::test(TongQuan::class)
+            ->assertSee(['A01', 'A02'])
+            ->assertDontSee(['A11', 'B01'])
+            ->assertSet('filters.ky', 'thang-nay');
+
+        $this->assertEmpty(array_intersect(self::THANH_PHAN, array_keys(FilamentShield::getWidgets() ?? [])));
+        $this->assertArrayNotHasKey(TongQuan::class, FilamentShield::getPages() ?? []);
+    }
+
+    /** Moi cua hang mot don, so tien khac hang de nhin tong biet gom nhung cua hang nao. */
+    private function banMoiCuaHang(): void
+    {
+        $bienThe = $this->bienThe('Chung');
+        foreach (['A01' => 1_000, 'A02' => 10_000, 'A11' => 100_000, 'B01' => 1_000_000, 'B02' => 10_000_000] as $ma => $tien) {
+            $this->don($ma, $tien, '2026-12-12 03:00:00', [[$bienThe, 1, 0]]);
+        }
+    }
+
+    /**
+     * @param  array<string, string>  $mongDoi  [nhan o => gia tri]
+     * @param  array<string, mixed>  $loc
+     */
+    private function assertSoLieu(array $mongDoi, array $loc = []): Testable
+    {
+        $trang = Livewire::test(SoLieuTongQuan::class, ['pageFilters' => $loc])->assertOk();
+        $o = (fn (): array => $this->getStats())->call($trang->instance());
+        $thucTe = array_combine(array_map(fn (Stat $stat) => $stat->getLabel(), $o), array_map(fn (Stat $stat) => $stat->getValue(), $o));
+
+        $this->assertSame($mongDoi, array_intersect_key($thucTe, $mongDoi));
+
+        return $trang;
+    }
+
+    /** @param list<array{int, int, int}> $dong [bien the, so luong, gia von] */
+    private function don(string $ma, int $tien, ?string $luc, array $dong = [], ?int $donGoc = null, string $trangThai = 'hoan_thanh', string $kenh = 'tai_quay'): int
+    {
+        $don = DB::table('don_hang')->insertGetId([
+            'kenh' => $kenh, 'trang_thai' => $trangThai, 'don_vi_id' => $this->unit($ma)->id,
+            'don_goc_id' => $donGoc, 'tien_hang' => $tien, 'tong_tien' => $tien, 'hoan_thanh_luc' => $luc,
+        ]);
+        foreach ($dong as [$bienThe, $soLuong, $giaVon]) {
+            DB::table('chi_tiet_don_hang')->insert([
+                'don_hang_id' => $don, 'bien_the_id' => $bienThe, 'ten_hang' => 'Hàng', 'so_luong' => $soLuong,
+                'don_gia' => 100_000, 'gia_von' => $giaVon, 'thue_suat' => '10',
+            ]);
+        }
+
+        return $don;
+    }
+
+    private function bienThe(string $ma, bool $dangBan = true): int
+    {
+        $sanPham = DB::table('san_pham')->insertGetId(['ten' => 'Hàng '.$ma, 'duong_dan' => 'hang-'.$ma]);
+
+        return DB::table('bien_the')->insertGetId(['san_pham_id' => $sanPham, 'ma_hang' => $ma, 'gia_ban' => 100_000, 'dang_hoat_dong' => $dangBan]);
+    }
+
+    private function ton(string $ma, int $bienThe, int $soLuong, int $toiThieu, int $giaVon = 0): TonKho
+    {
+        $id = DB::table('ton_kho')->insertGetId([
+            'don_vi_id' => $this->unit($ma)->id, 'bien_the_id' => $bienThe, 'so_luong' => $soLuong,
+            'ton_toi_thieu' => $toiThieu, 'gia_von_binh_quan' => $giaVon,
+        ]);
+
+        return TonKho::query()->findOrFail($id);
+    }
+
+    private function lamViec(string $email, string $ma): void
+    {
+        $this->actingAs(User::query()->where('email', $email)->firstOrFail()->workAt($this->unit($ma)));
+    }
+
+    private function unit(string $ma): OrgUnit
+    {
+        return OrgUnit::query()->where('code', $ma)->firstOrFail();
+    }
+}

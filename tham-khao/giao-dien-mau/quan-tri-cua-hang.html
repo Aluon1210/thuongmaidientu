@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hôm nay · Quản lý cửa hàng A01 (bản mẫu)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
+  <link rel="stylesheet" href="css/nen-tang.css">
+  <link rel="stylesheet" href="css/quan-tri.css">
+</head>
+<body>
+<script src="js/bieu-tuong.js"></script>
+<div class="dai-mau">
+  <span><strong>Bản mẫu giao diện</strong> · số liệu sinh ngẫu nhiên cố định, chỉ để xem bố cục</span>
+  <nav aria-label="Các trang mẫu">
+    <a href="index.html">Trang chủ</a>
+    <a href="quan-tri-chu.html">Chủ doanh nghiệp</a>
+    <a href="quan-tri-vung.html">Quản lý vùng</a>
+    <a href="quan-tri-cua-hang.html" aria-current="page">Quản lý cửa hàng</a>
+  </nav>
+</div>
+
+<div class="qt">
+  <aside class="qt-ben" id="qt-ben"></aside>
+  <div class="qt-chinh">
+    <header class="qt-tren" id="qt-tren"></header>
+
+    <main class="qt-noi-dung">
+      <div class="qt-dau">
+        <div>
+          <h1>Hôm nay ở A01</h1>
+          <p>Hoàn Kiếm · thứ Ba 22/12/2026 · cập nhật lúc 15:40</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="nut nut-vien nut-nho" href="#">Tạo phiếu nhập</a>
+          <a class="nut nut-chinh nut-nho" href="#"><svg class="bt-nho" aria-hidden="true"><use href="#i-qr"/></svg>Mở màn hình bán</a>
+        </div>
+      </div>
+
+      <section class="luoi luoi-4" aria-label="Chỉ số hôm nay">
+        <div class="the chi-so">
+          <p class="chi-so__nhan"><svg class="bt" aria-hidden="true"><use href="#i-tien"/></svg>Doanh thu hôm nay</p>
+          <p class="chi-so__gt" data-kpi="doanh-thu">—</p>
+          <p class="chi-so__phu"><span data-kpi="dt-chenh"></span> so với thứ Ba tuần trước, cùng giờ</p>
+        </div>
+        <div class="the chi-so">
+          <p class="chi-so__nhan"><svg class="bt" aria-hidden="true"><use href="#i-don"/></svg>Đơn hoàn thành</p>
+          <p class="chi-so__gt so" data-kpi="don">—</p>
+          <p class="chi-so__phu">Tại quầy <span data-kpi="don-quay">—</span> · trực tuyến <span data-kpi="don-tt">—</span></p>
+        </div>
+        <div class="the chi-so">
+          <p class="chi-so__nhan"><svg class="bt" aria-hidden="true"><use href="#i-xe"/></svg>Đơn trực tuyến chờ bạn</p>
+          <p class="chi-so__gt so"><span data-dem="truc-tuyen">3</span></p>
+          <p class="chi-so__phu"><a class="lien-ket" href="#truc-tuyen">Xác nhận để giao</a> · 2 đang giao</p>
+        </div>
+        <div class="the chi-so">
+          <p class="chi-so__nhan"><svg class="bt" aria-hidden="true"><use href="#i-nhan"/></svg>Chỉ tiêu tháng 12 <span class="chip-cho">chờ chốt</span></p>
+          <p class="chi-so__gt so">68%</p>
+          <span class="tien-do__ray" style="display:block;margin-top:4px"><i style="width:68%"></i></span>
+          <p class="chi-so__phu"><b class="so">1,77 tỷ</b> trên 2,60 tỷ · còn 9 ngày</p>
+        </div>
+      </section>
+
+      <section class="luoi luoi-3-2">
+        <div class="the">
+          <div class="the__dau">
+            <div><h2>Doanh thu theo giờ</h2><p>Cột đậm là giờ đang diễn ra. Rê chuột vào cột để xem số đơn.</p></div>
+          </div>
+          <div class="bd" id="bd-gio" data-mo-ta="Doanh thu từng giờ hôm nay tại A01"></div>
+        </div>
+
+        <div class="the">
+          <div class="the__dau">
+            <div><h2>Ca đang mở</h2><p>Cuối ca thu ngân đếm két, hệ thống so với tiền mặt đã thu, bạn xác nhận.</p></div>
+            <span class="tt tt-tot">Đang mở</span>
+          </div>
+          <dl class="ca">
+            <div><dt>Ca chiều</dt><dd>Mai mở lúc 13:00</dd></div>
+            <div><dt>Tiền đầu ca</dt><dd class="so">2.000.000đ</dd></div>
+            <div><dt>Tiền mặt đã thu</dt><dd class="so">16.420.000đ</dd></div>
+            <div><dt>Thu hộ người giao mang về</dt><dd class="so">5.290.000đ</dd></div>
+            <div class="ca__tong"><dt>Két phải có</dt><dd class="so">23.710.000đ</dd></div>
+          </dl>
+          <div class="ca__chan">
+            <p class="ghi-chu-qt">Ca sáng (Tú) đã chốt lúc 13:02 · chênh lệch <b class="so" style="color:var(--xanh)">0đ</b></p>
+            <button class="nut nut-vien nut-nho" type="button" disabled title="Thu ngân bấm chốt ca trước">Xác nhận chốt ca</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="luoi luoi-1-1">
+        <div class="the" id="truc-tuyen">
+          <div class="the__dau">
+            <div><h2>Đơn trực tuyến</h2><p>Hệ thống gán cho A01 vì là cửa hàng gần khách nhất còn hàng. Xác nhận rồi chọn người giao.</p></div>
+            <a href="#">Tất cả đơn</a>
+          </div>
+          <ul class="ds-viec">
+            <li data-nguoi-giao="Khoa">
+              <span class="ds-viec__bt"><svg class="bt" aria-hidden="true"><use href="#i-xe"/></svg></span>
+              <div><h3>DH000618 · Ba Đình, 2,1 km</h3><p>iPhone 17 256GB · <b>QR đã nhận</b> 22.990.000đ · đặt 15:21</p></div>
+              <div class="ds-viec__nut"><span class="tt tt-canh">Chờ xác nhận</span><button class="nut nut-xanh nut-nho" type="button" data-hanh-dong="xac-nhan">Xác nhận</button></div>
+            </li>
+            <li data-nguoi-giao="Khoa">
+              <span class="ds-viec__bt"><svg class="bt" aria-hidden="true"><use href="#i-xe"/></svg></span>
+              <div><h3>DH000615 · Hoàn Kiếm, 0,9 km</h3><p>Sạc Anker 45W ×2 · <b>Thu hộ</b> 1.100.000đ · đặt 14:48</p></div>
+              <div class="ds-viec__nut"><span class="tt tt-canh">Chờ xác nhận</span><button class="nut nut-xanh nut-nho" type="button" data-hanh-dong="xac-nhan">Xác nhận</button></div>
+            </li>
+            <li data-nguoi-giao="Đức">
+              <span class="ds-viec__bt"><svg class="bt" aria-hidden="true"><use href="#i-xe"/></svg></span>
+              <div><h3>DH000611 · Hai Bà Trưng, 3,4 km</h3><p>Tai nghe Sony WH-1000XM6 · <b>Thu hộ</b> 8.990.000đ · đặt 14:02</p></div>
+              <div class="ds-viec__nut"><span class="tt tt-canh">Chờ xác nhận</span><button class="nut nut-xanh nut-nho" type="button" data-hanh-dong="xac-nhan">Xác nhận</button></div>
+            </li>
+            <li>
+              <span class="ds-viec__bt"><svg class="bt" aria-hidden="true"><use href="#i-xe"/></svg></span>
+              <div><h3>DH000604 · Đống Đa, 2,8 km</h3><p>Xiaomi Redmi Note 17 · Thu hộ 5.290.000đ</p></div>
+              <div class="ds-viec__nut"><span class="tt tt-xanh-du-lieu">Đang giao</span><span class="ghi-chu-qt">Giao: Khoa</span></div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="the">
+          <div class="the__dau">
+            <div><h2>Chờ bạn duyệt</h2><p>Giảm giá vượt 10% bạn duyệt bằng PIN ngay trên máy bán, không hiện ở đây.</p></div>
+          </div>
+          <ul class="ds-viec">
+            <li>
+              <span class="ds-viec__bt"><svg class="bt" aria-hidden="true"><use href="#i-don"/></svg></span>
+              <div><h3>Hủy đơn đã thu tiền DH000609</h3><p><b class="so">550.000đ</b> QR · “quét nhầm sản phẩm” · thu ngân Tú, 11:47</p></div>
+              <div class="ds-viec__nut"><button class="nut nut-vien nut-nho" type="button" data-hanh-dong="tu-choi">Từ chối</button><button class="nut nut-xanh nut-nho" type="button" data-hanh-dong="duyet">Duyệt</button></div>
+            </li>
+          </ul>
+          <h3 class="tieu-de-nho">Bạn đã gửi, chờ cấp trên</h3>
+          <ul class="ds-viec">
+            <li><span class="ds-viec__bt"><svg class="bt" aria-hidden="true"><use href="#i-chuyen"/></svg></span><div><h3>Chuyển kho CK000118 · A01 → A02</h3><p>Gửi lúc 09:12 · chờ Quản lý Miền Bắc</p></div><span class="tt tt-canh">Chờ duyệt</span></li>
+            <li data-dem="nhan"><span class="ds-viec__bt"><svg class="bt" aria-hidden="true"><use href="#i-chuyen"/></svg></span><div><h3>Nhận chuyển kho CK000117 · A02 → A01</h3><p>2 món đang trên đường, kiểm đủ rồi bấm nhận</p></div><button class="nut nut-vien nut-nho" type="button" data-hanh-dong="nhan">Đã nhận đủ</button></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="luoi luoi-3-2">
+        <div class="the">
+          <div class="the__dau">
+            <div><h2>Dưới mức tồn tối thiểu</h2><p>5 mã. Gợi ý lấy từ cửa hàng trong vùng còn dư trước khi nhập mới.</p></div>
+            <a href="#">Đặt mức tối thiểu</a>
+          </div>
+          <div class="bang-cuon">
+            <table class="bang">
+              <thead><tr><th>Sản phẩm</th><th class="phai">Tồn / tối thiểu</th><th>Gợi ý</th><th></th></tr></thead>
+              <tbody>
+                <tr><td>Sạc nhanh Anker Nano 45W<small>Trắng · ANK-45W-TR</small></td><td class="phai"><span class="tt tt-canh">2 / 10</span></td><td>A03 còn 18</td><td class="phai"><a class="lien-ket" href="#">Xin chuyển</a></td></tr>
+                <tr><td>Ốp lưng iPhone 17 trong suốt<small>OP-IP17-TS</small></td><td class="phai"><span class="tt tt-nguy">0 / 8</span></td><td>Không nơi nào dư</td><td class="phai"><a class="lien-ket" href="#">Nhập mới</a></td></tr>
+                <tr><td>Cáp USB-C 1m<small>CAP-C-1M</small></td><td class="phai"><span class="tt tt-canh">3 / 12</span></td><td>Kho chuỗi A còn 240</td><td class="phai"><a class="lien-ket" href="#">Xin chuyển</a></td></tr>
+                <tr><td>Samsung Galaxy A37 5G 8GB/128GB<small>Xanh · SS-A37-128-XA</small></td><td class="phai"><span class="tt tt-canh">1 / 3</span></td><td>A02 còn 5</td><td class="phai"><a class="lien-ket" href="#">Xin chuyển</a></td></tr>
+                <tr><td>Tai nghe AirPods 4<small>AP4</small></td><td class="phai"><span class="tt tt-canh">2 / 4</span></td><td>Kho chuỗi A còn 31</td><td class="phai"><a class="lien-ket" href="#">Xin chuyển</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="the">
+          <div class="the__dau">
+            <div><h2>Còn hàng ở đâu</h2><p>Khách hỏi món A01 không có: quét mã hoặc gõ tên. Chỉ thấy số lượng, không thấy doanh thu.</p></div>
+          </div>
+          <form class="qt-tim tra-nhanh" id="tra-nhanh">
+            <svg class="bt-nho" aria-hidden="true"><use href="#i-ma-vach"/></svg>
+            <input type="search" value="iPhone 17 256GB" aria-label="Tên sản phẩm hoặc mã vạch">
+          </form>
+          <ul class="con-o">
+            <li><b class="ma-dv">A01</b><span>Hoàn Kiếm <small>cửa hàng này</small></span><span class="so">—</span><span class="tt tt-nguy">Hết</span></li>
+            <li><b class="ma-dv">A02</b><span>Cầu Giấy <small>88 Trần Duy Hưng · 024 3000 0102</small></span><span class="so">4,1 km</span><b class="so">còn 4</b></li>
+            <li><b class="ma-dv">A03</b><span>Hà Đông <small>5 Quang Trung · 024 3000 0103</small></span><span class="so">10,6 km</span><span class="tt tt-nguy">Hết</span></li>
+            <li><b class="ma-dv">B01</b><span>Hải Châu <small>chuỗi B · 0236 300 0201</small></span><span class="so">630 km</span><b class="so">còn 2</b></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="the">
+        <div class="the__dau">
+          <div><h2>Nhân viên hôm nay</h2><p>Người có phân công ở A01. Doanh số theo người bán ghi trên từng đơn; cộng lại bằng doanh thu hôm nay.</p></div>
+          <span class="chip-cho">doanh số cá nhân: đề xuất, chờ chốt</span>
+        </div>
+        <div class="bang-cuon">
+          <table class="bang">
+            <thead><tr><th>Nhân viên</th><th>Vai trò ở A01</th><th>Ca</th><th class="phai">Đơn bán</th><th class="phai">Doanh số</th></tr></thead>
+            <tbody>
+              <tr><td>Lan<small>còn là Thu ngân ở A02</small></td><td>Quản lý</td><td>Cả ngày</td><td class="phai so">2</td><td class="phai so">6,1 tr</td></tr>
+              <tr><td>Tú</td><td>Thu ngân</td><td>Ca sáng · đã chốt</td><td class="phai so">11</td><td class="phai so">22,4 tr</td></tr>
+              <tr><td>Mai</td><td>Thu ngân</td><td>Ca chiều · đang mở</td><td class="phai so">7</td><td class="phai so">15,8 tr</td></tr>
+              <tr><td>Khoa</td><td>Thu ngân</td><td>Ca chiều · đi giao</td><td class="phai so">4</td><td class="phai so">8,4 tr</td></tr>
+              <tr><td>Đức</td><td>Thủ kho</td><td>Ca sáng</td><td class="phai so">—</td><td class="phai so">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<style>
+  /* Chi dung o trang cua hang */
+  .ca { margin: 0; display: grid; }
+  .ca div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--vien); font-size: 14px; }
+  .ca dt { color: var(--muc-2); }
+  .ca dd { margin: 0; font-weight: 600; }
+  .ca__tong { border-bottom: 0 !important; }
+  .ca__tong dt { color: var(--muc) !important; font-weight: 600; }
+  .ca__tong dd { font-size: 18px; font-weight: 700; }
+  .ca__chan { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--vien); }
+  .nut:disabled { opacity: .5; cursor: not-allowed; }
+  .tieu-de-nho { margin: 20px 0 10px; font-size: 12px; font-weight: 500; color: var(--muc-3); }
+  .tra-nhanh { max-width: none; margin-bottom: 8px; }
+  .con-o li { display: grid; grid-template-columns: auto 1fr auto 64px; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--vien); font-size: 14px; }
+  .con-o li:last-child { border-bottom: 0; }
+  .con-o small { display: block; font-size: 12px; color: var(--muc-3); }
+  .con-o li > span.so { color: var(--muc-3); font-size: 13px; }
+  .con-o li > b.so, .con-o .tt { justify-self: end; }
+  .con-o li > b.so { color: var(--xanh); }
+</style>
+<script src="js/quan-tri.js"></script>
+<script>
+  // Doanh thu theo gio hom nay: 8h-22h, dang o khung 15h-16h (cot thu 8)
+  const r = QT.ngauNhien(31);
+  const DANG = [.35, .6, .85, 1, .9, .7, .75, .55, 1.05, 1.2, 1.35, 1.25, .9, .5]; // dang mot ngay ban le
+  const GIO = DANG.map((k, i) => ({ nhan: `${8 + i}h`, den: `${9 + i}h`, gt: 9.6e6 * k * (0.85 + r() * 0.3) * (i === 7 ? .62 : 1), don: Math.max(1, Math.round(k * 4 * (0.8 + r() * 0.4))) }));
+  const HIEN_TAI = 7;
+  QT.batDau({
+    vaiTro: 'cua-hang', dem: { duyet: 1, 'truc-tuyen': 3 },
+    kyMacDinh: 'hom-nay',
+    capNhat() {
+      const daQua = GIO.slice(0, HIEN_TAI + 1);
+      const dt = daQua.reduce((s, x) => s + x.gt, 0);
+      const don = daQua.reduce((s, x) => s + x.don, 0);
+      QT.dat('doanh-thu', QT.tien(dt));
+      QT.dat('dt-chenh', QT.theChenh(QT.chenh(dt, dt / 1.064)));
+      QT.dat('don', QT.vn(don));
+      QT.dat('don-tt', QT.vn(Math.round(don * .14)));
+      QT.dat('don-quay', QT.vn(don - Math.round(don * .14)));
+      QT.veCotDung(document.getElementById('bd-gio'), GIO, { hienTai: HIEN_TAI });
+    },
+  });
+  document.getElementById('tra-nhanh').addEventListener('submit', (e) => { e.preventDefault(); QT.thongBao('Bản mẫu: kết quả cố định cho “iPhone 17 256GB”'); });
+</script>
+</body>
+</html>

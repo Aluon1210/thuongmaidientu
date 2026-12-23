@@ -3,6 +3,7 @@
 namespace App\Concerns;
 
 use App\Models\User;
+use App\Support\SoDienThoai;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Unique;
@@ -19,6 +20,19 @@ trait ProfileValidationRules
         return [
             'name' => $this->nameRules(),
             'email' => $this->emailRules($userId),
+        ];
+    }
+
+    /**
+     * So dien thoai va dia chi khach tu khai; so phai duoc chuan hoa truoc bang SoDienThoai::chuanHoa.
+     *
+     * @return array<string, array<int, string>>
+     */
+    protected function lienHeRules(): array
+    {
+        return [
+            'so_dien_thoai' => ['required', 'string', 'regex:'.SoDienThoai::DANG],
+            'dia_chi' => ['required', 'string', 'max:255'],
         ];
     }
 

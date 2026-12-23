@@ -13,6 +13,7 @@ enum OrgUnitType: string implements HasLabel
     case Company = 'company';
     case Chain = 'chain';
     case Region = 'region';
+    case Province = 'province';
     case Store = 'store';
     case Warehouse = 'warehouse';
 
@@ -22,6 +23,7 @@ enum OrgUnitType: string implements HasLabel
             self::Company => 'Doanh nghiệp',
             self::Chain => 'Chuỗi',
             self::Region => 'Vùng / Chi nhánh',
+            self::Province => 'Tỉnh / Thành phố',
             self::Store => 'Cửa hàng',
             self::Warehouse => 'Kho',
         };
@@ -36,7 +38,7 @@ enum OrgUnitType: string implements HasLabel
     {
         return match ($this) {
             self::Company => [],
-            self::Chain => [self::Company],
+            self::Chain, self::Province => [self::Company],
             self::Region, self::Store, self::Warehouse => [self::Company, self::Chain, self::Region],
         };
     }
