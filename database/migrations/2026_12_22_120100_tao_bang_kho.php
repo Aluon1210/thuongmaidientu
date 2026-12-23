@@ -62,8 +62,9 @@ return new class extends Migration
             $table->foreignId('don_vi_id')->constrained('org_units');
             $table->foreignId('nha_cung_cap_id')->constrained('nha_cung_cap');
             $table->string('trang_thai', 20)->default('ban_nhap');
-            // Luu lai de so nguong duyet va cong cong no.
+            // Luu lai de so nguong duyet va cong cong no. Gom ca thue (so phai tra nha cung cap).
             $table->bigInteger('tong_tien')->default(0);
+            $table->bigInteger('tien_thue')->default(0);
             $table->string('ghi_chu')->nullable();
             $table->foreignId('nguoi_tao_id')->constrained('users');
             $table->foreignId('nguoi_duyet_id')->nullable()->constrained('users');
@@ -79,7 +80,10 @@ return new class extends Migration
             $table->foreignId('phieu_nhap_hang_id')->constrained('phieu_nhap_hang')->cascadeOnDelete();
             $table->foreignId('bien_the_id')->constrained('bien_the');
             $table->integer('so_luong');
+            // Gia chua thue GTGT (QD-03), cung la gia von khi ghi kho.
             $table->bigInteger('gia_nhap');
+            // Ma thue suat nhu san pham: 0, 5, 8, 10, KCT, KKKNT.
+            $table->string('thue_suat', 10)->default('10');
         });
 
         Schema::create('phieu_chi_nha_cung_cap', function (Blueprint $table) {

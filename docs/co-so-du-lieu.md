@@ -36,7 +36,7 @@ Laravel mặc định đoán tên bảng và khóa ngoại theo tiếng Anh số
 - Mỗi lớp khai báo tên bảng: `protected $table = 'san_pham';`. Tên lớp vẫn tiếng Anh, ví dụ `Product`.
 - Tệp thay đổi cơ sở dữ liệu luôn ghi rõ bảng được trỏ: `foreignId('san_pham_id')->constrained('san_pham')`.
 - Quan hệ luôn ghi rõ cột khóa ngoại: `belongsTo(Product::class, 'san_pham_id')`, `hasMany(ProductVariant::class, 'san_pham_id')`.
-- Quan hệ đa hình của `bien_dong_kho` ghi rõ cột: `morphTo('chung_tu', 'loai_chung_tu', 'chung_tu_id')`, và khai báo bảng ánh xạ tên ngắn bằng `Relation::morphMap` trong `AppServiceProvider`. Đã khai: `anh` (bảng `media`), `san_pham`, `bien_the`, `nhom_hang`, `don_hang`. Khi làm lớp dữ liệu tương ứng thì thêm `phieu_nhap_hang`, `phieu_chuyen_kho`, `phieu_kiem_ke`, `bai_viet`, `chuyen_muc`. Không dùng `enforceMorphMap`: hàm này bắt mọi lớp phải có tên ngắn, trong khi bảng phân công đang lưu tên lớp `App\Models\User`.
+- Quan hệ đa hình của `bien_dong_kho` ghi rõ cột: `morphTo('chung_tu', 'loai_chung_tu', 'chung_tu_id')`, và khai báo bảng ánh xạ tên ngắn bằng `Relation::morphMap` trong `AppServiceProvider`. Đã khai: `anh` (bảng `media`), `san_pham`, `bien_the`, `nhom_hang`, `don_hang`, `phieu_nhap_hang`. Khi làm lớp dữ liệu tương ứng thì thêm `phieu_chuyen_kho`, `phieu_kiem_ke`, `bai_viet`, `chuyen_muc`. Không dùng `enforceMorphMap`: hàm này bắt mọi lớp phải có tên ngắn, trong khi bảng phân công đang lưu tên lớp `App\Models\User`.
 - Quên một chỗ thì báo lỗi ngay khi chạy (bảng hoặc cột không tồn tại); kiểm thử của giai đoạn đó sẽ bắt được.
 
 ## 3. Thêm bảng, cột hoặc quan hệ mới
@@ -141,6 +141,7 @@ erDiagram
 - **Một dòng `ton_kho` cho mỗi cặp đơn vị – biến thể** (khóa không trùng). Có dòng nghĩa là đơn vị đó bán hoặc chứa biến thể đó; cửa hàng chọn sản phẩm thì tạo dòng tồn số lượng 0.
 - **Đối soát:** `ton_kho.so_luong` luôn phải bằng tổng `bien_dong_kho.so_luong` của cùng đơn vị và biến thể. Lệch là có lỗi ghi kho.
 - **Mọi thay đổi tồn đi qua `App\Actions\GhiKho`**, không viết thẳng vào `ton_kho.so_luong` hay `bien_dong_kho` ở nơi khác. Cách gọi ở [api-contract.md](api-contract.md).
+- **Phiếu nhập hàng:** `gia_nhap` trên dòng là giá chưa thuế GTGT và là giá vốn khi ghi kho; `thue_suat` theo dòng; `tien_thue` và `tong_tien` (gồm thuế) do `App\Actions\NhapHang` tính. Phiếu `hoan_thanh` không sửa, không xóa.
 - **Công nợ nhà cung cấp** = tổng `tong_tien` các phiếu nhập hàng `hoan_thanh` − tổng `phieu_chi_nha_cung_cap.so_tien`. Không lưu số dư.
 - Mã trạng thái phiếu nhập hàng, phiếu kiểm kê: `ban_nhap`, `cho_duyet`, `hoan_thanh`, `da_huy`. Phiếu chuyển kho: `ban_nhap`, `cho_duyet`, `dang_chuyen`, `da_nhan`, `da_huy`.
 - Mọi phiếu có `nguoi_tao_id`, `nguoi_duyet_id`, `duyet_luc` để truy ai làm gì.

@@ -6,6 +6,7 @@ use App\Models\Anh;
 use App\Models\BienThe;
 use App\Models\DonHang;
 use App\Models\NhomHang;
+use App\Models\PhieuNhapHang;
 use App\Models\SanPham;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\EloquentUserProvider;
@@ -37,7 +38,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
 
         // Ten ngan cho quan he da hinh cua danh muc. Khong dung enforceMorphMap: bang phan cong dang luu ten lop User.
-        Relation::morphMap(['anh' => Anh::class, 'san_pham' => SanPham::class, 'bien_the' => BienThe::class, 'nhom_hang' => NhomHang::class, 'don_hang' => DonHang::class]);
+        Relation::morphMap(['anh' => Anh::class, 'san_pham' => SanPham::class, 'bien_the' => BienThe::class, 'nhom_hang' => NhomHang::class, 'don_hang' => DonHang::class, 'phieu_nhap_hang' => PhieuNhapHang::class]);
 
         // Moi lan tim nguoi dung de dang nhap (mat khau, passkey, "ghi nho", phien dang mo) deu bo qua tai khoan da tat.
         Auth::provider('active-users', fn (Application $app, array $config): EloquentUserProvider => (new EloquentUserProvider($app->make(Hasher::class), $config['model']))

@@ -94,3 +94,59 @@ Xếp theo thứ tự thẻ trong [phan-cong-the.md](phan-cong-the.md).
 - **Nút Filament:** tắt `databaseTransaction(false)` để giao dịch còn được thử lại.
 - **Nơi gọi:** chưa có; KHO-03, KHO-06, KHO-11, QUAY-06 sẽ gọi.
 - **Kiểm thử:** `QuyTacDuyetTest`, `GhiKhoCungLucTest` (MariaDB).
+
+### KHO-08 · Xem sổ kho và đối soát
+
+**Trạng thái:** phần máy chủ đã giao, 23/12/2026. Con 1 làm trang xem sổ kho, bộ lọc, mở chứng từ gốc và hiện cảnh báo.
+
+**Quyền:** `ViewAny:BienDongKho` (xem danh sách, đối soát), `View:BienDongKho` (xem từng dòng). Chưa vai trò mẫu nào có (KHO-05 gán); chủ doanh nghiệp xem được.
+
+#### `BienDongKho` (bảng `bien_dong_kho`, chỉ đọc)
+
+- **Cột:** `don_vi_id`, `bien_the_id`, `so_luong` (dương nhập, âm xuất), `gia_von`, `ton_sau`, `loai_chung_tu`, `chung_tu_id`, `nguoi_thuc_hien_id` (có thể trống), `created_at` (UTC).
+- **Quan hệ:** `donVi`, `bienThe`, `nguoiThucHien`. Nạp sẵn bằng `with` để không N+1.
+- **Phạm vi:** danh sách **phải** gọi `BienDongKho::query()->trongPhamVi($user)`. `BienDongKhoPolicy` chỉ kiểm quyền và phạm vi khi mở từng dòng.
+- **Chứng từ gốc:** `loai_chung_tu` là `don_hang`, `phieu_kiem_ke`, `phieu_nhap_hang` hoặc `phieu_chuyen_kho`; `chung_tu_id` là id trong bảng đó. Loại chưa có màn hình thì chỉ hiện chữ. Mở chứng từ vẫn phải qua quy tắc phân quyền của chứng từ đó.
+- **Lọc theo ngày:** ngày người dùng chọn là giờ Việt Nam, đổi sang UTC trước khi so với `created_at`. Chỉ mục có sẵn: (`don_vi_id`, `bien_the_id`, `created_at`); danh sách phải phân trang.
+
+#### `DoiSoatKho::lech(User $nguoi): Builder`
+
+- **Dùng để:** lấy các cặp đơn vị, biến thể có tồn khác tổng sổ kho, trong phạm vi đơn vị đang làm việc của `$nguoi`. Truyền người đang đăng nhập.
+- **Kết quả:** `Builder<TonKho>`; mỗi dòng có `id`, `don_vi_id`, `bien_the_id`, `so_luong` (tồn), `tong_so_kho`. Dùng được `with(['donVi', 'bienThe.sanPham'])`, `where('don_vi_id', …)`, `paginate()`. `id` là số thứ tự để bảng phân biệt dòng, không lưu lại hay đưa lên đường dẫn.
+- **Dữ liệu trống:** không lệch thì rỗng; khi đó không hiện cảnh báo.
+- **Lỗi:** `AuthorizationException`: "Bạn không có quyền xem sổ kho."
+- **Hiệu năng:** một truy vấn nhưng cộng toàn bộ sổ kho trong phạm vi. Gọi một lần khi mở trang, đừng gọi trên từng dòng.
+- **Kiểm thử:** `DoiSoatKhoTest`.
+
+### KHO-02 · Phiếu nhập hàng
+
+**Trạng thái:** phần máy chủ đã giao, 23/12/2026. Con 1 làm biểu mẫu (mục 1 phần giao diện, mục 3).
+
+**Quyền:** `ViewAny:`, `View:`, `Create:`, `Update:PhieuNhapHang`. Chưa vai trò mẫu nào có (KHO-05 gán); chủ doanh nghiệp dùng được. Không xóa phiếu.
+
+#### `PhieuNhapHang` (chỉ đọc từ giao diện)
+
+- **Cột:** `don_vi_id`, `nha_cung_cap_id`, `trang_thai` (`TRANG_THAI` cho nhãn), `tong_tien` (gồm thuế), `tien_thue`, `ghi_chu`, `nguoi_tao_id`, `hoan_thanh_luc`. Tiền hàng chưa thuế = `tong_tien - tien_thue`.
+- **Dòng (`chiTiet`):** `bien_the_id`, `so_luong`, `gia_nhap` (**chưa thuế**), `thue_suat`.
+- **Phạm vi:** danh sách **phải** gọi `trongPhamVi($user)`; nạp `with(['donVi', 'nhaCungCap', 'nguoiTao'])`; phân trang. Mở từng phiếu qua `PhieuNhapHangPolicy`.
+- **Không ghi thẳng:** không có `fillable`. Trang tạo và sửa của Filament phải ghi đè `handleRecordCreation`, `handleRecordUpdate` để gọi `NhapHang::luu`; ô lặp dòng hàng **không** dùng `->relationship()`, tự nạp dữ liệu từ `chiTiet` khi sửa.
+
+#### `NhapHang::luu(User $nguoi, array $duLieu, ?int $id = null): PhieuNhapHang`
+
+- **Dùng để:** tạo bản nháp (`$id` trống) hoặc thay toàn bộ bản nháp.
+- **Tham số:** `don_vi_id` (cửa hàng hoặc kho đang hoạt động, trong phạm vi), `nha_cung_cap_id` (đang hợp tác), `ghi_chu` (tối đa 255), `dong` (1–500 dòng): `bien_the_id` (đang bán, mỗi mặt hàng một dòng), `so_luong` (1–1.000.000), `gia_nhap` (0–1.000.000.000, chưa thuế), `thue_suat` (mã trong `SanPham::THUE_SUAT`; bỏ trống thì lấy của sản phẩm).
+- **Máy chủ tự tính:** `tien_thue` (làm tròn theo từng nhóm thuế suất; `KCT`, `KKKNT` là 0) và `tong_tien`. Mọi giá trị tiền, trạng thái gửi lên bị bỏ qua.
+- **Bấm hai lần:** tạo mới hai lần thì thành hai bản nháp (không đổi tồn); giao diện khóa nút khi đang gửi.
+
+#### `NhapHang::hoanThanh(User $nguoi, int $id): PhieuNhapHang`
+
+- **Dùng để:** nhận hàng vào kho: tăng tồn, ghi sổ kho (`loai_chung_tu = phieu_nhap_hang`), tính giá vốn bình quân theo giá chưa thuế. Một giao dịch.
+- **Bấm hai lần hoặc hai người cùng bấm:** chỉ một lần có hiệu lực.
+- **Nút Filament:** tắt `databaseTransaction(false)` để giao dịch còn được thử lại.
+- **Chưa có hạn mức duyệt:** phiếu nào cũng hoàn thành được cho đến khi làm KHO-03.
+
+#### Lỗi của cả hai hàm
+
+- `AuthorizationException`: không có quyền, hoặc đơn vị ngoài phạm vi.
+- `ValidationException`, khóa theo ô (`don_vi_id`, `nha_cung_cap_id`, `dong`, `dong.<khóa dòng>.<ô>`); khóa `phieu`: "Phiếu đã được xử lý hoặc đã đổi. Xem lại phiếu."
+- **Kiểm thử:** `NhapHangTest`, `GhiKhoCungLucTest` (MariaDB).
