@@ -277,11 +277,14 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .bieu-mau input:focus, .bieu-mau select:focus { border-color: var(--muc); }
 .bieu-mau input[aria-invalid="true"] { border-color: var(--do); }
 .bieu-mau .nut { width: 100%; }
+.huy-don summary { cursor: pointer; font-weight: 600; }
+.huy-don form { display: grid; gap: 14px; margin-top: 14px; }
 .nut:disabled { opacity: .5; cursor: default; }
 .loi { color: var(--do); font-size: 13px; font-weight: 500; }
 .tong { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 15px; }
 .tong b { font-size: 22px; }
 .hop-bao { margin-top: 16px; padding: 12px 16px; border-radius: var(--r-2); background: var(--xanh-nhat); color: var(--xanh); font-weight: 500; }
+.hop-bao[role="alert"] { background: color-mix(in srgb, var(--do) 8%, var(--mat)); color: var(--do); }
 .lien-ket-ds { display: flex; flex-wrap: wrap; gap: 8px; }
 .chu-lien-ket { color: var(--cam-dam); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .the-don { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 16px 20px; border-radius: 20px; background: var(--mat); border: 1px solid var(--vien); }

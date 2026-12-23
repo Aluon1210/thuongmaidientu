@@ -2,24 +2,33 @@
 
 namespace App\Actions;
 
+use App\Filament\Resources\DonHang\DonHangResource;
 use App\Models\ChiTietDonHang;
 use App\Models\DonHang;
+use App\Models\Role;
 use App\Models\User;
+use App\Support\DonCuaKhach;
 use Closure;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification as NotificationFacade;
 use Illuminate\Validation\ValidationException;
 
 /**
  * Cua hang xu ly don truc tuyen (thiet ke: man-hinh-don-truc-tuyen).
  * cho_xac_nhan -> dang_giao (tru ton) -> hoan_thanh (thu tien, bao hanh) hoac giao_that_bai (nhap lai);
- * cho_xac_nhan -> da_huy. Moi ham khoa dong don va kiem tra lai trang thai, quyen, pham vi.
+ * cho_xac_nhan -> da_huy (cua hang hoac chinh khach dat). Moi ham khoa dong don va kiem tra lai trang thai, quyen, pham vi.
  */
 class XuLyDonHang
 {
     public const QUYEN = 'XuLy:DonHang';
+
+    /** Ly do khach chon khi tu huy; duoc de trong. */
+    public const LY_DO_KHACH = ['Đặt nhầm món hoặc số lượng', 'Muốn đổi địa chỉ hoặc người nhận', 'Không muốn mua nữa'];
 
     private const GIO = 'Asia/Ho_Chi_Minh';
 
@@ -99,26 +108,70 @@ class XuLyDonHang
 
     public function huy(DonHang $don, User $nguoi, string $lyDo): void
     {
-        $lyDo = $this->lyDo($lyDo);
-        $this->thucHien($don, $nguoi, 'cho_xac_nhan', 'huy', 'Hủy đơn', function (DonHang $don) use ($nguoi, $lyDo): void {
+        $this->thucHien($don, $nguoi, 'cho_xac_nhan', 'huy', 'Hủy đơn', $this->ghiHuy($nguoi, $this->lyDo($lyDo)));
+    }
+
+    /**
+     * Khach tu huy don da dat tren trang web khi cua hang chua xac nhan. Chi tai khoan da dat don;
+     * nguoi thay don nho trung so dien thoai thi khong. Huy xong bao cua hang.
+     */
+    public function khachHuy(DonHang $don, User $khach, string $lyDo = ''): void
+    {
+        $lyDo = $this->lyDo($lyDo === '' ? 'Khách tự hủy' : 'Khách tự hủy: '.$lyDo);
+        $this->thucHien($don, $khach, 'cho_xac_nhan', 'huy', 'Khách hủy đơn', $this->ghiHuy($khach, $lyDo),
+            fn (DonHang $don): bool => (int) $don->nguoi_tao_id === $khach->id);
+
+        // Don da huy: loi thong bao chi ghi nhat ky.
+        rescue(fn () => self::baoCuaHang($don->refresh(), 'Khách hủy đơn'));
+    }
+
+    /**
+     * Bao chuong cho nhan vien xu ly don tai cua hang cua don; khong co ai thi bao chu.
+     * sendNow: thong bao cua Filament mac dinh vao hang doi, du an chua chay tien trinh hang doi.
+     */
+    public static function baoCuaHang(DonHang $don, string $viec): void
+    {
+        $co = fn (Closure $phanCong) => User::query()->where('is_active', true)->whereHas('assignments', $phanCong)->get();
+
+        $nguoi = $co(fn (Builder $q) => $q->where('org_unit_id', $don->don_vi_id)->whereHas('role.permissions', fn (Builder $p) => $p->where('name', self::QUYEN)));
+        if ($nguoi->isEmpty()) {
+            $nguoi = $co(fn (Builder $q) => $q->whereHas('role', fn (Builder $r) => $r->where('name', Role::OWNER)));
+        }
+
+        NotificationFacade::sendNow($nguoi, Notification::make()
+            ->title($viec.' '.$don->ma())
+            ->body($don->donVi->name.' · '.DonCuaKhach::tien($don->tong_tien))
+            ->actions([Action::make('xem')->label('Xem đơn')->url(DonHangResource::getUrl('view', ['record' => $don->id], panel: 'admin'))->markAsRead()])
+            ->toDatabase());
+    }
+
+    /**
+     * @return Closure(DonHang): void
+     */
+    private function ghiHuy(User $nguoi, string $lyDo): Closure
+    {
+        return function (DonHang $don) use ($nguoi, $lyDo): void {
             $this->boThuTien($don);
             $don->forceFill(['trang_thai' => 'da_huy', 'ly_do_huy' => $lyDo, 'huy_luc' => now(), 'nguoi_huy_id' => $nguoi->id]);
-        });
+        };
     }
 
     /**
      * @param  Closure(DonHang): void  $ghi
+     * @param  (Closure(DonHang): bool)|null  $duocLam  Bo trong: nhan vien co quyen va pham vi tren cua hang cua don.
      */
-    private function thucHien(DonHang $don, User $nguoi, string $tu, string $suKien, string $moTa, Closure $ghi): void
+    private function thucHien(DonHang $don, User $nguoi, string $tu, string $suKien, string $moTa, Closure $ghi, ?Closure $duocLam = null): void
     {
-        DB::transaction(function () use ($don, $nguoi, $tu, $suKien, $moTa, $ghi): void {
+        $duocLam ??= fn (DonHang $don): bool => $nguoi->can(self::QUYEN) && $nguoi->canAccessUnit($don->donVi);
+
+        DB::transaction(function () use ($don, $nguoi, $tu, $suKien, $moTa, $ghi, $duocLam): void {
             $khoa = DonHang::query()->lockForUpdate()->findOrFail($don->id);
             // Khoa ton truoc moi lan doc thuong: MariaDB 11.8 chup du lieu o lan doc thuong dau tien, khoa sau do
             // mot dong nguoi khac vua sua thi bao loi 1020, dong nguoi bam cung luc thi het luot thu lai.
             $this->kho->khoa($khoa->don_vi_id, ChiTietDonHang::query()->where('don_hang_id', $khoa->id)->lockForUpdate()->pluck('bien_the_id'));
 
-            if (! $nguoi->can(self::QUYEN) || ! $nguoi->canAccessUnit($khoa->donVi)) {
-                throw new AuthorizationException('Bạn không được xử lý đơn của cửa hàng này.');
+            if (! $duocLam($khoa)) {
+                throw new AuthorizationException('Bạn không được xử lý đơn này.');
             }
             if ($khoa->kenh !== 'truc_tuyen' || $khoa->trang_thai !== $tu) {
                 $this->tuChoi('Đơn đã được xử lý. Xem lại trạng thái mới của đơn.');

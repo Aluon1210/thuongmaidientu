@@ -1,6 +1,6 @@
 <?php
 
-// Mot "nguoi bam nut" chay o tien trinh rieng cho GhiKhoCungLucTest: xac-nhan <don> <nguoi> | nhap-ton <don vi> <nguoi> <bien the> | duyet <phieu nhap> <nguoi> <bien the> | hoan-thanh <phieu nhap> <chu> | duyet-nhap, tu-choi-nhap <phieu nhap> <chu>.
+// Mot "nguoi bam nut" chay o tien trinh rieng cho GhiKhoCungLucTest: xac-nhan <don> <nguoi> | khach-huy <don> <khach> | nhap-ton <don vi> <nguoi> <bien the> | duyet <phieu nhap> <nguoi> <bien the> | hoan-thanh <phieu nhap> <chu> | duyet-nhap, tu-choi-nhap <phieu nhap> <chu>.
 
 use App\Actions\GhiKho;
 use App\Actions\NhapHang;
@@ -31,6 +31,8 @@ try {
     if ($viec === 'xac-nhan') {
         $don = DonHang::query()->findOrFail($doiTuong);
         app(XuLyDonHang::class)->xacNhan($don, $nguoi->workAt($don->donVi), $nguoi->id);
+    } elseif ($viec === 'khach-huy') {
+        app(XuLyDonHang::class)->khachHuy(DonHang::query()->findOrFail($doiTuong), $nguoi);
     } elseif ($viec === 'hoan-thanh') {
         app(NhapHang::class)->hoanThanh($nguoi->workAt(OrgUnit::query()->whereNull('parent_id')->firstOrFail()), (int) $doiTuong);
     } elseif ($viec === 'duyet-nhap') {

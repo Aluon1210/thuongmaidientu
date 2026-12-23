@@ -225,6 +225,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 - **Hệ thống tự gán đơn cho cửa hàng gần khách nhất mà còn hàng.** Cửa hàng đó xác nhận và giao; kho của cửa hàng đó bị trừ.
 - **Nhân viên cửa hàng tự giao**, không qua hãng vận chuyển, không có nhận tại cửa hàng.
 - Trạng thái đơn: *Chờ xác nhận → Đang giao → Đã giao / Giao không thành* (hoặc Hủy). Đơn ghi rõ người giao.
+- **Khách tự hủy** được đơn của mình khi cửa hàng chưa xác nhận; lý do không bắt buộc, cửa hàng được báo.
 
 ### 7.1 Nội dung trang web (quản lý theo kiểu WordPress)
 
@@ -440,6 +441,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 - **Xác nhận và giao:** chọn người giao (nhân viên tại cửa hàng), ghi sê-ri (không bắt buộc), **trừ tồn** và ghi sổ kho. Không đủ tồn thì không xác nhận được.
 - **Đã giao, đã thu tiền:** đơn hoàn thành, thu hộ thành đã thanh toán (người thu là người giao), ghi hạn bảo hành; doanh thu hiện ở xếp hạng cửa hàng.
 - **Giao không thành** (bấm khi hàng đã về cửa hàng): cộng lại tồn. **Hủy:** chỉ khi chưa giao, cần lý do. Đã kết thúc thì chưa sửa lại được.
+- **Khách tự hủy** (trang chi tiết đơn): chỉ khi còn chờ xác nhận, chỉ tài khoản đã đặt đơn; lý do ghi "Khách tự hủy…", nhân viên xử lý đơn nhận thông báo. Công tắc nhận đơn tắt vẫn hủy được đơn cũ. Hồ sơ `web-05-khach-tu-huy-don`; kiểm thử `KhachHuyDonTest.php`.
 - Hồ sơ OpenSpec: `man-hinh-don-truc-tuyen`; kiểm thử: `tests/Feature/XuLyDonHangTest.php`, `DonHangAdminTest.php`, `BaoDonMoiTest.php`.
 
 ---
