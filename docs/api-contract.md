@@ -180,3 +180,25 @@ Xếp theo thứ tự thẻ trong [phan-cong-the.md](phan-cong-the.md).
 - **Bấm hai lần hoặc hai người cùng bấm:** chỉ một việc có hiệu lực.
 - **Nút Filament:** tắt `databaseTransaction(false)`.
 - **Kiểm thử:** `NhapHangTest`, `GhiKhoCungLucTest` (MariaDB).
+
+### KHO-04 · Công nợ và phiếu chi
+
+**Trạng thái:** phần máy chủ đã giao, 23/12/2026. Con 1 làm màn hình ghi phiếu chi và trang công nợ (mục 2, 3, 4).
+
+**Quyền:** `ViewAny:`, `View:`, `Create:PhieuChiNhaCungCap`, **và** đang làm ở đơn vị gốc; chủ luôn được. Chưa vai trò mẫu nào có (KHO-05). Công nợ và lịch sử chi là số liệu toàn công ty: **chỉ hiện khi `can('viewAny', PhieuChiNhaCungCap::class)`**, kể cả cột trên danh sách nhà cung cấp.
+
+#### Công nợ và lịch sử
+
+- **Công nợ:** `NhaCungCap::query()->kemCongNo()` thêm cột `con_no` (không tăng truy vấn theo số dòng; sắp xếp bằng `orderBy('con_no')`, không ghép tên bảng). Bằng tổng `tong_tien` phiếu nhập `hoan_thanh` trừ tổng phiếu chi; không lưu số dư.
+- **Lịch sử:** `$ncc->phieuNhap()->where('trang_thai', 'hoan_thanh')` và `$ncc->phieuChi()`; phân trang cả hai, nạp `nguoiTao`, `donVi` khi hiện.
+- **Phiếu chi (`PhieuChiNhaCungCap`):** `so_tien`, `hinh_thuc` (`HINH_THUC` cho nhãn), `chi_luc` (UTC, hiện theo giờ Việt Nam), `ghi_chu`, `nguoi_tao_id`. Không có `fillable`, không sửa được.
+- **Xóa:** chỉ chủ (`can('delete', $phieu)`), dùng để bỏ phiếu ghi nhầm; có ghi `activity_log`.
+
+#### `ChiNhaCungCap::ghi(User $nguoi, array $duLieu): PhieuChiNhaCungCap`
+
+- **Dùng để:** ghi một lần trả tiền. Không đụng két hay ca làm (QĐ-05): màn hình ghi rõ "không lấy tiền từ két".
+- **Tham số:** `nha_cung_cap_id` (kể cả đã ngừng hợp tác), `so_tien` (số nguyên từ 1, không quá số còn nợ), `hinh_thuc` (`tien_mat`, `chuyen_khoan`), `ngay_chi` (`Y-m-d` theo giờ Việt Nam, không ở tương lai; `DatePicker` mặc định đúng dạng này), `ghi_chu` (tối đa 255).
+- **Lỗi:** `AuthorizationException`; `ValidationException`, khóa theo ô. Chi quá nợ và gửi lặp báo ở `so_tien`.
+- **Bấm hai lần:** cùng người, nhà cung cấp, số tiền trong 10 giây thì lần sau bị từ chối.
+- **Nút Filament:** ghi đè cách tạo để gọi hàm này; tắt `databaseTransaction(false)`.
+- **Kiểm thử:** `CongNoTest`, `GhiKhoCungLucTest` (MariaDB).

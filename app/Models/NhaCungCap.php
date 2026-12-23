@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
@@ -18,6 +20,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property string|null $ma_so_thue
  * @property string|null $ghi_chu
  * @property bool $dang_hoat_dong
+ * @property-read int|null $con_no chi co khi nap bang kemCongNo()
  */
 #[Fillable(['ten', 'so_dien_thoai', 'dia_chi', 'ma_so_thue', 'ghi_chu', 'dang_hoat_dong'])]
 class NhaCungCap extends Model
@@ -34,7 +37,7 @@ class NhaCungCap extends Model
      */
     protected function casts(): array
     {
-        return ['dang_hoat_dong' => 'boolean'];
+        return ['dang_hoat_dong' => 'boolean', 'con_no' => 'integer'];
     }
 
     protected static function booted(): void
@@ -43,11 +46,36 @@ class NhaCungCap extends Model
         static::deleting(fn (NhaCungCap $ncc): ?bool => $ncc->coChungTu() ? false : null);
     }
 
-    /** Da co phieu nhap hoac phieu chi (hai bang nay chua co mo hinh: KHO-02, KHO-04). */
     public function coChungTu(): bool
     {
-        return DB::table('phieu_nhap_hang')->where('nha_cung_cap_id', $this->id)->exists()
-            || DB::table('phieu_chi_nha_cung_cap')->where('nha_cung_cap_id', $this->id)->exists();
+        return $this->phieuNhap()->exists() || $this->phieuChi()->exists();
+    }
+
+    /** @return HasMany<PhieuNhapHang, $this> */
+    public function phieuNhap(): HasMany
+    {
+        return $this->hasMany(PhieuNhapHang::class, 'nha_cung_cap_id');
+    }
+
+    /** @return HasMany<PhieuChiNhaCungCap, $this> */
+    public function phieuChi(): HasMany
+    {
+        return $this->hasMany(PhieuChiNhaCungCap::class, 'nha_cung_cap_id');
+    }
+
+    /**
+     * Them cot con_no: phieu nhap hoan thanh (gom thue) tru phieu chi, toan cong ty, khong luu so du.
+     * Chi hien cho nguoi duoc xem phieu chi.
+     *
+     * @param  Builder<NhaCungCap>  $query
+     */
+    #[Scope]
+    protected function kemCongNo(Builder $query): void
+    {
+        $query->addSelect('nha_cung_cap.*')->selectRaw(
+            "(select coalesce(sum(tong_tien), 0) from phieu_nhap_hang where phieu_nhap_hang.nha_cung_cap_id = nha_cung_cap.id and trang_thai = 'hoan_thanh')"
+            .' - (select coalesce(sum(so_tien), 0) from phieu_chi_nha_cung_cap where phieu_chi_nha_cung_cap.nha_cung_cap_id = nha_cung_cap.id) as con_no'
+        );
     }
 
     public function getActivitylogOptions(): LogOptions

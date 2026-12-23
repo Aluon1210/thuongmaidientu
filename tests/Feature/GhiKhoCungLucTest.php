@@ -33,17 +33,19 @@ class GhiKhoCungLucTest extends TestCase
     }
 
     /**
-     * Giu khoa dong ton cho den khi moi tien trinh deu dang cho, roi tha ra cho chung tranh nhau.
+     * Giu khoa dong ton (hoac dong $khoa) cho den khi moi tien trinh deu dang cho, roi tha ra cho chung tranh nhau.
      *
      * @param  list<list<int|string>>  $viec
+     * @param  array{string, array<string, int>}|null  $khoa  [bang, dieu kien]
      * @return list<string> ket qua cua tung tien trinh
      */
-    private function chayCungLuc(string $ma, int $bienThe, array $viec): array
+    private function chayCungLuc(string $ma, int $bienThe, array $viec, ?array $khoa = null): array
     {
         $moiTruong = ['DB_CONNECTION' => 'mariadb', 'DB_DATABASE' => DB::connection()->getDatabaseName()];
 
         DB::beginTransaction();
-        DB::table('ton_kho')->where(['don_vi_id' => $this->donVi($ma), 'bien_the_id' => $bienThe])->lockForUpdate()->get();
+        [$bang, $dieuKien] = $khoa ?? ['ton_kho', ['don_vi_id' => $this->donVi($ma), 'bien_the_id' => $bienThe]];
+        DB::table($bang)->where($dieuKien)->lockForUpdate()->get();
 
         $tienTrinh = array_map(fn (array $thamSo) => Process::env($moiTruong)->timeout(90)
             ->start([PHP_BINARY, base_path('tests/Concerns/ghi-cung-luc.php'), ...array_map(strval(...), $thamSo)]), $viec);
@@ -141,6 +143,21 @@ class GhiKhoCungLucTest extends TestCase
         $daDuyet = DB::table('phieu_nhap_hang')->where('id', $phieu)->value('trang_thai') === 'hoan_thanh';
         $this->assertSame($daDuyet ? 10 : 5, $this->ton('A02', $this->op));
         $this->assertTonKhopSoKho('A02', $this->op, 5);
+    }
+
+    public function test_nhieu_nguoi_cung_chi_khong_vuot_qua_no(): void
+    {
+        $chu = $this->nhanVien('chu@example.com')->id;
+        $phieu = $this->phieuNhap($this->donVi('A02'), $chu, 'hoan_thanh');
+        DB::table('phieu_nhap_hang')->where('id', $phieu)->update(['tong_tien' => 1000]);
+        $ncc = (int) DB::table('phieu_nhap_hang')->where('id', $phieu)->value('nha_cung_cap_id');
+
+        // Ba so tien khac nhau nen khoa chong gui lap khong chan; thu tu nao cung chi hai lan vua voi 1000.
+        $ketQua = $this->chayCungLuc('A02', $this->op, [['chi', $ncc, $chu, 400], ['chi', $ncc, $chu, 500], ['chi', $ncc, $chu, 600]], ['nha_cung_cap', ['id' => $ncc]]);
+        $dem = array_count_values(array_map(fn (string $k): string => explode(':', $k)[0], $ketQua));
+
+        $this->assertEquals(['xong' => 2, 'tu-choi' => 1], $dem, implode("\n", $ketQua));
+        $this->assertLessThanOrEqual(1000, (int) DB::table('phieu_chi_nha_cung_cap')->sum('so_tien'));
     }
 
     public function test_hai_nguoi_cung_nhap_ton_dau_ky_chi_mot_lan_duoc_ghi(): void

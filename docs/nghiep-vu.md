@@ -162,7 +162,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 *(Giai đoạn 3)*
 
 - **Nguồn hàng:** cửa hàng tự nhập từ nhà cung cấp, **và** kho chuỗi nhập rồi chia về cửa hàng.
-- **Nhà cung cấp và công nợ:** theo dõi số tiền còn nợ từng nhà cung cấp.
+- **Nhà cung cấp và công nợ:** theo dõi số tiền còn nợ từng nhà cung cấp. Nợ tính chung toàn công ty từ phiếu nhập đã hoàn thành (gồm thuế) trừ phiếu chi; xem và ghi phiếu chi cần quyền và đang làm ở cấp công ty; không chi quá số nợ; không lấy tiền từ két. Phiếu chi không sửa, chỉ chủ xóa được khi ghi nhầm.
 - **Danh sách nhà cung cấp dùng chung toàn công ty:** xem theo quyền; thêm, sửa, xóa cần quyền và đang làm ở cấp công ty. Ngừng hợp tác thì tắt. Đã có phiếu nhập hoặc phiếu chi thì không xóa được.
 - **Màn hình phiếu nhập:** lập bản nháp bằng cách quét mã hoặc tìm tên, gõ giá chưa thuế, xem trước tiền thuế và tổng, rồi hoàn thành để hàng vào kho. Phiếu đã hoàn thành chỉ xem.
 - **Giá vốn tính theo bình quân.**

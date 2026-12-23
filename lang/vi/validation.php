@@ -2,11 +2,17 @@
 
 // Chi khai cac luat dang dung; luat khac lay ban tieng Anh du phong.
 return [
+    'after_or_equal' => ':Attribute phải từ :date trở đi.',
+    'array' => ':Attribute phải là danh sách.',
+    'before_or_equal' => ':Attribute không được sau :date.',
     'boolean' => ':Attribute phải là đúng hoặc sai.',
     'confirmed' => 'Xác nhận :attribute không khớp.',
     'current_password' => 'Mật khẩu không đúng.',
     'date' => ':Attribute không phải là ngày hợp lệ.',
+    'date_format' => ':Attribute không đúng dạng ngày.',
+    'distinct' => ':Attribute bị trùng.',
     'email' => ':Attribute không đúng dạng email.',
+    'exists' => ':Attribute không tồn tại.',
     'image' => ':Attribute phải là tệp ảnh.',
     'in' => ':Attribute không hợp lệ.',
     'integer' => ':Attribute phải là số nguyên.',
