@@ -10,6 +10,7 @@ use App\Filament\Widgets\HangSapHet;
 use App\Filament\Widgets\SoLieuTongQuan;
 use App\Models\BienThe;
 use App\Models\OrgUnit;
+use App\Models\Role;
 use App\Models\TonKho;
 use App\Models\User;
 use BezhanSalleh\FilamentShield\Facades\FilamentShield;
@@ -189,7 +190,10 @@ class TongQuanTest extends TestCase
             ->assertCanNotSeeTableRecords([$b])
             ->assertTableColumnStateSet('doanh_thu', 11_000, $a);
 
+        // Quan ly chuoi khong co bang so sanh chuoi; bo quyen xu ly don (bang nhu Ke toan) thi chi thay chuoi minh.
         $this->lamViec('ql.chuoia@example.com', 'A');
+        Livewire::test(DoanhThuTheoChuoi::class)->assertForbidden();
+        $this->duBang('ql.chuoia@example.com', 'A');
         Livewire::test(DoanhThuTheoChuoi::class)->assertCanSeeTableRecords([$a])->assertCanNotSeeTableRecords([$b]);
 
         $this->lamViec('ql.a01@example.com', 'A01');
@@ -197,17 +201,79 @@ class TongQuanTest extends TestCase
         $this->assertTrue(HangBanChay::canView());
     }
 
-    public function test_khong_co_quyen_thi_khong_thay_so_lieu_hay_bo_loc(): void
+    /** @return array<string, array{string, string, list<string>, list<class-string>}> */
+    public static function bangTheoVaiTro(): array
     {
-        foreach (['thukho.a01@example.com', 'thungan.a01@example.com'] as $email) {
-            $this->flushSession();
-            $this->lamViec($email, 'A01');
+        $cho = ['Đơn chờ xác nhận', 'Đơn đang giao'];
+        $du = ['Doanh thu', 'Lãi gộp', 'Đơn bán', ...$cho, 'Giá trị tồn kho'];
 
-            $this->get('/admin')->assertOk()->assertDontSee('Mọi đơn vị trong phạm vi');
-            foreach (self::THANH_PHAN as $thanhPhan) {
-                $this->assertFalse($thanhPhan::canView());
+        return [
+            'chu' => ['chu@example.com', 'DN', $du, self::THANH_PHAN],
+            'quan ly' => ['ql.a01@example.com', 'A01', $du, [SoLieuTongQuan::class, HangBanChay::class, HangSapHet::class]],
+            'ke toan' => ['ketoan@example.com', 'DN', $du, self::THANH_PHAN],
+            'thu ngan' => ['thungan.a01@example.com', 'A01', $cho, [SoLieuTongQuan::class]],
+            'thu kho' => ['thukho.a01@example.com', 'A01', [], [HangSapHet::class]],
+        ];
+    }
+
+    /**
+     * @param  list<string>  $o
+     * @param  list<class-string>  $duoc
+     */
+    #[DataProvider('bangTheoVaiTro')]
+    public function test_moi_vai_tro_chi_thay_bang_cua_minh(string $email, string $ma, array $o, array $duoc): void
+    {
+        $this->lamViec($email, $ma);
+        $this->get('/admin')->assertOk();
+
+        foreach (self::THANH_PHAN as $thanhPhan) {
+            $this->assertSame(in_array($thanhPhan, $duoc, true), $thanhPhan::canView(), $thanhPhan);
+            if (! in_array($thanhPhan, $duoc, true)) {
                 Livewire::test($thanhPhan)->assertForbidden();
             }
+        }
+        if ($o !== []) {
+            $trang = Livewire::test(SoLieuTongQuan::class)->assertOk();
+            $this->assertSame($o, array_map(fn (Stat $stat) => $stat->getLabel(), (fn (): array => $this->getStats())->call($trang->instance())));
+        }
+    }
+
+    /** Thanh phan mo boi chu roi goi tiep bang phien cua nguoi khac: moi yeu cau deu kiem lai. */
+    public function test_goi_thang_thanh_phan_da_mo_boi_nguoi_khac_bi_chan(): void
+    {
+        foreach ([HangBanChay::class => 'ketoan@example.com', DoanhThuTheoChuoi::class => 'chu@example.com', SoLieuTongQuan::class => 'chu@example.com'] as $thanhPhan => $email) {
+            $this->lamViec($email, 'DN');
+            $trang = Livewire::test($thanhPhan)->assertOk();
+
+            $this->lamViec('thukho.a01@example.com', 'A01');
+            $trang->call('$refresh')->assertForbidden();
+        }
+    }
+
+    public function test_nhan_vien_chi_thay_noi_dang_lam_va_khong_co_bo_loc(): void
+    {
+        $this->ton('B01', $this->bienThe('Het'), 0, 0);
+        $this->don('B01', 5, null, trangThai: 'cho_xac_nhan', kenh: 'truc_tuyen');
+        $b01 = ['don_vi_id' => $this->unit('B01')->id];
+
+        $this->lamViec('thungan.a01@example.com', 'A01');
+        $this->assertSoLieu(['Đơn chờ xác nhận' => '0'], $b01);
+        $this->get('/admin')->assertOk()->assertDontSee('Mọi đơn vị trong phạm vi');
+
+        $this->flushSession();
+        $this->lamViec('thukho.a01@example.com', 'A01');
+        Livewire::test(HangSapHet::class, ['pageFilters' => $b01])->assertCountTableRecords(0);
+    }
+
+    public function test_khong_co_quyen_nao_thi_khong_co_khoi_nao(): void
+    {
+        Role::query()->where('name', 'Thu ngân')->sole()->revokePermissionTo('ViewAny:DonHang');
+        $this->lamViec('thungan.a01@example.com', 'A01');
+
+        $this->get('/admin')->assertOk();
+        foreach (self::THANH_PHAN as $thanhPhan) {
+            $this->assertFalse($thanhPhan::canView());
+            Livewire::test($thanhPhan)->assertForbidden();
         }
     }
 
@@ -290,6 +356,13 @@ class TongQuanTest extends TestCase
         ]);
 
         return TonKho::query()->findOrFail($id);
+    }
+
+    /** Bo quyen xu ly don cua vai tro Quan ly: thanh bang du moi khoi (nhu Ke toan) trong pham vi quan ly. */
+    private function duBang(string $email, string $ma): void
+    {
+        Role::query()->where('name', 'Quản lý')->sole()->revokePermissionTo('XuLy:DonHang');
+        $this->lamViec($email, $ma);
     }
 
     private function lamViec(string $email, string $ma): void

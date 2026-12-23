@@ -283,10 +283,18 @@ Mặc định chỉ chủ vào được trang Cài đặt. Các giai đoạn sau
 
 **Đã có: Xếp hạng cửa hàng** (`/admin`, nhóm "Báo cáo"): các cửa hàng trong phạm vi người xem, xếp theo doanh thu đơn hoàn thành trong kỳ (giờ Việt Nam), đã trừ hàng trả, kèm số đơn, chuỗi và tỉnh. Kỳ: tháng này, tháng trước hoặc khoảng ngày. Hiện chỉ đơn trực tuyến hoàn thành được (mục 13.9); bán tại quầy chưa có.
 
-**Đã có: Bảng tổng quan** (trang đầu `/admin`). Giám đốc (chính là chủ), quản lý các cấp và kế toán xem cùng một màn hình, mỗi người trong phạm vi của mình; lọc được theo kỳ và theo đơn vị. Cần quyền "Xem bảng tổng quan".
+**Đã có: Bảng tổng quan** (trang đầu `/admin`). Mỗi vai trò thấy bảng của mình (thẻ BC-11), trong phạm vi đơn vị đang làm. Bảng được chọn theo quyền của phân công đang dùng, không theo tên vai trò:
 
-- **Theo kỳ:** doanh thu (cùng cách tính với xếp hạng cửa hàng), lãi gộp, số đơn bán, doanh thu theo chuỗi, 10 hàng bán chạy.
-- **Hiện tại:** đơn trực tuyến chờ xác nhận và đang giao, giá trị tồn kho theo giá vốn bình quân, hàng hết và sắp hết.
+| Người xem | Điều kiện quyền | Thấy gì |
+|---|---|---|
+| Chủ | chủ doanh nghiệp | đủ: doanh thu, lãi gộp, số đơn bán, đơn trực tuyến chờ xác nhận và đang giao, giá trị tồn kho, doanh thu theo chuỗi, 10 hàng bán chạy, hàng hết và sắp hết |
+| Quản lý | "Xem bảng tổng quan" và "Xử lý đơn trực tuyến" | như chủ, trừ doanh thu theo chuỗi |
+| Kế toán | "Xem bảng tổng quan", không xử lý đơn | đủ như chủ |
+| Thu ngân | không xem tổng quan, được xem đơn hàng | đơn chờ xác nhận và đang giao |
+| Thủ kho | không xem tổng quan, được xem sổ kho | hàng hết và sắp hết, chỉ có số lượng |
+
+Người có quyền xem tổng quan lọc được theo kỳ và theo đơn vị. Số theo kỳ: doanh thu (cùng cách tính với xếp hạng cửa hàng), lãi gộp, số đơn bán, doanh thu theo chuỗi, hàng bán chạy. Số hiện tại: đơn chờ, giá trị tồn kho theo giá vốn bình quân, hàng hết và sắp hết.
+
 - **Lãi gộp** = doanh thu trừ giá vốn, **chưa tách thuế GTGT** nên cao hơn lãi thật: doanh thu gồm thuế còn giá vốn là giá chưa thuế. Việc tách thuế chờ quyết định QĐ-22.
 - **Sắp hết** là còn không quá mức tồn tối thiểu. Chưa có màn hình đặt mức này nên hiện chỉ báo hàng đã hết.
 - **Chưa có:** biểu đồ theo ngày, so với kỳ trước, hàng chờ duyệt.

@@ -18,6 +18,8 @@ class HangBanChay extends TableWidget
 {
     use ThuocTongQuan;
 
+    private const KHOI = 'ban_chay';
+
     protected static ?int $sort = 3;
 
     public function table(Table $table): Table

@@ -23,6 +23,8 @@ class DoanhThuTheoChuoi extends TableWidget
         canView as coQuyenXem;
     }
 
+    private const KHOI = 'theo_chuoi';
+
     protected static ?int $sort = 2;
 
     protected int|string|array $columnSpan = 'full';
