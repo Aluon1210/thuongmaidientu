@@ -94,3 +94,26 @@ Xếp theo thứ tự thẻ trong [phan-cong-the.md](phan-cong-the.md).
 - **Nút Filament:** tắt `databaseTransaction(false)` để giao dịch còn được thử lại.
 - **Nơi gọi:** chưa có; KHO-03, KHO-06, KHO-11, QUAY-06 sẽ gọi.
 - **Kiểm thử:** `QuyTacDuyetTest`, `GhiKhoCungLucTest` (MariaDB).
+
+### KHO-08 · Xem sổ kho và đối soát
+
+**Trạng thái:** phần máy chủ đã giao, 23/12/2026. Con 1 làm trang xem sổ kho, bộ lọc, mở chứng từ gốc và hiện cảnh báo.
+
+**Quyền:** `ViewAny:BienDongKho` (xem danh sách, đối soát), `View:BienDongKho` (xem từng dòng). Chưa vai trò mẫu nào có (KHO-05 gán); chủ doanh nghiệp xem được.
+
+#### `BienDongKho` (bảng `bien_dong_kho`, chỉ đọc)
+
+- **Cột:** `don_vi_id`, `bien_the_id`, `so_luong` (dương nhập, âm xuất), `gia_von`, `ton_sau`, `loai_chung_tu`, `chung_tu_id`, `nguoi_thuc_hien_id` (có thể trống), `created_at` (UTC).
+- **Quan hệ:** `donVi`, `bienThe`, `nguoiThucHien`. Nạp sẵn bằng `with` để không N+1.
+- **Phạm vi:** danh sách **phải** gọi `BienDongKho::query()->trongPhamVi($user)`. `BienDongKhoPolicy` chỉ kiểm quyền và phạm vi khi mở từng dòng.
+- **Chứng từ gốc:** `loai_chung_tu` là `don_hang`, `phieu_kiem_ke`, `phieu_nhap_hang` hoặc `phieu_chuyen_kho`; `chung_tu_id` là id trong bảng đó. Loại chưa có màn hình thì chỉ hiện chữ. Mở chứng từ vẫn phải qua quy tắc phân quyền của chứng từ đó.
+- **Lọc theo ngày:** ngày người dùng chọn là giờ Việt Nam, đổi sang UTC trước khi so với `created_at`. Chỉ mục có sẵn: (`don_vi_id`, `bien_the_id`, `created_at`); danh sách phải phân trang.
+
+#### `DoiSoatKho::lech(User $nguoi): Builder`
+
+- **Dùng để:** lấy các cặp đơn vị, biến thể có tồn khác tổng sổ kho, trong phạm vi đơn vị đang làm việc của `$nguoi`. Truyền người đang đăng nhập.
+- **Kết quả:** `Builder<TonKho>`; mỗi dòng có `id`, `don_vi_id`, `bien_the_id`, `so_luong` (tồn), `tong_so_kho`. Dùng được `with(['donVi', 'bienThe.sanPham'])`, `where('don_vi_id', …)`, `paginate()`. `id` là số thứ tự để bảng phân biệt dòng, không lưu lại hay đưa lên đường dẫn.
+- **Dữ liệu trống:** không lệch thì rỗng; khi đó không hiện cảnh báo.
+- **Lỗi:** `AuthorizationException`: "Bạn không có quyền xem sổ kho."
+- **Hiệu năng:** một truy vấn nhưng cộng toàn bộ sổ kho trong phạm vi. Gọi một lần khi mở trang, đừng gọi trên từng dòng.
+- **Kiểm thử:** `DoiSoatKhoTest`.
