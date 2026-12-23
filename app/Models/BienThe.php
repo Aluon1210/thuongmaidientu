@@ -15,6 +15,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property int $id
  * @property int $san_pham_id
  * @property string $ma_hang
+ * @property string|null $ma_vach
  * @property string|null $thuoc_tinh_1
  * @property string|null $thuoc_tinh_2
  * @property int $gia_ban
@@ -60,6 +61,12 @@ class BienThe extends Model
         }
 
         return false;
+    }
+
+    /** Ma in tren tem va quet khi ban: ma vach, chua co thi ma hang. */
+    public function maTem(): string
+    {
+        return $this->ma_vach ?: $this->ma_hang;
     }
 
     /** Nhan ngan de chon va nhap ton: "SP001-01 · 256GB / Đen". */
