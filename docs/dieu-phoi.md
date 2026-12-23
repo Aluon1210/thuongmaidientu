@@ -4,7 +4,7 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 
 | Lượt | Thẻ | Con | Trạng thái | Gộp |
 |---|---|---|---|---|
-| 1 | KHO-08 giao diện (1, 2, 3) | CON 1 | đã giao, đang làm | – |
+| 1 | KHO-08 giao diện (1, 2, 3) | CON 1 | xong `5698757`, chờ kiểm tra | – |
 | 2 | KHO-09 máy chủ (2, 3, 4) | CON 2 | chưa giao | – |
 | 3 | KHO-09 giao diện (1) | CON 1 | chưa giao | – |
 | 4 | BC-11 máy chủ (1, 2) | CON 2 | chưa giao | – |
