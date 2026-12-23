@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;
@@ -93,6 +94,21 @@ class GhiKhoCungLucTest extends TestCase
         $this->assertStringStartsWith('tu-choi: Đơn đã được xử lý', $ketQua[0], implode("\n", $ketQua));
         $this->assertSame('xong', $ketQua[1]);
         $this->assertSame(3, $this->ton('A02', $this->op));
+        $this->assertTonKhopSoKho('A02', $this->op, 5);
+    }
+
+    public function test_khach_huy_va_cua_hang_xac_nhan_cung_luc_thi_mot_ben_duoc(): void
+    {
+        $don = $this->don('A02', [[$this->op, 2]])->id;
+        $khach = User::factory()->create()->id;
+        DB::table('don_hang')->where('id', $don)->update(['nguoi_tao_id' => $khach]);
+
+        $ketQua = $this->chayCungLuc('A02', $this->op, [['xac-nhan', $don, $this->nhanVien('ql.a01@example.com')->id], ['khach-huy', $don, $khach]]);
+        $dem = array_count_values(array_map(fn (string $k): string => explode(':', $k)[0], $ketQua));
+
+        $this->assertEquals(['xong' => 1, 'tu-choi' => 1], $dem, implode("\n", $ketQua));
+        $trangThai = DB::table('don_hang')->where('id', $don)->value('trang_thai');
+        $this->assertSame($trangThai === 'da_huy' ? 5 : 3, $this->ton('A02', $this->op));
         $this->assertTonKhopSoKho('A02', $this->op, 5);
     }
 

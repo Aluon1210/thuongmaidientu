@@ -3,21 +3,13 @@
 namespace App\Actions;
 
 use App\Enums\OrgUnitType;
-use App\Filament\Resources\DonHang\DonHangResource;
 use App\Models\DonHang;
-use App\Models\Role;
 use App\Models\User;
 use App\Settings\BusinessSettings;
 use App\Support\DanhMucWeb;
-use App\Support\DonCuaKhach;
-use Closure;
-use Filament\Actions\Action;
-use Filament\Notifications\Notification;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Notification as NotificationFacade;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -61,30 +53,9 @@ class DatHang
         }
 
         // Don da luu: loi thong bao chi ghi nhat ky, khong lam hong viec dat hang.
-        rescue(fn () => $this->baoCuaHang($don));
+        rescue(fn () => XuLyDonHang::baoCuaHang(DonHang::query()->findOrFail($don), 'Đơn mới'));
 
         return $don;
-    }
-
-    /**
-     * Bao chuong cho nhan vien xu ly don tai cua hang duoc gan; khong co ai thi bao chu.
-     * sendNow: thong bao cua Filament mac dinh vao hang doi, du an chua chay tien trinh hang doi.
-     */
-    private function baoCuaHang(int $id): void
-    {
-        $don = DonHang::query()->with('donVi')->findOrFail($id);
-        $co = fn (Closure $phanCong) => User::query()->where('is_active', true)->whereHas('assignments', $phanCong)->get();
-
-        $nguoi = $co(fn (Builder $q) => $q->where('org_unit_id', $don->don_vi_id)->whereHas('role.permissions', fn (Builder $p) => $p->where('name', XuLyDonHang::QUYEN)));
-        if ($nguoi->isEmpty()) {
-            $nguoi = $co(fn (Builder $q) => $q->whereHas('role', fn (Builder $r) => $r->where('name', Role::OWNER)));
-        }
-
-        NotificationFacade::sendNow($nguoi, Notification::make()
-            ->title('Đơn mới '.$don->ma())
-            ->body($don->donVi->name.' · '.DonCuaKhach::tien($don->tong_tien))
-            ->actions([Action::make('xem')->label('Xem đơn')->url(DonHangResource::getUrl('view', ['record' => $id], panel: 'admin'))->markAsRead()])
-            ->toDatabase());
     }
 
     /**

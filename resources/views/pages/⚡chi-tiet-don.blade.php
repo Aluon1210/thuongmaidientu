@@ -1,9 +1,12 @@
 <?php
 
+use App\Actions\XuLyDonHang;
+use App\Models\DonHang;
 use App\Support\DonCuaKhach;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -13,6 +16,12 @@ use Livewire\Component;
 new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Component {
     #[Locked]
     public int $maDon = 0;
+
+    /** Ly do huy khach chon; bo trong duoc. */
+    public string $lyDo = '';
+
+    #[Locked]
+    public bool $vuaHuy = false;
 
     public function mount(int $don): void
     {
@@ -31,6 +40,23 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Compone
     {
         return DB::table('chi_tiet_don_hang')->where('don_hang_id', $this->don->id)->orderBy('id')
             ->get(['id', 'ten_hang', 'so_luong', 'don_gia', 'bao_hanh_den', 'so_seri']);
+    }
+
+    public function huy(XuLyDonHang $xuLy): void
+    {
+        // $this->don tra 404 voi don cua nguoi khac.
+        $don = DonHang::query()->findOrFail($this->don->id);
+        $lyDo = in_array($this->lyDo, XuLyDonHang::LY_DO_KHACH, true) ? $this->lyDo : '';
+
+        try {
+            $xuLy->khachHuy($don, Auth::user(), $lyDo);
+            $this->vuaHuy = true;
+        } catch (ValidationException) {
+            $this->addError('huy', 'Cửa hàng đã xử lý đơn này nên không hủy được nữa.');
+        }
+
+        // Doc lai trang thai moi truoc khi ve.
+        unset($this->don);
     }
 }; ?>
 
@@ -57,6 +83,11 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Compone
             @if (session('da_dat'))
                 <p class="hop-bao" role="status">Đã đặt hàng. {{ $don->cua_hang }} sẽ giao đơn này; bạn trả {{ DonCuaKhach::tien($don->tong_tien) }} khi nhận.</p>
             @endif
+
+            @if ($vuaHuy)
+                <p class="hop-bao" role="status" x-data x-init="$el.scrollIntoView({ block: 'center' })">Đã hủy đơn. {{ $don->cua_hang }} đã được báo.</p>
+            @endif
+            @error('huy') <p class="hop-bao" role="alert" x-data x-init="$el.scrollIntoView({ block: 'center' })">{{ $message }}</p> @enderror
 
             <section class="the" aria-label="Món hàng">
                 <p class="phu">{{ DonCuaKhach::ngay($don->created_at) }} · {{ DonCuaKhach::KENH[$don->kenh] ?? $don->kenh }} · {{ $don->cua_hang }}</p>
@@ -89,6 +120,26 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Compone
                     <p>{{ $don->dia_chi_giao }}</p>
                     @if ($don->ghi_chu) <p class="phu">Ghi chú: {{ $don->ghi_chu }}</p> @endif
                 </section>
+            @endif
+
+            @if ($don->trang_thai === 'cho_xac_nhan' && $don->kenh === 'truc_tuyen' && (int) $don->nguoi_tao_id === auth()->id())
+                {{-- Hai lan bam: mo khung roi moi xac nhan. --}}
+                <details class="the bieu-mau huy-don" wire:ignore.self>
+                    <summary>Hủy đơn</summary>
+                    <form wire:submit="huy">
+                        <p class="phu">Cửa hàng chưa xác nhận nên bạn hủy được. Hủy rồi thì không khôi phục được đơn.</p>
+                        <label class="o">
+                            <span>Lý do (không bắt buộc)</span>
+                            <select wire:model="lyDo">
+                                <option value="">Không nêu lý do</option>
+                                @foreach (\App\Actions\XuLyDonHang::LY_DO_KHACH as $l)
+                                    <option value="{{ $l }}">{{ $l }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <button type="submit" class="nut nut-vien" wire:loading.attr="disabled">Xác nhận hủy đơn</button>
+                    </form>
+                </details>
             @endif
         </div>
     </main>
