@@ -4,7 +4,10 @@ namespace App\Support;
 
 use App\Enums\OrgUnitType;
 use App\Models\Anh;
+use Closure;
+use DateTimeInterface;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -13,8 +16,7 @@ use Illuminate\Support\Str;
 /**
  * Doc danh muc cho trang cua hang cong khai (thiet ke: trang-cua-hang-du-lieu-that).
  * Chi doc; khong dua gia von, so luong ton hay thong tin nguoi dung ra ngoai.
- *
- * shortcut: nap moi san pham dang ban roi loc trong PHP; qua vai tram san pham thi loc bang truy van.
+ * Loc, sap xep, phan trang o LocSanPham; o day chi doc chi tiet cac san pham dang hien.
  */
 final class DanhMucWeb
 {
@@ -28,6 +30,9 @@ final class DanhMucWeb
 
     /** Cua hang cach khu vuc giao tu chung nay km tro len thi khong giao. */
     public const BAN_KINH_GIAO = 100;
+
+    /** Dem song lau nhat tung nay giay, ke ca khi khong co gi bao doi. */
+    private const SONG_DEM = 600;
 
     /** Muc gia => [nhan, tu (gom), den (khong gom)]. */
     public const MUC_GIA = [
@@ -87,25 +92,12 @@ final class DanhMucWeb
     }
 
     /**
-     * Menu va san pham dang ban. So cau truy van khong doi theo so san pham.
+     * Menu va cua hang dang hoat dong. Hai truy van nho nen khong dem.
      *
-     * @return array{nhom: array<string, array<string, mixed>>, sanPham: list<array<string, mixed>>, cuaHang: array<int, \stdClass>}
+     * @return array{nhom: array<string, array<string, mixed>>, cuaHang: array<int, \stdClass>}
      */
-    public static function doc(): array
+    public static function khung(): array
     {
-        $dongNhom = self::dongNhom();
-        $nhomTheoId = $dongNhom->keyBy('id')->all();
-
-        $dangBan = self::sanPhamDangBan(...);
-        $idDangBan = fn (): Builder => $dangBan()->select('id');
-
-        $bienThe = DB::table('bien_the')
-            ->where('dang_hoat_dong', true)
-            ->whereIn('san_pham_id', $idDangBan())
-            ->orderBy('id')
-            ->get(['san_pham_id', 'thuoc_tinh_1', 'thuoc_tinh_2', 'gia_ban'])
-            ->groupBy('san_pham_id');
-
         $cuaHang = DB::table('org_units')
             ->where('type', OrgUnitType::Store->value)
             ->where('is_active', true)
@@ -113,10 +105,34 @@ final class DanhMucWeb
             ->keyBy('id')
             ->all();
 
+        return ['nhom' => self::nhom(), 'cuaHang' => $cuaHang];
+    }
+
+    /**
+     * The san pham dung theo thu tu id dua vao, bo id khong con dang ban. Gia va con hang luon doc truc tiep.
+     *
+     * @param  list<int>  $id
+     * @param  array<int, \stdClass>  $cuaHang
+     * @return list<array<string, mixed>>
+     */
+    public static function sanPham(array $id, array $cuaHang): array
+    {
+        if ($id === []) {
+            return [];
+        }
+        $nhomTheoId = self::dongNhom()->keyBy('id')->all();
+
+        $bienThe = DB::table('bien_the')
+            ->where('dang_hoat_dong', true)
+            ->whereIn('san_pham_id', $id)
+            ->orderBy('id')
+            ->get(['san_pham_id', 'thuoc_tinh_1', 'thuoc_tinh_2', 'gia_ban'])
+            ->groupBy('san_pham_id');
+
         $conHang = DB::table('ton_kho')
             ->join('bien_the', 'bien_the.id', '=', 'ton_kho.bien_the_id')
             ->where('bien_the.dang_hoat_dong', true)
-            ->whereIn('bien_the.san_pham_id', $idDangBan())
+            ->whereIn('bien_the.san_pham_id', $id)
             ->whereIn('ton_kho.don_vi_id', array_keys($cuaHang))
             ->where('ton_kho.so_luong', '>', 0)
             ->distinct()
@@ -125,41 +141,37 @@ final class DanhMucWeb
 
         $danhGia = DB::table('danh_gia')
             ->where('trang_thai', 'da_duyet')
-            ->whereIn('san_pham_id', $idDangBan())
+            ->whereIn('san_pham_id', $id)
             ->groupBy('san_pham_id')
             ->selectRaw('san_pham_id, avg(so_sao) as sao, count(*) as so')
             ->get()
             ->keyBy('san_pham_id');
 
-        // Don tra hang la don am, nen tong da tru hang tra.
-        // shortcut: "Da ban" cham toi 10 phut va van cong moi don; toi hang trieu dong thi luu san tong theo san pham.
-        $daBan = Cache::remember('da-ban-theo-san-pham', 600, fn (): array => DB::table('chi_tiet_don_hang')
-            ->join('don_hang', 'don_hang.id', '=', 'chi_tiet_don_hang.don_hang_id')
-            ->join('bien_the', 'bien_the.id', '=', 'chi_tiet_don_hang.bien_the_id')
-            ->where('don_hang.trang_thai', 'hoan_thanh')
-            ->groupBy('bien_the.san_pham_id')
-            ->selectRaw('bien_the.san_pham_id, sum(chi_tiet_don_hang.so_luong) as so')
-            ->pluck('so', 'san_pham_id')
-            ->all());
+        $daBan = self::daBan();
+
+        $dong = self::sanPhamDangBan()
+            ->whereIn('id', $id)
+            ->get(['id', 'nhom_hang_id', 'ten', 'duong_dan', 'ten_thuoc_tinh_1', 'ten_thuoc_tinh_2', 'so_thang_bao_hanh', 'dang_luc', 'anh_dai_dien_id'])
+            ->keyBy('id');
 
         $anhDaiDien = Anh::query()
             ->with('media')
-            ->whereIn('id', $dangBan()->whereNotNull('anh_dai_dien_id')->select('anh_dai_dien_id'))
+            ->whereIn('id', $dong->pluck('anh_dai_dien_id')->filter())
             ->get()
             ->keyBy('id');
 
         $sanPham = [];
-        foreach ($dangBan()->orderBy('id')->get(['id', 'nhom_hang_id', 'ten', 'duong_dan', 'ten_thuoc_tinh_1', 'ten_thuoc_tinh_2', 'so_thang_bao_hanh', 'dang_luc', 'anh_dai_dien_id']) as $sp) {
+        foreach ($id as $ma) {
+            $sp = $dong->get($ma);
+            if ($sp === null) {
+                continue;
+            }
             $cacBienThe = $bienThe->get($sp->id);
             if ($cacBienThe === null) {
                 continue;
             }
 
-            // Chuoi nhom tu goc xuong; dung in_array de du lieu vong tron khong lap mai.
-            $chuoi = [];
-            for ($id = $sp->nhom_hang_id; $id !== null && isset($nhomTheoId[$id]) && ! in_array($nhomTheoId[$id], $chuoi, true); $id = $nhomTheoId[$id]->nhom_cha_id) {
-                array_unshift($chuoi, $nhomTheoId[$id]);
-            }
+            $chuoi = self::chuoiNhom($sp->nhom_hang_id, $nhomTheoId);
             $cha = isset($chuoi[0]) ? (string) $chuoi[0]->duong_dan : '';
             $con = isset($chuoi[1]) ? (string) $chuoi[1]->duong_dan : '';
             [$hinh, $mau] = self::HINH[$con] ?? self::HINH[$cha] ?? self::HINH['phu-kien'];
@@ -193,11 +205,113 @@ final class DanhMucWeb
                 'ra' => (string) $sp->dang_luc,
                 'tt' => $thuocTinh,
                 'kho' => $conHang->get($sp->id)?->pluck('don_vi_id')->all() ?? [],
-                'tim' => self::khongDau($sp->ten.' '.implode(' ', array_column($chuoi, 'ten'))),
             ];
         }
 
-        return ['nhom' => self::nhom($dongNhom), 'sanPham' => $sanPham, 'cuaHang' => $cuaHang];
+        return $sanPham;
+    }
+
+    /**
+     * So luong da ban theo san pham. Don tra hang la don am, nen tong da tru hang tra.
+     * shortcut: cham toi 10 phut va van cong moi don; toi hang trieu dong thi luu san tong theo san pham.
+     *
+     * @return array<int, int>
+     */
+    public static function daBan(): array
+    {
+        return Cache::remember('da-ban-theo-san-pham:'.DB::getDatabaseName(), self::SONG_DEM, fn (): array => DB::table('chi_tiet_don_hang')
+            ->join('don_hang', 'don_hang.id', '=', 'chi_tiet_don_hang.don_hang_id')
+            ->join('bien_the', 'bien_the.id', '=', 'chi_tiet_don_hang.bien_the_id')
+            ->where('don_hang.trang_thai', 'hoan_thanh')
+            ->groupBy('bien_the.san_pham_id')
+            ->selectRaw('bien_the.san_pham_id, sum(chi_tiet_don_hang.so_luong) as so')
+            ->pluck('so', 'san_pham_id')
+            ->map(fn ($so) => (int) $so)
+            ->all());
+    }
+
+    /**
+     * Ma san pham co ten hoac ten nhom chua moi tu cua cau tim, khong phan biet dau.
+     *
+     * @return list<int>
+     */
+    public static function tim(string $cau): array
+    {
+        $chiMuc = self::nho('chi-muc-tim', function (): array {
+            $nhomTheoId = self::dongNhom()->keyBy('id')->all();
+
+            return self::sanPhamDangBan()->get(['id', 'ten', 'nhom_hang_id'])
+                ->mapWithKeys(fn (\stdClass $sp) => [$sp->id => self::khongDau($sp->ten.' '.implode(' ', array_column(self::chuoiNhom($sp->nhom_hang_id, $nhomTheoId), 'ten')))])
+                ->all();
+        });
+        $tu = preg_split('/\s+/', self::khongDau($cau), -1, PREG_SPLIT_NO_EMPTY);
+
+        return array_keys(array_filter($chiMuc, fn (string $chuoi): bool => array_all($tu, fn (string $t): bool => str_contains($chuoi, $t))));
+    }
+
+    /**
+     * Duong dan nhom cap 1 va cap 2 cua tung nhom hang; rong khi khong co.
+     *
+     * @return array<int, array{string, string}>
+     */
+    public static function nhomCuaId(): array
+    {
+        $nhomTheoId = self::dongNhom()->keyBy('id')->all();
+
+        return array_map(function (\stdClass $nhom) use ($nhomTheoId): array {
+            $chuoi = self::chuoiNhom($nhom->id, $nhomTheoId);
+
+            return [(string) ($chuoi[0]->duong_dan ?? ''), (string) ($chuoi[1]->duong_dan ?? '')];
+        }, $nhomTheoId);
+    }
+
+    /**
+     * Gia tri dem trong bo nho tam, het hieu luc khi xoaDem() duoc goi. Chi luu mang, so va chuoi.
+     * Khoa kem thu muc ma va co so du lieu vi cac thu muc lam viec dung chung Redis.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $tinh
+     * @return T
+     */
+    public static function nho(string $ten, Closure $tinh): mixed
+    {
+        $csdl = DB::getDatabaseName();
+        $phienBan = (string) Cache::get('danh-muc:phien-ban:'.$csdl, '0');
+
+        return Cache::remember('danh-muc:'.md5(base_path().$csdl).":$phienBan:$ten", self::hanDem(...), $tinh);
+    }
+
+    /** Goi sau moi thay doi san pham, gia, ton, nhom hang hay cua hang. */
+    public static function xoaDem(): void
+    {
+        // Sau khi giao dich ghi xong, khong thi yeu cau khac dem lai so cu duoi phien ban moi.
+        DB::afterCommit(fn () => Cache::forever('danh-muc:phien-ban:'.DB::getDatabaseName(), Str::random(8)));
+    }
+
+    /** Hen gio dang khong ghi gi luc den gio, nen dem khong duoc song qua luc do. */
+    private static function hanDem(): DateTimeInterface
+    {
+        $han = now()->addSeconds(self::SONG_DEM);
+        $hen = DB::table('san_pham')->where('trang_thai', 'da_dang')->where('dang_hoat_dong', true)->where('dang_luc', '>', now())->min('dang_luc');
+
+        return $hen === null ? $han : $han->min(Carbon::parse($hen));
+    }
+
+    /**
+     * Chuoi nhom tu goc xuong; dung in_array de du lieu vong tron khong lap mai.
+     *
+     * @param  array<int, \stdClass>  $nhomTheoId
+     * @return list<\stdClass>
+     */
+    private static function chuoiNhom(?int $id, array $nhomTheoId): array
+    {
+        $chuoi = [];
+        for (; $id !== null && isset($nhomTheoId[$id]) && ! in_array($nhomTheoId[$id], $chuoi, true); $id = $nhomTheoId[$id]->nhom_cha_id) {
+            array_unshift($chuoi, $nhomTheoId[$id]);
+        }
+
+        return $chuoi;
     }
 
     /**

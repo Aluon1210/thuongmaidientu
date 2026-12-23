@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Support\DanhMucWeb;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;
@@ -128,6 +129,8 @@ class StorefrontTest extends TestCase
         DB::table('san_pham')->where('duong_dan', self::IPHONE)->update(['trang_thai' => 'ban_nhap']);
         DB::table('san_pham')->where('duong_dan', 'iphone-air-256gb')->update(['dang_luc' => now()->addDay()]);
         DB::table('san_pham')->where('duong_dan', 'iphone-16e-128gb')->update(['dang_hoat_dong' => false]);
+        // Ghi thang bang DB::table khong co su kien model nen phai tu xoa dem.
+        DanhMucWeb::xoaDem();
 
         $this->assertSame($tong - 3, $this->trang()['tongTatCa']);
         $this->assertSame($tong - 3, $this->trang()['tong']);

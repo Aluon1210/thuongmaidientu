@@ -3,6 +3,7 @@
 use App\Livewire\TrangMuaHang;
 use App\Support\DanhMucWeb;
 use App\Support\GioHang;
+use App\Support\LocSanPham;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -40,7 +41,9 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
     #[Computed]
     public function sanPham(): array
     {
-        return collect($this->danhMuc['sanPham'])->firstWhere('ma', $this->duongDan) ?? abort(404);
+        $id = DanhMucWeb::sanPhamDangBan()->where('duong_dan', $this->duongDan)->value('id');
+
+        return DanhMucWeb::sanPham($id === null ? [] : [$id], $this->danhMuc['cuaHang'])[0] ?? abort(404);
     }
 
     #[Computed]
@@ -96,15 +99,23 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
     public function cungNhom(): array
     {
         $sp = $this->sanPham;
+        $nhom = DanhMucWeb::nhomCuaId();
+        $cungCha = array_keys(array_filter($nhom, fn (array $n) => $n[0] === $sp['cha']));
+        $cungCon = array_keys(array_filter($nhom, fn (array $n) => $n[1] === $sp['nhom']));
 
-        return collect($this->danhMuc['sanPham'])
-            ->where('cha', $sp['cha'])
-            ->where('ma', '!=', $sp['ma'])
-            ->sortByDesc(fn (array $k) => $k['nhom'] === $sp['nhom'])
-            ->take(5)
-            ->map(fn (array $k) => $k + ['gan' => $this->ganNhat($k)])
-            ->values()
-            ->all();
+        $q = (new LocSanPham)->goc()->where('san_pham.duong_dan', '!=', $sp['ma']);
+        // San pham khong co nhom cap 1 thi "cung nhom" la cac san pham cung khong co.
+        $sp['cha'] === ''
+            ? $q->where(fn ($w) => $w->whereNull('san_pham.nhom_hang_id')->orWhereIn('san_pham.nhom_hang_id', $cungCha))
+            : $q->whereIn('san_pham.nhom_hang_id', $cungCha);
+        if ($cungCon !== []) {
+            $q->orderByRaw('case when san_pham.nhom_hang_id in ('.implode(',', array_map(intval(...), $cungCon)).') then 0 else 1 end');
+        }
+
+        return array_map(
+            fn (array $k) => $k + ['gan' => $this->ganNhat($k)],
+            DanhMucWeb::sanPham($q->orderBy('san_pham.id')->limit(5)->pluck('san_pham.id')->all(), $this->danhMuc['cuaHang']),
+        );
     }
 
     /** Them phien ban dang chon roi sang gio hang; them khong duoc thi o lai, thong bao noi vi sao. */

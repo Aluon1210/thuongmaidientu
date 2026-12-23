@@ -2,6 +2,7 @@
 
 use App\Livewire\TrangMuaHang;
 use App\Support\DanhMucWeb;
+use App\Support\LocSanPham;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -28,16 +29,14 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
     #[Computed]
     public function coSan(): array
     {
-        $ds = [];
-        foreach ($this->danhMuc['sanPham'] as $sp) {
-            $gan = $this->ganNhat($sp);
-            if (DanhMucWeb::giaoDuoc($gan)) {
-                $ds[] = $sp + ['gan' => $gan];
-            }
-        }
-        usort($ds, fn (array $a, array $b) => [$a['gan']['km'], $b['ban']] <=> [$b['gan']['km'], $a['ban']]);
+        $cuaHang = $this->danhMuc['cuaHang'];
+        $id = DanhMucWeb::nho('trang-chu:'.$this->khuVuc, fn (): array => (new LocSanPham(chon: ['kho' => ['giao']], khuVuc: $this->khuVuc, cuaHang: $cuaHang))->id('gan-ban', self::SO_SAN_PHAM));
 
-        return array_slice($ds, 0, self::SO_SAN_PHAM);
+        // Loc lai tren so doc truc tiep: cua hang vua het hang thi bo san pham do.
+        return array_values(array_filter(
+            array_map(fn (array $sp) => $sp + ['gan' => $this->ganNhat($sp)], DanhMucWeb::sanPham($id, $cuaHang)),
+            fn (array $sp) => DanhMucWeb::giaoDuoc($sp['gan']),
+        ));
     }
 
     /** Cua hang, gan khu vuc truoc; cua hang chua co toa do xep cuoi. */
@@ -53,7 +52,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
     public function with(): array
     {
         $cuaHang = $this->cuaHangTheoKhoangCach($this->khuVuc);
-        $soMau = array_count_values(array_column($this->danhMuc['sanPham'], 'cha'));
+        $soMau = DanhMucWeb::nho('dem-nhom', LocSanPham::demNhom(...))['nhom'];
 
         $noiSoGia = [];
         foreach (self::NOI_SO_GIA as $noi) {
