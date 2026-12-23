@@ -8,13 +8,13 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 | 2 | KHO-09 máy chủ (2, 3, 4) | CON 2 | xong, đã gộp, kiểm tra đạt | `92bcddd` |
 | 3 | KHO-09 giao diện (1) | CON 1 | xong, đã gộp, kiểm tra đạt | `a0079a5` |
 | 4 | BC-11 máy chủ (1, 2) | CON 2 | xong, đã gộp, kiểm tra đạt | `d2e9bd1` |
-| 5 | BC-11 giao diện (3, 4) | CON 1 | đã gộp, đang chạy kiểm tra | `e9bd159` |
-| 6 | KHO-11 máy chủ (1, 4, 5) | CON 2 | chưa giao | – |
+| 5 | BC-11 giao diện (3, 4) | CON 1 | xong, đã gộp, kiểm tra đạt | `e9bd159` |
+| 6 | KHO-11 máy chủ (1, 4, 5) | CON 2 | đã giao | – |
 
 **Hàng đợi sau lượt 6** (chủ cho giao tự động theo Trello, 24/12; đã loại thẻ vướng QĐ): KHO-05 (3) CON 2 → KHO-11 (2, 3) CON 1 → KHO-12 CON 1 → KHO-13 → QUAY-01 → QUAY-02 → QUAY-06 → QUAY-11 → VH-06 CON 2 → KH-01 → ND-01 → ND-02 CON 1 → WEB-04. Thẻ không ghi con: CON 2 làm trước, CON 1 làm tiếp, chia mục theo phần 3 của `phan-cong-the.md`.
-**Bước tiếp:** chạy bộ kiểm tra và `npm run build` trên main sau khi gộp BC-11 giao diện; đạt thì giao lượt 6 KHO-11 máy chủ cho CON 2 (nền cũ: 346 kiểm thử, 337 đạt, 9 bỏ qua).
+**Bước tiếp:** chờ CON 2 báo xong KHO-11; xem `git diff main...backend-security-scaling`, đối chiếu thẻ, gộp, chạy bộ kiểm tra và `npm run build` (nền: 347 kiểm thử, 338 đạt, 9 bỏ qua). Có quyền mới thì chạy RoleSeeder.
 **Dặn kèm mọi lần giao (chủ yêu cầu 24/12):** con đọc `docs/ke-hoach-agile-scrum.md` mục 1, mục 3 và phần đợt của thẻ TRƯỚC khi làm; mở đầu báo cáo bằng 1 dòng "Mục tiêu đợt: … · Thẻ này góp: …". Thiếu dòng đó thì hỏi lại.
 **Dặn riêng:** KHO-11 giao diện nối dòng `phieu_kiem_ke` của sổ kho tới phiếu (nghiệm thu KHO-08 còn thiếu).
-**Tiến độ 24/12, đã vào main:** 16/80 thẻ, 35/238 điểm theo Excel (thêm BC-11, WEB-11: 17/82 thẻ, 40/248 điểm). Chủ chưa nghiệm thu thẻ nào.
+**Tiến độ 24/12, đã vào main:** 17 thẻ, 40 điểm (Excel còn ghi 16 thẻ, 35 điểm: chưa có BC-11). Chủ chưa nghiệm thu thẻ nào.
 **Duyệt thay chủ (từ 02:05):** kế hoạch và thiết kế của thẻ trong hàng đợi; mỗi việc ghi một dòng vào `docs/lich-su-duyet-thay.md`. Excel đã cập nhật, chưa commit. con chưa đăng nhập Trello thì CON TỔNG gửi nguyên văn thẻ; đánh dấu và kéo thẻ để chủ làm. PHP đúng bản: `~/.config/herd/bin/php85`.
 **Khi chạy lại:** đọc tệp này, `git status`, `git log -5` của main và nhánh dở; đã gộp mà chưa kiểm tra thì kiểm tra trước; con đang dở thì nhắn một lần "tiếp tục <mã thẻ>".

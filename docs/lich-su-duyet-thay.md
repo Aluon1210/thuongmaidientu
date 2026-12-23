@@ -29,3 +29,5 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 02:38 | Duyệt và gộp | BC-11 máy chủ vào `main`, `d2e9bd1` | 346 kiểm thử: 337 đạt, 9 bỏ qua; Pint, PHPStan, bản dựng đạt | `git revert -m 1 d2e9bd1` |
 | 02:38 | Giao việc | CON 1 làm BC-11 giao diện (mục 3, 4) | Danh sách lượt chủ giao | – |
 | 02:49 | Duyệt thiết kế | BC-11 bố cục: quản lý thấy đơn chờ và hàng hết trước, tiền sau; chủ và kế toán giữ thứ tự cũ; người không có quyền nào thì hiện câu giải thích | Đã đọc `design.md` và toàn bộ diff; khớp mục 3, 4 và bốn tiêu chí nghiệm thu | Sửa `BangTongQuan::viecTruoc` hoặc nêu thứ tự muốn đổi |
+| 02:51 | Duyệt và gộp | BC-11 giao diện vào `main`, `e9bd159`; thẻ xong đủ 4 mục | 347 kiểm thử: 338 đạt, 9 bỏ qua; Pint, PHPStan, bản dựng đạt. CON 1 thử 5 tài khoản ở 375 và 1440 điểm ảnh, doanh thu trùng "Xếp hạng cửa hàng" | `git revert -m 1 e9bd159` |
+| 02:51 | Giao việc | CON 2 làm KHO-11 máy chủ (mục 1, 4, 5) | Danh sách lượt chủ giao; không thẻ QĐ nào chặn | – |
