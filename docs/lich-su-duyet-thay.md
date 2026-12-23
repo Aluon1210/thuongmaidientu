@@ -17,3 +17,4 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 01:58 | Giao việc | CON 2 làm KHO-09 phần máy chủ, kèm sửa hồ sơ `quyen-kho` | Danh sách lượt chủ giao | – |
 | 02:04 | Quy định | Mọi con đọc Scrum trước khi làm thẻ | Chủ yêu cầu | – |
 | 02:05 | Cập nhật tệp | Trạng thái 16 thẻ trong `ke-hoach-agile-scrum.xlsx`; không ghi "Xong" thẻ nào. Chưa lưu phiên bản | Chủ nhắn "Cập nhật Excel"; 843 công thức giữ nguyên | `git restore docs/ke-hoach-agile-scrum.xlsx` |
+| 02:12 | Duyệt thiết kế | KHO-09 máy chủ: chọn hàng tạo dòng tồn 0, chỉ cho cửa hàng (kho không chọn), chưa bỏ chọn được; tồn đầu kỳ xét theo sổ kho | Đã đọc `design.md` và toàn bộ diff; khớp mục 2, 3, 4 và nghiệm thu của thẻ | Nêu điểm cần đổi, giao lại CON 2 |
