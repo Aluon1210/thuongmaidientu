@@ -2,14 +2,14 @@
 
 CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend security scaling", `backend-security-scaling` · CON 3 "CON 3 sửa lỗi storefront", `storefront-progressive-loading`. Mỗi con một thẻ; gộp và kiểm tra đạt rồi mới giao thẻ kế. Số trong ngoặc là mục "Việc con" trên Trello.
 
-**TẠM DỪNG TỪ 16:00 THEO LỜI CHỦ:** không giao thẻ mới cho con nào cho đến khi chủ bảo chạy lại; CON 3 làm nốt WEB-04 rồi dừng, tôi gộp vào main. Lịch tự theo dõi đã tắt. Kết quả đối soát ở cuối tệp.
+**TẠM DỪNG TỪ 16:00 THEO LỜI CHỦ:** không giao thẻ mới cho con nào cho đến khi chủ bảo chạy lại; CON 1 làm nốt QUAY-06 mục 1, CON 3 làm nốt WEB-04, xong thì dừng và tôi gộp vào main. Lịch tự theo dõi đã tắt. Kết quả đối soát ở cuối tệp.
 
 **Trạng thái (24/12, 16:05):** đã gộp và kiểm tra đạt: KHO-06 `990afbf`, `cfdeaa3` (đã chạy RoleSeeder), KHO-12 `37f4930`, ND-01 `e7a25e9`, `c8e16aa`, KHO-07 `6e2532f`, `7d61422`, KHO-10 `81141ef`, `c87db8c`, QUAY-01 `15ab311`, `33799ab`, QUAY-02 máy chủ `44ace2f`, ND-02 `2129254`, ND-03 `9c9a227`, `656d6f5`, QUAY-06 máy chủ `bb2fe32`, QUAY-11 `f4c07d2`, `f887e99`, VH-06 `20fe824`, KH-01 `d74a841`, `77d6f76` (đã chạy RoleSeeder), WEB-04 máy chủ `7d48d37`, ND-06 máy chủ `46166e8`, ND-05 `bd5291b` (còn thử bằng công cụ của Google khi có tên miền). KH-01, KHO-06, KHO-07, KHO-10, KHO-11, KHO-12, KHO-13, ND-02, ND-03, QUAY-01, QUAY-11, VH-06 đủ mọi mục.
 
 | Đang làm | Con | Tình trạng |
 |---|---|---|
 | QUAY-02 mục 1, 2, 3, 5 (màn hình bán) | CON 2, **khi chạy lại** | tạm dừng; chủ chuyển từ CON 1 lúc 15:56, chưa giao, chưa viết mã; thiết kế đã duyệt, có "Thêm giữ giỏ"; tin giao soạn sẵn ở `giao-quay-02.md` trong thư mục nháp của CON TỔNG; mục 5 cần chủ thử máy quét và máy tính bảng thật |
-| QUAY-06 mục 1 (màn hình đặt mã PIN) | CON 1 | tạm dừng, chưa viết mã; 15:58 đã trình kế hoạch, chờ chủ nhắn "Đồng ý làm" ở phiên CON 1. ND-01 còn một việc: chủ thử xóa "Ảnh thử ND-01" ở kho ảnh, rồi CON 1 lưu trữ hồ sơ |
+| QUAY-06 mục 1 (màn hình đặt mã PIN) | CON 1 | đang làm: chủ nhắn thẳng "Đồng ý làm" ở phiên CON 1 sau tin tạm dừng; xong thẻ này thì dừng. ND-01 còn một việc: chủ thử xóa "Ảnh thử ND-01" ở kho ảnh, rồi CON 1 lưu trữ hồ sơ |
 | ND-06 mục 1 (máy chủ), 3, 4 | CON 2 | xong, đã gộp `46166e8`; CON 2 dừng. Còn mục 1 giao diện (CON 3), mục 2 (CON 1) |
 | WEB-04 mục 1 (giao diện: hộp chọn cửa hàng và nút chuyển) | CON 3 | giao 15:47; CON 1 đang chờ chủ nên giao CON 3 |
 
