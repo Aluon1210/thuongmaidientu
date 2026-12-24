@@ -400,6 +400,8 @@ Từ chối khi cặp đơn vị, biến thể đã có dòng **sổ kho** (trư
 
 ### QUAY-01 · Mở ca và đóng ca
 
+**Trạng thái:** màn hình `CaLamCuaToi` (`/admin/ca-lam`) đã có, 24/12/2026, hồ sơ `quay-01-man-hinh-ca-lam`. Màn hình bán (QUAY-02) liên kết tới `CaLamCuaToi::getUrl()` để nhắc mở ca.
+
 - **Lớp:** `App\Actions\CaLamViec`, mô hình `App\Models\CaLam` (bảng `ca_lam`, `dong_luc` trống = đang mở).
 - **Quyền:** `can(CaLamViec::QUYEN)`, hiện là `XuLy:DonHang` (vai trò mẫu Thu ngân, Quản lý), và đơn vị đang làm việc là **cửa hàng** đang hoạt động. Không thêm quyền, không cần chạy `RoleSeeder`. QUAY-04 sẽ đổi sang quyền bán tại quầy, nên trang dùng hằng `CaLamViec::QUYEN`, đừng viết tên quyền.
 - **`mo(User $nguoi, mixed $tienDauCa): CaLam`** — mở ca ở cửa hàng đang làm việc. Tiền là số nguyên 0–1.000.000.000 (nhận chuỗi số; ô trống không nhận). Lỗi: `AuthorizationException`; `ValidationException`, khóa `tien_dau_ca` hoặc `ca` (đang có ca mở, câu báo ghi cửa hàng và giờ mở). Không gọi trong giao dịch đã đọc dữ liệu; nút Filament đặt `databaseTransaction(false)`.
