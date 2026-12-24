@@ -64,6 +64,16 @@ class PhieuNhapManHinhTest extends TestCase
         $this->assertCount(1, $trang->get('data.dong'));
     }
 
+    public function test_scan_box_is_cleared_in_the_browser_and_every_scan_is_its_own_call(): void
+    {
+        $this->chu();
+
+        // Gan o quet voi data.quet thi phan hoi cu xoa mat ma dang go; goi khong tham so thi Livewire gop cac luot quet.
+        Livewire::test(CreatePhieuNhapHang::class)
+            ->assertSeeHtml('$wire.quetMa(ma, ++luot)')
+            ->assertDontSeeHtml('data.quet');
+    }
+
     public function test_searching_a_name_with_many_variants_offers_a_choice(): void
     {
         $this->chu();
@@ -274,7 +284,7 @@ class PhieuNhapManHinhTest extends TestCase
 
     private function quet(Testable $trang, string $ma): Testable
     {
-        return $trang->set('data.quet', $ma)->call('quetMa');
+        return $trang->call('quetMa', $ma);
     }
 
     private function themDong(Testable $trang, int $soLuong, int $gia): string

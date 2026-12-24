@@ -29,6 +29,7 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -118,12 +119,7 @@ class PhieuNhapHangResource extends Resource
                 TextInput::make('ghi_chu')->label('Ghi chú')->maxLength(255),
             ]),
             Section::make('Hàng nhập')->schema([
-                TextInput::make('quet')
-                    ->label('Quét mã hoặc gõ tên rồi nhấn Enter')
-                    ->prefixIcon(Heroicon::OutlinedQrCode)
-                    ->dehydrated(false)
-                    ->autocomplete(false)
-                    ->extraInputAttributes(['wire:keydown.enter.prevent' => 'quetMa']),
+                View::make('filament.resources.phieu-nhap-hang.quet'),
                 Select::make('chon')
                     ->label('Có nhiều mặt hàng khớp, chọn một')
                     ->options(fn (CreatePhieuNhapHang|EditPhieuNhapHang $livewire): array => $livewire->ketQua)

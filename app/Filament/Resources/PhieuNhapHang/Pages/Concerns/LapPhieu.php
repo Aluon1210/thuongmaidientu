@@ -21,11 +21,13 @@ trait LapPhieu
     /** @var array<int, string> Cac mat hang khop khi go ten. */
     public array $ketQua = [];
 
-    /** May quet go ma roi Enter: khop dung ma vach, roi ma hang; khong khop thi tim theo ten. */
-    public function quetMa(): void
+    /**
+     * May quet go ma roi Enter: khop dung ma vach, roi ma hang; khong khop thi tim theo ten.
+     * $luot chi de moi lan quet la mot loi goi rieng (xem quet.blade.php).
+     */
+    public function quetMa(string $ma, int $luot = 0): void
     {
-        $ma = trim((string) ($this->data['quet'] ?? ''));
-        $this->data['quet'] = '';
+        $ma = trim($ma);
         $this->ketQua = [];
 
         if ($ma === '') {
