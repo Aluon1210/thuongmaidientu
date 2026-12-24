@@ -88,3 +88,4 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 10:26 | Đẩy lên git | `main` từ `5bb64a2` đến `b57e87a` (12 commit), quét sạch, CI GitHub đạt | Lời chủ cho đẩy sau mỗi thẻ | `git revert` rồi đẩy tiếp |
 | 10:26 | Ghi Trello, Excel | Gỡ nhãn ở ND-01, KHO-07; gắn CON 1 vào ND-02, CON 2 vào QUAY-02; bình luận cả bốn thẻ. Excel: 5 thẻ đổi trạng thái hoặc ghi chú, chưa commit | Lời chủ cho ghi tên con lên Trello và cập nhật Excel | Sửa lại trên thẻ; `git restore` tệp Excel |
 | 10:26 | Giao việc | ND-02 cho CON 1, QUAY-02 mục 4 cho CON 2 | Theo hàng đợi. ND-03 mục 4 chờ ND-02 nên CON 2 làm QUAY-02 trước | Nhắn con đó dừng |
+| 12:45 | Kéo thẻ Trello | Sang Chờ nghiệm thu: KHO-05, 06, 08, 09, 11, 12, 13, BC-11, ND-01. Sang Đang làm: KHO-07, KHO-10, QUAY-01, QUAY-02, ND-02 | Chủ chọn "Kéo đúng cột" | KHO-05, KHO-08 trước đó ở Đang làm, 12 thẻ còn lại ở Product Backlog; kéo ngược lại |
