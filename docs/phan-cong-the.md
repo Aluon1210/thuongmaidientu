@@ -100,7 +100,7 @@
 | ND-05 | Tìm thấy trên công cụ tìm kiếm | 10 | Con 3 | ND-03 | – |
 | WEB-02 | Thông báo trang web với cơ quan quản lý | 10 | Con 3 | ND-04 | – |
 | WEB-03 | Trả bằng QR trên trang web | 11 | Con 2 → Con 1 → Con 3 | QUAY-16 | QĐ-13, QĐ-21 |
-| WEB-04 | Chuyển đơn sang cửa hàng khác | 11 | Con 2 → Con 1 | – | – |
+| WEB-04 | Chuyển đơn sang cửa hàng khác | 11 | Con 2 → Con 3 | – | – |
 | WEB-05 | Khách tự hủy đơn | 11 | Con 3 | NM-06† | – |
 | WEB-06 | Báo qua thư | 11 | Con 2 | VH-01 | gián tiếp: QĐ-17 |
 | WEB-07 | Tin nhắn thật | 11 | Con 2 | – | QĐ-19 |
@@ -159,7 +159,7 @@ Số là thứ tự mục trong danh sách "Việc con" của thẻ trên Trello
 | ND-01 | Con 2: 1, 3 (máy chủ), 5, 6 | Con 1: 2, 3 (giao diện), 4 |  |
 | ND-03 | Con 2: 4 | Con 3: 1, 2, 3, 5 | Con 2 kèm truy vấn "bài đang hiện" để con 3 dùng |
 | WEB-03 | Con 2: 1 (máy chủ), 2, 3, 4 (máy chủ), 5 | Con 1: 4 (giao diện); Con 3: 1 (giao diện) | Con 1 làm màn hình duyệt hoàn tiền, con 3 làm bước trả QR |
-| WEB-04 | Con 2: 1 (máy chủ), 2, 3, 4 | Con 1: 1 (giao diện) | Con 1 làm hộp chọn cửa hàng và nút chuyển |
+| WEB-04 | Con 2: 1 (máy chủ), 2, 3, 4 | Con 3: 1 (giao diện) | Con 3 làm hộp chọn cửa hàng và nút chuyển; chuyển từ con 1 ngày 24/12/2026 vì con 3 rảnh |
 | WEB-08 | Con 2: 2, 3 | Con 3: 1, 4 |  |
 | BC-01 | Con 2: 1, 4 | Con 1: 2, 3 |  |
 | BC-02 | Con 2: 1, 5 | Con 1: 2, 3, 4 |  |

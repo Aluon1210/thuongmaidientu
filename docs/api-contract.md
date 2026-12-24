@@ -509,7 +509,7 @@ $nguoiDuyet = app(MaPin::class)->kiem($thuNgan, $cuaHang, $nguoiDuyetId, $pin, $
 
 ### KH-01 · Khách hàng (mục 1, 4: máy chủ)
 
-**Trạng thái:** đã giao, 24/12/2026. Màn hình (mục 2, 3) của CON 1.
+**Trạng thái:** đã giao, 24/12/2026. Màn hình (mục 2, 3) ở `/admin/khach-hang` (`KhachHangResource`); kiểm thử `KhachHangManHinhTest`. Bốn quyền đã chuyển sang `resources.manage`.
 
 **Quyền.** `ViewAny`, `View`, `Update`, `Delete:KhachHang`. Quản lý có xem và sửa; xóa chỉ chủ; không ai tạo tay; vai trò khác không có. Cơ sở dữ liệu đang chạy phải chạy lại `RoleSeeder`.
 
