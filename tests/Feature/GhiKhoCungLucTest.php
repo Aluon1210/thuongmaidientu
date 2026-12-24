@@ -97,6 +97,19 @@ class GhiKhoCungLucTest extends TestCase
         $this->assertTonKhopSoKho('A02', $this->op, 5);
     }
 
+    public function test_mot_nguoi_mo_ca_tren_nhieu_may_cung_luc_chi_duoc_mot_ca(): void
+    {
+        // ql.a01 ban duoc o ca A01 lan A02.
+        $nguoi = $this->nhanVien('ql.a01@example.com')->id;
+        $viec = array_map(fn (string $ma): array => ['mo-ca', $this->donVi($ma), $nguoi], ['A01', 'A01', 'A02', 'A02']);
+
+        $ketQua = $this->chayCungLuc('A01', $this->op, $viec, ['users', ['id' => $nguoi]]);
+        $dem = array_count_values(array_map(fn (string $k): string => explode(':', $k)[0], $ketQua));
+
+        $this->assertEquals(['xong' => 1, 'tu-choi' => 3], $dem, implode("\n", $ketQua));
+        $this->assertSame(1, DB::table('ca_lam')->where('thu_ngan_id', $nguoi)->whereNull('dong_luc')->count());
+    }
+
     public function test_bam_xac_nhan_hai_lan_chi_tru_ton_mot_lan(): void
     {
         $don = $this->don('A02', [[$this->op, 2]])->id;

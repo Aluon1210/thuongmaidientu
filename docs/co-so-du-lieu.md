@@ -216,7 +216,7 @@ erDiagram
 - **Thuế suất:** mã chuỗi `0`, `5`, `8`, `10`, `KCT`, `KKKNT`. Giá bán đã gồm thuế; tiền trước thuế tính lúc xuất hóa đơn.
 - **Thanh toán:** hình thức `tien_mat`, `chuyen_khoan` (kể cả QR), `the_ngan_hang`, `vi_dien_tu`, `thu_ho`; trạng thái `cho_thanh_toan`, `da_thanh_toan`, `that_bai`. `ma_giao_dich` không trùng để ngân hàng báo lặp lại không ghi tiền hai lần. Tiền thu hộ tính vào ca của người giao.
 - **Điểm:** số điểm hiện có = tổng `lich_su_diem.so_diem`; hạng thành viên tính từ đơn trong 12 tháng. Không lưu số dư.
-- **Ca làm:** theo từng thu ngân; chênh lệch két = `tien_mat_dem_duoc` − `tien_mat_du_kien`, không lưu riêng.
+- **Ca làm:** theo từng thu ngân; một người một ca đang mở, bảng không có ràng buộc nên `CaLamViec::mo()` khóa dòng người dùng để giữ; chênh lệch két = `tien_mat_dem_duoc` − `tien_mat_du_kien`, không lưu riêng.
 - **Duyệt bằng mã PIN:** `users.ma_pin` lưu mã đã băm; đơn lưu `nguoi_duyet_giam_gia_id`, `nguoi_duyet_huy_id`.
 - Mã trạng thái đơn: `cho_xac_nhan`, `dang_giao`, `hoan_thanh`, `giao_that_bai`, `da_huy`. Đơn trực tuyến: trừ tồn khi sang `dang_giao`, cộng lại khi `giao_that_bai`; `ly_do_huy` giữ cả lý do hủy và lý do giao không thành.
 - **Thông báo trong trang quản trị** nằm ở bảng `notifications` có sẵn của Laravel.
