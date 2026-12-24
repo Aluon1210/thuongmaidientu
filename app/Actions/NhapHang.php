@@ -10,6 +10,8 @@ use App\Models\User;
 use App\Settings\BusinessSettings;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -142,6 +144,22 @@ class NhapHang
         return $this->xetDuyet($nguoi, $id, 'ban_nhap', function (\stdClass $khoa) use ($lyDo): void {
             DB::table('phieu_nhap_hang')->where('id', $khoa->id)->update(['ly_do_tu_choi' => trim($lyDo)]);
         });
+    }
+
+    /**
+     * Phieu cho ma $nguoi duyet duoc, trong pham vi dang lam viec. Cung luat voi duocDuyet.
+     *
+     * @return Builder<PhieuNhapHang>
+     */
+    public function choDuyet(User $nguoi): Builder
+    {
+        return $this->quyTac->locDuyetDuoc(PhieuNhapHang::query()->trongPhamVi($nguoi)->where('trang_thai', 'cho_duyet'), $nguoi, 'don_vi_id', ['nguoi_tao_id', 'nguoi_sua_id']);
+    }
+
+    /** @return Collection<int, User> */
+    public function nguoiNhanBao(PhieuNhapHang $phieu): Collection
+    {
+        return $this->quyTac->nguoiNhanBao($phieu->donVi, [$phieu->nguoi_tao_id, $phieu->nguoi_sua_id]);
     }
 
     /** De an, hien nut Duyet va Tu choi. Khong goi lap tren tung dong danh sach. */

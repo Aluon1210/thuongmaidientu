@@ -397,3 +397,25 @@ Từ chối khi cặp đơn vị, biến thể đã có dòng **sổ kho** (trư
 - **Quên đóng ca:** ca vẫn mở và vẫn bán được; muốn mở ca mới phải đóng ca cũ. Chưa có đóng ca hộ.
 - **Trang Filament:** thêm vào `pages.exclude` của `config/filament-shield.php` như `ChonHang`, và `canAccess()` dùng quyền trên.
 - **Kiểm thử:** `CaLamTest`, `GhiKhoCungLucTest` (MariaDB).
+
+### KHO-07 · Danh sách chờ duyệt
+
+- **`App\Support\ChoDuyet::trang(User $nguoi, int $moiTrang = 20, ?int $trang = null): LengthAwarePaginator`** — phiếu nhập hàng, chuyển kho, kiểm kê đang chờ, cũ nhất trước, tối đa 100 dòng mỗi trang. Khóa mảng là `khoa`; mỗi dòng: `khoa` (`phieu_nhap_hang-12`), `loai`, `ten_loai`, `id`, `noi` (chuyển kho: "nơi gửi → nơi nhận"), `nguoi_lap`, `cho_tu` (`CarbonImmutable` giờ UTC), `tong_tien` (chỉ phiếu nhập, còn lại `null`), `url` (trang một phiếu). Không có giá vốn.
+- **`ChoDuyet::dem(User $nguoi): int`** — số phiếu chờ, cho huy hiệu trên trình đơn (BC-05 dùng lại được).
+- **Gồm phiếu nào:** đúng những phiếu `duocDuyet` cho phép (kể cả không tự duyệt phiếu mình lập, sửa, đếm cuối; chủ thì được), trong phạm vi **đơn vị đang làm việc** và vai trò ở đó xem được loại phiếu đó, nên dòng nào cũng mở được. Người có nhiều phân công chuyển đơn vị để xem nơi khác.
+- **Duyệt tại chỗ:** mở `url`, các nút Duyệt, Từ chối đã có ở trang phiếu. Nếu làm nút ngay trên danh sách thì gọi `duyet`, `tuChoi` của lớp nghiệp vụ tương ứng, `databaseTransaction(false)`. Phiếu chuyển có nơi đã ngừng hoạt động vẫn hiện: duyệt báo lỗi, từ chối được.
+- **Bảng Filament:** `->records(fn (int $page, int $recordsPerPage) => ChoDuyet::trang($nguoi, $recordsPerPage, $page))`. Trang: `canAccess()` = `can(QuyTacDuyet::QUYEN)`, thêm vào `pages.exclude` của `config/filament-shield.php`.
+
+#### Chuông (mục 3, CON 1 gắn)
+
+Gọi **sau khi** hàm nghiệp vụ trả về (giao dịch đã xong) và **chỉ khi** phiếu trả về có `trang_thai === 'cho_duyet'`:
+
+| Loại | Chỗ chuyển sang chờ duyệt | Người nhận |
+|---|---|---|
+| Nhập hàng | `NhapHang::hoanThanh` (vượt hạn mức) | `app(NhapHang::class)->nguoiNhanBao($phieu)` |
+| Chuyển kho | `ChuyenKho::gui` | `app(ChuyenKho::class)->nguoiNhanBao($phieu)` |
+| Kiểm kê | `KiemKe::gui` (có chênh lệch) | `app(KiemKe::class)->nguoiNhanBao($phieu)` |
+
+- Người nhận: mọi người có quyền duyệt bao trùm nơi của phiếu (chuyển kho: nơi gửi), trừ người lập, người sửa; không có ai thì báo chủ.
+- Gửi như `XuLyDonHang::baoCuaHang` (`sendNow`, bọc `rescue`). Liên kết tới trang phiếu; người nhận đang làm ở đơn vị khác thì phải chuyển đơn vị.
+- **Kiểm thử:** `ChoDuyetTest`.
