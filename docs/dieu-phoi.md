@@ -9,7 +9,7 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 | KHO-13 giao diện (1) | CON 1 | chưa viết mã, chờ chính chủ nhắn đồng ý ở phiên CON 1 |
 | KHO-06 máy chủ (1, 3, 4, 5, 6) | CON 2 | đang làm, tự chạy tới khi xong, không chờ duyệt thiết kế |
 
-**Hàng đợi:** KHO-06 (2, 5) CON 1 → KHO-07 → KHO-10 → KHO-12 CON 1 → QUAY-01 → QUAY-02 → QUAY-03 → QUAY-06 → QUAY-11 → VH-06 CON 2 → KH-01 → ND-01 → ND-02 CON 1 → ND-03 CON 2 rồi CON 3 → ND-05 CON 3 → WEB-04 → ND-06. ND-04, WEB-02 chờ chủ gửi nội dung và giấy tờ. Chia mục theo phần 3 của `phan-cong-the.md`. CON 3 chưa có thẻ nào làm được trước ND-02.
+**Hàng đợi:** ND-01 CON 2 (1, 3, 5, 6) rồi CON 1 (2, 3, 4), chủ đẩy lên đầu → KHO-06 (2, 5) CON 1 → KHO-07 → KHO-10 → KHO-12 CON 1 → QUAY-01 → QUAY-02 → QUAY-03 → QUAY-06 → QUAY-11 → VH-06 CON 2 → KH-01 → ND-02 CON 1 → ND-03 CON 2 rồi CON 3 → ND-05 CON 3 → WEB-04 → ND-06. ND-04, WEB-02 chờ chủ gửi nội dung và giấy tờ. Chia mục theo phần 3 của `phan-cong-the.md`. CON 3 chưa có thẻ nào làm được trước ND-02.
 **QĐ-06 đến QĐ-09 đã chốt** (nội dung ở phần 1 của `phan-cong-the.md`); thẻ Trello còn ghi "chưa chốt" nên khi giao phải nói rõ câu trả lời.
 **Bước tiếp:** con nào báo xong: xem diff, đối chiếu thẻ, gộp `--no-ff`, chạy bộ kiểm tra và `npm run build` (nền: 374 kiểm thử, 362 đạt, 12 bỏ qua), rồi giao thẻ kế.
 **Dặn kèm mọi lần giao:** đưa nhánh lên main mới nhất; đọc `docs/ke-hoach-agile-scrum.md` mục 1, mục 3 và phần đợt của thẻ TRƯỚC khi làm; mở đầu báo cáo bằng dòng "Mục tiêu đợt: … · Thẻ này góp: …". Gửi kèm nguyên văn thẻ Trello và nguyên văn lời ủy quyền của chủ.
