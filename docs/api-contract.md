@@ -383,7 +383,7 @@ Từ chối khi cặp đơn vị, biến thể đã có dòng **sổ kho** (trư
 - **Lỗi:** `AuthorizationException`; `ValidationException`, khóa `don_vi_id` hoặc `muc` (trống, quá 500, mức sai, có mặt hàng cửa hàng chưa chọn). Một dòng sai thì không dòng nào đổi.
 - **Mặt hàng đặt được:** có dòng `ton_kho` ở cửa hàng, gồm cả hàng đã chọn mà chưa nhập (tồn 0). Chưa chọn thì phải chọn trước (KHO-09).
 - **Không đụng** `so_luong`, giá vốn, sổ kho; đơn trừ tồn cùng lúc không bị ghi đè. Không gọi trong giao dịch có đọc trước.
-- **Nơi gọi:** màn hình đặt mức (CON 1). Dữ liệu vẽ bảng: cửa hàng như KHO-09; `TonKho::query()->where('don_vi_id', $donVi)->with('bienThe.sanPham')`, phân trang, chỉ gửi những dòng người dùng sửa. Nút Filament: `databaseTransaction(false)`.
+- **Nơi gọi:** trang `App\Filament\Pages\MucTonToiThieu` (`/admin/muc-ton`). Dữ liệu vẽ bảng: cửa hàng như KHO-09; `TonKho::query()->where('don_vi_id', $donVi)->with('bienThe.sanPham')`, phân trang, chỉ gửi những dòng người dùng sửa. Nút Filament: `databaseTransaction(false)`.
 - **Ý nghĩa mức 0** (cho mục 3): 0 là không đặt ngưỡng "Sắp hết". Mặt hàng tồn 0 vẫn hiện "Hết hàng" ở bảng tổng quan dù mức là 0, vì `HangSapHet` so `so_luong <= ton_toi_thieu`; đó là đúng ý (hết thì phải biết). Còn hàng và mức 0 thì không bao giờ hiện.
 - **Kiểm thử:** `ChonSanPhamTest`, `GhiKhoCungLucTest` (MariaDB).
 

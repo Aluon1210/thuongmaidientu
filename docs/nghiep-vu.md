@@ -304,7 +304,7 @@ Mặc định chỉ chủ vào được trang Cài đặt. Các giai đoạn sau
 Người có quyền xem tổng quan lọc được theo kỳ và theo đơn vị. Số theo kỳ: doanh thu (cùng cách tính với xếp hạng cửa hàng), lãi gộp, số đơn bán, doanh thu theo chuỗi, hàng bán chạy. Số hiện tại: đơn chờ, giá trị tồn kho theo giá vốn bình quân, hàng hết và sắp hết.
 
 - **Lãi gộp** = doanh thu trừ giá vốn, **chưa tách thuế GTGT** nên cao hơn lãi thật: doanh thu gồm thuế còn giá vốn là giá chưa thuế. Việc tách thuế chờ quyết định QĐ-22.
-- **Sắp hết** là còn không quá mức tồn tối thiểu. Chưa có màn hình đặt mức này nên hiện chỉ báo hàng đã hết.
+- **Sắp hết** là còn không quá mức tồn tối thiểu. Đặt mức ở trang "Mức tồn tối thiểu"; mức 0 thì chỉ báo khi đã hết.
 - **Chưa có:** biểu đồ theo ngày, so với kỳ trước, hàng chờ duyệt.
 
 ---
@@ -438,6 +438,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 - **Tồn đầu kỳ:** nút trên trang sửa sản phẩm; mỗi biến thể ở mỗi cửa hàng hoặc kho nhập được một lần, khi chưa có dòng sổ kho; ghi thành phiếu kiểm kê hoàn thành và sổ kho. Có số lượng thì phải nhập giá vốn; hàng tặng gõ 0. Nhập sai thì sửa bằng phiếu kiểm kê (chờ màn hình).
 - **In tem mã vạch:** từ danh sách sản phẩm, người có quyền xem sản phẩm in tem cuộn 50×30 mm (tên, thuộc tính, giá, mã Code 128) theo số lượng từng biến thể. Tem mang mã vạch, chưa có thì mang mã hàng; ô quét bán hàng phải tìm được cả hai.
 - **Cửa hàng chọn sản phẩm** (KHO-09): người có quyền "Chọn sản phẩm cho cửa hàng" đưa biến thể đang bán từ danh mục chung vào cửa hàng trong phạm vi của mình, thành dòng tồn số lượng 0; không tạo được sản phẩm mới, chưa bỏ chọn được. Chọn xong vẫn nhập được tồn đầu kỳ. Màn hình: **Hàng hóa › Chọn hàng cho cửa hàng** (`/admin/chon-hang`): chọn cửa hàng, tìm theo tên hoặc mã hàng, đánh dấu, xác nhận; mỗi lần tối đa 500.
+- **Mức tồn tối thiểu** (KHO-10): người có quyền "Chọn sản phẩm cho cửa hàng" đặt mức cho hàng đã chọn của cửa hàng trong phạm vi của mình; mức 0 là không đặt ngưỡng. Màn hình: **Hàng hóa › Mức tồn tối thiểu** (`/admin/muc-ton`): chọn cửa hàng, gõ mức ở nhiều dòng rồi bấm "Lưu" một lần, chỉ gửi các dòng đã sửa; một dòng sai thì không dòng nào được ghi.
 - **Chưa có:** nhập từ Excel. Bộ ảnh, ảnh biến thể, mô tả và đánh giá đã duyệt hiện ở trang chi tiết sản phẩm.
 - Hồ sơ OpenSpec: `man-hinh-san-pham`; kiểm thử: `tests/Feature/ProductAdminTest.php`.
 
