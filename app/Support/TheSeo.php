@@ -23,6 +23,12 @@ final class TheSeo
         return rtrim((string) config('app.url'), '/').route($ten, $thamSo, false);
     }
 
+    /** Dia chi anh tuong doi thi ghep voi APP_URL; de nguyen thi thu vien ghep theo may chu cua yeu cau va ep https. */
+    private static function anhTuyetDoi(string $url): string
+    {
+        return str_starts_with($url, '/') ? rtrim((string) config('app.url'), '/').$url : $url;
+    }
+
     /** Doan mo ta mot dong tu van ban hoac HTML; null khi khong con chu nao. */
     public static function moTa(string $noiDung): ?string
     {
@@ -54,7 +60,7 @@ final class TheSeo
                 ->setProperty('availability', $b['kho'] === [] ? ItemAvailability::OutOfStock : $conHang), $chiTiet['bienThe']));
 
         if ($chiTiet['anh'] !== []) {
-            $sanPham->image(array_column($chiTiet['anh'], 'url'));
+            $sanPham->image(array_map(self::anhTuyetDoi(...), array_column($chiTiet['anh'], 'url')));
         }
         if ($chiTiet['moTa'] !== '') {
             $sanPham->description($chiTiet['moTa']);
@@ -72,7 +78,7 @@ final class TheSeo
         return new SEOData(
             title: $tieuDe.' - '.config('app.name'),
             description: $moTa,
-            image: $anh ?: null,
+            image: $anh ? self::anhTuyetDoi($anh) : null,
             url: $chuan,
             type: $loai,
             site_name: (string) config('app.name'),

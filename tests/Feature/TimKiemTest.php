@@ -74,10 +74,11 @@ class TimKiemTest extends TestCase
         $bai = new BaiViet(['tieu_de' => 'Có ảnh', 'duong_dan' => 'co-anh', 'anh_dai_dien_id' => $anh->id, 'trang_thai' => 'da_dang', 'dang_luc' => now()->subHour()]);
         $bai->nguoi_viet_id = User::factory()->create()->id;
         $bai->save();
-        $the = 'property="og:image" content="'.$anh->getFirstMediaUrl('tep').'"';
+        $diaChiAnh = 'https://vi-du.test/storage/'.$anh->getFirstMedia('tep')?->getPathRelativeToRoot();
+        $the = 'property="og:image" content="'.$diaChiAnh.'"';
 
         $html = $this->get('/san-pham/'.self::MA)->assertSee($the, false)->getContent();
-        $this->assertContains($anh->getFirstMediaUrl('tep'), $this->duLieu($html)['image']);
+        $this->assertContains($diaChiAnh, $this->duLieu($html)['image']);
         $this->get('/tin-tuc/co-anh')->assertSee($the, false);
     }
 
