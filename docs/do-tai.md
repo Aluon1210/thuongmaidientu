@@ -30,6 +30,10 @@
 
 Cột "trước khi sửa" lấy từ lượt đo đầu (một lần lạnh mỗi chỗ); những chỗ không sửa lệch nhau giữa hai lượt là do máy đang có việc khác.
 
+## Khách hàng (thẻ KH-01)
+
+Đo cùng ngày, cùng dữ liệu (20.000 khách): danh sách và tìm số của quản lý chuỗi A (19.004 khách trong phạm vi) 0,2 giây, quản lý cửa hàng A01 (1.911 khách) 0,02 giây; lịch sử mua một khách 0,01 giây. Không cần thêm chỉ mục.
+
 ## Đã sửa
 
 - **Số "Đã bán"** (`DanhMucWeb::daBan`): nối thẳng 200.000 dòng đơn mất khoảng 0,76 giây mỗi khi đệm hết hạn; gom theo biến thể và trừ đơn chưa hoàn thành còn khoảng 0,21 giây, cùng kết quả (`DaBanTest`).

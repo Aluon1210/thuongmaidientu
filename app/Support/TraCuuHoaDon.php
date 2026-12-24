@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Tra cuu hoa don va bao hanh (the QUAY-11): ngoai le co chu dich voi pham vi don vi.
- * Chi khop dung so dien thoai, ma don hoac se-ri; khong lay gia, gia von hay thong tin khach.
+ * Chi khop dung so dien thoai, ma don hoac se-ri; khong tra gia, gia von hay thong tin khach.
  */
 class TraCuuHoaDon
 {
@@ -80,13 +80,16 @@ class TraCuuHoaDon
     }
 
     /**
+     * Dong hang cua cac don, kem so da tra va han bao hanh; dung chung voi lich su mua cua khach (KH-01).
+     *
      * @param  array<int, mixed>  $idDon
-     * @return array<int, list<array{ten: string, so_luong: int, da_tra: int, so_seri: string|null, bao_hanh_den: string|null, con_bao_hanh: bool|null}>>
+     * @param  array<int, mixed>  $coGia  don duoc hien don gia; don khac khong co khoa don_gia
+     * @return array<int, list<array{ten: string, so_luong: int, da_tra: int, so_seri: string|null, bao_hanh_den: string|null, con_bao_hanh: bool|null, don_gia?: int}>>
      */
-    private static function mon(array $idDon): array
+    public static function mon(array $idDon, array $coGia = []): array
     {
         $dong = DB::table('chi_tiet_don_hang')->whereIn('don_hang_id', $idDon)->orderBy('id')
-            ->get(['id', 'don_hang_id', 'ten_hang', 'so_luong', 'so_seri', 'bao_hanh_den']);
+            ->get(['id', 'don_hang_id', 'ten_hang', 'so_luong', 'don_gia', 'so_seri', 'bao_hanh_den']);
 
         // Dong tra co so luong am, tro ve dong goc.
         $daTra = DB::table('chi_tiet_don_hang as tra')
@@ -110,7 +113,7 @@ class TraCuuHoaDon
                 'bao_hanh_den' => $han === null ? null : Carbon::parse($han)->format('d/m/Y'),
                 // Ngay cuoi van con han.
                 'con_bao_hanh' => $han === null ? null : $han >= $homNay,
-            ];
+            ] + (in_array($d->don_hang_id, $coGia) ? ['don_gia' => (int) $d->don_gia] : []);
         }
 
         return $ketQua;

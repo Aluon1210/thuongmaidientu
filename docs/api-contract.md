@@ -504,3 +504,35 @@ $nguoiDuyet = app(MaPin::class)->kiem($thuNgan, $cuaHang, $nguoiDuyetId, $pin, $
 - **Quyền:** `TraCuuHoaDon::QUYEN` (`TraCuu:DonHang`), mặc định Quản lý, Thu ngân. Không có thì `AuthorizationException`. Trang: `canAccess()` = `can(TraCuuHoaDon::QUYEN)`, thêm vào `pages.exclude` của `config/filament-shield.php`. Cơ sở dữ liệu đang chạy phải chạy lại `RoleSeeder` để vai trò có quyền.
 - **Giao diện:** không hiện gì khi chưa bấm tìm; không có danh sách mặc định.
 - **Kiểm thử:** `TraCuuHoaDonTest`.
+
+### KH-01 · Khách hàng (mục 1, 4: máy chủ)
+
+**Trạng thái:** đã giao, 24/12/2026. Màn hình (mục 2, 3) của CON 1.
+
+**Quyền.** `ViewAny`, `View`, `Update`, `Delete:KhachHang`. Quản lý có xem và sửa; xóa chỉ chủ; không ai tạo tay; vai trò khác không có. Cơ sở dữ liệu đang chạy phải chạy lại `RoleSeeder`.
+
+- Bốn quyền đang khai ở `custom_permissions` của `config/filament-shield.php`. **Khi tạo Resource khách hàng thì Resource khai** (thêm vào `resources.manage` với `viewAny`, `view`, `update`, `delete`) **và phải xóa bốn dòng khỏi `custom_permissions`**: mỗi quyền chỉ khai một chỗ. Không để `shield:generate` ghi đè `KhachHangPolicy`.
+
+**Danh sách** (`App\Models\KhachHang`):
+
+- `getEloquentQuery()` phải gọi `->trongPhamVi($nguoi)`: chủ thấy mọi khách, người khác chỉ thấy khách đã có đơn (mọi trạng thái) trong phạm vi đang làm. Mở thẳng khách ngoài phạm vi ra 404.
+- Ô tìm: `->searchable(query: fn ($query, $search) => $query->timSo($search))`. Một phần số điện thoại, nhận khoảng trắng, dấu chấm, `+84`. Người không phải chủ tìm không ra thì hiện `KhachHang::KHONG_THAY`, không nói gì thêm.
+- Không có nút tạo.
+
+**Sửa:** `ten`, `so_dien_thoai`, `email`, `dia_chi`, `ghi_chu`.
+
+- `ValidationException` khóa `so_dien_thoai`: sai dạng; trùng khách khác (không nêu tên); khách đã có tài khoản web. Trên biểu mẫu phải bắt rồi ném lại với khóa của ô (`data.so_dien_thoai`) để câu báo hiện đúng chỗ.
+- Khi `tai_khoan_id` khác `null` thì khóa ô số điện thoại và ghi lý do.
+- Nhật ký thay đổi ghi sẵn ở mô hình (ai, lúc nào, giá trị cũ và mới), cả khi xóa.
+
+**Xóa:** mô hình từ chối (`delete()` trả `false`) khi khách có đơn hoặc dòng sổ điểm, kể cả với chủ. Dùng `DeleteAction::make()->failureNotificationTitle(fn (KhachHang $record) => $record->lyDoKhongXoa())`. Không làm xóa hàng loạt.
+
+**Trang chi tiết:**
+
+- `$khach->diem(): int`: tổng sổ điểm, dùng chung mọi chuỗi (chưa có tích điểm, KH-02).
+- `App\Support\LichSuMua::cua(User $nguoi, KhachHang $khach): array{don, con_nua}`, chỉ đọc, không có quyền xem khách thì `AuthorizationException`. Tối đa 50 đơn, mới nhất trước.
+  - Mỗi đơn: `ma`, `ngay` (`d/m/Y H:i`), `cua_hang`, `trong_pham_vi`, `trang_thai` (chữ), `tong_tien`, `mon`: `ten`, `so_luong`, `da_tra`, `so_seri`, `bao_hanh_den`, `con_bao_hanh`, `don_gia`.
+  - Đơn ngoài phạm vi: chỉ có khi người xem có `TraCuu:DonHang`, chỉ đơn hoàn thành; `trang_thai`, `tong_tien` là `null` và `mon` **không có** khóa `don_gia`. Hiện dấu gạch, không hiện 0.
+  - Không có giá vốn. Đơn trả nằm ở `da_tra` của đơn gốc. Đơn chưa hoàn thành không có bảo hành.
+
+**Kiểm thử:** `KhachHangTest`.

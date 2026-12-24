@@ -10,9 +10,11 @@ use App\Filament\Widgets\HangBanChay;
 use App\Filament\Widgets\HangSapHet;
 use App\Filament\Widgets\SoLieuTongQuan;
 use App\Models\Anh;
+use App\Models\KhachHang;
 use App\Models\OrgUnit;
 use App\Models\SanPham;
 use App\Models\User;
+use App\Support\LichSuMua;
 use App\Support\TraCuuHoaDon;
 use Closure;
 use Filament\Facades\Filament;
@@ -75,6 +77,17 @@ class DoTaiTest extends TestCase
         }
 
         $this->inKeHoach(fn () => TraCuuHoaDon::tim($chu, $sdt));
+
+        // KH-01: quan ly chuoi (rong nhat) va quan ly mot cua hang. Can RoleSeeder moi tren co so du lieu do.
+        foreach (['ql.chuoia@example.com' => 'A', 'ql.a01@example.com' => 'A01'] as $email => $ma) {
+            $quanLy = User::query()->where('email', $email)->firstOrFail()->workAt(OrgUnit::query()->where('code', $ma)->firstOrFail());
+            $trang = fn (string $tu) => KhachHang::query()->trongPhamVi($quanLy)->timSo($tu)->orderByDesc('id')->paginate(25);
+            $khach = KhachHang::query()->trongPhamVi($quanLy)->orderByDesc('id')->firstOrFail();
+            fwrite(STDERR, "Khach trong pham vi {$ma}: ".$trang('')->total().PHP_EOL);
+            $this->do("Khach hang {$ma}: trang dau", fn () => (string) json_encode($trang('')));
+            $this->do("Khach hang {$ma}: tim so", fn () => (string) json_encode($trang(substr($khach->so_dien_thoai, -5))));
+            $this->do("Khach hang {$ma}: lich su mua", fn () => (string) json_encode(LichSuMua::cua($quanLy, $khach)));
+        }
     }
 
     /**
