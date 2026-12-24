@@ -70,3 +70,8 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 08:49 | Quyết thay chủ | ND-01: mặc định chỉ chủ soạn và đăng bài; vai trò khác do chủ tự tích | Làm giống sản phẩm; ít quyền hơn thì an toàn hơn | Tích quyền bài viết ở `/admin/shield/roles` |
 | 09:00 | Duyệt và gộp | KHO-12 (mục 1, 2, 3) vào `main`, `37f4930` | Chủ đồng ý trực tiếp ở phiên CON 1. 389 kiểm thử: 376 đạt, 13 bỏ qua; Pint, PHPStan, bản dựng đạt. Chuông chỉ kêu khi máy chủ bật `schedule:run` | `git revert -m 1 37f4930` |
 | 09:00 | Giao việc | CON 1 làm màn hình chuyển kho KHO-06 (mục 2, 5 và các nút) | Màn hình ND-01 còn chờ phần máy chủ | – |
+| 09:15 | Duyệt và gộp | ND-01 máy chủ (mục 1, 3, 5, 6) vào `main`, `e7a25e9` | 393 kiểm thử: 380 đạt, 13 bỏ qua; Pint, PHPStan, bản dựng đạt. Ai sửa được bài thì đăng được, giống sản phẩm; "chờ duyệt" chỉ là nhãn | `git revert -m 1 e7a25e9` |
+| 09:15 | Giao việc | CON 2 làm KHO-10 máy chủ (mục 1, 2) trước KHO-07 | KHO-07 cần KHO-06 xong trọn, màn hình KHO-06 còn chờ chủ đồng ý; KHO-10 không bị chặn | – |
+| 09:37 | Duyệt và gộp | KHO-10 máy chủ (mục 1, 2) vào `main`, `81141ef` | 396 kiểm thử: 382 đạt, 14 bỏ qua; Pint, PHPStan, bản dựng đạt. Dùng lại quyền "Chọn hàng", chỉ cửa hàng đặt được mức, kho thì chưa | `git revert -m 1 81141ef` |
+| 09:37 | Duyệt | Màn hình KHO-06 của CON 1 (`98d9964`), chưa gộp vì xung đột cấu hình quyền | Chủ đồng ý trực tiếp ở phiên CON 1: "Đồng ý làm. Làm theo kế hoạch; thử trên trang thật chỉ lập nháp rồi hủy" | – |
+| 09:37 | Giao việc | CON 2 làm QUAY-01 máy chủ (mục 1 đến 5) trước KHO-07 | KHO-07 cần KHO-06 gộp trọn; QUAY-01 không cần thẻ nào xong trước | – |

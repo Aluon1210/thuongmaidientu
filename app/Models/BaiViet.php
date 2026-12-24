@@ -1,0 +1,97 @@
+<?php
+
+namespace App\Models;
+
+use App\Concerns\DangLenWeb;
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
+
+/**
+ * Tin tuc (loai "bai_viet") hoac trang tinh (loai "trang"). Xoa la vao thung rac.
+ *
+ * @property int $id
+ * @property string $loai
+ * @property int $nguoi_viet_id
+ * @property string $tieu_de
+ * @property string $duong_dan
+ * @property string|null $noi_dung HTML chua loc; hien ra thi dung noiDungHien()
+ * @property int|null $anh_dai_dien_id
+ * @property string $trang_thai ban_nhap, cho_duyet, da_dang
+ * @property CarbonInterface|null $dang_luc
+ * @property CarbonInterface|null $deleted_at
+ */
+#[Fillable(['loai', 'tieu_de', 'duong_dan', 'noi_dung', 'anh_dai_dien_id', 'trang_thai', 'dang_luc'])]
+class BaiViet extends Model
+{
+    use DangLenWeb, LogsActivity, SoftDeletes;
+
+    public const LOAI = ['bai_viet' => 'Tin tức', 'trang' => 'Trang tĩnh'];
+
+    /** Bo loc HTML cua Filament cat bo phan vuot qua so byte nay. */
+    public const NOI_DUNG_TOI_DA = 500_000;
+
+    protected $table = 'bai_viet';
+
+    /** @var array<string, mixed> */
+    protected $attributes = ['loai' => 'bai_viet', 'trang_thai' => 'ban_nhap'];
+
+    protected function casts(): array
+    {
+        return ['dang_luc' => 'datetime'];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (BaiViet $baiViet): void {
+            $baiViet->nguoi_viet_id ??= (int) auth()->id();
+        });
+
+        static::saving(function (BaiViet $baiViet): void {
+            if (strlen((string) $baiViet->noi_dung) > self::NOI_DUNG_TOI_DA) {
+                throw ValidationException::withMessages(['noi_dung' => 'Nội dung quá dài. Hãy tách thành nhiều bài.']);
+            }
+        });
+    }
+
+    /**
+     * Bai dang hien tren trang web; bai trong thung rac da bi SoftDeletes loai.
+     *
+     * @param  Builder<BaiViet>  $query
+     */
+    public function scopeDangHien(Builder $query): void
+    {
+        $query->where('trang_thai', 'da_dang')->where('dang_luc', '<=', now());
+    }
+
+    /** Noi dung da loc, in thang ra trang duoc. */
+    public function noiDungHien(): HtmlString
+    {
+        return new HtmlString(Str::sanitizeHtml((string) $this->noi_dung));
+    }
+
+    /** @return BelongsTo<Anh, $this> */
+    public function anhDaiDien(): BelongsTo
+    {
+        return $this->belongsTo(Anh::class, 'anh_dai_dien_id');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function nguoiViet(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'nguoi_viet_id');
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()->logFillable()->logOnlyDirty()->dontLogEmptyChanges();
+    }
+}

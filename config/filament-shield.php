@@ -273,7 +273,7 @@ return [
 
     'custom_permissions' => [
         'NhapTonDauKy:SanPham' => 'Nhập tồn đầu kỳ',
-        'ChonHang:SanPham' => 'Chọn sản phẩm cho cửa hàng',
+        'ChonHang:SanPham' => 'Chọn hàng và đặt mức tồn tối thiểu cho cửa hàng',
         'XuLy:DonHang' => 'Xử lý đơn trực tuyến',
         'Duyet:ChungTu' => 'Duyệt phiếu kho, giảm giá, hủy đơn',
         'View:TongQuan' => 'Xem bảng tổng quan (gồm lãi gộp)',
@@ -281,6 +281,13 @@ return [
         'ViewAny:PhieuChiNhaCungCap' => 'Xem danh sách phiếu chi và công nợ',
         'View:PhieuChiNhaCungCap' => 'Xem phiếu chi',
         'Create:PhieuChiNhaCungCap' => 'Ghi phiếu chi',
+        // shortcut: nhu tren, go khi CON 1 them tai nguyen Filament cho bai viet.
+        'ViewAny:BaiViet' => 'Xem danh sách bài viết',
+        'View:BaiViet' => 'Xem bài viết',
+        'Create:BaiViet' => 'Soạn bài viết',
+        'Update:BaiViet' => 'Sửa và đăng bài viết',
+        'Delete:BaiViet' => 'Bỏ bài viết vào thùng rác',
+        'Restore:BaiViet' => 'Khôi phục bài viết',
     ],
 
     /*

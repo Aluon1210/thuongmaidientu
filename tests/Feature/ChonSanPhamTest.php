@@ -60,6 +60,57 @@ class ChonSanPhamTest extends TestCase
         $this->assertFalse($quanLy->can('create', SanPham::class));
     }
 
+    public function test_quan_ly_dat_muc_nhieu_dong_khong_doi_so_luong_va_gia_von(): void
+    {
+        $quanLy = $this->lamViec('ql.a01@example.com', 'A01');
+        $this->chon($quanLy, 'A01', $this->hang);
+        [$mot, $hai] = $this->hang;
+        $dong = fn (int $bienThe): array => ['don_vi_id' => $this->donVi('A01'), 'bien_the_id' => $bienThe];
+        DB::table('ton_kho')->where($dong($mot))->update(['so_luong' => 5, 'gia_von_binh_quan' => 70]);
+
+        // O nhap tren man hinh gui chuoi.
+        $this->assertSame(2, $this->datMuc($quanLy, 'A01', [$mot => '8', $hai => 2]));
+        $this->assertDatabaseHas('ton_kho', $dong($mot) + ['so_luong' => 5, 'gia_von_binh_quan' => 70, 'ton_toi_thieu' => 8]);
+        $this->assertDatabaseHas('ton_kho', $dong($hai) + ['so_luong' => 0, 'ton_toi_thieu' => 2]);
+        $this->assertSame(0, $this->datMuc($quanLy, 'A01', [$mot => 8]));
+        $this->assertSame(1, $this->datMuc($quanLy, 'A01', [$mot => 0]));
+    }
+
+    public function test_dat_muc_sai_hoac_ngoai_quyen_thi_khong_dong_nao_doi(): void
+    {
+        $quanLy = $this->lamViec('ql.a01@example.com', 'A01');
+        $this->chon($quanLy, 'A01', [$this->hang[0]]);
+        [$daChon, $chuaChon] = $this->hang;
+
+        foreach ([[$daChon => 3, $chuaChon => 3], [$daChon => -1], [$daChon => '2.5'], [$daChon => ''], [$daChon => 1_000_001], []] as $muc) {
+            try {
+                $this->datMuc($quanLy, 'A01', $muc);
+                $this->fail('Phải bị từ chối: '.json_encode($muc));
+            } catch (ValidationException $loi) {
+                $this->assertArrayHasKey('muc', $loi->errors());
+            }
+        }
+
+        foreach ([['thukho.a01@example.com', 'A01', 'A01'], ['ql.a01@example.com', 'A01', 'B01']] as [$email, $lamO, $cho]) {
+            try {
+                $this->datMuc($this->lamViec($email, $lamO), $cho, [$daChon => 3]);
+                $this->fail("{$email} không được đặt mức cho {$cho}.");
+            } catch (AuthorizationException) {
+            }
+        }
+
+        $this->assertSame(0, (int) DB::table('ton_kho')->where('don_vi_id', $this->donVi('A01'))->sum('ton_toi_thieu'));
+
+        $this->expectException(ValidationException::class);
+        $this->datMuc($this->lamViec('chu@example.com', 'DN'), 'A-MB', [$daChon => 3]);
+    }
+
+    /** @param  array<int, mixed>  $muc */
+    private function datMuc(User $nguoi, string $ma, array $muc): int
+    {
+        return app(ChonSanPham::class)->datMucToiThieu($nguoi, $this->donVi($ma), $muc);
+    }
+
     public function test_dong_ton_0_khong_bi_doi_soat_bao_lech(): void
     {
         $chu = $this->lamViec('chu@example.com', 'DN');
