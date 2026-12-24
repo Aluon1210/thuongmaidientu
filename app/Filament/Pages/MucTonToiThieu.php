@@ -76,9 +76,10 @@ class MucTonToiThieu extends Page implements HasTable
                         'max' => 1_000_000,
                         'aria-label' => 'Mức tồn tối thiểu của '.$record->bienThe->sanPham->ten.' '.$record->bienThe->nhan(),
                     ])
-                    ->getStateUsing(fn (TonKho $record): mixed => array_key_exists($record->bien_the_id, $this->muc)
+                    // Phai la chuoi: Filament dong bo lai bang chuoi, dua so vao thi lan dong bo dau ghi de o dang go do.
+                    ->getStateUsing(fn (TonKho $record): string => (string) (array_key_exists($record->bien_the_id, $this->muc)
                         ? $this->muc[$record->bien_the_id]
-                        : $record->ton_toi_thieu)
+                        : $record->ton_toi_thieu))
                     // Khong ghi ngay tung o: giu lai, go ve muc cu thi bo khoi nhap.
                     ->updateStateUsing(function (TonKho $record, mixed $state): mixed {
                         if ((string) $state === (string) $record->ton_toi_thieu) {

@@ -15,6 +15,13 @@ CodeGraph không kết nối được nên tìm bằng tìm kiếm văn bản. D
 
 Không đổi cấu trúc. Ghi qua nghiệp vụ sẵn có. Rời trang khi chưa lưu thì mất nháp (nhãn "Chưa lưu" và số trên nút "Lưu" nhắc). Quay lui bằng cách bỏ trang.
 
+## Thử trên trang thật (24/12/2026, quản lý A01)
+
+- 1440 điểm ảnh: mức sai bị chặn, nêu đúng tên; sửa xong bấm "Lưu" ngay thì lưu đủ hai dòng.
+- 375 điểm ảnh: không cuộn ngang; ô "Hết và sắp hết hàng" hiện đúng hai mặt hàng vừa đặt mức.
+- **Lỗi đã sửa:** gõ ô sau trong lúc ô trước đang gửi thì phản hồi ghi đè số đang gõ, vì Filament đưa giá trị đầu vào ô dạng số rồi đồng bộ lại dạng chuỗi. Ô nhận chuỗi từ đầu (có kiểm thử).
+- Dữ liệu thử đã trả về mức 0.
+
 ## Phê duyệt
 
 CON TỔNG giao KHO-10 cho CON 3 ngày 24/12/2026, chuyển lời chủ ủy quyền giao và duyệt thẻ; ở phiên CON 3 chủ đã nhắn làm tiếp các đầu việc trong Agile và Trello. Khi đang làm, chủ nhắn ở phiên CON 3: "Duyệt thay tôi". Chủ chưa xem riêng thiết kế này. QĐ-07 chủ chốt 24/12/2026.

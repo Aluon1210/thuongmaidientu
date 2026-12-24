@@ -59,7 +59,7 @@ class MucTonManHinhTest extends TestCase
         $this->luu($trang)->assertNotified('Đã lưu mức tồn tối thiểu của 2 mặt hàng.')
             ->assertSet('muc', [])
             ->assertTableColumnStateSet('tinh_trang', 'Sắp hết', $sapHet)
-            ->assertTableColumnStateSet('ton_toi_thieu', 4, $conDu);
+            ->assertTableColumnStateSet('ton_toi_thieu', '4', $conDu);
         $this->assertSame([5, 4, 0], $this->muc($sapHet, $conDu, $giuNguyen));
 
         Livewire::test(HangSapHet::class)
@@ -84,6 +84,17 @@ class MucTonManHinhTest extends TestCase
             $this->assertCount(2, $trang->get('muc'));
             $this->assertSame([0, 0], $this->muc($mot, $hai));
         }
+    }
+
+    /** Gia tri so o trinh duyet se bi dong bo lai thanh chuoi va ghi de o nguoi dung dang go do. */
+    public function test_o_nhap_nhan_chuoi(): void
+    {
+        [$mot] = $this->tonKho('A01', [3]);
+        $this->vao('ql.a01@example.com', 'A01');
+
+        $cot = Livewire::test(MucTonToiThieu::class)->instance()->getTable()->getColumn('ton_toi_thieu');
+
+        $this->assertSame('0', $cot->record($mot)->getState());
     }
 
     public function test_chua_sua_gi_thi_bao(): void
