@@ -105,6 +105,8 @@ class KiemKeManHinhTest extends TestCase
 
         $this->trang($id)
             ->assertSee('Quét mã vạch hoặc gõ mã hàng')
+            // Thieu so luot thi trinh duyet gop cac lan quet trung ma (kiem thu may chu khong thay duoc).
+            ->assertSeeHtml('$wire.quet(ma, ++luot)')
             ->assertSee('2 / 2 mặt hàng')
             ->call('quet', ' 8930000000017 ')
             ->call('quet', '8930000000017')

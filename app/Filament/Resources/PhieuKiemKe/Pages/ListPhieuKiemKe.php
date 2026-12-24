@@ -50,6 +50,8 @@ class ListPhieuKiemKe extends ListRecords
                     } catch (ValidationException $loi) {
                         Notification::make()->danger()->title($loi->getMessage())->persistent()->send();
                         $action->halt();
+
+                        return;
                     }
 
                     $this->redirect(PhieuKiemKeResource::getUrl('view', ['record' => $phieu]));

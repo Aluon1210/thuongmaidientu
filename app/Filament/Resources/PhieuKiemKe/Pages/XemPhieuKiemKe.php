@@ -128,6 +128,7 @@ class XemPhieuKiemKe extends Page implements HasTable
                     }),
             ])
             ->filtersLayout(FiltersLayout::AboveContent)
+            ->deferFilters(false)
             ->filters([
                 SelectFilter::make('xem')->label('Hiện')->placeholder('Mọi mặt hàng')
                     ->options(['chua_dem' => 'Chưa đếm', 'da_dem' => 'Đã đếm', 'lech' => 'Lệch'])
@@ -167,8 +168,11 @@ class XemPhieuKiemKe extends Page implements HasTable
             ]);
     }
 
-    /** Goi tu o quet. Tim ma vach truoc roi ma hang (nhu man hinh phieu nhap); cong o may chu. */
-    public function quet(string $ma): void
+    /**
+     * Goi tu o quet. Tim ma vach truoc roi ma hang (nhu man hinh phieu nhap); cong o may chu.
+     * $luot chi de moi lan quet la mot loi goi rieng (xem quet.blade.php).
+     */
+    public function quet(string $ma, int $luot = 0): void
     {
         $ma = trim($ma);
         $bienThe = $ma === '' ? null : (BienThe::query()->where('ma_vach', $ma)->first() ?? BienThe::query()->where('ma_hang', $ma)->first());
@@ -258,7 +262,7 @@ class XemPhieuKiemKe extends Page implements HasTable
     private function danhSachLech(): RepeatableEntry
     {
         return RepeatableEntry::make('lech')
-            ->hiddenLabel()
+            ->label('Mặt hàng lệch')->hiddenLabel()
             ->visible(fn (): bool => $this->dongLech()->exists())
             ->state(fn (): array => $this->dongLech()->with('bienThe.sanPham')->get()->map(fn (ChiTietPhieuKiemKe $d): array => [
                 'hang' => PhieuNhapHangResource::tenHang($d->bienThe),

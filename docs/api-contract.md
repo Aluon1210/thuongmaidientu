@@ -262,9 +262,9 @@ Từ chối khi cặp đơn vị, biến thể đã có dòng **sổ kho** (trư
 
 ### KHO-11 · Phiếu kiểm kê
 
-**Trạng thái:** phần máy chủ đã giao, 24/12/2026. CON 1 làm màn hình đếm bằng máy quét (mục 2) và danh sách lệch trước khi gửi (mục 3).
+**Trạng thái:** đã xong cả máy chủ và giao diện, 24/12/2026. Màn hình: `design.md` của hồ sơ `kho-11-man-hinh-dem`. Bốn quyền nay khai bằng tài nguyên `PhieuKiemKeResource`.
 
-**Quyền:** `ViewAny:`, `View:`, `Create:`, `Update:PhieuKiemKe` (Thủ kho, Quản lý đủ; Kế toán chỉ xem), đang khai ở `filament-shield.custom_permissions`. **Khi CON 1 thêm tài nguyên Filament cho `PhieuKiemKe` thì phải gỡ bốn dòng đó**, nếu không thu hồi quyền không có tác dụng. Duyệt, từ chối: `Duyet:ChungTu` (NM-07).
+**Quyền:** `ViewAny:`, `View:`, `Create:`, `Update:PhieuKiemKe` (Thủ kho, Quản lý đủ; Kế toán chỉ xem). Duyệt, từ chối: `Duyet:ChungTu` (NM-07).
 
 #### `PhieuKiemKe` (chỉ đọc từ giao diện)
 
