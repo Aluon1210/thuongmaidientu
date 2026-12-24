@@ -9,31 +9,19 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Auth;
 
 /**
  * Cua hang trong pham vi chua kiem ke nua thang nay (KHO-12).
  */
 class ChuaKiemKe extends TableWidget
 {
-    use ThuocTongQuan {
-        canView as coQuyenXem;
-    }
+    use ThuocTongQuan;
 
     private const KHOI = 'chua_kiem_ke';
 
     protected static ?int $sort = 5;
 
     protected int|string|array $columnSpan = 'full';
-
-    public static function canView(): bool
-    {
-        $user = Auth::user();
-
-        // Nguoi chi o kho thi khong co cua hang nao de theo doi.
-        return $user !== null && self::coQuyenXem()
-            && OrgUnit::queryVisibleTo($user)->where('type', 'store')->where('is_active', true)->exists();
-    }
 
     public function updatedPageFilters(): void
     {

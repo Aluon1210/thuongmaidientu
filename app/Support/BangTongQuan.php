@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\OrgUnit;
 use App\Models\User;
 
 /**
@@ -14,8 +15,11 @@ final class BangTongQuan
     /** @return list<string> */
     public static function khoi(User $nguoi): array
     {
-        // Nhac kiem ke (KHO-12): ai xem duoc phieu thi thay, khong phu thuoc bang cua vai tro.
-        return [...self::theoBang($nguoi), ...($nguoi->can('ViewAny:PhieuKiemKe') ? ['chua_kiem_ke'] : [])];
+        // Nhac kiem ke (KHO-12): ai xem duoc phieu va co cua hang trong pham vi thi thay, o bang nao cung vay.
+        $nhac = $nguoi->can('ViewAny:PhieuKiemKe')
+            && OrgUnit::queryVisibleTo($nguoi)->where('type', 'store')->where('is_active', true)->exists();
+
+        return [...self::theoBang($nguoi), ...($nhac ? ['chua_kiem_ke'] : [])];
     }
 
     /** @return list<string> */
