@@ -7,6 +7,7 @@ use App\Filament\Pages\ConHang;
 use App\Filament\Pages\MucTonToiThieu;
 use App\Filament\Pages\PhieuChoDuyet;
 use App\Filament\Pages\TongQuan;
+use App\Filament\Pages\TraCuuBaoHanh;
 use App\Filament\Widgets\ChuaKiemKe;
 use App\Filament\Widgets\DoanhThuTheoChuoi;
 use App\Filament\Widgets\HangBanChay;
@@ -237,6 +238,8 @@ return [
             PhieuChoDuyet::class,
             // Dung CaLamViec::QUYEN (QUAY-01).
             CaLamCuaToi::class,
+            // Dung TraCuuHoaDon::QUYEN (QUAY-11).
+            TraCuuBaoHanh::class,
         ],
     ],
 
