@@ -23,3 +23,7 @@ Bảng đã có. `NhomHang` đã có cách làm cha – con và chặn xóa, là
 ## Đã duyệt
 
 Chủ đồng ý kế hoạch ngày 24/12/2026.
+
+## Kết quả thử ngày 24/12/2026
+
+Trên `khoinghiep-con1.test`, tài khoản chủ: tạo chuyên mục cha rồi con (375 điểm ảnh), gắn cả hai vào bài nháp #1, lưu, mở lại vẫn còn hai chuyên mục và ảnh trong bài; danh sách chuyên mục ở 1440 điểm ảnh đếm đúng 1 bài; không cuộn ngang. Chưa bấm xóa trên trang thật (chặn xóa kiểm bằng `ChuyenMucTest`).
