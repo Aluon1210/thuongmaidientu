@@ -83,6 +83,20 @@ class GhiKhoCungLucTest extends TestCase
         $this->assertTonKhopSoKho('A02', $this->op, 5);
     }
 
+    public function test_dat_muc_toi_thieu_trong_luc_don_dang_tru_ton_khong_mat_so_nao(): void
+    {
+        $nguoi = $this->nhanVien('ql.a01@example.com')->id;
+        $chu = $this->nhanVien('chu@example.com')->id;
+        $viec = array_map(fn (): array => ['xac-nhan', $this->don('A02', [[$this->op, 1]])->id, $nguoi], range(1, 3));
+        $viec[] = ['dat-muc', $this->donVi('A02'), $chu, $this->op];
+
+        $ketQua = $this->chayCungLuc('A02', $this->op, $viec);
+
+        $this->assertSame(['xong', 'xong', 'xong', 'xong'], $ketQua, implode("\n", $ketQua));
+        $this->assertDatabaseHas('ton_kho', ['don_vi_id' => $this->donVi('A02'), 'bien_the_id' => $this->op, 'so_luong' => 2, 'ton_toi_thieu' => 3]);
+        $this->assertTonKhopSoKho('A02', $this->op, 5);
+    }
+
     public function test_bam_xac_nhan_hai_lan_chi_tru_ton_mot_lan(): void
     {
         $don = $this->don('A02', [[$this->op, 2]])->id;
