@@ -6,6 +6,7 @@ use App\Http\Middleware\SetActiveOrgUnit;
 use App\Models\StaffAssignment;
 use App\Models\User;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -14,6 +15,7 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Icons\Heroicon;
 use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Contracts\View\View;
@@ -58,6 +60,11 @@ class AdminPanelProvider extends PanelProvider
             ->databaseTransactions()
             // Chuong thong bao (don moi), tu lam moi moi 30 giay.
             ->databaseNotifications()
+            // Ho so (co ma PIN duyet) nam ngoai trang quan tri.
+            ->userMenuItems([
+                Action::make('hoSo')->label('Hồ sơ của tôi')->icon(Heroicon::OutlinedUserCircle)
+                    ->url(fn (): string => route('profile.edit')),
+            ])
             ->colors([
                 'primary' => Color::Amber,
             ])

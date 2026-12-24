@@ -142,6 +142,10 @@ new #[Title('Profile settings')] class extends Component {
             </div>
         @endif
 
+        @if (app(\App\Actions\MaPin::class)->duocDat(Auth::user()))
+            <livewire:pages::settings.ma-pin />
+        @endif
+
         @if ($this->showDeleteUser)
             <livewire:pages::settings.delete-user-form />
         @endif
