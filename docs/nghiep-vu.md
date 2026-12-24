@@ -1,7 +1,7 @@
 # Tổng hợp nghiệp vụ: hệ thống quản lý chuỗi bán lẻ
 
 **Cập nhật:** 23/12/2026
-**Trạng thái:** giai đoạn 1 (tổ chức và phân quyền) đã xong. Đã có màn hình quản trị sản phẩm, nhà cung cấp, phiếu nhập và công nợ, trang web đặt hàng thu hộ, xử lý đơn trực tuyến, bảng tổng quan và xếp hạng cửa hàng. Chưa có: bán tại quầy, hóa đơn điện tử; phần chỉ tiêu và hoa hồng đang chờ chốt.
+**Trạng thái:** giai đoạn 1 (tổ chức và phân quyền) đã xong. Đã có màn hình quản trị sản phẩm, nhà cung cấp, phiếu nhập và công nợ, trang web đặt hàng thu hộ, xử lý đơn trực tuyến, bảng tổng quan và xếp hạng cửa hàng. Chưa có: bán tại quầy, hóa đơn điện tử; chỉ tiêu và hoa hồng (đã chốt cách tính ở mục 11).
 
 Tài liệu này gom mọi quyết định nghiệp vụ đã thống nhất, phần đã làm và phần còn lại. Mục nào ghi **(chờ chốt)** là đề xuất, chưa phải quyết định.
 
@@ -17,7 +17,7 @@ Tài liệu này gom mọi quyết định nghiệp vụ đã thống nhất, ph
 8. [Khách hàng thân thiết](#8-khách-hàng-thân-thiết)
 9. [Duyệt và cài đặt](#9-duyệt-và-cài-đặt)
 10. [Báo cáo](#10-báo-cáo)
-11. [Chỉ tiêu (KPI) và hoa hồng nhân viên (chờ chốt)](#11-chỉ-tiêu-kpi-và-hoa-hồng-nhân-viên-chờ-chốt)
+11. [Chỉ tiêu (KPI) và hoa hồng nhân viên](#11-chỉ-tiêu-kpi-và-hoa-hồng-nhân-viên)
 12. [Hóa đơn điện tử](#12-hóa-đơn-điện-tử)
 13. [Lộ trình và trạng thái](#13-lộ-trình-và-trạng-thái)
 14. [Những thứ cố ý không làm](#14-những-thứ-cố-ý-không-làm)
@@ -202,8 +202,8 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 
 - Chỉ giảm giá **trên từng đơn**, không có chương trình khuyến mãi.
 - Thu ngân giảm trong ngưỡng (mặc định 10%). **Vượt ngưỡng thì quản lý nhập mã PIN ngay trên máy** để duyệt.
-- **Hủy đơn đã thu tiền** cần quản lý duyệt.
-- Có đổi trả hàng.
+- **Hủy đơn đã thu tiền:** quản lý nhập mã PIN ngay trên máy, chỉ khi ca còn mở. Ca đã đóng thì dùng trả hàng.
+- **Trả hàng:** trong 7 ngày, tại cửa hàng đã bán, hoàn tiền từ ca đang mở.
 
 ### 6.4 Ca làm và chốt két
 
@@ -229,7 +229,9 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 
 - Trang web hiện sản phẩm và dòng "Còn hàng tại: …".
 - Khách đặt hàng, thanh toán bằng **QR tự xác nhận** hoặc **thu hộ** (trả tiền khi nhận hàng).
+- **Đơn QR chưa trả** hết hạn sau 15 phút, trong lúc chờ không giữ hàng. Đơn đã trả mà hủy thì hoàn tiền bằng tay, có người duyệt.
 - **Hệ thống tự gán đơn cho cửa hàng gần khách nhất mà còn hàng.** Cửa hàng đó xác nhận và giao; kho của cửa hàng đó bị trừ.
+- **Vị trí của khách:** khách chọn tỉnh, phường và bấm "dùng vị trí của tôi" (chưa làm, thẻ WEB-08).
 - **Nhân viên cửa hàng tự giao**, không qua hãng vận chuyển, không có nhận tại cửa hàng.
 - Trạng thái đơn: *Chờ xác nhận → Đang giao → Đã giao / Giao không thành* (hoặc Hủy). Đơn ghi rõ người giao.
 - **Khách tự hủy** được đơn của mình khi cửa hàng chưa xác nhận; lý do không bắt buộc, cửa hàng được báo.
@@ -248,7 +250,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 
 - Nhận diện khách bằng **số điện thoại**; lưu thông tin và lịch sử mua.
 - **Tích điểm:** 10.000đ = 1 điểm; **đổi điểm:** 1 điểm = 100đ. Điểm dùng chung mọi chuỗi.
-- **Hạng thành viên:** Bạc, Vàng, Kim cương, xét theo **tổng chi tiêu 12 tháng gần nhất**.
+- **Hạng thành viên:** Bạc, Vàng, Kim cương, xét theo **tổng chi tiêu 12 tháng gần nhất**. Tạm giữ mốc 5, 20, 50 triệu, xem lại sau ba tháng.
 - Mọi con số trên **chỉnh được trong Cài đặt**.
 
 ---
@@ -280,9 +282,9 @@ Người duyệt xem mọi phiếu kho đang chờ ở một danh sách, theo đ
 | Phiếu nhập có tổng tiền vượt thì cần duyệt | 20.000.000đ |
 | Mua bao nhiêu tiền được 1 điểm | 10.000đ |
 | 1 điểm đổi được | 100đ |
-| Hạng Bạc từ | 5.000.000đ *(tạm, cần chủ chốt)* |
-| Hạng Vàng từ | 20.000.000đ *(tạm)* |
-| Hạng Kim cương từ | 50.000.000đ *(tạm)* |
+| Hạng Bạc từ | 5.000.000đ *(tạm giữ, xem lại sau ba tháng)* |
+| Hạng Vàng từ | 20.000.000đ *(như trên)* |
+| Hạng Kim cương từ | 50.000.000đ *(như trên)* |
 
 Mặc định chỉ chủ vào được trang Cài đặt. Các giai đoạn sau sẽ đọc các con số này.
 
@@ -306,13 +308,13 @@ Mặc định chỉ chủ vào được trang Cài đặt. Các giai đoạn sau
 
 Người có quyền xem tổng quan lọc được theo kỳ và theo đơn vị. Số theo kỳ: doanh thu (cùng cách tính với xếp hạng cửa hàng), lãi gộp, số đơn bán, doanh thu theo chuỗi, hàng bán chạy. Số hiện tại: đơn chờ, giá trị tồn kho theo giá vốn bình quân, hàng hết và sắp hết.
 
-- **Lãi gộp** = doanh thu trừ giá vốn, **chưa tách thuế GTGT** nên cao hơn lãi thật: doanh thu gồm thuế còn giá vốn là giá chưa thuế. Việc tách thuế chờ quyết định QĐ-22.
+- **Lãi gộp** = doanh thu trừ giá vốn, **chưa tách thuế GTGT** nên cao hơn lãi thật: doanh thu gồm thuế còn giá vốn là giá chưa thuế. Tách thuế là việc của thẻ BC-06, theo QĐ-03.
 - **Sắp hết** là còn không quá mức tồn tối thiểu. Đặt mức ở trang "Mức tồn tối thiểu"; mức 0 thì chỉ báo khi đã hết.
 - **Chưa có:** biểu đồ theo ngày, so với kỳ trước, hàng chờ duyệt.
 
 ---
 
-## 11. Chỉ tiêu (KPI) và hoa hồng nhân viên (chờ chốt)
+## 11. Chỉ tiêu (KPI) và hoa hồng nhân viên
 
 ### 11.1 Mã QR trên điện thoại nhân viên (ví dụ Thế Giới Di Động)
 
@@ -328,7 +330,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 
 "Chiết khấu" thường là giảm giá cho khách; tiền cho nhân viên gọi là **hoa hồng**.
 
-### 11.3 Đề xuất
+### 11.3 Cách làm (chủ chốt 24/12/2026)
 
 - Mỗi đơn lưu **người bán (tư vấn)** và **người thu tiền**. Mặc định là người tạo đơn; chọn người bán khác được, nhưng chỉ trong số nhân viên có phân công ở cửa hàng đó.
 - **Mỗi đơn một người bán**, không chia doanh số.
@@ -345,6 +347,8 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 **Vị trí trong lộ trình:** ghi nhận người bán ở giai đoạn 4–5 (gần như không tốn thêm công); chỉ tiêu và hoa hồng ở giai đoạn 6.
 
 ### 11.4 Câu hỏi cần chốt (kèm gợi ý)
+
+**Chủ chốt 24/12/2026 (QĐ-22; câu 2 là QĐ-08): theo gợi ý của mọi câu dưới đây.**
 
 1. Cần đến mức nào? a) chỉ xem doanh số từng nhân viên · b) thêm chỉ tiêu tháng · c) thêm hoa hồng. **Gợi ý: c, làm dần a → b → c.**
 2. Người tư vấn và người thu tiền có thể khác nhau? a) không · b) có. **Gợi ý: b.**
@@ -430,7 +434,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 - **Đọc dữ liệu thật** qua `app/Support/DanhMucWeb.php`: chỉ hiện sản phẩm đã đăng và còn kinh doanh, tồn kho tại cửa hàng, đánh giá đã duyệt. Máy phát triển có sẵn sản phẩm mẫu (`DemoSanPhamSeeder`); máy chủ thật trống cho đến khi chủ nhập hàng trong `/admin` (mục 13.7). Sản phẩm có ảnh đại diện thì hiện ảnh, chưa có thì dùng hình vẽ theo nhóm. Giỏ hàng và đặt hàng ở mục 13.8. Thành phần giao diện: `resources/views/pages/⚡cua-hang.blade.php`; kiểm thử: `tests/Feature/StorefrontTest.php`.
 - **Danh mục lớn** (thẻ WEB-11): lọc, sắp xếp, phân trang và đếm chạy trong truy vấn (`app/Support/LocSanPham.php`). Bộ nhớ đệm chỉ giữ mã sản phẩm, số đếm và chỉ mục tìm; giá và còn hàng trên thẻ luôn đọc trực tiếp. Đệm tự xóa khi sản phẩm, biến thể, nhóm hàng, cửa hàng hoặc tồn kho đổi, hết hạn đúng giờ đăng đã hẹn, lâu nhất 10 phút. Kiểm thử: `tests/Feature/DanhMucDemTest.php`; dữ liệu đo: `DuLieuLonSeeder` (không chạy trên cơ sở dữ liệu thật).
 - **Hãng là nhóm hàng con** (ví dụ Điện thoại › iPhone) vì bảng `san_pham` không có cột hãng. Lọc theo thông số kỹ thuật (RAM, màn hình, chip…) cần bảng thông số mới, chưa làm.
-- **Việc còn lại** (cần hồ sơ OpenSpec riêng): vị trí thật của khách để tính khoảng cách (mục 15).
+- **Việc còn lại** (cần hồ sơ OpenSpec riêng): vị trí thật của khách để tính khoảng cách (cách lấy ở mục 7).
 
 ### 13.7 Màn hình sản phẩm (23/12/2026)
 
@@ -492,17 +496,12 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 
 | Chủ đề | Cần chốt | Khi nào cần |
 |---|---|---|
-| Chỉ tiêu và hoa hồng | 11 câu ở mục 11.4 | Trước giai đoạn 4 (để thêm người bán vào đơn) |
-| Hạng thành viên | Mốc chi tiêu thật cho Bạc, Vàng, Kim cương | Trước giai đoạn 4 |
 | Nhà cung cấp QR | PayOS, VietQR hay dịch vụ khác | Giai đoạn 4 |
 | Máy in hóa đơn | Mẫu máy cụ thể (Epson ePOS / Star WebPRNT) để thử | Giai đoạn 4 |
 | Hóa đơn điện tử | Nhà cung cấp | Giai đoạn 6 |
 | Thuế suất | Kế toán xác nhận thuế suất của từng nhóm mặt hàng (mặc định `10`, hàng giảm thuế `8`) | Giai đoạn 2, khi nhập sản phẩm |
 | Hóa đơn điện tử bắt buộc | Kế toán xác nhận có phải xuất cho mọi lần bán không | Trước giai đoạn 4 |
-| Tồn kho âm | Có cho bán khi tồn kho về âm không | Giai đoạn 4 |
-| Hủy đơn đã thu tiền | Quản lý duyệt bằng mã PIN ngay tại máy (mặc định) hay duyệt sau | Giai đoạn 4 |
 | Số điện thoại khách | Chuẩn hóa trước khi lưu (chỉ giữ chữ số, đầu 0) | Giai đoạn 4 |
-| Tọa độ khách | Cách lấy tọa độ từ địa chỉ khách nhập trên trang web | Giai đoạn 5 |
 
 ---
 

@@ -4,6 +4,8 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 
 **TẠM DỪNG TỪ 16:00 THEO LỜI CHỦ:** không giao thẻ mới cho con nào cho đến khi chủ bảo chạy lại; cả ba con đã dừng, cả ba nhánh đã vào main hết (`1941716`). CON 1 đã kết thúc phiên lúc 16:31 theo lời chủ; chạy lại thì phải mở phiên CON 1 trước khi giao. Bản `01be92c` trên GitHub: CI đạt. Lịch tự theo dõi đã tắt. Kết quả đối soát ở cuối tệp.
 
+**Đổi cách làm (24/12, tối):** chủ nhắn ở một phiên riêng "tự fix lại… hướng đến việc đơn giản hóa chứ không cần thắt chặt 100%". Đã sửa `ke-hoach-agile-scrum.md` mục 3.2, 3.4, 3.5, 3.7, 3.8, 5, 8 và tệp Excel. Việc cần theo: (1) thẻ kế chỉ chờ mã vào main, không chờ chủ nhận; (2) chủ nhận cả đợt một lần ở trang Increment, đợt 0, 1, 2 đã đủ mã để thử; chủ báo nhận đợt nào thì đổi các thẻ của đợt đó sang "Xong" kèm ngày xong trong Excel; (3) BC-04, BC-05, BC-06 không còn chờ QĐ-22; (4) BC-11, WEB-11 đã có dòng trong Excel, tổng 248 điểm công; (5) Trello: đã sửa ba thẻ hướng dẫn, lưu trữ thẻ QĐ-06 đến QĐ-09. Không đổi: thẻ QĐ do chủ chốt, chủ duyệt thiết kế, chỉ chủ kéo sang Increment.
+
 **Trạng thái (24/12, 16:25):** đã gộp và kiểm tra đạt: KHO-06 `990afbf`, `cfdeaa3` (đã chạy RoleSeeder), KHO-12 `37f4930`, ND-01 `e7a25e9`, `c8e16aa`, KHO-07 `6e2532f`, `7d61422`, KHO-10 `81141ef`, `c87db8c`, QUAY-01 `15ab311`, `33799ab`, QUAY-02 máy chủ `44ace2f`, ND-02 `2129254`, ND-03 `9c9a227`, `656d6f5`, QUAY-06 máy chủ `bb2fe32` và màn hình đặt PIN `1941716`, QUAY-11 `f4c07d2`, `f887e99`, VH-06 `20fe824`, KH-01 `d74a841`, `77d6f76` (đã chạy RoleSeeder), WEB-04 `7d48d37`, `20e06e3`, ND-06 máy chủ `46166e8`, ND-05 `bd5291b` (còn thử bằng công cụ của Google khi có tên miền). KH-01, KHO-06, KHO-07, KHO-10, KHO-11, KHO-12, KHO-13, ND-02, ND-03, QUAY-01, QUAY-11, VH-06, WEB-04 đủ mọi mục.
 
 | Đang làm | Con | Tình trạng |
@@ -13,7 +15,7 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 | ND-06 mục 1 (máy chủ), 3, 4 | CON 2 | xong, đã gộp `46166e8`; CON 2 dừng. Còn mục 1 giao diện (CON 3), mục 2 (CON 1) |
 
 **Hàng đợi:** QUAY-02 CON 2 (ngay khi ND-06 vào main) → QUAY-03 và QUAY-06 mục 2 CON 1 (chờ màn hình QUAY-02 vào main) → ND-06 CON 1 (2), CON 3 (1 giao diện), chờ máy chủ. ND-04, WEB-02 chờ chủ gửi nội dung và giấy tờ. Chia mục theo phần 3 của `phan-cong-the.md`.
-**QĐ-06 đến QĐ-09 đã chốt** (nội dung ở phần 1 của `phan-cong-the.md`); thẻ Trello còn ghi "chưa chốt" nên khi giao phải nói rõ câu trả lời.
+**Đã chốt QĐ-06 đến QĐ-09, QĐ-11, QĐ-12, QĐ-18, QĐ-20, QĐ-21, QĐ-22** (nội dung ở phần 1 của `phan-cong-the.md`); mô tả thẻ Trello còn ghi "chưa chốt" nên khi giao phải nói rõ câu trả lời. WEB-08 làm được ngay.
 **Bước tiếp:** con nào báo xong: xem diff, đối chiếu thẻ, gộp `--no-ff`, chạy bộ kiểm tra và `npm run build` (nền: 505 kiểm thử, 486 đạt, 19 bỏ qua), **đẩy main lên git** (`git push origin main`, chủ cho phép sáng 24/12), xem CI, rồi giao thẻ kế. CI đỏ thì không giao thẻ mới, sửa hoặc quay lui trước. Chỉ CON TỔNG đẩy, chỉ nhánh main, không ép ghi đè, không triển khai lên máy chủ. Kho trên mạng công khai (chủ chọn giữ vậy): quét thông tin riêng trước mỗi lần đẩy.
 **Dặn kèm mọi lần giao:** đưa nhánh lên main mới nhất; trước khi báo xong gộp main vào nhánh lần nữa rồi mới chạy ci:check; đọc `docs/ke-hoach-agile-scrum.md` mục 1, mục 3 và phần đợt của thẻ TRƯỚC khi làm; mở đầu báo cáo bằng dòng "Mục tiêu đợt: … · Thẻ này góp: …". Gửi kèm nguyên văn thẻ Trello và nguyên văn lời ủy quyền của chủ. **Ghi tên lên Trello** (chủ dặn 24/12): lúc giao thì gắn nhãn "CON n đang làm" và bình luận mục đang làm, giờ nhận, nhánh; gộp xong thì gỡ nhãn, bình luận mã commit và phần còn lại dành cho con nào. **Kéo cột** cùng lúc: giao thì sang Đang làm; đủ mọi mục trong main thì sang Chờ nghiệm thu; còn phần của con khác thì để ở Đang làm. Chỉ chủ kéo sang Increment. Con nào cũng đọc nhãn và bình luận trước khi làm; thấy nhãn của con khác thì không làm thẻ đó.
 **Lời duyệt:** CON 2 nhận thẻ là làm luôn (chủ nhắn ở phiên CON 2: "TỰ ĐỘNG LÀM CHO TÔI"). CON 3 cũng vậy (chủ nhắn ở phiên CON 3: "làm tiếp các đầu việc khác trong Agile + Trello"). CON 1 chưa có lời này, vẫn hỏi chủ từng thẻ. Chủ nhắn ở phiên CON TỔNG 24/12: "theo dõi trello và agile scrum cho tôi , con nào xong thì tự động giao thêm việc hoặc tạo phiên làm viẹc mới mà không cần tôi duyệt": con nào rảnh thì giao ngay thẻ kế; chỉ mở phiên mới khi một con hỏng hoặc không liên lạc được, và hai phiên không bao giờ dùng chung một thư mục.
@@ -52,10 +54,10 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 | Chỗ lệch | Số liệu | Do đâu |
 |---|---|---|
 | Danh sách việc trên Trello chưa đánh dấu | 30 thẻ Chờ nghiệm thu có 183 mục, mới đánh dấu 83 (tính lúc 16:05; từ WEB-04 trở đi đã đánh dấu ngay khi gộp). 15 thẻ chưa có dấu nào: KHO-06, 07, 09, 10, 11, 12, 13, BC-11, QUAY-01, QUAY-11, VH-06, KH-01, ND-01, 02, 03; KHO-05, KHO-08 còn thiếu vài mục | CON TỔNG gộp và kéo cột nhưng không đánh dấu |
-| NM-01 | Excel: Chờ nghiệm thu. Trello: Sprint Backlog, 0/8 mục | Chưa đồng bộ |
+| NM-01 | Excel và Trello: Chờ nghiệm thu; Trello 2/8 mục, ba mục việc con không kiểm lại được nên để trống | Đã đồng bộ tối 24/12 |
 | BC-11, WEB-11 (10 điểm) | Có trên Trello và trong main, không có dòng trong Excel | Thẻ thêm sau khi lập Excel |
 | GitHub | Đã đẩy hết lúc 16:30: main, ba nhánh của các con và tệp Excel | Chủ đồng ý 7 số mẫu; các lần sau vẫn quét trước khi đẩy |
 
 **Thẻ ở Chờ nghiệm thu nhưng còn điều phải biết khi nhận:** QUAY-01 chặn bán khi chưa mở ca mới kiểm ở máy chủ, chưa có màn hình bán để thử. KHO-08 chưa mở được đơn bán tại quầy vì chưa có màn hình đó. KHO-12 chuông chỉ kêu khi máy chủ bật lịch chạy. KHO-13 cửa hàng mẫu chưa có địa chỉ, điện thoại. KHO-05 chưa đăng nhập bằng mật khẩu từng vai trò trên trình duyệt. KHO-11, QUAY-11 chưa thử máy quét thật.
 
-**Đã khớp:** không còn thay đổi cơ sở dữ liệu nào chưa chạy; cả ba nhánh đã vào main hết; trạng thái thẻ giữa Excel và Trello giống nhau trừ NM-01.
+**Đã khớp:** không còn thay đổi cơ sở dữ liệu nào chưa chạy; cả ba nhánh đã vào main hết; trạng thái cả 82 thẻ giữa Excel và Trello giống nhau (đối chiếu tối 24/12).

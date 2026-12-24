@@ -53,7 +53,9 @@ Mốc                                 A                          B    C         
 | **D. Mở bán trực tuyến** | 04/04/2027 | Khách thật đặt hàng và trả bằng QR hoặc thu hộ | Trang web đã được xác nhận thông báo; thư và tin nhắn gửi được |
 | **E. Đủ 6 giai đoạn** | 18/04/2027 | Chỉ tiêu, hoa hồng, bảng xuất cho kế toán | Bảng hoa hồng tháng khớp với số kế toán tính tay |
 
-Dự án không có hạn chót, nên các ngày trên là dự kiến để dễ sắp việc.
+Dự án không có hạn chót, nên các ngày trên là dự kiến để dễ sắp việc. Đợt là thứ tự ưu tiên, không phải hàng rào: thẻ của đợt sau đủ điều kiện thì làm trước được.
+
+BC-11 và WEB-11 (10 điểm công) thêm sau ngày lập kế hoạch, nên tổng trong tệp Excel là 248. Các bảng ở tài liệu này giữ số 238 ban đầu để so về sau.
 
 **Điều quyết định tốc độ là thời gian duyệt và thử, không phải thời gian viết mã.** Ngày 22–23/12, mỗi thay đổi mất từ khoảng 10 phút đến 2 giờ từ lúc lập hồ sơ đến lúc xong (theo giờ tạo và giờ sửa cuối của tệp hồ sơ). Theo mức đó, phần trợ lý viết mã cho cả 238 điểm công khoảng 45 giờ. Lịch kéo dài tới tháng 4 vì cần người duyệt thiết kế, thử trên máy thật, đăng ký dịch vụ và chạy thử ở cửa hàng. Duyệt nhanh hơn thì nối đợt sớm hơn.
 
@@ -120,17 +122,14 @@ Những điểm này chưa có trong tài liệu hoặc tài liệu ghi khác m�
 
 Bảng trên giả định nhóm chỉ có một người phát triển. Có thêm người thì sửa bảng này và mức điểm công mỗi đợt.
 
-### 3.2 Nhịp một tuần
+### 3.2 Nhịp làm việc
 
 | Khi nào | Buổi | Thời lượng | Kết quả |
 |---|---|---|---|
-| Thứ Hai | **Lập kế hoạch đợt** | 30 phút | Mục tiêu đợt, các việc nhận làm, thiết kế đã duyệt |
-| Hằng ngày | **Cập nhật nhanh** | 5 phút, viết | Ba dòng: đã xong, đang làm, đang vướng |
-| Thứ Năm | **Làm rõ việc đợt sau** | 30 phút | Quyết định của đợt sau được trả lời; hồ sơ sẵn sàng để duyệt |
-| Thứ Sáu | **Xem kết quả** | 45 phút | Người dùng thật tự bấm trên `/admin` hoặc máy tính bảng; chủ nhận hoặc trả lại |
-| Thứ Sáu | **Rút kinh nghiệm** | 15 phút | Đúng một điều sẽ đổi ở đợt sau, ghi vào trang Các đợt của tệp Excel |
+| Thứ Sáu | **Buổi chung mỗi tuần** | 45 phút | Thử và nhận phần đã xong; trả lời quyết định sắp đến hạn; xếp lại thứ tự việc; ghi một điều sẽ đổi |
+| Khi vướng | **Nhắn ngay** | Vài dòng, viết | Kéo thẻ sang Đang vướng, ghi lý do và cần ai gỡ |
 
-Tổng thời gian của chủ sản phẩm khoảng 3 giờ mỗi tuần, tính cả đọc và duyệt thiết kế.
+Chủ thử **cả đợt một lần** theo dòng "Trình diễn", đạt thì nhận cả đợt, không cần nhận từng thẻ. Trang Nhật ký của tệp Excel không bắt buộc, vì bình luận trên thẻ Trello đã ghi lại việc hằng ngày.
 
 ### 3.3 Ghép chín bước của dự án vào một đợt
 
@@ -151,23 +150,26 @@ Chưa có câu duyệt ở bước 6 thì không viết mã, kể cả khi công
 
 ### 3.4 Khi nào một việc sẵn sàng để làm
 
-- Nêu rõ ai dùng, vào từ đâu, được gì, bị từ chối khi nào.
+- Biết rõ ai dùng, làm được gì và ai bị từ chối.
 - Các quyết định (QĐ) mà việc đó cần đã có câu trả lời.
-- Việc cần làm trước đã xong.
+- Mã của việc cần làm trước đã vào `main`; không phải đợi chủ nhận.
 - Không quá 5 điểm công. Lớn hơn thì tách.
-- Có giao diện thì đã gọi kỹ năng `thiet-ke-chuc-nang` và có mô tả màn hình ở 375 điểm ảnh.
 
 ### 3.5 Khi nào một việc được coi là xong
 
-- [ ] Đạt mọi tiêu chí nghiệm thu, thử qua điểm vào thật với đúng vai trò.
+**Mọi việc:**
+
+- [ ] Chạy đúng tiêu chí nghiệm thu, thử qua điểm vào thật với đúng vai trò.
+- [ ] `composer ci:check` đạt, đổi giao diện thì thêm `npm run build`; mã đã vào `main`.
+- [ ] Tài liệu bị ảnh hưởng đã sửa, hồ sơ OpenSpec của việc đã lưu trữ.
+
+**Thêm cho việc chạm tiền, tồn kho, quyền hoặc dữ liệu cá nhân:**
+
 - [ ] Quyền và phạm vi đơn vị kiểm ở máy chủ, có kiểm thử cho trường hợp mở thẳng đường dẫn.
 - [ ] Ghi nhiều bảng thì nằm trong một giao dịch cơ sở dữ liệu; hai người bấm cùng lúc chỉ một người có hiệu lực.
-- [ ] `composer ci:check` đạt; đổi giao diện thì `npm run build` đạt.
 - [ ] Kiểm thử chạm tới kho thì khẳng định tồn kho bằng tổng sổ kho.
-- [ ] Cập nhật `nghiep-vu.md`, và `co-so-du-lieu.md` nếu đổi bảng.
-- [ ] Lưu trữ hồ sơ OpenSpec ngay trong đợt; `openspec validate --all --strict` đạt.
-- [ ] Đã lưu phiên bản và đẩy lên máy chủ mã nguồn, sau khi chủ đồng ý.
-- [ ] Chủ sản phẩm nhận ở buổi xem kết quả.
+
+Đủ các điều trên thì thẻ sang "Chờ nghiệm thu". Chủ nhận cả đợt ở buổi thứ Sáu thì các thẻ của đợt sang "Xong". Máy quét, máy in, máy tính bảng thật thử gộp một buổi trước Mốc B.
 
 **Từ Mốc C trở đi thêm một điều:** không sửa thẳng tệp tạo bảng nữa. Mọi thay đổi bảng là một tệp mới, và sao lưu trước khi chạy.
 
@@ -187,15 +189,15 @@ Chưa có câu duyệt ở bước 6 thì không viết mã, kể cả khi công
 ### 3.7 Luật giữ cho gọn
 
 - **Tối đa ba thẻ viết mã cùng lúc,** mỗi phiên một thẻ, và không cùng chạm một tệp. Cách làm: mục "Quy trình một thẻ" trong [CLAUDE.md](../CLAUDE.md).
-- **Giữa đợt không thêm việc.** Việc gấp chen vào thì rút một việc cùng cỡ ra.
-- **Việc chưa xong thì quay về danh mục,** không tính nửa điểm.
-- **Lỗi làm sai tiền hoặc sai tồn luôn đứng đầu,** kể cả giữa đợt.
+- **Việc mới xếp vào hàng đợi lúc nào cũng được.** Chỉ lỗi làm sai tiền hoặc sai tồn mới chen lên đầu.
+- **Việc chưa xong thì để sang đợt sau,** không tính nửa điểm.
+- **Chỉ giữ chặt tiền, tồn kho, quyền, hóa đơn và sao lưu.** Phần khác chọn cách đơn giản nhất chạy được, vướng thật mới thêm quy tắc. Mở thêm cửa hàng phải làm được bằng nhập liệu, không sửa mã.
 
 ### 3.8 Dùng cùng Trello
 
 **Bảng đang dùng:** [Khởi Nghiệp · Agile + Scrum](https://trello.com/b/8NucHDJC), chế độ riêng tư, nhập ngày 23/12/2026. Bảng có 108 thẻ: 80 hạng mục, 20 quyết định chưa chốt, 5 mốc và 3 thẻ hướng dẫn. Mỗi hạng mục có danh sách "Việc con" và "Nghiệm thu".
 
-Trello và tệp Excel không tự nối với nhau. Hằng ngày kéo thẻ trên Trello; thứ Sáu cập nhật trạng thái và ngày xong vào trang Product Backlog của tệp Excel để biểu đồ và tốc độ đúng.
+Trello và tệp Excel không tự nối với nhau. Xem hằng ngày thì chỉ cần Trello; phiên điều phối cập nhật trạng thái vào trang Product Backlog của tệp Excel mỗi khi gộp xong một thẻ.
 
 **Khi cần dựng lại bảng từ đầu,** dùng tệp [trello-agile-scrum.xlsx](trello-agile-scrum.xlsx) và làm theo các bước dưới đây. Không nhập lại vào bảng đang dùng, vì sẽ sinh thẻ trùng.
 
@@ -263,7 +265,7 @@ flowchart LR
 
 ## 5. Quyết định cần chốt
 
-Cột "Gợi ý" là đề xuất của kế hoạch, chưa phải quyết định. Chưa có câu trả lời thì việc ở cột cuối chưa được viết mã.
+Cột "Gợi ý" là đề xuất của kế hoạch, chưa phải quyết định. Chưa có câu trả lời thì việc ở cột cuối chưa được viết mã. Đã chốt: QĐ-03 (kế toán chưa xác nhận), QĐ-04 đến QĐ-09, QĐ-11, QĐ-12, QĐ-18, QĐ-20, QĐ-21, QĐ-22; câu trả lời ở trang Quyết định của tệp Excel.
 
 | Mã | Câu hỏi | Ai trả lời | Hạn | Gợi ý | Chặn việc |
 |---|---|---|---|---|---|
@@ -288,7 +290,7 @@ Cột "Gợi ý" là đề xuất của kế hoạch, chưa phải quyết đị
 | **QĐ-19** | Dùng nhà cung cấp tin nhắn nào? | Chủ | Trong đợt 9 | Hỏi thời gian đăng ký tên người gửi trước khi chọn | WEB-07 |
 | **QĐ-20** | Lấy vị trí khách bằng cách nào? | Chủ | Trước đợt 11 | Cho khách chọn tỉnh, phường và bấm "dùng vị trí của tôi" | WEB-08 |
 | **QĐ-21** | Đơn QR trực tuyến chưa trả thì giữ bao lâu? Đã trả mà hủy thì hoàn thế nào? | Chủ | Trước đợt 11 | Hết hạn sau 15 phút, không giữ hàng; hoàn tay, có người duyệt | WEB-03 |
-| **QĐ-22** | Mười câu còn lại về chỉ tiêu và hoa hồng ([mục 11.4](nghiep-vu.md#114-câu-hỏi-cần-chốt-kèm-gợi-ý)) | Chủ | Trước đợt 12 | Theo gợi ý trong mục đó | BC-01 đến BC-10 |
+| **QĐ-22** | Mười câu còn lại về chỉ tiêu và hoa hồng ([mục 11.4](nghiep-vu.md#114-câu-hỏi-cần-chốt-kèm-gợi-ý)) | Chủ | Trước đợt 12 | Theo gợi ý trong mục đó | BC-01, BC-02, BC-03, BC-07 đến BC-10 |
 
 ---
 
@@ -635,15 +637,18 @@ Mùng 1 là 06/02/2027. Không xếp việc. Việc nên khởi động trước
 | Bán thật mà thiếu hóa đơn hợp lệ | Cao nếu giữ quyết định cũ | Bị phạt thuế | Kế toán xác nhận sớm; HD xong trước Mốc C | QĐ-01 |
 | Tồn hoặc giá vốn sai vì nhiều nơi ghi kho | Cao nếu không gom | Sai lãi, mất lòng tin | Một chỗ ghi kho; đối soát tự động | NM-06, KHO-08 |
 | Máy in không in được từ iPad | Trung bình | Chậm Mốc B | Mua thử một máy trước Tết | QĐ-10 |
-| Dịch vụ QR, tin nhắn, hóa đơn duyệt hồ sơ lâu | Trung bình | Chậm Mốc B, D | Chọn và nộp hồ sơ sớm hai đợt | QĐ-13, QĐ-14, QĐ-19 |
-| Quyết định trả lời muộn | Cao | Trượt cả đợt | Buổi làm rõ thứ Năm; kéo việc không bị chặn lên trước | Bảng quyết định |
+| Dịch vụ QR, tin nhắn, hóa đơn duyệt hồ sơ lâu | Trung bình | Chậm Mốc B, D | Nộp hồ sơ ngay khi chọn xong. QR chậm thì tạm nhận tiền mặt và chuyển khoản, xác nhận tay; hóa đơn điện tử thì không bỏ qua được | QĐ-13, QĐ-14, QĐ-19 |
+| Quyết định trả lời muộn | Cao | Trượt cả đợt | Gộp các câu dễ đổi về sau để chủ chốt một lần theo cột Gợi ý; việc không bị chặn thì làm trước | Bảng quyết định |
 | Người viết mã cũng là người rà soát | Cao | Lọt lỗi quyền hoặc tiền | Người thứ hai rà phần tiền, kho và quyền | VH-05 |
 | Mất máy chủ, sao lưu nằm cùng chỗ | Thấp | Rất lớn | Sao lưu ra ngoài, thử khôi phục thật | VH-02 |
 | Lộ số điện thoại, CCCD | Thấp | Lớn, có chế tài theo luật dữ liệu cá nhân | Mã hóa, giới hạn người xem, rà soát trước khi chạy thật | VH-05, ND-04 |
 | Nhân viên không quen, quay lại sổ giấy | Trung bình | Số liệu thiếu | Người dùng thật thử từ đợt 1; tập huấn một cửa hàng trước | VH-07 |
 | Trang web chậm khi nhiều hàng (đang lọc trong PHP) | Trung bình | Mất khách | Thử dữ liệu lớn trước khi mở | VH-06 |
+| Thẻ dồn ở Chờ nghiệm thu, chưa nhận thẻ nào | Cao | Lỗi lộ ra muộn, khó biết phần nào chắc | Nhận cả đợt bằng một lần thử, không nhận từng thẻ | Trang Increment |
+| Quy trình quá chặt, mở thêm cửa hàng bị nặng | Trung bình | Chậm nhân rộng, nhân viên né phần mềm | Chỉ giữ chặt tiền, tồn kho, quyền, hóa đơn, sao lưu; mở cửa hàng mới bằng nhập liệu, không sửa mã | VH-09 |
+| Chưa thử trên máy quét, máy in, máy tính bảng thật | Cao | Lỗi lộ ra lúc đang bán | Mượn hoặc mua một bộ, thử gộp một buổi trước Mốc B | KHO-11, KHO-15, QUAY-02, QUAY-05, QUAY-11 |
 
-Xem lại bảng này ở mỗi buổi lập kế hoạch đợt.
+Xem lại bảng này ở buổi thứ Sáu. Trạng thái từng rủi ro ghi ở trang Rủi ro của tệp Excel.
 
 ---
 
@@ -677,8 +682,6 @@ Số thật nằm ở trang Tổng quan và Các đợt của tệp Excel, tự 
 | Dòng tồn lệch với sổ kho | 0 | Dừng việc mới, tìm nguyên nhân |
 | Lỗi do cửa hàng báo còn mở (từ Mốc C) | Dưới 5, không có lỗi tiền | Dành thêm điểm công cho việc sửa lỗi |
 
-Cập nhật hằng ngày ghi ở trang Nhật ký của tệp Excel, mỗi ngày một dòng.
-
 ---
 
 ## 10. Đối chiếu nghiệp vụ với việc
@@ -704,7 +707,7 @@ Dùng để kiểm tra không sót yêu cầu nào.
 | 8. Khách hàng thân thiết | KH-01 đến KH-05 | Chưa có |
 | 9. Năm việc cần duyệt | NM-07, KHO-03, KHO-06, KHO-11, QUAY-07, QUAY-08 | Chưa có |
 | 10. Báo cáo | QUAY-14, BC-04, BC-05, BC-06 | Tổng quan và xếp hạng đã có |
-| 11. Chỉ tiêu và hoa hồng | QUAY-03 (ghi người bán), BC-01 đến BC-03, BC-07 đến BC-10 | Chờ QĐ-22 |
+| 11. Chỉ tiêu và hoa hồng | QUAY-03 (ghi người bán), BC-01 đến BC-03, BC-07 đến BC-10 | Đã chốt cách tính, chưa làm |
 | 12. Hóa đơn điện tử | HD-01 đến HD-03 | Chờ QĐ-01 |
 | 13.2 Việc tồn đọng | NM-03, NM-04, NM-05, VH-02, KHO-15, ND-05 | Một phần đã sửa |
 

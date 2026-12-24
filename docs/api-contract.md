@@ -76,7 +76,7 @@ Xếp theo thứ tự thẻ trong [phan-cong-the.md](phan-cong-the.md).
 
 - **Dùng để:** hỏi một người có được duyệt việc của đơn vị này không. Dùng cho cả năm việc ở `docs/nghiep-vu.md` mục 9.1, kể cả ẩn hiện nút và kiểm người nhập PIN.
 - **Quyền và phạm vi:** đang làm việc, và có một phân công vừa có quyền `Duyet:ChungTu` vừa ở đơn vị bao trùm `$donVi`. Xét mọi phân công, không theo đơn vị đang chọn. Chủ doanh nghiệp luôn được.
-- **Tham số:** `$nguoiLapId` truyền vào thì người lập không được tự duyệt, trừ chủ. Phiếu kho **phải** truyền. Giảm giá, hủy đơn tại quầy chờ quyết định QĐ-11.
+- **Tham số:** `$nguoiLapId` truyền vào thì người lập không được tự duyệt, trừ chủ. Phiếu kho **phải** truyền. Giảm giá, hủy đơn tại quầy đi qua `MaPin::kiem`, cũng truyền người lập nên cùng quy tắc.
 - **Hiệu năng:** tối đa 4 truy vấn cho một người, không tăng theo số phân công. Đừng gọi lặp trên từng dòng của danh sách.
 
 #### `QuyTacDuyet::kiem(User $nguoi, OrgUnit $donVi, ?int $nguoiLapId = null): void`
