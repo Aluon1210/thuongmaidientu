@@ -65,6 +65,39 @@ class TinTuc
         return self::hien()->limit($so)->get(self::COT);
     }
 
+    /**
+     * Moi bai dang hien, chi cot can cho so do trang.
+     *
+     * @return Collection<int, BaiViet>
+     */
+    public static function choSoDo(): Collection
+    {
+        return self::hien()->without('anhDaiDien.media')->get(['duong_dan', 'updated_at']);
+    }
+
+    /**
+     * Duong dan chuyen muc co bai dang hien, tinh ca bai cua chuyen muc con nhu theoChuyenMuc().
+     *
+     * @return list<string>
+     */
+    public static function chuyenMucCoBai(): array
+    {
+        $muc = ChuyenMuc::query()->get(['id', 'chuyen_muc_cha_id', 'duong_dan'])->keyBy('id');
+        $coBai = ChuyenMuc::query()
+            ->whereHas('baiViet', fn (Builder $q) => $q->whereIn('bai_viet.id', self::hien()->select('bai_viet.id')->reorder()))
+            ->pluck('id');
+
+        $ketQua = [];
+        foreach ($coBai as $id) {
+            // Di nguoc len goc; gap muc da ghi thi dung, nen du lieu vong tron cung khong lap mai.
+            for (; $id !== null && isset($muc[$id]) && ! isset($ketQua[$id]); $id = $muc[$id]->chuyen_muc_cha_id) {
+                $ketQua[$id] = $muc[$id]->duong_dan;
+            }
+        }
+
+        return array_values($ketQua);
+    }
+
     /** @return Builder<BaiViet> */
     private static function hien(): Builder
     {

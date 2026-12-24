@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\BaiViet;
+use App\Models\ChuyenMuc;
 use App\Models\User;
+use App\Support\DanhMucWeb;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;
@@ -67,5 +69,74 @@ class TimKiemTest extends TestCase
         foreach (['/', '/cua-hang', '/tin-tuc'] as $duongDan) {
             $this->get($duongDan)->assertOk()->assertHeaderMissing('X-Robots-Tag');
         }
+    }
+
+    public function test_so_do_chi_gom_trang_dang_hien(): void
+    {
+        $nguoi = User::factory()->create();
+        $cha = ChuyenMuc::query()->create(['ten' => 'Cha', 'duong_dan' => 'cha']);
+        $con = ChuyenMuc::query()->create(['ten' => 'Con', 'duong_dan' => 'con', 'chuyen_muc_cha_id' => $cha->id]);
+        ChuyenMuc::query()->create(['ten' => 'Rỗng', 'duong_dan' => 'rong']);
+        $tao = function (string $duongDan, string $trangThai, $luc) use ($nguoi, $con): BaiViet {
+            $bai = new BaiViet(['tieu_de' => $duongDan, 'duong_dan' => $duongDan, 'trang_thai' => $trangThai, 'dang_luc' => $luc]);
+            $bai->nguoi_viet_id = $nguoi->id;
+            $bai->save();
+            $bai->chuyenMuc()->attach($con);
+
+            return $bai;
+        };
+        $tao('da-dang', 'da_dang', now()->subHour());
+        $tao('ban-nhap', 'ban_nhap', null);
+        $tao('cho-duyet', 'cho_duyet', null);
+        $tao('hen-gio', 'da_dang', now()->addHour());
+        $tao('thung-rac', 'da_dang', now()->subHour())->delete();
+        DB::table('san_pham')->where('duong_dan', self::MA)->update(['trang_thai' => 'ban_nhap']);
+        $hien = DanhMucWeb::sanPhamDangBan()->pluck('duong_dan');
+        $this->assertNotEmpty($hien);
+
+        $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
+
+        foreach (['/', '/cua-hang', '/cua-hang?nhom=dien-thoai', '/tin-tuc', '/tin-tuc/da-dang', '/tin-tuc/chuyen-muc/cha', '/tin-tuc/chuyen-muc/con', '/san-pham/'.$hien[0]] as $duongDan) {
+            $this->assertStringContainsString('<loc>https://vi-du.test'.$duongDan.'</loc>', $xml);
+        }
+        foreach (['ban-nhap', 'cho-duyet', 'hen-gio', 'thung-rac', 'chuyen-muc/rong', self::MA.'<', 'gio-hang', 'tai-khoan', 'admin'] as $khong) {
+            $this->assertStringNotContainsString($khong, $xml);
+        }
+
+        $this->travel(2)->hours();
+        $this->assertStringContainsString('/tin-tuc/hen-gio</loc>', $this->get('/sitemap.xml')->getContent());
+    }
+
+    public function test_so_truy_van_cua_so_do_khong_tang_theo_so_san_pham_va_bai(): void
+    {
+        $nguoi = User::factory()->create();
+        $them = function (int $so) use ($nguoi): void {
+            $bai = new BaiViet(['tieu_de' => "Bài {$so}", 'duong_dan' => "bai-{$so}", 'trang_thai' => 'da_dang', 'dang_luc' => now()->subHour()]);
+            $bai->nguoi_viet_id = $nguoi->id;
+            $bai->save();
+        };
+        $dem = function (): int {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            $this->get('/sitemap.xml')->assertOk();
+
+            return count(DB::getQueryLog());
+        };
+        DB::table('san_pham')->where('duong_dan', '!=', self::MA)->update(['dang_hoat_dong' => false]);
+        $them(1);
+        $it = $dem();
+        DB::table('san_pham')->update(['dang_hoat_dong' => true]);
+        foreach (range(2, 6) as $so) {
+            $them($so);
+        }
+
+        $this->assertSame($it, $dem());
+    }
+
+    public function test_robots_ghi_so_do_va_khong_chan_trang_nao(): void
+    {
+        $this->assertFileDoesNotExist(public_path('robots.txt'));
+        $this->get('/robots.txt')->assertOk()
+            ->assertSee("User-agent: *\nDisallow:\n\nSitemap: https://vi-du.test/sitemap.xml", false);
     }
 }
