@@ -42,13 +42,13 @@ class TraCuuConHang
                 ->orderBy('san_pham.ten')->orderBy('bien_the.id')->limit(self::TOI_DA)->get();
         }
 
-        return $dong->map(fn (\stdClass $d): array => [
+        return array_values($dong->map(fn (\stdClass $d): array => [
             'bien_the_id' => (int) $d->id,
             'ten' => DanhMucWeb::tenBienThe($d),
-            'ma_hang' => $d->ma_hang,
-            'ma_vach' => $d->ma_vach,
+            'ma_hang' => (string) $d->ma_hang,
+            'ma_vach' => $d->ma_vach === null ? null : (string) $d->ma_vach,
             'ngung_ban' => ! ($d->sp_ban && $d->bt_ban),
-        ])->values()->all();
+        ])->all());
     }
 
     /**
@@ -79,18 +79,18 @@ class TraCuuConHang
             ->where('org_units.is_active', true)
             ->get(['org_units.id', 'org_units.name', 'org_units.address', 'org_units.phone', 'org_units.latitude', 'org_units.longitude', 'ton_kho.so_luong'])
             ->map(fn (\stdClass $c): array => [
-                'ten' => $c->name,
-                'dia_chi' => $c->address,
-                'dien_thoai' => $c->phone,
+                'ten' => (string) $c->name,
+                'dia_chi' => $c->address === null ? null : (string) $c->address,
+                'dien_thoai' => $c->phone === null ? null : (string) $c->phone,
                 'so_con' => (int) $c->so_luong,
                 'km' => $coViTri ? DanhMucWeb::kmGiua($noi->latitude, $noi->longitude, $c) : null,
                 'la_noi_dang_lam' => (int) $c->id === $noi?->id,
             ])
             // Gan truoc, khong tinh duoc khoang cach thi xep cuoi theo ten.
             ->sortBy([fn (array $a, array $b): int => [$a['km'] === null, $a['km'], $a['ten']] <=> [$b['km'] === null, $b['km'], $b['ten']]])
-            ->values()->all();
+            ->all();
 
-        return ['xep_theo' => $coViTri ? 'khoang_cach' : 'ten', 'cua_hang' => $cuaHang];
+        return ['xep_theo' => $coViTri ? 'khoang_cach' : 'ten', 'cua_hang' => array_values($cuaHang)];
     }
 
     private static function matHang(): Builder
