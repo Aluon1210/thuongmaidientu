@@ -38,6 +38,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
+ * @property string|null $ma_pin Ma PIN duyet tai may, chi luu dang bam
  * @property string|null $so_dien_thoai Khach tu khai, chua xac minh
  * @property string|null $dia_chi
  * @property bool $is_active

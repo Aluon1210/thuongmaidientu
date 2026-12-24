@@ -267,6 +267,8 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 
 "Quyền duyệt" là một quyền chung cho cả năm việc, vai trò Quản lý có sẵn; quyền và phạm vi phải đến từ cùng một phân công. Người lập phiếu kho (nhập hàng, chuyển kho, kiểm kê) không tự duyệt phiếu của mình, trừ chủ. Phiếu nhập: người sửa cuối cũng không tự duyệt; so hạn mức với tổng tiền gồm thuế, bằng hạn mức thì không cần duyệt; từ chối phải có lý do và phiếu về bản nháp.
 
+Mã PIN duyệt tại máy có 6 chữ số, mỗi người tự đặt sau khi nhập lại mật khẩu. Thu ngân chọn người duyệt rồi người đó nhập PIN; sai 5 lần trong 15 phút thì cặp thu ngân và người duyệt đó bị khóa tạm.
+
 Người duyệt xem mọi phiếu kho đang chờ ở một danh sách, theo đơn vị đang làm việc; chỉ gồm phiếu mình duyệt được.
 
 ### 9.2 Trang Cài đặt (đã có)

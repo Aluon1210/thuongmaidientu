@@ -1,0 +1,117 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Tra cuu hoa don va bao hanh (the QUAY-11): ngoai le co chu dich voi pham vi don vi.
+ * Chi khop dung so dien thoai, ma don hoac se-ri; khong lay gia, gia von hay thong tin khach.
+ */
+class TraCuuHoaDon
+{
+    public const QUYEN = 'TraCuu:DonHang';
+
+    public const TOI_DA = 50;
+
+    /**
+     * @return array{don: list<array{ma: string, ngay_mua: string, cua_hang: string, mon: list<array{ten: string, so_luong: int, da_tra: int, so_seri: string|null, bao_hanh_den: string|null, con_bao_hanh: bool|null}>}>, con_nua: bool}
+     *
+     * @throws AuthorizationException
+     */
+    public static function tim(User $nguoi, string $tuKhoa): array
+    {
+        if (! $nguoi->is_active || ! $nguoi->can(self::QUYEN)) {
+            throw new AuthorizationException('Bạn không có quyền tra cứu hóa đơn.');
+        }
+
+        $tuKhoa = trim($tuKhoa);
+
+        if ($tuKhoa === '' || mb_strlen($tuKhoa) > 100) {
+            return ['don' => [], 'con_nua' => false];
+        }
+
+        $don = self::donKhop($tuKhoa)
+            ->join('org_units', 'org_units.id', '=', 'don_hang.don_vi_id')
+            // Don chua xong, da huy hay giao khong thanh thi khong co bao hanh; don tra chi tinh vao so da tra.
+            ->where('don_hang.trang_thai', 'hoan_thanh')
+            ->whereNull('don_hang.don_goc_id')
+            ->orderByDesc('don_hang.hoan_thanh_luc')->orderByDesc('don_hang.id')
+            ->limit(self::TOI_DA + 1)
+            ->get(['don_hang.id', 'don_hang.hoan_thanh_luc', 'org_units.name as cua_hang']);
+
+        $conNua = $don->count() > self::TOI_DA;
+        $don = $don->take(self::TOI_DA);
+        $mon = self::mon($don->pluck('id')->all());
+
+        return [
+            'don' => array_values($don->map(fn (\stdClass $d): array => [
+                'ma' => DonCuaKhach::ma((int) $d->id),
+                'ngay_mua' => DonCuaKhach::ngay($d->hoan_thanh_luc),
+                'cua_hang' => (string) $d->cua_hang,
+                'mon' => $mon[$d->id] ?? [],
+            ])->all()),
+            'con_nua' => $conNua,
+        ];
+    }
+
+    /** Ca ba cach cung luc: se-ri co the trong giong so dien thoai. */
+    private static function donKhop(string $tuKhoa): Builder
+    {
+        $so = SoDienThoai::chuanHoa($tuKhoa);
+        // Ma don phai dung dang tren hoa don: go thieu so thi khong ra don khac.
+        $maDon = preg_match('/^DH(\d{6,18})\z/i', $tuKhoa, $khop) && strcasecmp(DonCuaKhach::ma((int) $khop[1]), $tuKhoa) === 0 ? (int) $khop[1] : null;
+
+        return DB::table('don_hang')->where(function (Builder $q) use ($tuKhoa, $so, $maDon): void {
+            $q->whereIn('don_hang.id', DB::table('chi_tiet_don_hang')->where('so_seri', $tuKhoa)->select('don_hang_id'));
+
+            if (preg_match(SoDienThoai::DANG, $so)) {
+                $q->orWhereIn('don_hang.khach_hang_id', DB::table('khach_hang')->where('so_dien_thoai', $so)->select('id'));
+            }
+            if ($maDon !== null) {
+                $q->orWhere('don_hang.id', $maDon);
+            }
+        });
+    }
+
+    /**
+     * @param  array<int, mixed>  $idDon
+     * @return array<int, list<array{ten: string, so_luong: int, da_tra: int, so_seri: string|null, bao_hanh_den: string|null, con_bao_hanh: bool|null}>>
+     */
+    private static function mon(array $idDon): array
+    {
+        $dong = DB::table('chi_tiet_don_hang')->whereIn('don_hang_id', $idDon)->orderBy('id')
+            ->get(['id', 'don_hang_id', 'ten_hang', 'so_luong', 'so_seri', 'bao_hanh_den']);
+
+        // Dong tra co so luong am, tro ve dong goc.
+        $daTra = DB::table('chi_tiet_don_hang as tra')
+            ->join('don_hang', 'don_hang.id', '=', 'tra.don_hang_id')
+            ->where('don_hang.trang_thai', 'hoan_thanh')
+            ->whereIn('tra.dong_goc_id', $dong->pluck('id'))
+            ->groupBy('tra.dong_goc_id')
+            ->selectRaw('tra.dong_goc_id, sum(tra.so_luong) as tong')
+            ->pluck('tong', 'dong_goc_id');
+
+        $homNay = now('Asia/Ho_Chi_Minh')->toDateString();
+        $ketQua = [];
+
+        foreach ($dong as $d) {
+            $han = $d->bao_hanh_den === null ? null : substr((string) $d->bao_hanh_den, 0, 10);
+            $ketQua[(int) $d->don_hang_id][] = [
+                'ten' => (string) $d->ten_hang,
+                'so_luong' => (int) $d->so_luong,
+                'da_tra' => abs((int) ($daTra[$d->id] ?? 0)),
+                'so_seri' => $d->so_seri === null ? null : (string) $d->so_seri,
+                'bao_hanh_den' => $han === null ? null : Carbon::parse($han)->format('d/m/Y'),
+                // Ngay cuoi van con han.
+                'con_bao_hanh' => $han === null ? null : $han >= $homNay,
+            ];
+        }
+
+        return $ketQua;
+    }
+}
