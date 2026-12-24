@@ -298,6 +298,11 @@ return [
         'View:KhachHang' => 'Xem hồ sơ khách hàng',
         'Update:KhachHang' => 'Sửa thông tin khách hàng',
         'Delete:KhachHang' => 'Xóa khách hàng chưa mua gì',
+        // shortcut: khai o day den khi co tai nguyen duyet danh gia (ND-06 muc 2); luc do chuyen sang resources.manage.
+        'ViewAny:DanhGia' => 'Xem đánh giá chờ duyệt (ở đơn vị gốc)',
+        'View:DanhGia' => 'Xem chi tiết đánh giá (ở đơn vị gốc)',
+        'Update:DanhGia' => 'Duyệt, từ chối, trả lời đánh giá',
+        'Delete:DanhGia' => 'Xóa đánh giá',
     ],
 
     /*

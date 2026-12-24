@@ -192,6 +192,29 @@ class GhiKhoCungLucTest extends TestCase
         $this->assertSame(['xong', 'xong'], $ketQua, implode("\n", $ketQua));
     }
 
+    public function test_danh_gia_gui_hai_lan_va_tra_loi_hai_lan_cung_luc_chi_mot_lan_duoc(): void
+    {
+        $sanPham = (int) DB::table('san_pham')->where('duong_dan', 'iphone-17-256gb')->value('id');
+        $khach = User::factory()->create()->id;
+
+        $ketQua = $this->chayCungLuc('A02', $this->op, array_fill(0, 2, ['gui-danh-gia', $sanPham, $khach]), ['san_pham', ['id' => $sanPham]]);
+        sort($ketQua);
+
+        $this->assertStringStartsWith('tu-choi: Bạn đã gửi', $ketQua[0], implode("\n", $ketQua));
+        $this->assertSame('xong', $ketQua[1]);
+        $this->assertSame(1, DB::table('danh_gia')->where('tai_khoan_id', $khach)->count());
+
+        $danhGia = (int) DB::table('danh_gia')->where('tai_khoan_id', $khach)->value('id');
+        DB::table('danh_gia')->where('id', $danhGia)->update(['trang_thai' => 'da_duyet']);
+        $chu = $this->nhanVien('chu@example.com')->id;
+
+        $ketQua = $this->chayCungLuc('A02', $this->op, array_fill(0, 2, ['tra-loi', $danhGia, $chu]), ['danh_gia', ['id' => $danhGia]]);
+        sort($ketQua);
+
+        $this->assertStringStartsWith('tu-choi: Nội dung này đã được trả lời', $ketQua[0], implode("\n", $ketQua));
+        $this->assertSame('xong', $ketQua[1]);
+    }
+
     private function themTon(string $ma): void
     {
         DB::table('ton_kho')->updateOrInsert(['don_vi_id' => $this->donVi($ma), 'bien_the_id' => $this->op], ['so_luong' => 5, 'gia_von_binh_quan' => 500]);
