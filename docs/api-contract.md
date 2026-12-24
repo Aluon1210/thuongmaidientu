@@ -488,3 +488,15 @@ $nguoiDuyet = app(MaPin::class)->kiem($thuNgan, $cuaHang, $nguoiDuyetId, $pin, $
 - `ValidationException` khóa `nguoi_duyet_id` (không được duyệt) hoặc `ma_pin` (sai, chưa đặt: cùng câu "Mã PIN không đúng."; hoặc đang khóa: có số phút còn lại). Hiện ngay trong hộp, giữ nguyên giỏ, xóa ô PIN.
 - **Khóa:** sai 5 lần trong 15 phút thì khóa đến hết 15 phút đó, theo cặp thu ngân và người duyệt. Lần sai vẫn được đếm khi giao dịch bị hủy.
 - **Kiểm thử:** `MaPinTest`.
+
+### QUAY-11 · Tra cứu hóa đơn và bảo hành (mục 1, 2 máy chủ, 4)
+
+`App\Support\TraCuuHoaDon::tim(User $nguoi, string $tuKhoa): array{don, con_nua}`, chỉ đọc, **mọi cửa hàng**.
+
+- **Một ô nhập:** số điện thoại khách (chấp nhận khoảng trắng, dấu chấm, `+84`), mã hóa đơn đủ dạng `DH000456` (quét mã vạch), hoặc số sê-ri. Khớp đúng. Ô trống, gõ thiếu hoặc dài quá 100 ký tự: `don` rỗng.
+- **Mỗi đơn:** `ma`, `ngay_mua` (`d/m/Y H:i`, giờ Việt Nam), `cua_hang`, `mon`: `ten`, `so_luong`, `da_tra`, `so_seri`, `bao_hanh_den` (`d/m/Y` hoặc `null`), `con_bao_hanh` (`true`, `false`, `null` khi không bảo hành). Hiện "Còn bảo hành đến …" hoặc "Hết hạn".
+- **Chỉ đơn đã hoàn thành**, mới nhất trước, tối đa 50; `con_nua = true` thì báo còn đơn cũ hơn. Đơn trả không hiện riêng, số đã trả nằm ở `da_tra` của đơn gốc.
+- **Không có** giá, giá vốn, thông tin khách.
+- **Quyền:** `TraCuuHoaDon::QUYEN` (`TraCuu:DonHang`), mặc định Quản lý, Thu ngân. Không có thì `AuthorizationException`. Trang: `canAccess()` = `can(TraCuuHoaDon::QUYEN)`, thêm vào `pages.exclude` của `config/filament-shield.php`. Cơ sở dữ liệu đang chạy phải chạy lại `RoleSeeder` để vai trò có quyền.
+- **Giao diện:** không hiện gì khi chưa bấm tìm; không có danh sách mặc định.
+- **Kiểm thử:** `TraCuuHoaDonTest`.
