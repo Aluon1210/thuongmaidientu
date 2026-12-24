@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\MayTimKiemController;
 use App\Http\Controllers\SwitchActiveOrgUnitController;
 use App\Http\Controllers\TinTucController;
 use Illuminate\Support\Facades\Route;
@@ -12,6 +13,10 @@ Route::livewire('san-pham/{duongDan}', 'pages::san-pham')->name('san-pham');
 
 // Gio hang mo cho moi nguoi; dat hang moi can dang nhap va xac nhan email (kiem tra trong trang).
 Route::livewire('gio-hang', 'pages::gio-hang')->name('gio-hang');
+
+// May tim kiem (the ND-05).
+Route::get('sitemap.xml', [MayTimKiemController::class, 'soDo'])->name('so-do-trang');
+Route::get('robots.txt', [MayTimKiemController::class, 'robots'])->name('robots');
 
 // Tin tuc (the ND-03): trang chi doc, du lieu qua App\Support\TinTuc.
 Route::controller(TinTucController::class)->prefix('tin-tuc')->group(function () {

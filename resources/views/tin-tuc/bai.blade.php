@@ -1,4 +1,4 @@
-<x-layouts::cua-hang :title="$bai->tieu_de">
+<x-layouts::cua-hang :title="$bai->tieu_de" :seo="$seo">
     <x-dau-trang>
         @include('partials.o-tim')
     </x-dau-trang>

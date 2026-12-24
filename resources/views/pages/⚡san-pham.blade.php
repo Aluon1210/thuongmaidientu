@@ -4,6 +4,7 @@ use App\Livewire\TrangMuaHang;
 use App\Support\DanhMucWeb;
 use App\Support\GioHang;
 use App\Support\LocSanPham;
+use App\Support\TheSeo;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -131,7 +132,22 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
 
     public function render()
     {
-        return $this->view()->title($this->sanPham['ten']);
+        $sp = $this->sanPham;
+        $ct = $this->chiTiet;
+        $anh = $ct['anh'][$ct['anhDaiDienId']] ?? (array_values($ct['anh'])[0] ?? null);
+        $diaChi = TheSeo::diaChi('san-pham', $this->duongDan);
+        $seo = TheSeo::trang(
+            $sp['ten'],
+            TheSeo::moTa($ct['moTa']) ?? $sp['ten'].' giá từ '.number_format($sp['gia'], 0, ',', '.').'đ, đã gồm thuế GTGT.',
+            $diaChi,
+            $anh['url'] ?? null,
+            'product',
+        );
+
+        return $this->view()->title($sp['ten'])->layoutData([
+            'seo' => $seo,
+            'duLieuCoCauTruc' => TheSeo::sanPham($sp, $ct, $diaChi, \App\Settings\BusinessSettings::dangNhanDon()),
+        ]);
     }
 }; ?>
 
