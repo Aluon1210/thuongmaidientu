@@ -10,6 +10,10 @@ Hợp đồng ở `docs/api-contract.md`, mục QUAY-11. Người dùng: nhân v
 - Gõ sai, gõ thiếu, không có, đơn chưa hoàn thành dùng chung một câu, để không lộ đơn đang có.
 - `canAccess()` theo `TraCuuHoaDon::QUYEN`; không khai quyền lần hai.
 
+## Thử trên trang thật (24/12/2026)
+
+Tra `DH000003` (đơn có sẵn): gõ rồi Enter ra đúng cửa hàng, ngày mua, sê-ri, hạn bảo hành; chữ trong ô được bôi đen, địa chỉ trang không đổi. 1280 và 375 điểm ảnh không cuộn ngang. Không tạo dữ liệu thử. Chưa thử bằng máy quét thật và điện thoại thật.
+
 ## Phê duyệt
 
 CON TỔNG giao, 24/12/2026: thiết kế đúng hợp đồng thì làm luôn.
