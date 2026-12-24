@@ -100,3 +100,6 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 13:13 | Duyệt và gộp | ND-03 máy chủ (mục 4): truy vấn tin tức đang hiện cho trang web | 424 kiểm thử, 409 đạt, 15 bỏ qua (cần MariaDB); Pint, PHPStan, build đạt | `git revert -m 1 9c9a227` |
 | 13:13 | Giao việc | QUAY-06 mục 1 (máy chủ), 3, 4 cho CON 2 | Lời ủy quyền trưa 24/12; NM-07 đã xong, thẻ không chờ quyết định nào | Nhắn CON 2 dừng |
 | 13:22 | Cập nhật Excel | QUAY-06 Đang làm; ghi chú ND-03 | 843 công thức giữ nguyên, không lỗi | `git restore docs/ke-hoach-agile-scrum.xlsx` (về bản gốc trước mọi cập nhật) |
+| 13:29 | Duyệt thiết kế | QUAY-06: chọn tên người duyệt rồi nhập PIN 6 số; sai 5 lần trong 15 phút thì khóa theo cặp thu ngân và người duyệt, không thêm giới hạn chung cho mỗi quản lý | Giới hạn chung sẽ để một thu ngân bấm bừa khóa luôn quản lý ở mọi máy | Nói "thêm giới hạn chung cho mã PIN" |
+| 13:29 | Duyệt và gộp | QUAY-06 máy chủ (mục 1 máy chủ, 3, 4) | 430 kiểm thử, 415 đạt, 15 bỏ qua (cần MariaDB); Pint, PHPStan, build đạt | `git revert -m 1 bb2fe32` |
+| 13:29 | Giao việc | QUAY-11 mục 1, 2 (máy chủ), 4 cho CON 2 | Lời ủy quyền trưa 24/12; thẻ không chờ thẻ hay quyết định nào | Nhắn CON 2 dừng |
