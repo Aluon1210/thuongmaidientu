@@ -17,4 +17,4 @@ Không đổi cấu trúc. Ghi qua nghiệp vụ sẵn có. Rời trang khi chư
 
 ## Phê duyệt
 
-CON TỔNG giao KHO-10 cho CON 3 ngày 24/12/2026, chuyển lời chủ ủy quyền giao và duyệt thẻ; ở phiên CON 3 chủ đã nhắn làm tiếp các đầu việc trong Agile và Trello. Chủ chưa xem riêng thiết kế này. QĐ-07 chủ chốt 24/12/2026.
+CON TỔNG giao KHO-10 cho CON 3 ngày 24/12/2026, chuyển lời chủ ủy quyền giao và duyệt thẻ; ở phiên CON 3 chủ đã nhắn làm tiếp các đầu việc trong Agile và Trello. Khi đang làm, chủ nhắn ở phiên CON 3: "Duyệt thay tôi". Chủ chưa xem riêng thiết kế này. QĐ-07 chủ chốt 24/12/2026.

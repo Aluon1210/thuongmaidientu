@@ -14,4 +14,4 @@
 - [ ] 3.2 `composer ci:check`, `npm run build`, `openspec validate --all --strict`
 - [ ] 3.3 Cập nhật `docs/nghiep-vu.md`, `docs/api-contract.md`; lưu trữ hồ sơ
 
-Bước tiếp: 3.1 thử trên trang thật ở 375 và 1440
+Bước tiếp: 3.1 thử trên trang thật ở 375 và 1440 (chờ chủ ở máy tính cho phép trình duyệt), rồi 3.2, 3.3, báo CON TỔNG
