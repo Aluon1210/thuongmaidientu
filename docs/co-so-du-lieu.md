@@ -211,6 +211,7 @@ erDiagram
 
 - **Đơn trả hàng là đơn âm:** một dòng `don_hang` có `don_goc_id`, các dòng chi tiết số lượng âm trỏ `dong_goc_id`, hoàn tiền là `thanh_toan` âm, trừ điểm là `lich_su_diem` âm. Cộng các đơn `hoan_thanh` theo `hoan_thanh_luc` ra ngay doanh thu đã trừ hàng trả. Mọi truy vấn "đơn bán" phải nhớ đơn trả mang số âm.
 - **Chụp lại lúc bán:** tên, đơn giá, giá vốn, thuế suất và hạn bảo hành nằm trên dòng chi tiết, nên đổi sản phẩm sau này không đổi hóa đơn cũ.
+- **Tọa độ giao:** `don_hang.vi_do_giao`, `kinh_do_giao` là tọa độ **khu vực khách chọn** khi đặt trên trang web, không phải địa chỉ nhà. Chỉ dùng để xếp cửa hàng gần khách; không dùng để chỉ đường giao hàng. Đơn quầy và đơn cũ để trống.
 - **Bảo hành:** `bao_hanh_den` = ngày hoàn thành (đơn trực tuyến là ngày giao xong) + `san_pham.so_thang_bao_hanh`. Đơn có hàng bảo hành phải gắn khách (kiểm tra ở nghiệp vụ, cột vẫn cho phép trống).
 - **Số sê-ri hoặc IMEI:** ghi lúc bán, mỗi dòng một máy (số lượng 1). Cho phép trùng vì máy trả lại rồi bán lại xuất hiện ở hai dòng.
 - **Thuế suất:** mã chuỗi `0`, `5`, `8`, `10`, `KCT`, `KKKNT`. Giá bán đã gồm thuế; tiền trước thuế tính lúc xuất hóa đơn.

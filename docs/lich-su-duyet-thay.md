@@ -132,3 +132,5 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 15:06 | Đổi phân công và giao việc | QUAY-11 mục 1, 2 (màn hình), 3 chuyển từ CON 1 sang CON 3, làm trước QUAY-06 | CON 1 đang chờ chủ ở QUAY-02, CON 3 rảnh; hộp nhập PIN của QUAY-06 phải khớp màn hình bán nên để sau QUAY-02 | Nhắn CON 3 dừng |
 | 15:25 | Duyệt và gộp | QUAY-11 đủ mục 1–4, vào Chờ nghiệm thu; chưa thử bằng máy quét và điện thoại thật | 471 kiểm thử, 456 đạt, 15 bỏ qua (cần MariaDB); Pint, PHPStan, build đạt | `git revert -m 1 f887e99` |
 | 15:25 | Đổi phân công và giao việc | KH-01 mục 2, 3 (màn hình) chuyển từ CON 1 sang CON 3 | CON 1 đang chờ chủ ở QUAY-02, CON 3 rảnh; phần máy chủ đã có | Nhắn CON 3 dừng |
+| 15:30 | Duyệt và gộp | WEB-04 máy chủ (mục 1 máy chủ, 2, 3, 4); còn hộp chọn cửa hàng và nút chuyển trên màn hình đơn | 480 kiểm thử, 462 đạt, 18 bỏ qua (cần MariaDB; CON 2 chạy riêng các bài bấm cùng lúc trên MariaDB: 18/19, bài trượt đã trượt từ trước thẻ này); Pint, PHPStan, build đạt | `git revert -m 1 7d48d37` |
+| 15:30 | Giao việc | ND-06 mục 1 (máy chủ), 3, 4 cho CON 2 | Lời ủy quyền trưa 24/12; thẻ không chờ thẻ hay quyết định nào | Nhắn CON 2 dừng |

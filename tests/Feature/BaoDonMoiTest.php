@@ -60,6 +60,8 @@ class BaoDonMoiTest extends TestCase
         $don = $this->datHang();
 
         $this->assertDatabaseHas('don_hang', ['id' => $don, 'trang_thai' => 'cho_xac_nhan']);
+        // Toa do khu vuc khach chon, de chuyen don tim cua hang gan khach (WEB-04).
+        $this->assertNotNull(DB::table('don_hang')->where('id', $don)->value('vi_do_giao'));
     }
 
     private function datHang(): int
