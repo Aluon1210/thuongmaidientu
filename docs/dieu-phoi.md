@@ -7,7 +7,7 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 | Đang làm | Con | Tình trạng |
 |---|---|---|
 | QUAY-02 mục 1, 2, 3, 5 (màn hình bán) | CON 2, **sau ND-06** | chủ chuyển từ CON 1 lúc 15:56, chưa giao, chưa viết mã; thiết kế đã duyệt, có "Thêm giữ giỏ"; tin giao soạn sẵn ở `giao-quay-02.md` trong thư mục nháp của CON TỔNG; mục 5 cần chủ thử máy quét và máy tính bảng thật |
-| QUAY-06 mục 1 (màn hình đặt mã PIN) | CON 1 | giao 15:56, chờ chủ đồng ý ở phiên CON 1. ND-01 còn một việc: chủ thử xóa "Ảnh thử ND-01" ở kho ảnh, rồi CON 1 lưu trữ hồ sơ |
+| QUAY-06 mục 1 (màn hình đặt mã PIN) | CON 1 | giao 15:56, 15:58 đã trình kế hoạch, chờ chủ nhắn "Đồng ý làm" ở phiên CON 1. ND-01 còn một việc: chủ thử xóa "Ảnh thử ND-01" ở kho ảnh, rồi CON 1 lưu trữ hồ sơ |
 | ND-06 mục 1 (máy chủ), 3, 4 | CON 2 | giao 15:30; duyệt thiết kế 15:32, đang viết mã |
 | WEB-04 mục 1 (giao diện: hộp chọn cửa hàng và nút chuyển) | CON 3 | giao 15:47; CON 1 đang chờ chủ nên giao CON 3 |
 
@@ -30,7 +30,7 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 | KHO-05 quyền kho | `d19deb1` | Mục 3 kiểm bằng cách mở thẳng đường dẫn, chưa gõ mật khẩu đăng nhập trên trình duyệt |
 | KHO-11 phiếu kiểm kê, máy chủ | `12da475`, `9cb3922` | Mục 1, 4, 5 đủ bằng chứng; mục 2, 3 chưa làm |
 
-**Tiến độ (15:47):** 33/82 thẻ, 92/248 điểm công có đủ mã trong main (37%), gồm KHO-15 còn chờ in và quét tem thật, ND-05 còn chờ tên miền; chưa tính QUAY-02, QUAY-06, WEB-04, ND-06 đang làm dở. Đã nghiệm thu: 0. Riêng tệp Excel: 77/238 điểm chờ nghiệm thu (32%), ô "Đã xong" vẫn 0% vì chỉ tính thẻ "Xong". Mốc A: 49/59 điểm. Excel đã cập nhật, chưa commit; BC-11 và WEB-11 (10 điểm) không có dòng trong Excel. Trello (15:47): 30 thẻ ở Chờ nghiệm thu, 4 ở Đang làm, KHO-15 và ND-05 ở Đang vướng; chưa đánh dấu mục nào trong danh sách việc.
+**Tiến độ (15:47):** 33/82 thẻ, 92/248 điểm công có đủ mã trong main (37%), gồm KHO-15 còn chờ in và quét tem thật, ND-05 còn chờ tên miền; chưa tính QUAY-02, QUAY-06, WEB-04, ND-06 đang làm dở. Đã nghiệm thu: 0. Riêng tệp Excel: 77/238 điểm chờ nghiệm thu (32%), ô "Đã xong" vẫn 0% vì chỉ tính thẻ "Xong". Mốc A: 49/59 điểm. Excel đã cập nhật đến 15:47, chưa commit; còn nợ tên con mới ở ghi chú QUAY-02 (CON 2), QUAY-06 (CON 1) vì chủ đang mở tệp lúc 15:58; BC-11 và WEB-11 (10 điểm) không có dòng trong Excel. Trello (15:47): 30 thẻ ở Chờ nghiệm thu, 4 ở Đang làm, KHO-15 và ND-05 ở Đang vướng; chưa đánh dấu mục nào trong danh sách việc.
 **Đã đổi trên cơ sở dữ liệu `khoinghiep`:** thêm cột cho phiếu kiểm kê; thêm quyền chọn hàng cho Quản lý, quyền phiếu kiểm kê cho Thủ kho, Quản lý, Kế toán. Dữ liệu thử của CON 1 còn trong đó: bài nháp #1, "Ảnh thử ND-01", hai chuyên mục "Thử ND-02" gắn bài nháp #1. Chi tiết và cách hoàn lại: `docs/lich-su-duyet-thay.md`.
 
 **Cần chủ quyết:**
