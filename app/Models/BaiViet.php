@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
@@ -60,6 +61,13 @@ class BaiViet extends Model
                 throw ValidationException::withMessages(['noi_dung' => 'Nội dung quá dài. Hãy tách thành nhiều bài.']);
             }
         });
+
+        // Trang tinh khong co chuyen muc: doi tu tin tuc sang thi go het.
+        static::saved(function (BaiViet $baiViet): void {
+            if ($baiViet->wasChanged('loai') && $baiViet->loai === 'trang') {
+                $baiViet->chuyenMuc()->detach();
+            }
+        });
     }
 
     /**
@@ -76,6 +84,12 @@ class BaiViet extends Model
     public function noiDungHien(): HtmlString
     {
         return new HtmlString(Str::sanitizeHtml((string) $this->noi_dung));
+    }
+
+    /** @return BelongsToMany<ChuyenMuc, $this> */
+    public function chuyenMuc(): BelongsToMany
+    {
+        return $this->belongsToMany(ChuyenMuc::class, 'bai_viet_chuyen_muc', 'bai_viet_id', 'chuyen_muc_id');
     }
 
     /** @return BelongsTo<Anh, $this> */

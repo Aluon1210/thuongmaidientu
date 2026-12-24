@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\BaiViet\Pages\CreateBaiViet;
+use App\Filament\Resources\BaiViet\Pages\EditBaiViet;
 use App\Filament\Resources\ChuyenMuc\Pages\ManageChuyenMuc;
 use App\Models\BaiViet;
 use App\Models\ChuyenMuc;
@@ -82,6 +84,29 @@ class ChuyenMucTest extends TestCase
         $con->baiViet()->detach();
         $trang->callAction(TestAction::make(DeleteAction::class)->table($con));
         $this->assertSame(['tin'], ChuyenMuc::query()->pluck('duong_dan')->all());
+    }
+
+    public function test_bai_viet_nhieu_chuyen_muc_va_trang_tinh_khong_co(): void
+    {
+        $this->lamO('chu@example.com', 'DN');
+        $cha = $this->muc('tin');
+        $con = $this->muc('khuyen-mai', $cha);
+
+        Livewire::test(CreateBaiViet::class)
+            ->fillForm(['tieu_de' => 'Giảm giá', 'chuyenMuc' => [$cha->id, $con->id]])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $bai = BaiViet::query()->sole();
+        $this->assertEqualsCanonicalizing([$cha->id, $con->id], $bai->chuyenMuc()->pluck('chuyen_muc.id')->all());
+
+        Livewire::test(EditBaiViet::class, ['record' => $bai->id])
+            ->fillForm(['loai' => 'trang'])
+            ->assertFormFieldHidden('chuyenMuc')
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame(0, $bai->chuyenMuc()->count());
     }
 
     public function test_quyen(): void
