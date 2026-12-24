@@ -175,7 +175,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 - **Nhắc kiểm kê:** mỗi nửa tháng (ngày 1–15, ngày 16 đến cuối tháng, giờ Việt Nam). Cửa hàng đã làm khi có phiếu kiểm kê lập trong kỳ và đã gửi duyệt hoặc hoàn thành; không tính kho và phiếu tồn đầu kỳ. 8 giờ sáng ngày 15 và ngày cuối tháng, người được lập phiếu tại cửa hàng chưa làm nhận chuông. Người xem được phiếu kiểm kê thấy khối "Cửa hàng chưa kiểm kê" (kèm kỳ trước) trên trang Tổng quan. Chuông chỉ chạy trên máy đã bật lịch của Laravel (`schedule:run` mỗi phút).
 - **Màn hình kiểm kê** (`/admin/phieu-kiem-ke`, nhóm "Kho"): quét mã vạch hoặc gõ mã hàng rồi Enter thì cộng 1; gõ số bằng "Nhập số" ở từng dòng; "Bỏ đếm" đưa dòng về chưa đếm. Trước khi gửi, duyệt, từ chối đều hiện danh sách lệch (hệ thống, đếm được, chênh), không kèm giá vốn. Kế toán chỉ xem. Dòng kiểm kê ở sổ kho bấm được để mở phiếu.
 - **Cách kiểm kê** (KHO-11): phiếu chép số hệ thống lúc bắt đầu; mặt hàng chưa đếm không bị đổi tồn, đếm 0 là thiếu hết. Chênh lệch tính tại lúc đếm từng mặt hàng nên vẫn bán được trong lúc đếm và chờ duyệt. Phiếu không lệch hoàn thành ngay; phiếu lệch chờ duyệt, người lập và người ghi số đếm cuối không tự duyệt (trừ chủ). Mỗi nơi một phiếu đang mở. Hàng thừa lấy giá vốn bình quân, chưa từng có giá vốn ở đâu thì phải nhập bằng phiếu nhập hoặc tồn đầu kỳ.
-- **Cảnh báo sắp hết hàng** theo mức tồn tối thiểu của từng cửa hàng.
+- **Cảnh báo sắp hết hàng** theo mức tồn tối thiểu của từng cửa hàng; quản lý đặt mức cho cửa hàng của mình (QĐ-07).
 
 ---
 
@@ -490,7 +490,6 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 | Nhà cung cấp QR | PayOS, VietQR hay dịch vụ khác | Giai đoạn 4 |
 | Máy in hóa đơn | Mẫu máy cụ thể (Epson ePOS / Star WebPRNT) để thử | Giai đoạn 4 |
 | Hóa đơn điện tử | Nhà cung cấp | Giai đoạn 6 |
-| Tồn kho tối thiểu | Ai đặt mức tồn tối thiểu cho từng cửa hàng | Giai đoạn 3 |
 | Thuế suất | Kế toán xác nhận thuế suất của từng nhóm mặt hàng (mặc định `10`, hàng giảm thuế `8`) | Giai đoạn 2, khi nhập sản phẩm |
 | Hóa đơn điện tử bắt buộc | Kế toán xác nhận có phải xuất cho mọi lần bán không | Trước giai đoạn 4 |
 | Tồn kho âm | Có cho bán khi tồn kho về âm không | Giai đoạn 4 |
