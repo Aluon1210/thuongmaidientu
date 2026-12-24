@@ -42,9 +42,12 @@ class KhachHangResource extends Resource
 
     protected static ?string $modelLabel = 'khách hàng';
 
-    protected static ?string $pluralModelLabel = 'khách hàng';
+    protected static ?string $pluralModelLabel = 'Khách hàng';
 
     protected static ?string $recordTitleAttribute = 'ten';
+
+    // Tieng Viet khong viet hoa tung chu.
+    protected static bool $hasTitleCaseModelLabel = false;
 
     protected static bool $isGloballySearchable = false;
 
