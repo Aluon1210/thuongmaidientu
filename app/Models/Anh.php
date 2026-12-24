@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Once;
 use Illuminate\Support\Str;
@@ -111,7 +112,21 @@ class Anh extends Model implements HasMedia
             }
         }
 
-        return false;
+        return $this->dangChenTrongBai();
+    }
+
+    /**
+     * Noi dung bai chi giu duong dan toi tep, nen do theo ten tep (anh goc va anh thu nho).
+     * Tinh ca bai trong thung rac: khoi phuc lai thi anh phai con.
+     */
+    private function dangChenTrongBai(): bool
+    {
+        $tep = $this->getFirstMedia('tep')?->file_name;
+
+        return $tep !== null && DB::table('bai_viet')
+            ->where(fn (Builder $query) => $query->where('noi_dung', 'like', '%/'.$tep.'%')
+                ->orWhere('noi_dung', 'like', '%/'.pathinfo($tep, PATHINFO_FILENAME).'-thu_nho.%'))
+            ->exists();
     }
 
     public function ten(): string
