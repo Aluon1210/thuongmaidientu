@@ -6,9 +6,9 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 
 | Đang làm | Con | Tình trạng |
 |---|---|---|
-| KHO-07 mục 2 (màn hình), 3 (chuông) | CON 1 | giao 12:59. ND-01 còn một việc: chủ thử xóa "Ảnh thử ND-01" ở kho ảnh, rồi CON 1 lưu trữ hồ sơ |
+| KHO-07 mục 2 (màn hình), 3 (chuông) | CON 1 | giao 12:59; đã trình kế hoạch, chờ chủ đồng ý ở phiên CON 1. ND-01 còn một việc: chủ thử xóa "Ảnh thử ND-01" ở kho ảnh, rồi CON 1 lưu trữ hồ sơ |
 | ND-03 mục 4 (máy chủ, kèm truy vấn "bài đang hiện") | CON 2 | giao 12:52; thiết kế xong `3a51569`, đã duyệt; ND-02 đã vào main, viết mã từ 12:59 |
-| KHO-10 mục 1 (giao diện), 3 | CON 3 | giao 12:56, chuyển từ CON 1 sang |
+| KHO-10 mục 1 (giao diện), 3 | CON 3 | giao 12:56, chuyển từ CON 1 sang; chủ cho CON 3 làm luôn |
 
 **Hàng đợi:** ND-03 CON 3 (1, 2, 3, 5) sau CON 2; chủ đẩy cả nhóm ND-01 đến ND-03 lên đầu → QUAY-01 CON 1 (1, 3) → QUAY-02 CON 1 (1, 2, 3, 5) → QUAY-03 → QUAY-06 → QUAY-11 → VH-06 CON 2 → KH-01 → ND-05 CON 3 → WEB-04 → ND-06. ND-04, WEB-02 chờ chủ gửi nội dung và giấy tờ. Chia mục theo phần 3 của `phan-cong-the.md`. CON 3 xong KHO-10 thì làm ND-03.
 **QĐ-06 đến QĐ-09 đã chốt** (nội dung ở phần 1 của `phan-cong-the.md`); thẻ Trello còn ghi "chưa chốt" nên khi giao phải nói rõ câu trả lời.
@@ -29,7 +29,7 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 | KHO-05 quyền kho | `d19deb1` | Mục 3 kiểm bằng cách mở thẳng đường dẫn, chưa gõ mật khẩu đăng nhập trên trình duyệt |
 | KHO-11 phiếu kiểm kê, máy chủ | `12da475`, `9cb3922` | Mục 1, 4, 5 đủ bằng chứng; mục 2, 3 chưa làm |
 
-**Tiến độ (10:26):** 24/82 thẻ, 67/248 điểm công có đủ mã trong main (27%), gồm KHO-15 còn chờ in và quét tem thật; chưa tính KHO-07, KHO-10, QUAY-01, QUAY-02, ND-02 đang làm dở. Đã nghiệm thu: 0. Mốc A: 49/59 điểm. Excel đã cập nhật, chưa commit; BC-11 và WEB-11 (10 điểm) không có dòng trong Excel. Trello (12:45): 22 thẻ ở Chờ nghiệm thu, 5 ở Đang làm, KHO-15 ở Đang vướng; chưa đánh dấu mục nào trong danh sách việc.
+**Tiến độ (13:03):** 25/82 thẻ, 69/248 điểm công có đủ mã trong main (28%), gồm KHO-15 còn chờ in và quét tem thật; chưa tính KHO-07, KHO-10, QUAY-01, QUAY-02, ND-03 đang làm dở. Đã nghiệm thu: 0. Mốc A: 49/59 điểm. Excel đã cập nhật, chưa commit; BC-11 và WEB-11 (10 điểm) không có dòng trong Excel. Trello (13:03): 23 thẻ ở Chờ nghiệm thu, 5 ở Đang làm, KHO-15 ở Đang vướng; chưa đánh dấu mục nào trong danh sách việc.
 **Đã đổi trên cơ sở dữ liệu `khoinghiep`:** thêm cột cho phiếu kiểm kê; thêm quyền chọn hàng cho Quản lý, quyền phiếu kiểm kê cho Thủ kho, Quản lý, Kế toán. Dữ liệu thử của CON 1 còn trong đó: bài nháp #1, "Ảnh thử ND-01", hai chuyên mục "Thử ND-02" gắn bài nháp #1. Chi tiết và cách hoàn lại: `docs/lich-su-duyet-thay.md`.
 
 **Cần chủ quyết:**

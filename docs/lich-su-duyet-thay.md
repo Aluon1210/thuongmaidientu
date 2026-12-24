@@ -95,3 +95,5 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 12:56 | Đổi người làm | KHO-10 mục 1 (giao diện), 3: CON 1 sang CON 3 | Chủ hỏi "con 3 đâu"; CON 3 rảnh, CON 1 đang dồn bốn màn hình | Sửa lại `docs/phan-cong-the.md` và nhắn hai con |
 | 12:59 | Duyệt và gộp | ND-02 trọn thẻ: chuyên mục tin tức cha con, bài viết chọn nhiều chuyên mục, chặn xóa kèm lý do | 421 kiểm thử, 406 đạt, 15 bỏ qua (cần MariaDB); Pint, PHPStan, build đạt | `git revert -m 1 2129254` |
 | 12:59 | Giao việc | KHO-07 mục 2, 3 cho CON 1; CON 2 viết mã ND-03 mục 4 | Lời ủy quyền trưa 24/12 | Nhắn con dừng |
+| 13:03 | Duyệt kế hoạch | KHO-10 của CON 3: trang "Mức tồn tối thiểu", tách phần chọn cửa hàng của trang Chọn hàng ra dùng chung | Không đổi quyền, không đổi bảng dữ liệu | Nhắn CON 3 trước khi gộp |
+| 13:03 | Cập nhật Excel | ND-02 Chờ nghiệm thu; ND-03 Đang làm; ghi chú KHO-10, QUAY-02 | 843 công thức giữ nguyên, không lỗi | `git restore docs/ke-hoach-agile-scrum.xlsx` (về bản gốc trước mọi cập nhật) |
