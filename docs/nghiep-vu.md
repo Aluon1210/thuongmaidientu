@@ -164,6 +164,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 - **Nguồn hàng:** cửa hàng tự nhập từ nhà cung cấp, **và** kho chuỗi nhập rồi chia về cửa hàng.
 - **Nhà cung cấp và công nợ:** theo dõi số tiền còn nợ từng nhà cung cấp. Nợ tính chung toàn công ty từ phiếu nhập đã hoàn thành (gồm thuế) trừ phiếu chi; xem và ghi phiếu chi cần quyền và đang làm ở cấp công ty; không chi quá số nợ; không lấy tiền từ két. Phiếu chi không sửa, chỉ chủ xóa được khi ghi nhầm. Danh sách nhà cung cấp có cột còn nợ; trang công nợ của từng nhà cung cấp hiện đã nhập, đã trả, còn nợ, hai bảng lịch sử và nút ghi phiếu chi.
 - **Danh sách nhà cung cấp dùng chung toàn công ty:** xem theo quyền; thêm, sửa, xóa cần quyền và đang làm ở cấp công ty. Ngừng hợp tác thì tắt. Đã có phiếu nhập hoặc phiếu chi thì không xóa được.
+- **Phiếu chờ duyệt** (KHO-07): phiếu nhập, chuyển kho, kiểm kê đang chờ gom ở trang "Chờ duyệt" (`/admin/cho-duyet`), có số đếm trên trình đơn; người duyệt được báo chuông khi có phiếu mới.
 - **Màn hình phiếu nhập:** lập bản nháp bằng cách quét mã hoặc tìm tên, gõ giá chưa thuế, xem trước tiền thuế và tổng, rồi hoàn thành để hàng vào kho. Phiếu vượt hạn mức thì chờ duyệt: người được duyệt bấm Duyệt hoặc Từ chối kèm lý do, người lập thấy lý do trên phiếu bị trả về. Phiếu đã hoàn thành chỉ xem.
 - **Giá vốn tính theo bình quân.**
 - **Giá nhập trên phiếu là giá chưa thuế GTGT, thuế ghi riêng** (chủ chốt 23/12/2026, kế toán chưa xác nhận). Tổng tiền phiếu gồm thuế. Giá vốn, kể cả tồn đầu kỳ, là giá chưa thuế. Phiếu đã hoàn thành không sửa, không xóa.

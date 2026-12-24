@@ -413,6 +413,8 @@ Từ chối khi cặp đơn vị, biến thể đã có dòng **sổ kho** (trư
 
 ### KHO-07 · Danh sách chờ duyệt
 
+**Trạng thái:** màn hình `PhieuChoDuyet` (`/admin/cho-duyet`) và chuông (`ChoDuyet::bao`) đã có, 24/12/2026, hồ sơ `kho-07-man-hinh-cho-duyet`. Duyệt ở trang phiếu. Chỗ mới nào chuyển phiếu sang chờ duyệt thì gọi `ChoDuyet::bao($phieu)`.
+
 - **`App\Support\ChoDuyet::trang(User $nguoi, int $moiTrang = 20, ?int $trang = null): LengthAwarePaginator`** — phiếu nhập hàng, chuyển kho, kiểm kê đang chờ, cũ nhất trước, tối đa 100 dòng mỗi trang. Khóa mảng là `khoa`; mỗi dòng: `khoa` (`phieu_nhap_hang-12`), `loai`, `ten_loai`, `id`, `noi` (chuyển kho: "nơi gửi → nơi nhận"), `nguoi_lap`, `cho_tu` (`CarbonImmutable` giờ UTC), `tong_tien` (chỉ phiếu nhập, còn lại `null`), `url` (trang một phiếu). Không có giá vốn.
 - **`ChoDuyet::dem(User $nguoi): int`** — số phiếu chờ, cho huy hiệu trên trình đơn (BC-05 dùng lại được).
 - **Gồm phiếu nào:** đúng những phiếu `duocDuyet` cho phép (kể cả không tự duyệt phiếu mình lập, sửa, đếm cuối; chủ thì được), trong phạm vi **đơn vị đang làm việc** và vai trò ở đó xem được loại phiếu đó, nên dòng nào cũng mở được. Người có nhiều phân công chuyển đơn vị để xem nơi khác.

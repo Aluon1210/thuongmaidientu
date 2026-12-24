@@ -17,3 +17,7 @@
 ## Đã duyệt
 
 Chủ đồng ý kế hoạch ngày 24/12/2026.
+
+## Kết quả thử ngày 24/12/2026
+
+Trên `khoinghiep-con1.test`: chủ gửi duyệt phiếu chuyển thử #2; quản lý chuỗi A nhận chuông, thấy phiếu ở "Chờ duyệt" (375 và 1440 điểm ảnh, không cuộn ngang), mở được và có nút Duyệt, Từ chối; từ chối xong danh sách trống. Phiếu #2 đã hủy, tồn kho không đổi. Chuông của phiếu nhập và kiểm kê kiểm bằng kiểm thử màn hình, chưa bấm trên trang thật.
