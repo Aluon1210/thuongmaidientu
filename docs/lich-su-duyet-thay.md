@@ -50,3 +50,5 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 07:57 | Sửa hàng đợi | Thêm ND-03, ND-05, ND-06 để CON 3 có việc sau ND-02 | Chủ muốn giao cả ba con; các thẻ này không vướng QĐ | Sửa dòng "Hàng đợi" trong `docs/dieu-phoi.md` |
 | 07:59 | Ghi quyết định của chủ | QĐ-06, QĐ-07, QĐ-08, QĐ-09 chốt theo gợi ý; xóa bốn mã khỏi cột "Quyết định đang chặn" | Chủ nhắn "Chốt cả bốn. Ghi QĐ-06 đến QĐ-09, thêm KHO-06, KHO-07, KHO-10, QUAY-03 vào hàng đợi" | Chủ đổi quyết định; sửa phần 1 của `docs/phan-cong-the.md` |
 | 07:59 | Sửa hàng đợi | KHO-06, KHO-07, KHO-10 (đợt 2) xếp trước đợt 3; QUAY-03 sau QUAY-02 | Thứ tự đợt trong kế hoạch | Sửa dòng "Hàng đợi" trong `docs/dieu-phoi.md` |
+| 08:06 | Duyệt và gộp | KHO-13 máy chủ (mục 2, 3, 4) vào `main`, `194dab8` | Chủ đồng ý thiết kế trực tiếp ở phiên CON 2. 367 kiểm thử: 355 đạt, 12 bỏ qua; Pint, PHPStan, bản dựng đạt | `git revert -m 1 194dab8` |
+| 08:06 | Giao việc | CON 2 làm KHO-06 máy chủ (mục 1, 3, 4, 5, 6) | Chủ đã chốt QĐ-06 và bảo thêm KHO-06 vào hàng đợi | – |
