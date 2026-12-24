@@ -523,3 +523,5 @@ body:has(.ct-dinh) .chan-trang { padding-bottom: 96px; }
 .bai__noi-dung td, .bai__noi-dung th { padding: 6px 10px; border: 1px solid var(--vien); }
 @media (max-width: 860px) { .luoi-tin { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .luoi-tin { grid-template-columns: minmax(0, 1fr); } }
+/* May rat hep: o khu vuc co lai, khong de lien ket "Tin tuc" day gio hang xuong dong. */
+@media (max-width: 359px) { .vi-tri select { max-width: 68px; } }
