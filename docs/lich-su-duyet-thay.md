@@ -79,3 +79,4 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 09:50 | Giao việc | CON 1 làm màn hình soạn bài viết ND-01 (mục 2, 3, 4) | Chủ nhắn "Đẩy cả ba" cho ND-01, ND-02, ND-03 | – |
 | 10:02 | Duyệt và gộp | QUAY-01 máy chủ (mục 1 đến 5) vào `main`, `15ab311` | 404 kiểm thử: 389 đạt, 15 bỏ qua; Pint, PHPStan, bản dựng đạt. Quên đóng ca thì ca vẫn mở và vẫn bán được, chưa ai đóng hộ được; tạm dùng quyền xử lý đơn đến QUAY-04 | `git revert -m 1 15ab311` |
 | 10:02 | Giao việc | CON 2 làm KHO-07 máy chủ (mục 1, 4) | KHO-03, KHO-06 đã gộp trọn | – |
+| 10:04 | Ghi nhận | CON 1 làm màn hình ND-01 theo kế hoạch đã trình | Chủ nhắn trực tiếp ở phiên CON 1: "Đồng ý làm" | – |
