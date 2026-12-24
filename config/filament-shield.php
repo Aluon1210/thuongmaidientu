@@ -286,6 +286,13 @@ return [
         'View:PhieuChuyenKho' => 'Xem phiếu chuyển kho',
         'Create:PhieuChuyenKho' => 'Lập phiếu chuyển kho',
         'Update:PhieuChuyenKho' => 'Gửi, nhận, hủy phiếu chuyển kho',
+        // shortcut: nhu tren, go khi CON 1 them tai nguyen Filament cho bai viet.
+        'ViewAny:BaiViet' => 'Xem danh sách bài viết',
+        'View:BaiViet' => 'Xem bài viết',
+        'Create:BaiViet' => 'Soạn bài viết',
+        'Update:BaiViet' => 'Sửa và đăng bài viết',
+        'Delete:BaiViet' => 'Bỏ bài viết vào thùng rác',
+        'Restore:BaiViet' => 'Khôi phục bài viết',
     ],
 
     /*

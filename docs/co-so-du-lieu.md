@@ -273,7 +273,7 @@ erDiagram
 ```
 
 - **Đang hiện trên trang web:** `trang_thai = 'da_dang'` và `dang_luc <= hiện tại`; bài viết thêm điều kiện `deleted_at` trống, sản phẩm thêm `dang_hoat_dong`. Hẹn giờ là `da_dang` với `dang_luc` ở tương lai, không cần tác vụ định kỳ.
-- **Kho ảnh:** mỗi dòng `anh` có đúng một tệp trong bảng `media` (bộ sưu tập `tep`), thư viện tạo ảnh thu nhỏ qua hàng đợi. Một ảnh dùng được cho nhiều sản phẩm, biến thể, bài viết. Ảnh đang là ảnh đại diện, ảnh biến thể hoặc nằm trong bộ ảnh thì **không xóa được**; ảnh chèn trong `bai_viet.noi_dung` chỉ là đường dẫn, không được bảo vệ.
+- **Kho ảnh:** mỗi dòng `anh` có đúng một tệp trong bảng `media` (bộ sưu tập `tep`), thư viện tạo ảnh thu nhỏ qua hàng đợi. Một ảnh dùng được cho nhiều sản phẩm, biến thể, bài viết. Ảnh đang là ảnh đại diện, ảnh biến thể hoặc nằm trong bộ ảnh thì **không xóa được**; ảnh chèn trong `bai_viet.noi_dung` chỉ là đường dẫn, không có khóa ngoại; `Anh::dangDung()` dò theo tên tệp (kể cả bài trong thùng rác) để không cho xóa.
 - **Album** chỉ để sắp xếp trong trang quản trị; mỗi ảnh tối đa một album.
 - **Trang tĩnh** (`loai = 'trang'`) không có chuyên mục và không nhận bình luận: kiểm tra ở nghiệp vụ.
 - **Bình luận, đánh giá:** chỉ dòng `da_duyet` hiện trên trang web; điểm đánh giá trung bình tính lúc đọc từ các dòng `da_duyet`. `email` của khách vãng lai không hiện trên trang web.

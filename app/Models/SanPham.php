@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\DangLenWeb;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -28,9 +29,7 @@ use Spatie\Activitylog\Support\LogOptions;
 #[Fillable(['nhom_hang_id', 'ten', 'duong_dan', 'mo_ta', 'ten_thuoc_tinh_1', 'ten_thuoc_tinh_2', 'so_thang_bao_hanh', 'thue_suat', 'dang_hoat_dong', 'trang_thai', 'dang_luc', 'anh_dai_dien_id'])]
 class SanPham extends Model
 {
-    use LogsActivity;
-
-    public const TRANG_THAI = ['ban_nhap' => 'Bản nháp', 'cho_duyet' => 'Chờ duyệt', 'da_dang' => 'Đã đăng'];
+    use DangLenWeb, LogsActivity;
 
     public const THUE_SUAT = ['0' => '0%', '5' => '5%', '8' => '8%', '10' => '10%', 'KCT' => 'Không chịu thuế', 'KKKNT' => 'Không kê khai, tính nộp thuế'];
 
@@ -46,12 +45,6 @@ class SanPham extends Model
 
     protected static function booted(): void
     {
-        static::saving(function (SanPham $sanPham): void {
-            if ($sanPham->trang_thai === 'da_dang' && $sanPham->dang_luc === null) {
-                $sanPham->dang_luc = now();
-            }
-        });
-
         // Bien the bi xoa theo o co so du lieu; da co chung tu thi khong cho xoa san pham.
         static::deleting(fn (SanPham $sanPham): ?bool => $sanPham->bienThe->contains(fn (BienThe $bienThe): bool => $bienThe->coChungTu()) ? false : null);
     }

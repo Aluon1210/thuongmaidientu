@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Anh;
+use App\Models\BaiViet;
 use App\Models\BienThe;
 use App\Models\DonHang;
 use App\Models\NhomHang;
@@ -42,7 +43,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
 
         // Ten ngan cho quan he da hinh cua danh muc. Khong dung enforceMorphMap: bang phan cong dang luu ten lop User.
-        Relation::morphMap(['anh' => Anh::class, 'san_pham' => SanPham::class, 'bien_the' => BienThe::class, 'nhom_hang' => NhomHang::class, 'don_hang' => DonHang::class, 'phieu_nhap_hang' => PhieuNhapHang::class, 'phieu_kiem_ke' => PhieuKiemKe::class, 'phieu_chuyen_kho' => PhieuChuyenKho::class]);
+        Relation::morphMap(['anh' => Anh::class, 'san_pham' => SanPham::class, 'bien_the' => BienThe::class, 'nhom_hang' => NhomHang::class, 'don_hang' => DonHang::class, 'phieu_nhap_hang' => PhieuNhapHang::class, 'phieu_kiem_ke' => PhieuKiemKe::class, 'phieu_chuyen_kho' => PhieuChuyenKho::class, 'bai_viet' => BaiViet::class]);
 
         // Danh muc trang khach dang dem thi dem lai khi san pham, gia, nhom hang hay cua hang doi (ton: xem GhiKho).
         foreach ([SanPham::class, BienThe::class, NhomHang::class, OrgUnit::class] as $lop) {
