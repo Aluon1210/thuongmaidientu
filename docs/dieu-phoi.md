@@ -2,17 +2,18 @@
 
 CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend security scaling", `backend-security-scaling` · CON 3 "CON 3 sửa lỗi storefront", `storefront-progressive-loading`. Mỗi con một thẻ; gộp và kiểm tra đạt rồi mới giao thẻ kế. Số trong ngoặc là mục "Việc con" trên Trello.
 
-**Trạng thái (24/12, 08:06):** KHO-13 máy chủ đã gộp `194dab8`, kiểm tra đạt. Hai con đang làm, chưa có gì chờ gộp.
+**Trạng thái (24/12, 08:14):** KHO-13 máy chủ `194dab8` và KHO-11 giao diện `d6ebd4d` đã gộp, kiểm tra đạt. Hai con đang làm, chưa có gì chờ gộp.
 
 | Đang làm | Con | Tình trạng |
 |---|---|---|
-| KHO-11 giao diện (2, 3) | CON 1 | đang viết màn hình đếm, `17ebe8f` là hồ sơ |
-| KHO-06 máy chủ (1, 3, 4, 5, 6) | CON 2 | đã giao 08:06, chờ con báo thiết kế |
+| KHO-13 giao diện (1) | CON 1 | báo xong `73cce30`, chờ kiểm tra |
+| KHO-06 máy chủ (1, 3, 4, 5, 6) | CON 2 | mã `48dba01` đã đọc trước, đạt; con đang gộp main vào nhánh để gỡ xung đột `config/filament-shield.php` |
 
-**Hàng đợi:** KHO-13 (1) CON 1 → KHO-06 (2, 5) CON 1 → KHO-07 → KHO-10 → KHO-12 CON 1 → QUAY-01 → QUAY-02 → QUAY-03 → QUAY-06 → QUAY-11 → VH-06 CON 2 → KH-01 → ND-01 → ND-02 CON 1 → ND-03 CON 2 rồi CON 3 → ND-05 CON 3 → WEB-04 → ND-06. ND-04, WEB-02 chờ chủ gửi nội dung và giấy tờ. Chia mục theo phần 3 của `phan-cong-the.md`. CON 3 chưa có thẻ nào làm được trước ND-02.
+**Hàng đợi:** ND-01 CON 2 (1, 3, 5, 6) rồi CON 1 (2, 3, 4) → ND-02 CON 1 → ND-03 CON 2 (4) rồi CON 3 (1, 2, 3, 5); chủ đẩy ba thẻ này lên đầu → KHO-06 (2, 5) CON 1 → KHO-07 → KHO-10 → KHO-12 CON 1 → QUAY-01 → QUAY-02 → QUAY-03 → QUAY-06 → QUAY-11 → VH-06 CON 2 → KH-01 → ND-05 CON 3 → WEB-04 → ND-06. ND-04, WEB-02 chờ chủ gửi nội dung và giấy tờ. Chia mục theo phần 3 của `phan-cong-the.md`. CON 3 chưa có thẻ nào làm được trước ND-02.
 **QĐ-06 đến QĐ-09 đã chốt** (nội dung ở phần 1 của `phan-cong-the.md`); thẻ Trello còn ghi "chưa chốt" nên khi giao phải nói rõ câu trả lời.
-**Bước tiếp:** con nào báo xong: xem diff, đối chiếu thẻ, gộp `--no-ff`, chạy bộ kiểm tra và `npm run build` (nền: 367 kiểm thử, 355 đạt, 12 bỏ qua), rồi giao thẻ kế.
+**Bước tiếp:** con nào báo xong: xem diff, đối chiếu thẻ, gộp `--no-ff`, chạy bộ kiểm tra và `npm run build` (nền: 374 kiểm thử, 362 đạt, 12 bỏ qua), rồi giao thẻ kế.
 **Dặn kèm mọi lần giao:** đưa nhánh lên main mới nhất; đọc `docs/ke-hoach-agile-scrum.md` mục 1, mục 3 và phần đợt của thẻ TRƯỚC khi làm; mở đầu báo cáo bằng dòng "Mục tiêu đợt: … · Thẻ này góp: …". Gửi kèm nguyên văn thẻ Trello và nguyên văn lời ủy quyền của chủ.
+**Lời duyệt:** CON 2 nhận thẻ là làm luôn (chủ nhắn ở phiên CON 2: "TỰ ĐỘNG LÀM CHO TÔI"). CON 1 và CON 3 chưa có lời này.
 **Khi chạy lại:** đọc tệp này, `git status`, `git log -5` của main và nhánh dở. Con vẫn đòi chính chủ đồng ý thì không ép, báo chủ. PHP đúng bản: `~/.config/herd/bin/php85`.
 
 ## Báo cáo sáng 24/12/2026

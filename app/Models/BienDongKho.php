@@ -71,6 +71,12 @@ class BienDongKho extends Model
         return $this->belongsTo(PhieuNhapHang::class, 'chung_tu_id');
     }
 
+    /** @return BelongsTo<PhieuKiemKe, $this> */
+    public function phieuKiemKe(): BelongsTo
+    {
+        return $this->belongsTo(PhieuKiemKe::class, 'chung_tu_id');
+    }
+
     /** @return BelongsTo<User, $this> */
     public function nguoiThucHien(): BelongsTo
     {
