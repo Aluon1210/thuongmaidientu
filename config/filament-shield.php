@@ -281,6 +281,11 @@ return [
         'View:PhieuKiemKe' => 'Xem phiếu kiểm kê',
         'Create:PhieuKiemKe' => 'Lập phiếu kiểm kê',
         'Update:PhieuKiemKe' => 'Đếm và gửi phiếu kiểm kê',
+        // shortcut: nhu tren, go khi CON 1 them tai nguyen Filament cho phieu chuyen kho.
+        'ViewAny:PhieuChuyenKho' => 'Xem danh sách phiếu chuyển kho',
+        'View:PhieuChuyenKho' => 'Xem phiếu chuyển kho',
+        'Create:PhieuChuyenKho' => 'Lập phiếu chuyển kho',
+        'Update:PhieuChuyenKho' => 'Gửi, nhận, hủy phiếu chuyển kho',
     ],
 
     /*

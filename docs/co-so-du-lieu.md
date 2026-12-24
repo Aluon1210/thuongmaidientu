@@ -36,7 +36,7 @@ Laravel mặc định đoán tên bảng và khóa ngoại theo tiếng Anh số
 - Mỗi lớp khai báo tên bảng: `protected $table = 'san_pham';`. Tên lớp vẫn tiếng Anh, ví dụ `Product`.
 - Tệp thay đổi cơ sở dữ liệu luôn ghi rõ bảng được trỏ: `foreignId('san_pham_id')->constrained('san_pham')`.
 - Quan hệ luôn ghi rõ cột khóa ngoại: `belongsTo(Product::class, 'san_pham_id')`, `hasMany(ProductVariant::class, 'san_pham_id')`.
-- Quan hệ đa hình của `bien_dong_kho` ghi rõ cột: `morphTo('chung_tu', 'loai_chung_tu', 'chung_tu_id')`, và khai báo bảng ánh xạ tên ngắn bằng `Relation::morphMap` trong `AppServiceProvider`. Đã khai: `anh` (bảng `media`), `san_pham`, `bien_the`, `nhom_hang`, `don_hang`, `phieu_nhap_hang`, `phieu_kiem_ke`. Khi làm lớp dữ liệu tương ứng thì thêm `phieu_chuyen_kho`, `bai_viet`, `chuyen_muc`. Không dùng `enforceMorphMap`: hàm này bắt mọi lớp phải có tên ngắn, trong khi bảng phân công đang lưu tên lớp `App\Models\User`.
+- Quan hệ đa hình của `bien_dong_kho` ghi rõ cột: `morphTo('chung_tu', 'loai_chung_tu', 'chung_tu_id')`, và khai báo bảng ánh xạ tên ngắn bằng `Relation::morphMap` trong `AppServiceProvider`. Đã khai: `anh` (bảng `media`), `san_pham`, `bien_the`, `nhom_hang`, `don_hang`, `phieu_nhap_hang`, `phieu_kiem_ke`, `phieu_chuyen_kho`. Khi làm lớp dữ liệu tương ứng thì thêm `bai_viet`, `chuyen_muc`. Không dùng `enforceMorphMap`: hàm này bắt mọi lớp phải có tên ngắn, trong khi bảng phân công đang lưu tên lớp `App\Models\User`.
 - Quên một chỗ thì báo lỗi ngay khi chạy (bảng hoặc cột không tồn tại); kiểm thử của giai đoạn đó sẽ bắt được.
 
 ## 3. Thêm bảng, cột hoặc quan hệ mới

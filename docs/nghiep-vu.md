@@ -168,6 +168,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 - **Giá vốn tính theo bình quân.**
 - **Giá nhập trên phiếu là giá chưa thuế GTGT, thuế ghi riêng** (chủ chốt 23/12/2026, kế toán chưa xác nhận). Tổng tiền phiếu gồm thuế. Giá vốn, kể cả tồn đầu kỳ, là giá chưa thuế. Phiếu đã hoàn thành không sửa, không xóa.
 - **Phiếu:** nhập hàng, chuyển kho, kiểm kê. Tồn kho chỉ đổi qua phiếu.
+- **Cách chuyển kho** (KHO-06): nơi gửi lập phiếu, người duyệt được nơi gửi duyệt thì hàng rời kho; nơi nhận xác nhận mới vào tồn, theo giá vốn lúc xuất. Hàng đang trên đường không tính ở đâu. Đang chuyển không hủy được. Nhận thiếu thì vẫn nhận theo phiếu rồi kiểm kê phần thiếu ở nơi nhận (QĐ-06). Chuyển sang chuỗi khác phải do người quản lý cả hai nơi lập.
 - **Chuyển kho cần duyệt. Nhập hàng vượt hạn mức cần duyệt** (hạn mức trong Cài đặt, mặc định 20 triệu).
 - **Kiểm kê vào giữa tháng và cuối tháng.** Chênh lệch kiểm kê phải được duyệt.
 - **Cách kiểm kê** (KHO-11): phiếu chép số hệ thống lúc bắt đầu; mặt hàng chưa đếm không bị đổi tồn, đếm 0 là thiếu hết. Chênh lệch tính tại lúc đếm từng mặt hàng nên vẫn bán được trong lúc đếm và chờ duyệt. Phiếu không lệch hoàn thành ngay; phiếu lệch chờ duyệt, người lập và người ghi số đếm cuối không tự duyệt (trừ chủ). Mỗi nơi một phiếu đang mở. Hàng thừa lấy giá vốn bình quân, chưa từng có giá vốn ở đâu thì phải nhập bằng phiếu nhập hoặc tồn đầu kỳ.
@@ -365,7 +366,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 |---|---|---|
 | **1. Tổ chức** | Cây đơn vị có tọa độ, phân công nhiều nơi, chọn "đang làm ở", vai trò do chủ tự tạo, chống tự nâng quyền, trang Cài đặt | **Xong** |
 | **2. Sản phẩm** | Danh mục, biến thể, mã vạch, giá, bảo hành, thuế suất, cửa hàng chọn sản phẩm | Có màn hình quản trị, kho ảnh và tồn đầu kỳ (mục 13.7). Cửa hàng chọn sản phẩm ở trang "Chọn hàng cho cửa hàng" |
-| **3. Kho** | Nhà cung cấp và công nợ, phiếu nhập, chuyển kho, kiểm kê, giá vốn, cảnh báo, tra cứu "còn hàng ở đâu" | Đã có cơ sở dữ liệu, màn hình nhà cung cấp, công nợ, phiếu nhập và sổ kho (kèm cảnh báo tồn lệch). Kiểm kê và tra cứu còn hàng mới có phần máy chủ. Chưa có: chuyển kho, màn hình kiểm kê và tra cứu |
+| **3. Kho** | Nhà cung cấp và công nợ, phiếu nhập, chuyển kho, kiểm kê, giá vốn, cảnh báo, tra cứu "còn hàng ở đâu" | Đã có cơ sở dữ liệu, màn hình nhà cung cấp, công nợ, phiếu nhập và sổ kho (kèm cảnh báo tồn lệch). Chuyển kho, kiểm kê và tra cứu còn hàng mới có phần máy chủ. Chưa có: màn hình chuyển kho, kiểm kê và tra cứu |
 | **4. Bán tại quầy** | Màn hình bán, thanh toán, in hóa đơn, ca và chốt két, duyệt bằng PIN, đổi trả, khách thân thiết, ghi nhận người bán, bảo hành và tra cứu hóa đơn | Đã có cơ sở dữ liệu, chưa có màn hình |
 | **5. Trang web** | Trang sản phẩm, còn hàng ở đâu, đặt hàng, gán cửa hàng gần nhất, giao hàng, thanh toán trực tuyến | Khách đặt thu hộ và xem đơn được (mục 13.8); cửa hàng được báo và xử lý đơn (mục 13.9). Chưa có: QR, chuyển đơn sang cửa hàng khác |
 | **6. Báo cáo, chỉ tiêu, hóa đơn điện tử** | Bảng tổng quan, chỉ tiêu và hoa hồng, kết nối nhà cung cấp hóa đơn | Đã có bảng tổng quan và xếp hạng cửa hàng (mục 10). Chưa có: chỉ tiêu, hoa hồng, hóa đơn điện tử |

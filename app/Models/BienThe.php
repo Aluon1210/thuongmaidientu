@@ -77,6 +77,12 @@ class BienThe extends Model
         return $this->ma_hang.($thuocTinh === '' ? '' : ' · '.$thuocTinh);
     }
 
+    /** Ten san pham kem nhan bien the, dung trong cau bao loi. */
+    public function tenDayDu(): string
+    {
+        return $this->sanPham->ten.' ('.$this->nhan().')';
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()->logFillable()->logOnlyDirty()->dontLogEmptyChanges();

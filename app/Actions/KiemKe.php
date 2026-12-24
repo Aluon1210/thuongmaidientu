@@ -84,7 +84,7 @@ class KiemKe
                 // Thieu khoa la nguoi dung thay "chua dem".
                 $thay = isset($soCu[$bienThe]) ? (int) $soCu[$bienThe] : null;
                 if ($thay !== ($dangCo[$bienThe] ?? null)) {
-                    throw ValidationException::withMessages(['dem' => $this->tenHang($bienThe).' vừa được người khác đếm. Tải lại phiếu rồi nhập lại.']);
+                    throw ValidationException::withMessages(['dem' => BienThe::query()->findOrFail($bienThe)->tenDayDu().' vừa được người khác đếm. Tải lại phiếu rồi nhập lại.']);
                 }
             }
 
@@ -220,7 +220,7 @@ class KiemKe
                 if ($con + $chenh < 0) {
                     throw ValidationException::withMessages(['phieu' => sprintf(
                         '%s chỉ còn %d, không trừ được %d cái thiếu. Từ chối phiếu để đếm lại.',
-                        $this->tenHang($bienThe), $con, -$chenh,
+                        BienThe::query()->findOrFail($bienThe)->tenDayDu(), $con, -$chenh,
                     )]);
                 }
                 $ghi[$bienThe] = $chenh > 0
@@ -352,14 +352,7 @@ class KiemKe
         $gia = DB::table('ton_kho')->where('bien_the_id', $bienThe)->where('gia_von_binh_quan', '>', 0)
             ->orderByDesc('updated_at')->value('gia_von_binh_quan');
 
-        return (int) ($gia ?? throw ValidationException::withMessages(['phieu' => $this->tenHang($bienThe).' đếm thừa nhưng chưa có giá vốn. Nhập bằng phiếu nhập hoặc tồn đầu kỳ rồi đếm lại mặt hàng này.']));
-    }
-
-    private function tenHang(int $bienThe): string
-    {
-        $hang = BienThe::query()->with('sanPham')->findOrFail($bienThe);
-
-        return $hang->sanPham->ten.' ('.$hang->nhan().')';
+        return (int) ($gia ?? throw ValidationException::withMessages(['phieu' => BienThe::query()->findOrFail($bienThe)->tenDayDu().' đếm thừa nhưng chưa có giá vốn. Nhập bằng phiếu nhập hoặc tồn đầu kỳ rồi đếm lại mặt hàng này.']));
     }
 
     private function daXuLy(): never
