@@ -290,6 +290,11 @@ return [
         'ViewAny:PhieuChiNhaCungCap' => 'Xem danh sách phiếu chi và công nợ',
         'View:PhieuChiNhaCungCap' => 'Xem phiếu chi',
         'Create:PhieuChiNhaCungCap' => 'Ghi phiếu chi',
+        // shortcut: khai o day den khi co tai nguyen khach hang (KH-01 muc 2, 3); luc do xoa, moi quyen chi khai mot cho.
+        'ViewAny:KhachHang' => 'Xem danh sách khách hàng trong phạm vi',
+        'View:KhachHang' => 'Xem hồ sơ khách hàng',
+        'Update:KhachHang' => 'Sửa thông tin khách hàng',
+        'Delete:KhachHang' => 'Xóa khách hàng chưa mua gì',
     ],
 
     /*

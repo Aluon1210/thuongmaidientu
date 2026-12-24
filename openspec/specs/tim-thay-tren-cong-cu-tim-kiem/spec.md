@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change nd-05-cong-cu-tim-kiem. Update Purpose after archive.
+Để máy tìm kiếm và người được chia sẻ liên kết đọc đúng trang bán hàng và tin tức, còn trang riêng của khách và trang quản trị không bị lập chỉ mục.
 
 ## Requirements
 
