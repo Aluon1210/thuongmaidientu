@@ -17,3 +17,7 @@ Không thêm quyền; bốn quyền `PhieuChuyenKho` chuyển từ khai tay sang
 ## Phê duyệt
 
 **Đã duyệt:** người yêu cầu đồng ý trực tiếp trong phiên ngày 24/12/2026 ("Đồng ý làm"), thử trên trang thật chỉ lập nháp rồi hủy.
+
+## Kết quả thử trên trang thật (24/12/2026)
+
+`http://khoinghiep-con1.test`, quản lý Chuỗi A, 375 và 1440 điểm ảnh, không cuộn ngang. Lập phiếu nháp #1 (Kho Chuỗi A → A01, 1 cái `SP001-01`) rồi hủy; phiếu còn lại ở trạng thái "Đã hủy" trong cơ sở dữ liệu chung, không đổi tồn. Duyệt, nhận và liên kết Sổ kho kiểm bằng `ChuyenKhoManHinhTest`.

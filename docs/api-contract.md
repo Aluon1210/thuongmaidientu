@@ -322,9 +322,9 @@ Từ chối khi cặp đơn vị, biến thể đã có dòng **sổ kho** (trư
 
 ### KHO-06 · Phiếu chuyển kho
 
-**Trạng thái:** phần máy chủ đã giao, 24/12/2026. CON 1 làm biểu mẫu chọn nơi gửi, nơi nhận, dòng hàng (mục 2) và các nút.
+**Trạng thái:** đã xong cả máy chủ và giao diện, 24/12/2026. Màn hình `PhieuChuyenKhoResource` (`/admin/phieu-chuyen-kho`), thiết kế ở hồ sơ `kho-06-man-hinh-chuyen-kho`.
 
-**Quyền:** `ViewAny:`, `View:`, `Create:`, `Update:PhieuChuyenKho` (Thủ kho, Quản lý đủ; Kế toán chỉ xem), đang khai ở `filament-shield.custom_permissions`. **Khi CON 1 thêm tài nguyên Filament cho `PhieuChuyenKho` thì phải gỡ bốn dòng đó.** Duyệt, từ chối: `Duyet:ChungTu` (NM-07).
+**Quyền:** `ViewAny:`, `View:`, `Create:`, `Update:PhieuChuyenKho` (Thủ kho, Quản lý đủ; Kế toán chỉ xem), đi theo tài nguyên `PhieuChuyenKhoResource`. Duyệt, từ chối: `Duyet:ChungTu` (NM-07).
 
 #### `PhieuChuyenKho` (chỉ đọc từ giao diện)
 
