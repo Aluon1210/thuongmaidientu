@@ -68,3 +68,5 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 08:49 | Giao việc | CON 2 làm ND-01 máy chủ (mục 1, 3, 5, 6) | Chủ nhắn "Đẩy cả ba" | – |
 | 08:49 | Ghi nhận | KHO-12: chủ đồng ý kế hoạch trực tiếp ở phiên CON 1 | Nguyên văn "Đồng ý làm" | – |
 | 08:49 | Quyết thay chủ | ND-01: mặc định chỉ chủ soạn và đăng bài; vai trò khác do chủ tự tích | Làm giống sản phẩm; ít quyền hơn thì an toàn hơn | Tích quyền bài viết ở `/admin/shield/roles` |
+| 09:00 | Duyệt và gộp | KHO-12 (mục 1, 2, 3) vào `main`, `37f4930` | Chủ đồng ý trực tiếp ở phiên CON 1. 389 kiểm thử: 376 đạt, 13 bỏ qua; Pint, PHPStan, bản dựng đạt. Chuông chỉ kêu khi máy chủ bật `schedule:run` | `git revert -m 1 37f4930` |
+| 09:00 | Giao việc | CON 1 làm màn hình chuyển kho KHO-06 (mục 2, 5 và các nút) | Màn hình ND-01 còn chờ phần máy chủ | – |
