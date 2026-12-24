@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use App\Filament\Pages\CaLamCuaToi;
 use App\Filament\Pages\ChonHang;
 use App\Filament\Pages\ConHang;
 use App\Filament\Pages\PhieuChoDuyet;
@@ -232,6 +233,8 @@ return [
             ConHang::class,
             // Dung quyen duyet chung cua QuyTacDuyet (KHO-07).
             PhieuChoDuyet::class,
+            // Dung CaLamViec::QUYEN (QUAY-01).
+            CaLamCuaToi::class,
         ],
     ],
 
