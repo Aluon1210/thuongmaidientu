@@ -59,23 +59,24 @@ class TraCuuHoaDon
         ];
     }
 
-    /** Ca ba cach cung luc: se-ri co the trong giong so dien thoai. */
+    /**
+     * Ca ba cach cung luc: se-ri co the trong giong so dien thoai. Tra rieng tung cach roi gop ma don:
+     * ghep bang OR thi MariaDB doc het don hoan thanh thay vi dung chi muc (VH-06).
+     */
     private static function donKhop(string $tuKhoa): Builder
     {
+        $id = DB::table('chi_tiet_don_hang')->where('so_seri', $tuKhoa)->pluck('don_hang_id');
         $so = SoDienThoai::chuanHoa($tuKhoa);
+
+        if (preg_match(SoDienThoai::DANG, $so)) {
+            $id = $id->merge(DB::table('don_hang')->whereIn('khach_hang_id', DB::table('khach_hang')->where('so_dien_thoai', $so)->select('id'))->pluck('id'));
+        }
         // Ma don phai dung dang tren hoa don: go thieu so thi khong ra don khac.
-        $maDon = preg_match('/^DH(\d{6,18})\z/i', $tuKhoa, $khop) && strcasecmp(DonCuaKhach::ma((int) $khop[1]), $tuKhoa) === 0 ? (int) $khop[1] : null;
+        if (preg_match('/^DH(\d{6,18})\z/i', $tuKhoa, $khop) && strcasecmp(DonCuaKhach::ma((int) $khop[1]), $tuKhoa) === 0) {
+            $id->push((int) $khop[1]);
+        }
 
-        return DB::table('don_hang')->where(function (Builder $q) use ($tuKhoa, $so, $maDon): void {
-            $q->whereIn('don_hang.id', DB::table('chi_tiet_don_hang')->where('so_seri', $tuKhoa)->select('don_hang_id'));
-
-            if (preg_match(SoDienThoai::DANG, $so)) {
-                $q->orWhereIn('don_hang.khach_hang_id', DB::table('khach_hang')->where('so_dien_thoai', $so)->select('id'));
-            }
-            if ($maDon !== null) {
-                $q->orWhere('don_hang.id', $maDon);
-            }
-        });
+        return DB::table('don_hang')->whereIn('don_hang.id', $id->unique()->values());
     }
 
     /**
