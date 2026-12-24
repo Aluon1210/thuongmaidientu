@@ -303,7 +303,7 @@ Từ chối khi cặp đơn vị, biến thể đã có dòng **sổ kho** (trư
 
 ### KHO-13 · Tra cứu "còn hàng ở đâu"
 
-**Trạng thái:** phần máy chủ đã giao, 24/12/2026. CON 1 làm trang tra cứu (mục 1): quét mã hoặc gõ tên.
+**Trạng thái:** đã xong cả máy chủ và giao diện, 24/12/2026. Trang `App\Filament\Pages\ConHang` (`/admin/tra-cuu-con-hang`), thiết kế ở hồ sơ `kho-13-trang-tra-cuu`.
 
 **Quyền:** không có quyền riêng. Tài khoản còn hoạt động và có ít nhất một phân công là dùng được; trang phải mở cho mọi vai trò (đừng để Shield sinh quyền trang).
 
