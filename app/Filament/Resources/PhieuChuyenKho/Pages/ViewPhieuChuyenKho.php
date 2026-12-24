@@ -6,6 +6,7 @@ use App\Actions\ChuyenKho;
 use App\Filament\Resources\PhieuChuyenKho\PhieuChuyenKhoResource;
 use App\Models\PhieuChuyenKho;
 use App\Models\User;
+use App\Support\ChoDuyet;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Notifications\Notification;
@@ -99,7 +100,7 @@ class ViewPhieuChuyenKho extends ViewRecord
                         throw ValidationException::withMessages(['phieu' => 'Phiếu đã được xử lý hoặc đã đổi. Xem lại phiếu.']);
                     }
 
-                    app(ChuyenKho::class)->{$ham}($this->nguoi(), $phieu->id);
+                    ChoDuyet::bao(app(ChuyenKho::class)->{$ham}($this->nguoi(), $phieu->id));
                     Notification::make()->success()->title($thanhCong)->send();
                 } catch (ValidationException|AuthorizationException $loi) {
                     Notification::make()->danger()->title($loi->getMessage())->persistent()->send();

@@ -8,6 +8,7 @@ use App\Filament\Resources\PhieuNhapHang\PhieuNhapHangResource;
 use App\Models\ChiTietPhieuNhapHang;
 use App\Models\PhieuNhapHang;
 use App\Settings\BusinessSettings;
+use App\Support\ChoDuyet;
 use App\Support\DonCuaKhach;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -76,6 +77,7 @@ class EditPhieuNhapHang extends EditRecord
 
                     try {
                         $phieu = app(NhapHang::class)->hoanThanh($this->nguoi(), (int) $this->getRecord()->getKey());
+                        ChoDuyet::bao($phieu);
                         $phieu->trang_thai === 'cho_duyet'
                             ? Notification::make()->warning()->title('Phiếu vượt hạn mức, đã chuyển chờ duyệt. Hàng chưa vào kho.')->send()
                             : Notification::make()->success()->title('Đã nhập hàng vào kho.')->send();
