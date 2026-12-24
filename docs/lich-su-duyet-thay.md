@@ -110,3 +110,6 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 13:50 | Trả lại | KHO-07 của CON 1 đạt thẻ nhưng xung đột tệp đặc tả với QUAY-06 | Quy tắc: xung đột thì con đó tự xử lý | – |
 | 13:57 | Duyệt và gộp | KHO-07 màn hình và chuông (mục 2, 3), thẻ đủ mọi mục; kế hoạch do chủ duyệt trực tiếp ở phiên CON 1 | 437 kiểm thử, 422 đạt, 15 bỏ qua (cần MariaDB); Pint, PHPStan, build đạt | `git revert -m 1 7d61422` |
 | 13:57 | Giao việc | QUAY-01 mục 1, 3 (màn hình) cho CON 1 | Lời ủy quyền trưa 24/12; phần máy chủ đã ở main | Nhắn CON 1 dừng |
+| 14:07 | Duyệt và gộp | KHO-10 màn hình đặt mức tồn (mục 1, 3), thẻ đủ mọi mục | 443 kiểm thử, 428 đạt, 15 bỏ qua (cần MariaDB); Pint, PHPStan, build đạt | `git revert -m 1 c87db8c` |
+| 14:07 | Giao việc | ND-03 mục 1, 2, 3, 5 (trang khách) cho CON 3 | Lời ủy quyền trưa 24/12; phần máy chủ đã ở main | Nhắn CON 3 dừng |
+| 14:09 | Duyệt thiết kế | ND-03: ba trang `/tin-tuc`, `/tin-tuc/chuyen-muc/…`, `/tin-tuc/…`; liên kết đầu trang; khối "Tin mới" 3 bài ở trang chủ, ẩn khi chưa có tin | Hồ sơ `nd-03-trang-tin-tuc` ở `63024b8`; lời ủy quyền 24/12 | Nhắn CON 3 trước khi gộp |

@@ -3,20 +3,15 @@
 namespace App\Filament\Pages;
 
 use App\Actions\ChonSanPham;
-use App\Enums\OrgUnitType;
+use App\Filament\Pages\Concerns\ChonCuaHang;
 use App\Models\BienThe;
-use App\Models\OrgUnit;
 use App\Models\SanPham;
 use App\Models\TonKho;
-use App\Models\User;
 use App\Support\DonCuaKhach;
 use BackedEnum;
 use Filament\Actions\BulkAction;
-use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use Filament\Schemas\Components\EmbeddedTable;
-use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
@@ -24,7 +19,6 @@ use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use UnitEnum;
 
@@ -34,7 +28,7 @@ use UnitEnum;
  */
 class ChonHang extends Page implements HasTable
 {
-    use InteractsWithTable;
+    use ChonCuaHang, InteractsWithTable;
 
     protected static ?string $slug = 'chon-hang';
 
@@ -45,39 +39,6 @@ class ChonHang extends Page implements HasTable
     protected static ?string $navigationLabel = 'Chọn hàng cho cửa hàng';
 
     protected static ?string $title = 'Chọn hàng cho cửa hàng';
-
-    public ?int $donVi = null;
-
-    public static function canAccess(): bool
-    {
-        return Auth::user()?->can('chonHang', SanPham::class) ?? false;
-    }
-
-    public function mount(): void
-    {
-        $cuaHang = self::cuaHang();
-        $dangO = self::nguoi()->activeUnit()?->id;
-
-        // Nhieu cua hang ma khong dung o cua hang nao thi de trong, khoi dua nham cho.
-        $this->donVi = isset($cuaHang[$dangO]) ? $dangO : (count($cuaHang) === 1 ? array_key_first($cuaHang) : null);
-    }
-
-    public function content(Schema $schema): Schema
-    {
-        return $schema->components([
-            Select::make('donVi')
-                ->label('Cửa hàng')
-                ->options(fn (): array => self::cuaHang())
-                ->placeholder('Chọn cửa hàng')
-                ->live()
-                // Dau danh cua cua hang truoc khong mang sang cua hang moi.
-                ->afterStateUpdated(function (): void {
-                    $this->deselectAllTableRecords();
-                    $this->resetPage();
-                }),
-            EmbeddedTable::make(),
-        ]);
-    }
 
     public function table(Table $table): Table
     {
@@ -134,30 +95,5 @@ class ChonHang extends Page implements HasTable
                             ->send();
                     }),
             ]);
-    }
-
-    /** Gia tri tren trinh duyet sua duoc: ngoai pham vi thi coi nhu chua chon (khi ghi, ChonSanPham kiem lai). */
-    private function cuaHangDangChon(): ?int
-    {
-        return isset(self::cuaHang()[$this->donVi]) ? $this->donVi : null;
-    }
-
-    /** @return array<int, string> Cua hang dang hoat dong trong pham vi dang lam viec. */
-    private static function cuaHang(): array
-    {
-        return once(fn (): array => OrgUnit::queryVisibleTo(self::nguoi())
-            ->where('type', OrgUnitType::Store)
-            ->where('is_active', true)
-            ->orderBy('_lft')
-            ->pluck('name', 'id')
-            ->all());
-    }
-
-    private static function nguoi(): User
-    {
-        /** @var User $user */
-        $user = Auth::user();
-
-        return $user;
     }
 }
