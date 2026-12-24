@@ -29,7 +29,7 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 | KHO-05 quyền kho | `d19deb1` | Mục 3 kiểm bằng cách mở thẳng đường dẫn, chưa gõ mật khẩu đăng nhập trên trình duyệt |
 | KHO-11 phiếu kiểm kê, máy chủ | `12da475`, `9cb3922` | Mục 1, 4, 5 đủ bằng chứng; mục 2, 3 chưa làm |
 
-**Tiến độ (13:03):** 25/82 thẻ, 69/248 điểm công có đủ mã trong main (28%), gồm KHO-15 còn chờ in và quét tem thật; chưa tính KHO-07, KHO-10, QUAY-01, QUAY-02, ND-03 đang làm dở. Đã nghiệm thu: 0. Mốc A: 49/59 điểm. Excel đã cập nhật, chưa commit; BC-11 và WEB-11 (10 điểm) không có dòng trong Excel. Trello (13:03): 23 thẻ ở Chờ nghiệm thu, 5 ở Đang làm, KHO-15 ở Đang vướng; chưa đánh dấu mục nào trong danh sách việc.
+**Tiến độ (13:22):** 25/82 thẻ, 69/248 điểm công có đủ mã trong main (28%), gồm KHO-15 còn chờ in và quét tem thật; chưa tính KHO-07, KHO-10, QUAY-01, QUAY-02, QUAY-06, ND-03 đang làm dở. Đã nghiệm thu: 0. Riêng tệp Excel: 57/238 điểm chờ nghiệm thu (24%), ô "Đã xong" vẫn 0% vì chỉ tính thẻ "Xong". Mốc A: 49/59 điểm. Excel đã cập nhật, chưa commit; BC-11 và WEB-11 (10 điểm) không có dòng trong Excel. Trello (13:15): 23 thẻ ở Chờ nghiệm thu, 6 ở Đang làm, KHO-15 ở Đang vướng; chưa đánh dấu mục nào trong danh sách việc.
 **Đã đổi trên cơ sở dữ liệu `khoinghiep`:** thêm cột cho phiếu kiểm kê; thêm quyền chọn hàng cho Quản lý, quyền phiếu kiểm kê cho Thủ kho, Quản lý, Kế toán. Dữ liệu thử của CON 1 còn trong đó: bài nháp #1, "Ảnh thử ND-01", hai chuyên mục "Thử ND-02" gắn bài nháp #1. Chi tiết và cách hoàn lại: `docs/lich-su-duyet-thay.md`.
 
 **Cần chủ quyết:**
