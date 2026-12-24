@@ -7,7 +7,7 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 | Đang làm | Con | Tình trạng |
 |---|---|---|
 | QUAY-02 mục 1, 2, 3, 5 (màn hình bán) | CON 1 | giao 14:22, chưa viết mã; 14:46 CON TỔNG chuyển lời duyệt "Thêm giữ giỏ" nhưng CON 1 cần chủ nhắn thẳng ở phiên của mình; mục 5 cần chủ thử máy quét và máy tính bảng thật. ND-01 còn một việc: chủ thử xóa "Ảnh thử ND-01" ở kho ảnh, rồi CON 1 lưu trữ hồ sơ |
-| ND-06 mục 1 (máy chủ), 3, 4 | CON 2 | giao 15:30; CON 2 trình thiết kế trước khi viết mã |
+| ND-06 mục 1 (máy chủ), 3, 4 | CON 2 | giao 15:30; duyệt thiết kế 15:32, đang viết mã |
 | KH-01 mục 2, 3 (màn hình) | CON 3 | giao 15:25; chuyển từ CON 1 vì CON 3 rảnh |
 
 **Hàng đợi:** QUAY-03 (chờ màn hình QUAY-02 vào main) → QUAY-06 CON 1 (1 màn hình, 2) → WEB-04 (1 giao diện; máy chủ đã có, giao CON 1 hoặc CON 3, ai rảnh trước) → ND-06 CON 1 (2), CON 3 (1 giao diện), chờ máy chủ. ND-04, WEB-02 chờ chủ gửi nội dung và giấy tờ. Chia mục theo phần 3 của `phan-cong-the.md`.
