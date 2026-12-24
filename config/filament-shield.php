@@ -276,11 +276,6 @@ return [
         'ViewAny:PhieuChiNhaCungCap' => 'Xem danh sách phiếu chi và công nợ',
         'View:PhieuChiNhaCungCap' => 'Xem phiếu chi',
         'Create:PhieuChiNhaCungCap' => 'Ghi phiếu chi',
-        // shortcut: nhu tren, go khi CON 1 them tai nguyen Filament cho phieu kiem ke.
-        'ViewAny:PhieuKiemKe' => 'Xem danh sách phiếu kiểm kê',
-        'View:PhieuKiemKe' => 'Xem phiếu kiểm kê',
-        'Create:PhieuKiemKe' => 'Lập phiếu kiểm kê',
-        'Update:PhieuKiemKe' => 'Đếm và gửi phiếu kiểm kê',
     ],
 
     /*
