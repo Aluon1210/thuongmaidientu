@@ -2,12 +2,12 @@
 
 CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend security scaling", `backend-security-scaling` · CON 3 "CON 3 sửa lỗi storefront", `storefront-progressive-loading`. Mỗi con một thẻ; gộp và kiểm tra đạt rồi mới giao thẻ kế. Số trong ngoặc là mục "Việc con" trên Trello.
 
-**Trạng thái (24/12, 10:21):** đã gộp và kiểm tra đạt: KHO-06 `990afbf`, `cfdeaa3` (đã chạy RoleSeeder), KHO-12 `37f4930`, ND-01 `e7a25e9`, `c8e16aa`, KHO-07 máy chủ `6e2532f`, KHO-10 máy chủ `81141ef`, QUAY-01 máy chủ `15ab311`. KHO-06, KHO-11, KHO-12, KHO-13 đủ mọi mục.
+**Trạng thái (24/12, 10:26):** đã gộp và kiểm tra đạt: KHO-06 `990afbf`, `cfdeaa3` (đã chạy RoleSeeder), KHO-12 `37f4930`, ND-01 `e7a25e9`, `c8e16aa`, KHO-07 máy chủ `6e2532f`, KHO-10 máy chủ `81141ef`, QUAY-01 máy chủ `15ab311`. KHO-06, KHO-11, KHO-12, KHO-13 đủ mọi mục.
 
 | Đang làm | Con | Tình trạng |
 |---|---|---|
-| ND-02 (trọn thẻ) | CON 1 | giao 10:21; chờ chủ đồng ý ở phiên CON 1. ND-01 còn một việc: chủ thử xóa ảnh đang chèn ở kho ảnh, rồi CON 1 lưu trữ hồ sơ |
-| QUAY-02 máy chủ (4) | CON 2 | giao 10:21 |
+| ND-02 (trọn thẻ) | CON 1 | giao 10:26; chờ chủ đồng ý ở phiên CON 1. ND-01 còn một việc: chủ thử xóa ảnh đang chèn ở kho ảnh, rồi CON 1 lưu trữ hồ sơ |
+| QUAY-02 máy chủ (4) | CON 2 | giao 10:26 |
 
 **Hàng đợi:** ND-03 CON 2 (4) rồi CON 3 (1, 2, 3, 5); chủ đẩy cả nhóm ND-01 đến ND-03 lên đầu → KHO-07 CON 1 (2, 3) → KHO-10 (1, 3) CON 1 → QUAY-01 CON 1 (1, 3) → QUAY-02 CON 1 (1, 2, 3, 5) → QUAY-03 → QUAY-06 → QUAY-11 → VH-06 CON 2 → KH-01 → ND-05 CON 3 → WEB-04 → ND-06. ND-04, WEB-02 chờ chủ gửi nội dung và giấy tờ. Chia mục theo phần 3 của `phan-cong-the.md`. CON 3 chưa có thẻ nào làm được trước ND-02.
 **QĐ-06 đến QĐ-09 đã chốt** (nội dung ở phần 1 của `phan-cong-the.md`); thẻ Trello còn ghi "chưa chốt" nên khi giao phải nói rõ câu trả lời.
@@ -28,7 +28,7 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 | KHO-05 quyền kho | `d19deb1` | Mục 3 kiểm bằng cách mở thẳng đường dẫn, chưa gõ mật khẩu đăng nhập trên trình duyệt |
 | KHO-11 phiếu kiểm kê, máy chủ | `12da475`, `9cb3922` | Mục 1, 4, 5 đủ bằng chứng; mục 2, 3 chưa làm |
 
-**Tiến độ (09:50):** 23/82 thẻ, 62/248 điểm công có đủ mã trong main (25%), gồm KHO-15 còn chờ in và quét tem thật; chưa tính KHO-10, ND-01, QUAY-01 đang làm. Đã nghiệm thu: 0. Mốc A: 49/59 điểm. Excel đã cập nhật, chưa commit; BC-11 và WEB-11 (10 điểm) không có dòng trong Excel. Trello chưa đánh dấu, chưa kéo thẻ nào.
+**Tiến độ (10:26):** 24/82 thẻ, 67/248 điểm công có đủ mã trong main (27%), gồm KHO-15 còn chờ in và quét tem thật; chưa tính KHO-07, KHO-10, QUAY-01, QUAY-02, ND-02 đang làm dở. Đã nghiệm thu: 0. Mốc A: 49/59 điểm. Excel đã cập nhật, chưa commit; BC-11 và WEB-11 (10 điểm) không có dòng trong Excel. Trello chưa đánh dấu, chưa kéo thẻ nào.
 **Đã đổi trên cơ sở dữ liệu `khoinghiep`:** thêm cột cho phiếu kiểm kê; thêm quyền chọn hàng cho Quản lý, quyền phiếu kiểm kê cho Thủ kho, Quản lý, Kế toán. Chi tiết và cách hoàn lại: `docs/lich-su-duyet-thay.md`.
 
 **Cần chủ quyết:**
