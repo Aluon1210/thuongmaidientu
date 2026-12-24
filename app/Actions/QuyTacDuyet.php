@@ -3,10 +3,14 @@
 namespace App\Actions;
 
 use App\Models\OrgUnit;
+use App\Models\Role;
 use App\Models\StaffAssignment;
 use App\Models\User;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -28,7 +32,7 @@ class QuyTacDuyet
             return false;
         }
 
-        $phanCong = $nguoi->assignments()->with(['orgUnit', 'role.permissions'])->get();
+        $phanCong = $this->phanCong($nguoi);
 
         if ($phanCong->contains(fn (StaffAssignment $mot): bool => $mot->role->isOwner())) {
             return true;
@@ -37,6 +41,69 @@ class QuyTacDuyet
         return $nguoi->id !== $nguoiLapId && $phanCong->contains(
             fn (StaffAssignment $mot): bool => $mot->role->permissions->contains('name', self::QUYEN) && $mot->orgUnit->baoTrum($donVi),
         );
+    }
+
+    /**
+     * Cung quy tac voi duocDuyet, viet thanh dieu kien truy van cho danh sach cho duyet. Sua mot ham thi sua ham kia.
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @param  list<string>  $cotKhongTuDuyet  cot nguoi lap, nguoi sua: khong duoc la chinh $nguoi (tru chu)
+     * @return Builder<TModel>
+     */
+    public function locDuyetDuoc(Builder $query, User $nguoi, string $cotDonVi, array $cotKhongTuDuyet): Builder
+    {
+        $phanCong = $nguoi->is_active ? $this->phanCong($nguoi) : collect();
+
+        if ($phanCong->contains(fn (StaffAssignment $mot): bool => $mot->role->isOwner())) {
+            return $query;
+        }
+
+        $donVi = $phanCong->filter(fn (StaffAssignment $mot): bool => $mot->role->permissions->contains('name', self::QUYEN))
+            ->map(fn (StaffAssignment $mot): OrgUnit => $mot->orgUnit);
+
+        if ($donVi->isEmpty()) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        $query->where(function (Builder $q) use ($donVi, $cotDonVi): void {
+            foreach ($donVi as $mot) {
+                $q->orWhereIn($cotDonVi, OrgUnit::queryWithin($mot)->select('id'));
+            }
+        });
+
+        foreach ($cotKhongTuDuyet as $cot) {
+            $query->where(fn (Builder $q) => $q->whereNull($cot)->orWhere($cot, '!=', $nguoi->id));
+        }
+
+        return $query;
+    }
+
+    /**
+     * Nguoi nhan chuong khi mot phieu chuyen sang cho duyet: nguoi duyet duoc (khong tinh chu); khong co ai thi bao chu.
+     *
+     * @param  array<int, int|null>  $khongTuDuyet  id nguoi lap, nguoi sua
+     * @return Collection<int, User>
+     */
+    public function nguoiNhanBao(OrgUnit $donVi, array $khongTuDuyet): Collection
+    {
+        $co = fn (Closure $vaiTro): Collection => User::query()->where('is_active', true)
+            ->whereKeyNot(array_filter($khongTuDuyet))
+            ->whereHas('assignments', fn (Builder $q) => $q->whereHas('role', $vaiTro))
+            ->get();
+
+        $nguoi = $co(fn (Builder $r) => $r->whereHas('permissions', fn (Builder $p) => $p->where('name', self::QUYEN)))
+            ->filter(fn (User $mot): bool => $this->duocDuyet($mot, $donVi))
+            ->values();
+
+        return $nguoi->isNotEmpty() ? $nguoi : $co(fn (Builder $r) => $r->where('name', Role::OWNER));
+    }
+
+    /** @return Collection<int, StaffAssignment> */
+    private function phanCong(User $nguoi): Collection
+    {
+        return $nguoi->assignments()->with(['orgUnit', 'role.permissions'])->get();
     }
 
     /**

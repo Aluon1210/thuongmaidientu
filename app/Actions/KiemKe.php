@@ -9,6 +9,8 @@ use App\Models\PhieuKiemKe;
 use App\Models\User;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -267,6 +269,22 @@ class KiemKe
         }, 5);
 
         return $phieu->refresh();
+    }
+
+    /**
+     * Phieu cho ma $nguoi duyet duoc, trong pham vi dang lam viec. Cung luat voi duocDuyet.
+     *
+     * @return Builder<PhieuKiemKe>
+     */
+    public function choDuyet(User $nguoi): Builder
+    {
+        return $this->quyTac->locDuyetDuoc(PhieuKiemKe::query()->trongPhamVi($nguoi)->where('trang_thai', 'cho_duyet'), $nguoi, 'don_vi_id', ['nguoi_tao_id', 'nguoi_sua_id']);
+    }
+
+    /** @return EloquentCollection<int, User> */
+    public function nguoiNhanBao(PhieuKiemKe $phieu): EloquentCollection
+    {
+        return $this->quyTac->nguoiNhanBao($phieu->donVi, [$phieu->nguoi_tao_id, $phieu->nguoi_sua_id]);
     }
 
     /** De an, hien nut Duyet va Tu choi. Khong goi lap tren tung dong danh sach. */
