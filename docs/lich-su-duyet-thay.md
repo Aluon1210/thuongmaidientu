@@ -75,3 +75,5 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 09:37 | Duyệt và gộp | KHO-10 máy chủ (mục 1, 2) vào `main`, `81141ef` | 396 kiểm thử: 382 đạt, 14 bỏ qua; Pint, PHPStan, bản dựng đạt. Dùng lại quyền "Chọn hàng", chỉ cửa hàng đặt được mức, kho thì chưa | `git revert -m 1 81141ef` |
 | 09:37 | Duyệt | Màn hình KHO-06 của CON 1 (`98d9964`), chưa gộp vì xung đột cấu hình quyền | Chủ đồng ý trực tiếp ở phiên CON 1: "Đồng ý làm. Làm theo kế hoạch; thử trên trang thật chỉ lập nháp rồi hủy" | – |
 | 09:37 | Giao việc | CON 2 làm QUAY-01 máy chủ (mục 1 đến 5) trước KHO-07 | KHO-07 cần KHO-06 gộp trọn; QUAY-01 không cần thẻ nào xong trước | – |
+| 09:50 | Gộp | Màn hình KHO-06 (mục 2, 5 và các nút) vào `main`, `cfdeaa3`; KHO-06 đủ mọi mục | CON 1 gỡ xung đột ở `b50985f`, mã màn hình không đổi so với bản đã soát. 399 kiểm thử: 385 đạt, 14 bỏ qua; Pint, PHPStan, bản dựng đạt | `git revert -m 1 cfdeaa3` |
+| 09:50 | Giao việc | CON 1 làm màn hình soạn bài viết ND-01 (mục 2, 3, 4) | Chủ nhắn "Đẩy cả ba" cho ND-01, ND-02, ND-03 | – |
