@@ -99,3 +99,4 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 13:03 | Cập nhật Excel | ND-02 Chờ nghiệm thu; ND-03 Đang làm; ghi chú KHO-10, QUAY-02 | 843 công thức giữ nguyên, không lỗi | `git restore docs/ke-hoach-agile-scrum.xlsx` (về bản gốc trước mọi cập nhật) |
 | 13:13 | Duyệt và gộp | ND-03 máy chủ (mục 4): truy vấn tin tức đang hiện cho trang web | 424 kiểm thử, 409 đạt, 15 bỏ qua (cần MariaDB); Pint, PHPStan, build đạt | `git revert -m 1 9c9a227` |
 | 13:13 | Giao việc | QUAY-06 mục 1 (máy chủ), 3, 4 cho CON 2 | Lời ủy quyền trưa 24/12; NM-07 đã xong, thẻ không chờ quyết định nào | Nhắn CON 2 dừng |
+| 13:22 | Cập nhật Excel | QUAY-06 Đang làm; ghi chú ND-03 | 843 công thức giữ nguyên, không lỗi | `git restore docs/ke-hoach-agile-scrum.xlsx` (về bản gốc trước mọi cập nhật) |
