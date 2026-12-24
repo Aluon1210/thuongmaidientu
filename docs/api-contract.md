@@ -504,7 +504,8 @@ $nguoiDuyet = app(MaPin::class)->kiem($thuNgan, $cuaHang, $nguoiDuyetId, $pin, $
 - **Không có** giá, giá vốn, thông tin khách.
 - **Quyền:** `TraCuuHoaDon::QUYEN` (`TraCuu:DonHang`), mặc định Quản lý, Thu ngân. Không có thì `AuthorizationException`. Trang: `canAccess()` = `can(TraCuuHoaDon::QUYEN)`, thêm vào `pages.exclude` của `config/filament-shield.php`. Cơ sở dữ liệu đang chạy phải chạy lại `RoleSeeder` để vai trò có quyền.
 - **Giao diện:** không hiện gì khi chưa bấm tìm; không có danh sách mặc định.
-- **Kiểm thử:** `TraCuuHoaDonTest`.
+- **Màn hình:** `/admin/tra-cuu-hoa-don` (`TraCuuBaoHanh`), nhóm "Bán hàng". Từ khóa không lên địa chỉ trang.
+- **Kiểm thử:** `TraCuuHoaDonTest`, `TraCuuHoaDonManHinhTest`.
 
 ### KH-01 · Khách hàng (mục 1, 4: máy chủ)
 
