@@ -52,3 +52,4 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 07:59 | Sửa hàng đợi | KHO-06, KHO-07, KHO-10 (đợt 2) xếp trước đợt 3; QUAY-03 sau QUAY-02 | Thứ tự đợt trong kế hoạch | Sửa dòng "Hàng đợi" trong `docs/dieu-phoi.md` |
 | 08:06 | Duyệt và gộp | KHO-13 máy chủ (mục 2, 3, 4) vào `main`, `194dab8` | Chủ đồng ý thiết kế trực tiếp ở phiên CON 2. 367 kiểm thử: 355 đạt, 12 bỏ qua; Pint, PHPStan, bản dựng đạt | `git revert -m 1 194dab8` |
 | 08:06 | Giao việc | CON 2 làm KHO-06 máy chủ (mục 1, 3, 4, 5, 6) | Chủ đã chốt QĐ-06 và bảo thêm KHO-06 vào hàng đợi | – |
+| 08:07 | Ghi nhận | CON 2 làm luôn mọi thẻ được giao, không chờ chủ duyệt từng thẻ; KHO-06 không chờ duyệt thiết kế | Chủ nhắn ở phiên CON 2: "TỰ ĐỘNG LÀM CHO TÔI". Vẫn dừng khi phải đổi bảng đã chạy hoặc gặp thẻ QĐ chưa chốt | Chủ nhắn lại ở phiên CON 2 |
