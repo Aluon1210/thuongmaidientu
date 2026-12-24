@@ -74,7 +74,7 @@ class HangTaiQuay
      * Doc lai gia va so con cua ca gio. Chi nhan ma bien the va so luong: gia do may chu quyet.
      *
      * @param  array<int|string, mixed>  $gio  [bien_the_id => so_luong]
-     * @return array{dong: list<array{bien_the_id: int, ten: string, ma_hang: string, gia: int|null, so_luong: int, so_con: int, thanh_tien: int, loi: string|null}>, tong: int, hop_le: bool}
+     * @return array{dong: list<array{bien_the_id: int, ten: string, ma_hang: string, gia: int|null, so_luong: int, so_con: int, thanh_tien: int, loi: string|null, con_ban: bool}>, tong: int, hop_le: bool}
      *
      * @throws AuthorizationException
      * @throws ValidationException
@@ -109,6 +109,8 @@ class HangTaiQuay
                 'so_con' => (int) ($d->so_luong ?? 0),
                 'thanh_tien' => (int) $gia * (int) $so,
                 'loi' => $loi,
+                // Ngung ban, da xoa hoac cua hang bo chon: man hinh bo khoi gio. Het hang thi van giu.
+                'con_ban' => $d !== null && $d->sp_ban && $d->bt_ban && $d->ton_id !== null,
             ];
         }
 

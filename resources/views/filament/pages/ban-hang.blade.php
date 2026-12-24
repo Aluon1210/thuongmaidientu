@@ -1,0 +1,154 @@
+<x-filament-panels::page>
+    @if (! $cuaHang)
+        <p role="status" style="font-weight: 600">{{ $lyDo }}</p>
+    @else
+        {{-- Moi thay doi gio di qua mot hang doi: gui tung cai, vi Livewire gop cac loi goi giong het nhau dang cho. --}}
+        <div
+            x-data="{
+                hang: [],
+                dang: false,
+                loiMang: '',
+                async xep(viec, nhan = '') {
+                    this.hang.push([viec, nhan])
+                    if (this.dang) return
+                    this.dang = true
+                    while (this.hang.length) {
+                        const [chay, ten] = this.hang[0]
+                        try {
+                            await chay()
+                            this.loiMang = ''
+                        } catch (e) {
+                            this.loiMang = 'Chưa làm được' + (ten ? ' mã ' + ten : '') + '. Kiểm tra mạng rồi thử lại.'
+                        }
+                        this.hang.shift()
+                    }
+                    this.dang = false
+                },
+                nhan() {
+                    const o = this.$refs.o
+                    const ma = o.value.trim()
+                    o.value = ''
+                    if (ma) this.xep(() => this.$wire.quet(ma), ma)
+                },
+                dangGo(el) {
+                    return el && el.closest('input, textarea, select, [contenteditable=true]')
+                },
+                giuConTro(el) {
+                    if (this.dangGo(el) || el?.closest('[role=dialog]')) return
+                    setTimeout(() => { if (! this.dangGo(document.activeElement)) this.$refs.o.focus({ preventScroll: true }) }, 50)
+                },
+                phim(e) {
+                    if (e.ctrlKey || e.metaKey || e.altKey || this.dangGo(e.target)) return
+                    const o = this.$refs.o
+                    if (e.key === 'Enter' && o.value) {
+                        e.preventDefault()
+                        this.nhan()
+                    } else if (e.key.length === 1 && (e.key !== ' ' || o.value)) {
+                        e.preventDefault()
+                        o.value += e.key
+                    }
+                },
+            }"
+            x-init="$refs.o.focus({ preventScroll: true })"
+            x-on:keydown.window.capture="phim($event)"
+            x-on:pointerup.window="giuConTro($event.target)"
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 1.5rem; align-items: start"
+        >
+            <div style="display: flex; flex-direction: column; gap: 1rem; min-width: 0">
+                <p style="font-weight: 600">{{ $cuaHang->name }}</p>
+
+                @if (! $ca || $ca->don_vi_id !== $cuaHang->id)
+                    <p role="status" style="font-weight: 600; color: var(--warning-600)">
+                        {{ $ca ? 'Ca đang mở ở '.$ca->donVi->name.', không phải nơi bạn đang làm.' : 'Bạn chưa mở ca.' }}
+                        <x-filament::link :href="\App\Filament\Pages\CaLamCuaToi::getUrl()">Sang Ca làm</x-filament::link>
+                    </p>
+                @endif
+
+                <div wire:ignore>
+                    <label for="o-quet">Quét mã</label>
+                    <x-filament::input.wrapper style="margin-top: .5rem">
+                        <x-filament::input id="o-quet" x-ref="o" type="text" inputmode="none" autocomplete="off" autocapitalize="off"
+                            x-on:keydown.enter.prevent="nhan()" style="font-size: 1.25rem" />
+                    </x-filament::input.wrapper>
+                </div>
+
+                <div role="status" aria-live="polite" style="min-height: 1.75rem; font-size: 1.125rem; font-weight: 700">
+                    <p x-show="loiMang" x-cloak x-text="loiMang" style="color: var(--danger-600)"></p>
+                    @if ($ketQua)
+                        <p x-show="! loiMang" style="color: var(--{{ $ketQua['ok'] ? 'success' : 'danger' }}-600)">
+                            {{ $ketQua['ok'] ? '✓' : '✕' }} {{ $ketQua['cau'] }}
+                        </p>
+                    @endif
+                    <p x-show="hang.length > 1" x-cloak x-text="'Đang chờ ' + hang.length + ' mã…'" style="font-weight: 400"></p>
+                </div>
+
+                <div>
+                    <label for="o-ten">Tìm theo tên (khi mã vạch hỏng)</label>
+                    <x-filament::input.wrapper style="margin-top: .5rem">
+                        <x-filament::input id="o-ten" type="search" wire:model.live.debounce.400ms="tuKhoa" maxlength="255" autocomplete="off" />
+                    </x-filament::input.wrapper>
+                </div>
+
+                <div style="display: flex; flex-direction: column; align-items: stretch; gap: .5rem">
+                    @foreach ($timThay as $h)
+                        <x-filament::button wire:key="tim-{{ $h['bien_the_id'] }}" color="gray" size="lg" :disabled="$h['so_con'] < 1"
+                            x-on:click="xep(() => $wire.chon({{ $h['bien_the_id'] }}))" style="justify-content: start; text-align: left">
+                            {{ $h['ten'] }} · {{ \App\Support\DonCuaKhach::tien($h['gia']) }} · {{ $h['so_con'] < 1 ? 'hết hàng' : 'còn '.$h['so_con'] }}
+                        </x-filament::button>
+                    @endforeach
+                    @if (trim($tuKhoa) !== '' && $timThay === [])
+                        <p>Không có mặt hàng nào khớp "{{ trim($tuKhoa) }}".</p>
+                    @endif
+                </div>
+            </div>
+
+            <x-filament::section heading="Giỏ hàng" style="min-width: 0">
+                @if ($daBo !== [])
+                    <p role="alert" style="margin-bottom: 1rem; font-weight: 600; color: var(--warning-600)">
+                        Đã bỏ khỏi giỏ vì không còn bán: {{ implode(', ', $daBo) }}.
+                    </p>
+                @endif
+
+                <ul style="display: flex; flex-direction: column; gap: 1rem">
+                    @forelse ($gio['dong'] as $d)
+                        <li wire:key="dong-{{ $d['bien_the_id'] }}" style="display: flex; flex-direction: column; gap: .5rem; border-bottom: 1px solid rgb(128 128 128 / .25); padding-bottom: 1rem">
+                            <div style="display: flex; justify-content: space-between; gap: 1rem">
+                                <span style="font-weight: 600">{{ $d['ten'] }}</span>
+                                <strong style="white-space: nowrap">{{ \App\Support\DonCuaKhach::tien($d['thanh_tien']) }}</strong>
+                            </div>
+                            <div style="font-size: .875rem">{{ $d['ma_hang'] }} · {{ \App\Support\DonCuaKhach::tien((int) $d['gia']) }}</div>
+                            <div style="display: flex; align-items: center; gap: .5rem; flex-wrap: wrap">
+                                <x-filament::button color="gray" size="lg" :disabled="$d['so_luong'] <= 1" aria-label="Bớt một {{ $d['ten'] }}"
+                                    x-on:click="xep(() => $wire.giam({{ $d['bien_the_id'] }}))">−</x-filament::button>
+                                <x-filament::input.wrapper style="width: 6rem">
+                                    <x-filament::input type="number" inputmode="numeric" min="1" max="10000" aria-label="Số lượng {{ $d['ten'] }}" value="{{ $d['so_luong'] }}"
+                                        x-on:keydown.enter.prevent="$el.blur(); $refs.o.focus({ preventScroll: true })"
+                                        x-on:change="xep(async () => $el.value = await $wire.doiSoLuong({{ $d['bien_the_id'] }}, $el.value))" />
+                                </x-filament::input.wrapper>
+                                <x-filament::button color="gray" size="lg" aria-label="Thêm một {{ $d['ten'] }}"
+                                    x-on:click="xep(() => $wire.tang({{ $d['bien_the_id'] }}))">+</x-filament::button>
+                                <x-filament::button color="danger" size="lg" outlined icon="heroicon-o-trash" aria-label="Xóa {{ $d['ten'] }}" style="margin-inline-start: auto"
+                                    x-on:click="xep(() => $wire.xoa({{ $d['bien_the_id'] }}))">Xóa</x-filament::button>
+                            </div>
+                            @if ($d['loi'])
+                                <p role="alert" style="font-weight: 600; color: var(--danger-600)">{{ $d['loi'] }}</p>
+                            @endif
+                        </li>
+                    @empty
+                        <li>Giỏ đang trống. Quét mã hoặc tìm theo tên.</li>
+                    @endforelse
+                </ul>
+
+                <div style="display: flex; flex-wrap: wrap; gap: .25rem 1rem; justify-content: space-between; align-items: baseline; margin-top: 1.5rem; font-size: 1.5rem; font-weight: 700">
+                    <span style="white-space: nowrap">Tổng tiền</span>
+                    <span>{{ \App\Support\DonCuaKhach::tien($gio['tong']) }}</span>
+                </div>
+
+                @if ($gio['dong'] !== [])
+                    <div style="margin-top: 1rem">{{ $this->xoaGio }}</div>
+                @endif
+            </x-filament::section>
+        </div>
+    @endif
+
+</x-filament-panels::page>
