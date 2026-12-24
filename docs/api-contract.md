@@ -384,3 +384,16 @@ Từ chối khi cặp đơn vị, biến thể đã có dòng **sổ kho** (trư
 - **Nơi gọi:** màn hình đặt mức (CON 1). Dữ liệu vẽ bảng: cửa hàng như KHO-09; `TonKho::query()->where('don_vi_id', $donVi)->with('bienThe.sanPham')`, phân trang, chỉ gửi những dòng người dùng sửa. Nút Filament: `databaseTransaction(false)`.
 - **Ý nghĩa mức 0** (cho mục 3): 0 là không đặt ngưỡng "Sắp hết". Mặt hàng tồn 0 vẫn hiện "Hết hàng" ở bảng tổng quan dù mức là 0, vì `HangSapHet` so `so_luong <= ton_toi_thieu`; đó là đúng ý (hết thì phải biết). Còn hàng và mức 0 thì không bao giờ hiện.
 - **Kiểm thử:** `ChonSanPhamTest`, `GhiKhoCungLucTest` (MariaDB).
+
+### QUAY-01 · Mở ca và đóng ca
+
+- **Lớp:** `App\Actions\CaLamViec`, mô hình `App\Models\CaLam` (bảng `ca_lam`, `dong_luc` trống = đang mở).
+- **Quyền:** `can(CaLamViec::QUYEN)`, hiện là `XuLy:DonHang` (vai trò mẫu Thu ngân, Quản lý), và đơn vị đang làm việc là **cửa hàng** đang hoạt động. Không thêm quyền, không cần chạy `RoleSeeder`. QUAY-04 sẽ đổi sang quyền bán tại quầy, nên trang dùng hằng `CaLamViec::QUYEN`, đừng viết tên quyền.
+- **`mo(User $nguoi, mixed $tienDauCa): CaLam`** — mở ca ở cửa hàng đang làm việc. Tiền là số nguyên 0–1.000.000.000 (nhận chuỗi số; ô trống không nhận). Lỗi: `AuthorizationException`; `ValidationException`, khóa `tien_dau_ca` hoặc `ca` (đang có ca mở, câu báo ghi cửa hàng và giờ mở). Không gọi trong giao dịch đã đọc dữ liệu; nút Filament đặt `databaseTransaction(false)`.
+- **`dong(User $nguoi, int $ca): CaLam`** — chỉ lưu giờ đóng, chỉ ca của chính mình; đang làm ở cửa hàng khác vẫn đóng được. Lỗi: `AuthorizationException` (ca người khác hoặc không có); khóa `ca` ("Ca này đã đóng.").
+- **`dangMo(User $nguoi): ?CaLam`** — ca đang mở (ở bất kỳ cửa hàng nào), để màn hình chọn hiện nút mở hay nút đóng. Ca mở ở cửa hàng khác thì nói rõ và cho đóng.
+- **`caDeBan(User $nguoi): CaLam`** — cho QUAY-03: gọi **đầu tiên** trong giao dịch bán; trả ca đang mở ở đúng cửa hàng đang làm và khóa ca đến hết giao dịch. Chưa mở ca hoặc ca ở cửa hàng khác: khóa `ca`. Màn hình bán (QUAY-02) chỉ cần `dangMo` để nhắc mở ca.
+- **Một người một ca đang mở** trên mọi cửa hàng.
+- **Quên đóng ca:** ca vẫn mở và vẫn bán được; muốn mở ca mới phải đóng ca cũ. Chưa có đóng ca hộ.
+- **Trang Filament:** thêm vào `pages.exclude` của `config/filament-shield.php` như `ChonHang`, và `canAccess()` dùng quyền trên.
+- **Kiểm thử:** `CaLamTest`, `GhiKhoCungLucTest` (MariaDB).
