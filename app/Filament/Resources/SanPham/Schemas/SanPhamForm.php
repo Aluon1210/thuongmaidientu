@@ -223,7 +223,7 @@ class SanPhamForm
     /**
      * Chon anh co san trong kho hoac tai anh moi ngay tai cho.
      */
-    private static function chonAnh(string $ten): Select
+    public static function chonAnh(string $ten): Select
     {
         return Select::make($ten)
             ->options(fn (): array => Anh::luaChon())
