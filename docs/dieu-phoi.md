@@ -6,7 +6,7 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 
 | Đang làm | Con | Tình trạng |
 |---|---|---|
-| KHO-12 (1, 2, 3) | CON 1 | báo xong `ae9804a`, chờ kiểm tra |
+| KHO-12 (1, 2, 3) | CON 1 | đã gộp `37f4930`, đang kiểm tra |
 | ND-01 máy chủ (1, 3, 5, 6) | CON 2 | đã giao 08:49, tự chạy tới khi xong |
 
 **Hàng đợi:** ND-01 CON 1 (2, 3, 4) sau phần máy chủ → ND-02 CON 1 → ND-03 CON 2 (4) rồi CON 3 (1, 2, 3, 5); chủ đẩy ba thẻ này lên đầu → KHO-06 (2, 5) CON 1 → KHO-07 → KHO-10 → QUAY-01 → QUAY-02 → QUAY-03 → QUAY-06 → QUAY-11 → VH-06 CON 2 → KH-01 → ND-05 CON 3 → WEB-04 → ND-06. ND-04, WEB-02 chờ chủ gửi nội dung và giấy tờ. Chia mục theo phần 3 của `phan-cong-the.md`. CON 3 chưa có thẻ nào làm được trước ND-02.
