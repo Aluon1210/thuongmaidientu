@@ -4,6 +4,7 @@ namespace App\Filament\Resources\SoKho;
 
 use App\Enums\OrgUnitType;
 use App\Filament\Resources\DonHang\DonHangResource;
+use App\Filament\Resources\PhieuChuyenKho\PhieuChuyenKhoResource;
 use App\Filament\Resources\PhieuKiemKe\PhieuKiemKeResource;
 use App\Filament\Resources\PhieuNhapHang\PhieuNhapHangResource;
 use App\Filament\Resources\SoKho\Pages\ListSoKho;
@@ -62,7 +63,7 @@ class SoKhoResource extends Resource
      */
     public static function getEloquentQuery(): Builder
     {
-        return BienDongKho::query()->trongPhamVi(self::nguoi())->with(['donVi', 'bienThe.sanPham', 'nguoiThucHien', 'donHang.donVi', 'phieuNhapHang.donVi', 'phieuKiemKe.donVi']);
+        return BienDongKho::query()->trongPhamVi(self::nguoi())->with(['donVi', 'bienThe.sanPham', 'nguoiThucHien', 'donHang.donVi', 'phieuNhapHang.donVi', 'phieuKiemKe.donVi', 'phieuChuyenKho.tuDonVi', 'phieuChuyenKho.denDonVi']);
     }
 
     public static function table(Table $table): Table
@@ -146,6 +147,7 @@ class SoKhoResource extends Resource
             'don_hang' => [DonHangResource::class, $dong->donHang?->kenh === 'truc_tuyen' ? $dong->donHang : null],
             'phieu_nhap_hang' => [PhieuNhapHangResource::class, $dong->phieuNhapHang],
             'phieu_kiem_ke' => [PhieuKiemKeResource::class, $dong->phieuKiemKe],
+            'phieu_chuyen_kho' => [PhieuChuyenKhoResource::class, $dong->phieuChuyenKho],
             default => [null, null],
         };
 

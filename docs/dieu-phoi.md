@@ -2,16 +2,16 @@
 
 CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend security scaling", `backend-security-scaling` · CON 3 "CON 3 sửa lỗi storefront", `storefront-progressive-loading`. Mỗi con một thẻ; gộp và kiểm tra đạt rồi mới giao thẻ kế. Số trong ngoặc là mục "Việc con" trên Trello.
 
-**Trạng thái (24/12, 09:37):** đã gộp và kiểm tra đạt: KHO-06 máy chủ `990afbf` (đã chạy RoleSeeder), KHO-12 `37f4930`, ND-01 máy chủ `e7a25e9`, KHO-10 máy chủ `81141ef`. KHO-11, KHO-12, KHO-13 đủ mọi mục.
+**Trạng thái (24/12, 09:50):** đã gộp và kiểm tra đạt: KHO-06 `990afbf`, `cfdeaa3` (đã chạy RoleSeeder), KHO-12 `37f4930`, ND-01 máy chủ `e7a25e9`, KHO-10 máy chủ `81141ef`. KHO-06, KHO-11, KHO-12, KHO-13 đủ mọi mục.
 
 | Đang làm | Con | Tình trạng |
 |---|---|---|
-| KHO-06 giao diện (2, 5, các nút) | CON 1 | báo xong `98d9964`, soát đạt; xung đột `config/filament-shield.php`, đã trả CON 1 đưa nhánh lên main rồi gỡ (lần 1) |
-| QUAY-01 máy chủ (1, 2, 3, 4, 5) | CON 2 | đã giao 09:37 |
+| ND-01 giao diện (2, 3, 4) | CON 1 | 09:49 đã trình kế hoạch, chưa viết mã, chờ chính chủ nhắn đồng ý ở phiên CON 1 |
+| QUAY-01 máy chủ (1, 2, 3, 4, 5) | CON 2 | mã xong `11997ef`, đọc trước chưa thấy lỗi; chờ CON 2 báo kết quả kiểm tra |
 
-**Hàng đợi:** ND-01 CON 1 (2, 3, 4) sau phần máy chủ → ND-02 CON 1 → ND-03 CON 2 (4) rồi CON 3 (1, 2, 3, 5); chủ đẩy ba thẻ này lên đầu → KHO-07 (CON 2 làm ngay sau QUAY-01, khi KHO-06 đã gộp trọn) → KHO-10 (1, 3) CON 1 → QUAY-01 CON 1 (1, 3) → QUAY-02 → QUAY-03 → QUAY-06 → QUAY-11 → VH-06 CON 2 → KH-01 → ND-05 CON 3 → WEB-04 → ND-06. ND-04, WEB-02 chờ chủ gửi nội dung và giấy tờ. Chia mục theo phần 3 của `phan-cong-the.md`. CON 3 chưa có thẻ nào làm được trước ND-02.
+**Hàng đợi:** ND-02 CON 1 → ND-03 CON 2 (4) rồi CON 3 (1, 2, 3, 5); chủ đẩy cả nhóm ND-01 đến ND-03 lên đầu → KHO-07 (hết bị chặn, CON 2 làm ngay sau QUAY-01) → KHO-10 (1, 3) CON 1 → QUAY-01 CON 1 (1, 3) → QUAY-02 → QUAY-03 → QUAY-06 → QUAY-11 → VH-06 CON 2 → KH-01 → ND-05 CON 3 → WEB-04 → ND-06. ND-04, WEB-02 chờ chủ gửi nội dung và giấy tờ. Chia mục theo phần 3 của `phan-cong-the.md`. CON 3 chưa có thẻ nào làm được trước ND-02.
 **QĐ-06 đến QĐ-09 đã chốt** (nội dung ở phần 1 của `phan-cong-the.md`); thẻ Trello còn ghi "chưa chốt" nên khi giao phải nói rõ câu trả lời.
-**Bước tiếp:** con nào báo xong: xem diff, đối chiếu thẻ, gộp `--no-ff`, chạy bộ kiểm tra và `npm run build` (nền: 396 kiểm thử, 382 đạt, 14 bỏ qua), rồi giao thẻ kế.
+**Bước tiếp:** con nào báo xong: xem diff, đối chiếu thẻ, gộp `--no-ff`, chạy bộ kiểm tra và `npm run build` (nền: 399 kiểm thử, 385 đạt, 14 bỏ qua), rồi giao thẻ kế.
 **Dặn kèm mọi lần giao:** đưa nhánh lên main mới nhất; đọc `docs/ke-hoach-agile-scrum.md` mục 1, mục 3 và phần đợt của thẻ TRƯỚC khi làm; mở đầu báo cáo bằng dòng "Mục tiêu đợt: … · Thẻ này góp: …". Gửi kèm nguyên văn thẻ Trello và nguyên văn lời ủy quyền của chủ.
 **Lời duyệt:** CON 2 nhận thẻ là làm luôn (chủ nhắn ở phiên CON 2: "TỰ ĐỘNG LÀM CHO TÔI"). CON 1 và CON 3 chưa có lời này.
 **Khi chạy lại:** đọc tệp này, `git status`, `git log -5` của main và nhánh dở. Con vẫn đòi chính chủ đồng ý thì không ép, báo chủ. PHP đúng bản: `~/.config/herd/bin/php85`.
@@ -28,7 +28,7 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 | KHO-05 quyền kho | `d19deb1` | Mục 3 kiểm bằng cách mở thẳng đường dẫn, chưa gõ mật khẩu đăng nhập trên trình duyệt |
 | KHO-11 phiếu kiểm kê, máy chủ | `12da475`, `9cb3922` | Mục 1, 4, 5 đủ bằng chứng; mục 2, 3 chưa làm |
 
-**Tiến độ (09:00):** 22/82 thẻ, 57/248 điểm công có đủ mã trong main (23%), gồm KHO-15 còn chờ in và quét tem thật; chưa tính KHO-06, ND-01 đang làm. Đã nghiệm thu: 0. Mốc A: 44/59 điểm. Excel đã cập nhật, chưa commit; BC-11 và WEB-11 (10 điểm) không có dòng trong Excel. Trello chưa đánh dấu, chưa kéo thẻ nào.
+**Tiến độ (09:50):** 23/82 thẻ, 62/248 điểm công có đủ mã trong main (25%), gồm KHO-15 còn chờ in và quét tem thật; chưa tính KHO-10, ND-01, QUAY-01 đang làm. Đã nghiệm thu: 0. Mốc A: 49/59 điểm. Excel đã cập nhật, chưa commit; BC-11 và WEB-11 (10 điểm) không có dòng trong Excel. Trello chưa đánh dấu, chưa kéo thẻ nào.
 **Đã đổi trên cơ sở dữ liệu `khoinghiep`:** thêm cột cho phiếu kiểm kê; thêm quyền chọn hàng cho Quản lý, quyền phiếu kiểm kê cho Thủ kho, Quản lý, Kế toán. Chi tiết và cách hoàn lại: `docs/lich-su-duyet-thay.md`.
 
 **Cần chủ quyết:**
