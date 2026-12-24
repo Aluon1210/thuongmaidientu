@@ -87,7 +87,7 @@
 | VH-06 | Thử với dữ liệu lớn | 8 | Con 2 | WEB-11† | – |
 | VH-07 | Hướng dẫn và tập huấn | 8 | Con 1 | VH-03 | QĐ-15; gián tiếp: QĐ-16, QĐ-17 |
 | WEB-01 | Công tắc đặt hàng trực tuyến | 8 | Con 3 | – | – |
-| KH-01 | Màn hình khách hàng | 9 | Con 2 → Con 1 | – | – |
+| KH-01 | Màn hình khách hàng | 9 | Con 2 → Con 3 | – | – |
 | KH-02 | Tích điểm | 9 | Con 2 | QUAY-03 | – |
 | KH-03 | Đổi điểm tại quầy | 9 | Con 2 → Con 1 | KH-02 | – |
 | KH-04 | Hạng thành viên | 9 | Con 1 → Con 3 | KH-02 | QĐ-18 |
@@ -153,7 +153,7 @@ Số là thứ tự mục trong danh sách "Việc con" của thẻ trên Trello
 | QUAY-15 | Con 2: 1, 2, 4 | Con 1: 3 | Mục 1 cần chủ đăng ký tài khoản thử |
 | QUAY-16 | Con 2: 1, 2, 3, 5 (máy chủ), 6 | Con 1: 4, 5 (giao diện) |  |
 | HD-02 | Con 2: 1, 2, 3, 6 | Con 1: 4, 5 |  |
-| KH-01 | Con 2: 1, 4 | Con 1: 2, 3 |  |
+| KH-01 | Con 2: 1, 4 | Con 3: 2, 3 | Chuyển từ con 1 sang con 3 ngày 24/12/2026 vì con 3 rảnh |
 | KH-03 | Con 2: 2 (máy chủ), 3, 4 | Con 1: 1, 2 (giao diện) |  |
 | KH-04 | Con 1: 1, 2, 3 (giao diện), 4 | Con 3: 3 (giao diện) | Con 1 hiện hạng ở quầy, con 3 hiện ở trang tài khoản khách |
 | ND-01 | Con 2: 1, 3 (máy chủ), 5, 6 | Con 1: 2, 3 (giao diện), 4 |  |
