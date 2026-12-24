@@ -8,6 +8,6 @@
 ## 2. Kiểm chứng
 
 - [x] 2.1 Thử trên trang thật ở 375 và 1440 điểm ảnh
-- [ ] 2.2 Gộp main, `ci:check`, build, tài liệu, lưu trữ hồ sơ
+- [x] 2.2 Gộp main, `ci:check`, build, tài liệu, lưu trữ hồ sơ
 
-Bước tiếp: 2.2
+Bước tiếp: xong, chờ nghiệm thu.
