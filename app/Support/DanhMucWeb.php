@@ -407,11 +407,18 @@ final class DanhMucWeb
     /** Khoang cach duong chim bay (km) tu khu vuc giao den cua hang; null khi cua hang chua co toa do. */
     public static function khoangCach(string $khuVuc, \stdClass $cuaHang): ?float
     {
+        [, $viDo, $kinhDo] = self::KHU_VUC[$khuVuc];
+
+        return self::kmGiua($viDo, $kinhDo, $cuaHang);
+    }
+
+    /** Khoang cach duong chim bay (km) tu mot toa do den cua hang; null khi cua hang chua co toa do. */
+    public static function kmGiua(float $viDo, float $kinhDo, \stdClass $cuaHang): ?float
+    {
         if ($cuaHang->latitude === null || $cuaHang->longitude === null) {
             return null;
         }
 
-        [, $viDo, $kinhDo] = self::KHU_VUC[$khuVuc];
         $a = sin(deg2rad($cuaHang->latitude - $viDo) / 2) ** 2
             + cos(deg2rad($viDo)) * cos(deg2rad((float) $cuaHang->latitude)) * sin(deg2rad($cuaHang->longitude - $kinhDo) / 2) ** 2;
 
