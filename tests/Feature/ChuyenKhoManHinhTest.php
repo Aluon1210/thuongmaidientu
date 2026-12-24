@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Actions\ChuyenKho;
 use App\Filament\Resources\PhieuChuyenKho\Pages\CreatePhieuChuyenKho;
 use App\Filament\Resources\PhieuChuyenKho\Pages\EditPhieuChuyenKho;
 use App\Filament\Resources\PhieuChuyenKho\Pages\ListPhieuChuyenKho;
