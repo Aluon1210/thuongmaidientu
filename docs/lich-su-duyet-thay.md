@@ -57,3 +57,4 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 08:14 | Duyệt và gộp | KHO-11 giao diện (mục 2, 3) vào `main`, `d6ebd4d` | Chủ đồng ý trực tiếp ở phiên CON 1. 374 kiểm thử: 362 đạt, 12 bỏ qua; Pint, PHPStan, bản dựng đạt. Chưa thử máy quét thật và điện thoại thật | `git revert -m 1 d6ebd4d` |
 | 08:14 | Giao việc | CON 1 làm KHO-13 giao diện (mục 1) | Hàng đợi; phần máy chủ đã gộp | – |
 | 08:14 | Ghi việc mới | Ô quét của phiếu nhập (`LapPhieu::quetMa`) có thể rơi lượt khi quét nhanh cùng một mã; chưa tái hiện, chưa giao | CON 1 báo khi làm KHO-11; không có thẻ Trello nên chờ chủ | – |
+| 08:16 | Duyệt không dùng được | CON 1 không nhận lời duyệt chuyển qua CON TỔNG cho KHO-13 giao diện, chờ chính chủ; chưa viết mã | CON 1 báo thẻ này ngoài phạm vi chủ đã duyệt cho phiên đó. Không ép, không giao con khác làm thay | Chủ nhắn ở phiên CON 1 |

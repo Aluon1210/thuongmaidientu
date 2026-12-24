@@ -6,7 +6,7 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 
 | Đang làm | Con | Tình trạng |
 |---|---|---|
-| KHO-13 giao diện (1) | CON 1 | đã giao 08:14 |
+| KHO-13 giao diện (1) | CON 1 | chưa viết mã, chờ chính chủ nhắn đồng ý ở phiên CON 1 |
 | KHO-06 máy chủ (1, 3, 4, 5, 6) | CON 2 | đang làm, tự chạy tới khi xong, không chờ duyệt thiết kế |
 
 **Hàng đợi:** KHO-06 (2, 5) CON 1 → KHO-07 → KHO-10 → KHO-12 CON 1 → QUAY-01 → QUAY-02 → QUAY-03 → QUAY-06 → QUAY-11 → VH-06 CON 2 → KH-01 → ND-01 → ND-02 CON 1 → ND-03 CON 2 rồi CON 3 → ND-05 CON 3 → WEB-04 → ND-06. ND-04, WEB-02 chờ chủ gửi nội dung và giấy tờ. Chia mục theo phần 3 của `phan-cong-the.md`. CON 3 chưa có thẻ nào làm được trước ND-02.
