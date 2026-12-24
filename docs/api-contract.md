@@ -537,3 +537,25 @@ $nguoiDuyet = app(MaPin::class)->kiem($thuNgan, $cuaHang, $nguoiDuyetId, $pin, $
   - Không có giá vốn. Đơn trả nằm ở `da_tra` của đơn gốc. Đơn chưa hoàn thành không có bảo hành.
 
 **Kiểm thử:** `KhachHangTest`.
+
+### WEB-04 · Chuyển đơn sang cửa hàng khác (mục 1 máy chủ, 2, 3, 4)
+
+**Trạng thái:** đã giao, 24/12/2026. Hộp chọn và nút trên màn hình đơn của CON 1. Lớp `App\Actions\XuLyDonHang`.
+
+**Quyền.** Người đang xử lý được đơn (`XuLy:DonHang` và phạm vi trên cửa hàng đang giữ đơn; dùng `can('xuLy', $don)` để hiện nút). Cửa hàng nhận được nằm ngoài phạm vi. Không thêm quyền.
+
+#### `cuaHangNhanDuoc(DonHang $don, User $nguoi): list<{id: int, ten: string, km: float}>`
+
+- Cửa hàng đang hoạt động, đủ mọi món, dưới 100 km, trừ cửa hàng hiện tại; gần khách nhất trước. Không trả số lượng tồn.
+- Khoảng cách đo từ khu vực khách chọn; đơn cũ không ghi thì đo từ cửa hàng đang giữ đơn; không có điểm đo thì rỗng.
+- **Lỗi:** không có quyền thì `AuthorizationException`. Đơn không còn chờ xác nhận thì danh sách rỗng.
+- **Dữ liệu trống:** hiện "Không cửa hàng nào khác còn đủ hàng trong vùng giao." và không cho bấm.
+
+#### `chuyen(DonHang $don, User $nguoi, int $donViMoi): void`
+
+- Kiểm lại mọi điều kiện của danh sách trong lúc giữ khóa đơn và tồn.
+- **Lỗi:** `ValidationException` khóa `don_vi_id` (cửa hàng không còn nhận được) hoặc `don` (đơn đã được xử lý, đã chuyển nơi khác); `AuthorizationException`. Lỗi mang khóa `don_vi_id` trên biểu mẫu Filament phải ném lại theo khóa của ô trong hộp.
+- **Ghi:** `don_hang.don_vi_id`; nhật ký `chuyen_cua_hang` (ai, cửa hàng cũ, cửa hàng mới). Ghi xong báo chuông cửa hàng mới; báo lỗi không làm hỏng việc chuyển.
+- **Sau khi chuyển** người bấm có thể không còn quyền mở đơn: đưa về danh sách đơn kèm thông báo, không tải lại trang chi tiết.
+- **Bấm cùng lúc:** xác nhận, hủy hoặc chuyển cùng đơn thì một bên được. Khách tự hủy vẫn được dù đơn vừa chuyển. Nút xác nhận và hủy của nhân viên trên màn hình cũ báo "Đơn đã được chuyển sang cửa hàng khác.".
+- **Kiểm thử:** `ChuyenDonTest`, `GhiKhoCungLucTest` (MariaDB).

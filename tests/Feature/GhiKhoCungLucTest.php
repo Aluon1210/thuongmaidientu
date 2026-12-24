@@ -139,6 +139,64 @@ class GhiKhoCungLucTest extends TestCase
         $this->assertTonKhopSoKho('A02', $this->op, 5);
     }
 
+    public function test_chuyen_don_dung_luc_cua_hang_cu_xac_nhan_thi_mot_ben_duoc(): void
+    {
+        $don = $this->don('A02', [[$this->op, 2]])->id;
+        $this->themTon('A01');
+        $nguoi = $this->nhanVien('ql.a01@example.com')->id;
+        $chu = $this->nhanVien('chu@example.com')->id;
+
+        $ketQua = $this->chayCungLuc('A02', $this->op, [['xac-nhan', $don, $nguoi], ['chuyen', $don, $chu, $this->donVi('A01')]]);
+        $dem = array_count_values(array_map(fn (string $k): string => explode(':', $k)[0], $ketQua));
+
+        $this->assertEquals(['xong' => 1, 'tu-choi' => 1], $dem, implode("\n", $ketQua));
+        $daChuyen = (int) DB::table('don_hang')->where('id', $don)->value('don_vi_id') === $this->donVi('A01');
+        $this->assertSame($daChuyen ? 5 : 3, $this->ton('A02', $this->op));
+        $this->assertSame(5, $this->ton('A01', $this->op));
+    }
+
+    public function test_hai_nguoi_cung_chuyen_va_khach_huy_cung_luc(): void
+    {
+        $this->themTon('A01');
+        $this->themTon('B02');
+        $chu = $this->nhanVien('chu@example.com')->id;
+        $don = $this->don('A02', [[$this->op, 1]])->id;
+
+        $ketQua = $this->chayCungLuc('A02', $this->op, [['chuyen', $don, $chu, $this->donVi('A01')], ['chuyen', $don, $chu, $this->donVi('B02')]]);
+        sort($ketQua);
+
+        $this->assertStringStartsWith('tu-choi: Đơn đã được chuyển', $ketQua[0], implode("\n", $ketQua));
+        $this->assertSame('xong', $ketQua[1]);
+
+        $don = $this->don('A02', [[$this->op, 1]])->id;
+        $khach = User::factory()->create()->id;
+        DB::table('don_hang')->where('id', $don)->update(['nguoi_tao_id' => $khach]);
+
+        $ketQua = $this->chayCungLuc('A02', $this->op, [['chuyen', $don, $chu, $this->donVi('A01')], ['khach-huy', $don, $khach]]);
+
+        // Khach luon huy duoc; chuyen kip truoc hay bi tu choi deu duoc.
+        $this->assertSame('xong', $ketQua[1], implode("\n", $ketQua));
+        $this->assertStringNotContainsString('loi:', $ketQua[0]);
+        $this->assertSame('da_huy', DB::table('don_hang')->where('id', $don)->value('trang_thai'));
+    }
+
+    public function test_hai_don_chuyen_nguoc_chieu_cung_luc_khong_khoa_cheo(): void
+    {
+        $this->themTon('A01');
+        $chu = $this->nhanVien('chu@example.com')->id;
+        $xuong = $this->don('A02', [[$this->op, 1]])->id;
+        $len = $this->don('A01', [[$this->op, 1]])->id;
+
+        $ketQua = $this->chayCungLuc('A02', $this->op, [['chuyen', $xuong, $chu, $this->donVi('A01')], ['chuyen', $len, $chu, $this->donVi('A02')]]);
+
+        $this->assertSame(['xong', 'xong'], $ketQua, implode("\n", $ketQua));
+    }
+
+    private function themTon(string $ma): void
+    {
+        DB::table('ton_kho')->updateOrInsert(['don_vi_id' => $this->donVi($ma), 'bien_the_id' => $this->op], ['so_luong' => 5, 'gia_von_binh_quan' => 500]);
+    }
+
     public function test_hai_quan_ly_cung_duyet_mot_phieu_chi_cong_ton_mot_lan(): void
     {
         $phieu = $this->phieuNhap($this->donVi('A02'), $this->nhanVien('thukho.a01@example.com')->id);

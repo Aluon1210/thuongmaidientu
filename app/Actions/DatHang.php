@@ -81,6 +81,9 @@ class DatHang
         $luc = now();
         $moc = ['created_at' => $luc, 'updated_at' => $luc];
 
+        // Toa do cua khu vuc khach chon, KHONG phai dia chi nha: dung de tim cua hang gan khach khi chuyen don.
+        [, $viDo, $kinhDo] = DanhMucWeb::KHU_VUC[$khuVuc];
+
         $don = DB::table('don_hang')->insertGetId([
             'kenh' => 'truc_tuyen',
             'trang_thai' => 'cho_xac_nhan',
@@ -93,6 +96,8 @@ class DatHang
             'ten_nguoi_nhan' => $nguoiNhan['ten'],
             'so_dien_thoai_nhan' => $nguoiNhan['so_dien_thoai'],
             'dia_chi_giao' => $nguoiNhan['dia_chi'],
+            'vi_do_giao' => $viDo,
+            'kinh_do_giao' => $kinhDo,
             ...$moc,
         ]);
 
