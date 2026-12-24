@@ -444,3 +444,59 @@ Gọi **sau khi** hàm nghiệp vụ trả về (giao dịch đã xong) và **ch
 - **Tồn âm** (QĐ-09): không cho. Ở đây chỉ báo; QUAY-03 kiểm lại có khóa lúc ghi đơn.
 - **Đang bán ở quầy** = sản phẩm và biến thể còn kinh doanh, không cần đăng trang web.
 - **Kiểm thử:** `HangTaiQuayTest`.
+
+### ND-03 · Tin tức trên trang web (mục 4: truy vấn)
+
+`App\Support\TinTuc`, chỉ đọc, chỉ trả bài **tin tức đã đăng, đã đến giờ, không trong thùng rác**. Trang tĩnh không lọt vào.
+
+| Hàm | Trả về |
+|---|---|
+| `danhSach()` | phân trang 10 bài (`?page=`), mới nhất trước |
+| `theoChuyenMuc(string $duongDan)` | `['chuyen_muc' => ChuyenMuc, 'bai' => phân trang]`, **gồm cả bài của chuyên mục con và cháu**, mỗi bài một lần |
+| `chiTiet(string $duongDan)` | một `BaiViet` đủ nội dung |
+| `moiNhat(int $so = 3)` | bộ sưu tập bài mới nhất cho trang chủ |
+
+- **Không tìm thấy:** `theoChuyenMuc`, `chiTiet` ném `ModelNotFoundException`, Laravel tự trả 404; gọi thẳng trong bộ điều khiển, không bắt lỗi. Trang chuyên mục không có bài thì vẫn 200 với danh sách trống.
+- **Danh sách** (`danhSach`, `theoChuyenMuc`, `moiNhat`) chỉ có `id, tieu_de, duong_dan, anh_dai_dien_id, dang_luc`, không có `noi_dung`.
+- **Ảnh:** đã nạp sẵn; `$bai->anhDaiDien?->getFirstMediaUrl('tep', 'thu_nho')`, chữ thay thế `$bai->anhDaiDien?->van_ban_thay_the`. Bài có thể không có ảnh.
+- **Nội dung:** chỉ in bằng `{{ $bai->noiDungHien() }}` (đã lọc), không in `noi_dung`.
+- **Giờ:** `dang_luc` đổi sang giờ cửa hàng khi hiện. Không lưu đệm trang, để bài hẹn giờ tự hiện.
+- **Kiểm thử:** `TinTucTest`.
+
+### QUAY-06 · Mã PIN duyệt tại máy (mục 1 máy chủ, 3, 4)
+
+`App\Actions\MaPin` (lấy bằng `app(MaPin::class)`). PIN chỉ lưu dạng băm ở `users.ma_pin`, không trả về, không vào nhật ký.
+
+**Màn hình đặt PIN** (trong hồ sơ, CON 1):
+
+- Chỉ hiện khi `duocDat(Auth::user())` (chủ hoặc có quyền duyệt ở một phân công).
+- `dat(User $nguoi, string $matKhau, string $pin)`: luôn truyền người đang đăng nhập. PIN 6 chữ số, không nhận sáu số giống nhau, `123456`, `654321`. Ô nhập lại PIN do màn hình tự so. Lỗi `ValidationException` khóa `mat_khau` hoặc `ma_pin`; không có quyền thì `AuthorizationException`.
+
+**Hộp nhập PIN dùng chung** (CON 1), gồm ô chọn người duyệt và ô PIN:
+
+- `nguoiDuyet(OrgUnit $cuaHang, int $nguoiLapId): list<['id','ten']>` — người duyệt được tại cửa hàng đó, gồm cả người chưa đặt PIN. `nguoiLapId` không phải chủ thì không có trong danh sách.
+- Hộp chỉ **thu** `nguoi_duyet_id` và `ma_pin` rồi gửi cho hành động cần duyệt (giảm giá, hủy đơn). Không kiểm PIN riêng rồi tin kết quả từ trình duyệt.
+
+**Hành động cần duyệt** (QUAY-07, QUAY-08) gọi ở máy chủ:
+
+```php
+$nguoiDuyet = app(MaPin::class)->kiem($thuNgan, $cuaHang, $nguoiDuyetId, $pin, $nguoiLapId);
+```
+
+- `$cuaHang`, `$nguoiLapId` lấy từ máy chủ (cửa hàng đang làm, người lập đơn), không từ trình duyệt.
+- Trả về người duyệt để ghi vào chứng từ. Gọi trước khi ghi dữ liệu.
+- `ValidationException` khóa `nguoi_duyet_id` (không được duyệt) hoặc `ma_pin` (sai, chưa đặt: cùng câu "Mã PIN không đúng."; hoặc đang khóa: có số phút còn lại). Hiện ngay trong hộp, giữ nguyên giỏ, xóa ô PIN.
+- **Khóa:** sai 5 lần trong 15 phút thì khóa đến hết 15 phút đó, theo cặp thu ngân và người duyệt. Lần sai vẫn được đếm khi giao dịch bị hủy.
+- **Kiểm thử:** `MaPinTest`.
+
+### QUAY-11 · Tra cứu hóa đơn và bảo hành (mục 1, 2 máy chủ, 4)
+
+`App\Support\TraCuuHoaDon::tim(User $nguoi, string $tuKhoa): array{don, con_nua}`, chỉ đọc, **mọi cửa hàng**.
+
+- **Một ô nhập:** số điện thoại khách (chấp nhận khoảng trắng, dấu chấm, `+84`), mã hóa đơn đủ dạng `DH000456` (quét mã vạch), hoặc số sê-ri. Khớp đúng. Ô trống, gõ thiếu hoặc dài quá 100 ký tự: `don` rỗng.
+- **Mỗi đơn:** `ma`, `ngay_mua` (`d/m/Y H:i`, giờ Việt Nam), `cua_hang`, `mon`: `ten`, `so_luong`, `da_tra`, `so_seri`, `bao_hanh_den` (`d/m/Y` hoặc `null`), `con_bao_hanh` (`true`, `false`, `null` khi không bảo hành). Hiện "Còn bảo hành đến …" hoặc "Hết hạn".
+- **Chỉ đơn đã hoàn thành**, mới nhất trước, tối đa 50; `con_nua = true` thì báo còn đơn cũ hơn. Đơn trả không hiện riêng, số đã trả nằm ở `da_tra` của đơn gốc.
+- **Không có** giá, giá vốn, thông tin khách.
+- **Quyền:** `TraCuuHoaDon::QUYEN` (`TraCuu:DonHang`), mặc định Quản lý, Thu ngân. Không có thì `AuthorizationException`. Trang: `canAccess()` = `can(TraCuuHoaDon::QUYEN)`, thêm vào `pages.exclude` của `config/filament-shield.php`. Cơ sở dữ liệu đang chạy phải chạy lại `RoleSeeder` để vai trò có quyền.
+- **Giao diện:** không hiện gì khi chưa bấm tìm; không có danh sách mặc định.
+- **Kiểm thử:** `TraCuuHoaDonTest`.
