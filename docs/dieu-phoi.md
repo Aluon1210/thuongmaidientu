@@ -6,7 +6,7 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 
 | Đang làm | Con | Tình trạng |
 |---|---|---|
-| KHO-07 mục 2 (màn hình), 3 (chuông) | CON 1 | giao 12:59; đang viết mã (13:24). ND-01 còn một việc: chủ thử xóa "Ảnh thử ND-01" ở kho ảnh, rồi CON 1 lưu trữ hồ sơ |
+| KHO-07 mục 2 (màn hình), 3 (chuông) | CON 1 | giao 12:59; xong ở `3490f75`, đã soát đạt; 13:50 trả lại để xử lý xung đột tệp đặc tả với QUAY-06, xong thì gộp. ND-01 còn một việc: chủ thử xóa "Ảnh thử ND-01" ở kho ảnh, rồi CON 1 lưu trữ hồ sơ |
 | VH-06 mục 1, 2, 4 (mục 3 đã làm ở WEB-11) | CON 2 | giao 13:47; dữ liệu lớn chỉ nạp vào cơ sở dữ liệu riêng |
 | KHO-10 mục 1 (giao diện), 3 | CON 3 | giao 12:56, chuyển từ CON 1 sang; chủ cho CON 3 làm luôn |
 
