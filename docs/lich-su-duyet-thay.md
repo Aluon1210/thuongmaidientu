@@ -126,3 +126,4 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 14:55 | Duyệt và gộp | KH-01 mục 1, 4 (máy chủ khách hàng) | 460 kiểm thử, 445 đạt, 15 bỏ qua (cần MariaDB); Pint, PHPStan, build đạt | `git revert -m 1 d74a841` |
 | 14:55 | Cơ sở dữ liệu chung | Chạy `RoleSeeder`: vai trò Quản lý có thêm ba quyền xem danh sách, xem hồ sơ và sửa khách hàng; vai trò khác không đổi | So trước và sau khi chạy | Tắt ba quyền ở màn hình Vai trò |
 | 14:55 | Giao việc | WEB-04 mục 1 (máy chủ), 2, 3, 4 cho CON 2 | Lời ủy quyền trưa 24/12; thẻ không chờ thẻ nào | Nhắn CON 2 dừng |
+| 14:55 | Ghi nhận | Lần đẩy có KH-01 máy chủ đã dừng: bộ quét thấy 7 số điện thoại mẫu trong `KhachHangTest.php`. Chưa đẩy, chờ chủ; các con vẫn lấy được main trên máy | Kết quả của lệnh quét; không nới bộ quét khi chủ chưa đồng ý | – |
