@@ -238,7 +238,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 
 - **Một trang web chung** cho cả doanh nghiệp; văn phòng quản lý toàn bộ nội dung.
 - **Sản phẩm đăng lên trang web** có trạng thái *Bản nháp → Chờ duyệt → Đã đăng* và thời điểm đăng; đặt giờ ở tương lai là hẹn giờ, đến giờ tự hiện. Sản phẩm mới mặc định là bản nháp: bán được ở quầy nhưng chưa lên trang web. Tắt "đang bán" thì sản phẩm biến mất khỏi cả quầy và trang web.
-- **Bài viết** gồm tin tức và trang tĩnh (Giới thiệu, Liên hệ, Chính sách đổi trả…), cùng trạng thái và hẹn giờ như sản phẩm. Tin tức thuộc một hoặc nhiều chuyên mục phân cấp (khai ở `/admin/chuyen-muc`); chuyên mục còn bài hoặc còn chuyên mục con thì không xóa được. Xóa bài thì vào thùng rác, khôi phục được. Màn hình soạn ở `/admin/bai-viet` (nhóm "Nội dung"); ảnh trong bài chỉ chèn từ kho ảnh. Ai dùng được: chủ, hoặc vai trò được cấp quyền bài viết ở đơn vị gốc.
+- **Bài viết** gồm tin tức và trang tĩnh (Giới thiệu, Liên hệ, Chính sách đổi trả…), cùng trạng thái và hẹn giờ như sản phẩm. Tin tức thuộc một hoặc nhiều chuyên mục phân cấp (khai ở `/admin/chuyen-muc`); chuyên mục còn bài hoặc còn chuyên mục con thì không xóa được. Xóa bài thì vào thùng rác, khôi phục được. Màn hình soạn ở `/admin/bai-viet` (nhóm "Nội dung"); ảnh trong bài chỉ chèn từ kho ảnh. Trên trang web, khách xem tin ở `/tin-tuc` (mới nhất trước, có phân trang), theo chuyên mục và từng bài; có liên kết "Tin tức" ở đầu trang và khối "Tin mới" ở trang chủ. Bài chưa được hiện báo không tìm thấy. Ai dùng được: chủ, hoặc vai trò được cấp quyền bài viết ở đơn vị gốc.
 - **Kho ảnh dùng chung** như Media Library của WordPress: ảnh tải lên vào kho, khi cần thì chọn ảnh có sẵn hoặc tải ảnh mới. Ảnh xếp vào album để dễ tìm (mỗi ảnh một album, khách không thấy album). Sản phẩm có ảnh đại diện và bộ ảnh có thứ tự, mỗi biến thể có ảnh riêng, bài viết có ảnh đại diện. Ảnh đang dùng không xóa được.
 - **Bình luận dưới tin tức và đánh giá sản phẩm (1–5 sao)** phải duyệt trước khi hiện; cửa hàng trả lời được. Khách có tài khoản hoặc khách vãng lai (họ tên, email) đều gửi được; email không hiện trên trang web.
 
@@ -416,7 +416,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 
 ### 13.4 Cơ sở dữ liệu nội dung trang web (22/12/2026)
 
-- **8 bảng mới** (kho ảnh, album, bộ ảnh sản phẩm, bài viết, chuyên mục, bài viết – chuyên mục, bình luận, đánh giá) và **5 cột mới** (trạng thái đăng, thời điểm đăng, ảnh đại diện của sản phẩm; đường dẫn nhóm hàng; ảnh biến thể). Quy tắc ở mục 7.1. Kho ảnh, album và đăng sản phẩm đã có màn hình (mục 13.7); bài viết, bình luận, đánh giá thì chưa.
+- **8 bảng mới** (kho ảnh, album, bộ ảnh sản phẩm, bài viết, chuyên mục, bài viết – chuyên mục, bình luận, đánh giá) và **5 cột mới** (trạng thái đăng, thời điểm đăng, ảnh đại diện của sản phẩm; đường dẫn nhóm hàng; ảnh biến thể). Quy tắc ở mục 7.1. Kho ảnh, album, đăng sản phẩm và bài viết đã có màn hình; bình luận, đánh giá thì chưa.
 - Cơ sở dữ liệu tự chặn đường dẫn trùng, chặn xóa ảnh đang dùng, chuyên mục còn bài, người viết bài; 11 kiểm thử tự động mới kiểm tra các ràng buộc này. Hồ sơ OpenSpec: `noi-dung-trang-web`.
 
 ### 13.5 Hồ sơ nhân viên (23/12/2026)

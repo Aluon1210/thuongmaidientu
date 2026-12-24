@@ -3,6 +3,7 @@
 use App\Livewire\TrangMuaHang;
 use App\Support\DanhMucWeb;
 use App\Support\LocSanPham;
+use App\Support\TinTuc;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -66,6 +67,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
             'soMau' => $soMau,
             'noiSoGia' => $noiSoGia,
             'noiBat' => $this->coSan[0] ?? null,
+            'tinMoi' => TinTuc::moiNhat(),
             'tenKhu' => Str::before(DanhMucWeb::KHU_VUC[$this->khuVuc][0], ','),
         ];
     }
@@ -80,10 +82,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
     <x-dau-trang>
         @include('partials.chon-khu-vuc')
 
-        <form class="tim" role="search" action="{{ route('cua-hang') }}">
-            <svg class="bt" aria-hidden="true"><use href="#i-tim"/></svg>
-            <input type="search" name="q" maxlength="80" placeholder="Tìm iPhone 17, tai nghe…" aria-label="Tìm sản phẩm">
-        </form>
+        @include('partials.o-tim')
 
         <x-slot:duoi>
             <nav class="khung danh-muc-ngang" aria-label="Danh mục">
@@ -214,6 +213,20 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
                     <li><h3>Đang giao</h3><p>Nhân viên của chính cửa hàng đó mang hàng đến.</p></li>
                     <li><h3>Đã giao</h3><p>Hạn bảo hành tính từ ngày bạn nhận hàng.</p></li>
                 </ol>
+            </section>
+        @endif
+
+        @if ($tinMoi->isNotEmpty())
+            <section class="khung" aria-labelledby="tieu-de-tin-moi">
+                <div class="dau-muc">
+                    <h2 id="tieu-de-tin-moi">Tin mới</h2>
+                    <a class="chu-lien-ket" href="{{ route('tin-tuc') }}">Xem tất cả tin</a>
+                </div>
+                <ul class="luoi-tin">
+                    @foreach ($tinMoi as $bai)
+                        @include('partials.the-tin')
+                    @endforeach
+                </ul>
             </section>
         @endif
 
