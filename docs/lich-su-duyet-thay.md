@@ -54,3 +54,6 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 08:06 | Giao việc | CON 2 làm KHO-06 máy chủ (mục 1, 3, 4, 5, 6) | Chủ đã chốt QĐ-06 và bảo thêm KHO-06 vào hàng đợi | – |
 | 08:07 | Ghi nhận | CON 2 làm luôn mọi thẻ được giao, không chờ chủ duyệt từng thẻ; KHO-06 không chờ duyệt thiết kế | Chủ nhắn ở phiên CON 2: "TỰ ĐỘNG LÀM CHO TÔI". Vẫn dừng khi phải đổi bảng đã chạy hoặc gặp thẻ QĐ chưa chốt | Chủ nhắn lại ở phiên CON 2 |
 | 08:07 | Duyệt thiết kế | KHO-06: duyệt phiếu cũng là xuất hàng; đang chuyển thì không hủy, phải nhận rồi chuyển ngược; khác chuỗi chỉ người bao trùm cả hai nơi mới lập được; Thủ kho và Quản lý lập, nhận, Kế toán chỉ xem; từ chối thì về nháp, không lưu lý do | Khớp thẻ và QĐ-06; không đổi cấu trúc dữ liệu | Nhắn CON TỔNG trước khi gộp; sau khi gộp thì thành thẻ sửa |
+| 08:14 | Duyệt và gộp | KHO-11 giao diện (mục 2, 3) vào `main`, `d6ebd4d` | Chủ đồng ý trực tiếp ở phiên CON 1. 374 kiểm thử: 362 đạt, 12 bỏ qua; Pint, PHPStan, bản dựng đạt. Chưa thử máy quét thật và điện thoại thật | `git revert -m 1 d6ebd4d` |
+| 08:14 | Giao việc | CON 1 làm KHO-13 giao diện (mục 1) | Hàng đợi; phần máy chủ đã gộp | – |
+| 08:14 | Ghi việc mới | Ô quét của phiếu nhập (`LapPhieu::quetMa`) có thể rơi lượt khi quét nhanh cùng một mã; chưa tái hiện, chưa giao | CON 1 báo khi làm KHO-11; không có thẻ Trello nên chờ chủ | – |
