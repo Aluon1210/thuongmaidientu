@@ -462,3 +462,29 @@ Gọi **sau khi** hàm nghiệp vụ trả về (giao dịch đã xong) và **ch
 - **Nội dung:** chỉ in bằng `{{ $bai->noiDungHien() }}` (đã lọc), không in `noi_dung`.
 - **Giờ:** `dang_luc` đổi sang giờ cửa hàng khi hiện. Không lưu đệm trang, để bài hẹn giờ tự hiện.
 - **Kiểm thử:** `TinTucTest`.
+
+### QUAY-06 · Mã PIN duyệt tại máy (mục 1 máy chủ, 3, 4)
+
+`App\Actions\MaPin` (lấy bằng `app(MaPin::class)`). PIN chỉ lưu dạng băm ở `users.ma_pin`, không trả về, không vào nhật ký.
+
+**Màn hình đặt PIN** (trong hồ sơ, CON 1):
+
+- Chỉ hiện khi `duocDat(Auth::user())` (chủ hoặc có quyền duyệt ở một phân công).
+- `dat(User $nguoi, string $matKhau, string $pin)`: luôn truyền người đang đăng nhập. PIN 6 chữ số, không nhận sáu số giống nhau, `123456`, `654321`. Ô nhập lại PIN do màn hình tự so. Lỗi `ValidationException` khóa `mat_khau` hoặc `ma_pin`; không có quyền thì `AuthorizationException`.
+
+**Hộp nhập PIN dùng chung** (CON 1), gồm ô chọn người duyệt và ô PIN:
+
+- `nguoiDuyet(OrgUnit $cuaHang, int $nguoiLapId): list<['id','ten']>` — người duyệt được tại cửa hàng đó, gồm cả người chưa đặt PIN. `nguoiLapId` không phải chủ thì không có trong danh sách.
+- Hộp chỉ **thu** `nguoi_duyet_id` và `ma_pin` rồi gửi cho hành động cần duyệt (giảm giá, hủy đơn). Không kiểm PIN riêng rồi tin kết quả từ trình duyệt.
+
+**Hành động cần duyệt** (QUAY-07, QUAY-08) gọi ở máy chủ:
+
+```php
+$nguoiDuyet = app(MaPin::class)->kiem($thuNgan, $cuaHang, $nguoiDuyetId, $pin, $nguoiLapId);
+```
+
+- `$cuaHang`, `$nguoiLapId` lấy từ máy chủ (cửa hàng đang làm, người lập đơn), không từ trình duyệt.
+- Trả về người duyệt để ghi vào chứng từ. Gọi trước khi ghi dữ liệu.
+- `ValidationException` khóa `nguoi_duyet_id` (không được duyệt) hoặc `ma_pin` (sai, chưa đặt: cùng câu "Mã PIN không đúng."; hoặc đang khóa: có số phút còn lại). Hiện ngay trong hộp, giữ nguyên giỏ, xóa ô PIN.
+- **Khóa:** sai 5 lần trong 15 phút thì khóa đến hết 15 phút đó, theo cặp thu ngân và người duyệt. Lần sai vẫn được đếm khi giao dịch bị hủy.
+- **Kiểm thử:** `MaPinTest`.
