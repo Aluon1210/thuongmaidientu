@@ -28,7 +28,7 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 | KHO-05 quyền kho | `d19deb1` | Mục 3 kiểm bằng cách mở thẳng đường dẫn, chưa gõ mật khẩu đăng nhập trên trình duyệt |
 | KHO-11 phiếu kiểm kê, máy chủ | `12da475`, `9cb3922` | Mục 1, 4, 5 đủ bằng chứng; mục 2, 3 chưa làm |
 
-**Tiến độ:** 19/82 thẻ, 48/248 điểm có mã trong main (KHO-15 còn chờ in và quét tem thật; chưa tính KHO-11). Excel đã cập nhật, chưa commit; BC-11 và WEB-11 không có dòng trong Excel. Trello chưa đánh dấu, chưa kéo thẻ nào.
+**Tiến độ (09:00):** 22/82 thẻ, 57/248 điểm công có đủ mã trong main (23%), gồm KHO-15 còn chờ in và quét tem thật; chưa tính KHO-06, ND-01 đang làm. Đã nghiệm thu: 0. Mốc A: 44/59 điểm. Excel đã cập nhật, chưa commit; BC-11 và WEB-11 (10 điểm) không có dòng trong Excel. Trello chưa đánh dấu, chưa kéo thẻ nào.
 **Đã đổi trên cơ sở dữ liệu `khoinghiep`:** thêm cột cho phiếu kiểm kê; thêm quyền chọn hàng cho Quản lý, quyền phiếu kiểm kê cho Thủ kho, Quản lý, Kế toán. Chi tiết và cách hoàn lại: `docs/lich-su-duyet-thay.md`.
 
 **Cần chủ quyết:**
