@@ -14,6 +14,7 @@ Chưa ai được nhắc kiểm kê và cấp trên không biết cửa hàng n�
 ## Năng lực bị đổi
 
 - `kiem-ke`
+- `bang-tong-quan`
 
 ## Ảnh hưởng
 

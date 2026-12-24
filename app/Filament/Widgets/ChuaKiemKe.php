@@ -48,7 +48,7 @@ class ChuaKiemKe extends TableWidget
             ]);
     }
 
-    /** @return list<int> cua hang cung chua lam ky truoc */
+    /** @return array<mixed> id cua hang cung chua lam ky truoc */
     private function boKyTruoc(): array
     {
         return once(fn (): array => NhacKiemKe::chuaKiemKe(OrgUnit::query(), 1)->pluck('org_units.id')->all());

@@ -171,6 +171,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 - **Chuyển kho cần duyệt. Nhập hàng vượt hạn mức cần duyệt** (hạn mức trong Cài đặt, mặc định 20 triệu).
 - **Kiểm kê vào giữa tháng và cuối tháng.** Chênh lệch kiểm kê phải được duyệt.
 - **Màn hình tra cứu còn hàng** (`/admin/tra-cuu-con-hang`, nhóm "Kho", mọi nhân viên): quét mã hoặc gõ tên, chọn mặt hàng, hiện cửa hàng của mọi chuỗi còn hàng, gần nơi đang làm nhất trước, kèm địa chỉ, điện thoại, số còn. Không tính kho, không hiện giá vốn hay doanh thu.
+- **Nhắc kiểm kê:** mỗi nửa tháng (ngày 1–15, ngày 16 đến cuối tháng, giờ Việt Nam). Cửa hàng đã làm khi có phiếu kiểm kê lập trong kỳ và đã gửi duyệt hoặc hoàn thành; không tính kho và phiếu tồn đầu kỳ. 8 giờ sáng ngày 15 và ngày cuối tháng, người được lập phiếu tại cửa hàng chưa làm nhận chuông. Người xem được phiếu kiểm kê thấy khối "Cửa hàng chưa kiểm kê" (kèm kỳ trước) trên trang Tổng quan. Chuông chỉ chạy trên máy đã bật lịch của Laravel (`schedule:run` mỗi phút).
 - **Màn hình kiểm kê** (`/admin/phieu-kiem-ke`, nhóm "Kho"): quét mã vạch hoặc gõ mã hàng rồi Enter thì cộng 1; gõ số bằng "Nhập số" ở từng dòng; "Bỏ đếm" đưa dòng về chưa đếm. Trước khi gửi, duyệt, từ chối đều hiện danh sách lệch (hệ thống, đếm được, chênh), không kèm giá vốn. Kế toán chỉ xem. Dòng kiểm kê ở sổ kho bấm được để mở phiếu.
 - **Cách kiểm kê** (KHO-11): phiếu chép số hệ thống lúc bắt đầu; mặt hàng chưa đếm không bị đổi tồn, đếm 0 là thiếu hết. Chênh lệch tính tại lúc đếm từng mặt hàng nên vẫn bán được trong lúc đếm và chờ duyệt. Phiếu không lệch hoàn thành ngay; phiếu lệch chờ duyệt, người lập và người ghi số đếm cuối không tự duyệt (trừ chủ). Mỗi nơi một phiếu đang mở. Hàng thừa lấy giá vốn bình quân, chưa từng có giá vốn ở đâu thì phải nhập bằng phiếu nhập hoặc tồn đầu kỳ.
 - **Cảnh báo sắp hết hàng** theo mức tồn tối thiểu của từng cửa hàng.
@@ -294,7 +295,7 @@ Mặc định chỉ chủ vào được trang Cài đặt. Các giai đoạn sau
 | Quản lý | "Xem bảng tổng quan" và "Xử lý đơn trực tuyến" | như chủ, trừ doanh thu theo chuỗi |
 | Kế toán | "Xem bảng tổng quan", không xử lý đơn | đủ như chủ |
 | Thu ngân | không xem tổng quan, được xem đơn hàng | đơn chờ xác nhận và đang giao |
-| Thủ kho | không xem tổng quan, được xem sổ kho | hàng hết và sắp hết, chỉ có số lượng |
+| Thủ kho | không xem tổng quan, được xem sổ kho | hàng hết và sắp hết, chỉ có số lượng; cửa hàng chưa kiểm kê |
 
 Người có quyền xem tổng quan lọc được theo kỳ và theo đơn vị. Số theo kỳ: doanh thu (cùng cách tính với xếp hạng cửa hàng), lãi gộp, số đơn bán, doanh thu theo chuỗi, hàng bán chạy. Số hiện tại: đơn chờ, giá trị tồn kho theo giá vốn bình quân, hàng hết và sắp hết.
 

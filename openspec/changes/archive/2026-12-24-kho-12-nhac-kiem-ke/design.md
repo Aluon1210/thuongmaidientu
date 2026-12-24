@@ -23,3 +23,7 @@ Bảng của thủ kho có thêm khối này ngoài hàng sắp hết (khác BC-
 ## Phê duyệt
 
 **Đã duyệt:** người yêu cầu đồng ý trực tiếp trong phiên ngày 24/12/2026 ("Đồng ý làm") với kế hoạch KHO-12, giữ cột kỳ trước.
+
+## Kết quả thử trên trang thật (24/12/2026)
+
+`http://khoinghiep-con1.test`, chỉ đọc. Chủ ở 375 điểm ảnh: 5 cửa hàng, không cuộn ngang. Quản lý A01 ở 1440: chỉ cửa hàng A01. Không chạy `kiem-ke:nhac` trên cơ sở dữ liệu chung; chuông kiểm bằng `NhacKiemKeTest`. Máy này chưa bật lịch.

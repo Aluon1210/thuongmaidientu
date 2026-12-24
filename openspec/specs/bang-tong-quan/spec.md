@@ -32,7 +32,7 @@ Bảng tổng quan MUST chỉ hiện và chỉ trả những khối số liệu 
 #### Scenario: Thủ kho
 
 - **WHEN** thủ kho mở trang đầu
-- **THEN** chỉ thấy danh sách hàng hết và sắp hết ở nơi đang làm, không có doanh thu, lãi gộp hay giá vốn
+- **THEN** thấy danh sách hàng hết và sắp hết và cửa hàng chưa kiểm kê ở nơi đang làm, không có doanh thu, lãi gộp hay giá vốn
 
 #### Scenario: Không có quyền
 
