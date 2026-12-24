@@ -2,18 +2,18 @@
 
 CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend security scaling", `backend-security-scaling` · CON 3 "CON 3 sửa lỗi storefront", `storefront-progressive-loading`. Mỗi con một thẻ; gộp và kiểm tra đạt rồi mới giao thẻ kế. Số trong ngoặc là mục "Việc con" trên Trello.
 
-**Trạng thái (24/12, 10:26):** đã gộp và kiểm tra đạt: KHO-06 `990afbf`, `cfdeaa3` (đã chạy RoleSeeder), KHO-12 `37f4930`, ND-01 `e7a25e9`, `c8e16aa`, KHO-07 máy chủ `6e2532f`, KHO-10 máy chủ `81141ef`, QUAY-01 máy chủ `15ab311`. KHO-06, KHO-11, KHO-12, KHO-13 đủ mọi mục.
+**Trạng thái (24/12, 12:51):** đã gộp và kiểm tra đạt: KHO-06 `990afbf`, `cfdeaa3` (đã chạy RoleSeeder), KHO-12 `37f4930`, ND-01 `e7a25e9`, `c8e16aa`, KHO-07 máy chủ `6e2532f`, KHO-10 máy chủ `81141ef`, QUAY-01 máy chủ `15ab311`, QUAY-02 máy chủ `44ace2f`. KHO-06, KHO-11, KHO-12, KHO-13 đủ mọi mục.
 
 | Đang làm | Con | Tình trạng |
 |---|---|---|
 | ND-02 (trọn thẻ) | CON 1 | giao 10:26; chờ chủ đồng ý ở phiên CON 1. ND-01 còn một việc: chủ thử xóa ảnh đang chèn ở kho ảnh, rồi CON 1 lưu trữ hồ sơ |
-| QUAY-02 máy chủ (4) | CON 2 | giao 10:26 |
+| Thẻ kế trong hàng đợi | CON 2 | QUAY-02 máy chủ đã gộp 12:51, đang chọn thẻ kế |
 
 **Hàng đợi:** ND-03 CON 2 (4) rồi CON 3 (1, 2, 3, 5); chủ đẩy cả nhóm ND-01 đến ND-03 lên đầu → KHO-07 CON 1 (2, 3) → KHO-10 (1, 3) CON 1 → QUAY-01 CON 1 (1, 3) → QUAY-02 CON 1 (1, 2, 3, 5) → QUAY-03 → QUAY-06 → QUAY-11 → VH-06 CON 2 → KH-01 → ND-05 CON 3 → WEB-04 → ND-06. ND-04, WEB-02 chờ chủ gửi nội dung và giấy tờ. Chia mục theo phần 3 của `phan-cong-the.md`. CON 3 chưa có thẻ nào làm được trước ND-02.
 **QĐ-06 đến QĐ-09 đã chốt** (nội dung ở phần 1 của `phan-cong-the.md`); thẻ Trello còn ghi "chưa chốt" nên khi giao phải nói rõ câu trả lời.
-**Bước tiếp:** con nào báo xong: xem diff, đối chiếu thẻ, gộp `--no-ff`, chạy bộ kiểm tra và `npm run build` (nền: 412 kiểm thử, 397 đạt, 15 bỏ qua), **đẩy main lên git** (`git push origin main`, chủ cho phép sáng 24/12), xem CI, rồi giao thẻ kế. CI đỏ thì không giao thẻ mới, sửa hoặc quay lui trước. Chỉ CON TỔNG đẩy, chỉ nhánh main, không ép ghi đè, không triển khai lên máy chủ. Kho trên mạng công khai (chủ chọn giữ vậy): quét thông tin riêng trước mỗi lần đẩy.
+**Bước tiếp:** con nào báo xong: xem diff, đối chiếu thẻ, gộp `--no-ff`, chạy bộ kiểm tra và `npm run build` (nền: 417 kiểm thử, 402 đạt, 15 bỏ qua), **đẩy main lên git** (`git push origin main`, chủ cho phép sáng 24/12), xem CI, rồi giao thẻ kế. CI đỏ thì không giao thẻ mới, sửa hoặc quay lui trước. Chỉ CON TỔNG đẩy, chỉ nhánh main, không ép ghi đè, không triển khai lên máy chủ. Kho trên mạng công khai (chủ chọn giữ vậy): quét thông tin riêng trước mỗi lần đẩy.
 **Dặn kèm mọi lần giao:** đưa nhánh lên main mới nhất; trước khi báo xong gộp main vào nhánh lần nữa rồi mới chạy ci:check; đọc `docs/ke-hoach-agile-scrum.md` mục 1, mục 3 và phần đợt của thẻ TRƯỚC khi làm; mở đầu báo cáo bằng dòng "Mục tiêu đợt: … · Thẻ này góp: …". Gửi kèm nguyên văn thẻ Trello và nguyên văn lời ủy quyền của chủ. **Ghi tên lên Trello** (chủ dặn 24/12): lúc giao thì gắn nhãn "CON n đang làm" và bình luận mục đang làm, giờ nhận, nhánh; gộp xong thì gỡ nhãn, bình luận mã commit và phần còn lại dành cho con nào. **Kéo cột** cùng lúc: giao thì sang Đang làm; đủ mọi mục trong main thì sang Chờ nghiệm thu; còn phần của con khác thì để ở Đang làm. Chỉ chủ kéo sang Increment. Con nào cũng đọc nhãn và bình luận trước khi làm; thấy nhãn của con khác thì không làm thẻ đó.
-**Lời duyệt:** CON 2 nhận thẻ là làm luôn (chủ nhắn ở phiên CON 2: "TỰ ĐỘNG LÀM CHO TÔI"). CON 1 và CON 3 chưa có lời này.
+**Lời duyệt:** CON 2 nhận thẻ là làm luôn (chủ nhắn ở phiên CON 2: "TỰ ĐỘNG LÀM CHO TÔI"). CON 1 và CON 3 chưa có lời này. Chủ nhắn ở phiên CON TỔNG 24/12: "theo dõi trello và agile scrum cho tôi , con nào xong thì tự động giao thêm việc hoặc tạo phiên làm viẹc mới mà không cần tôi duyệt": con nào rảnh thì giao ngay thẻ kế; chỉ mở phiên mới khi một con hỏng hoặc không liên lạc được, và hai phiên không bao giờ dùng chung một thư mục.
 **Khi chạy lại:** đọc tệp này, `git status`, `git log -5` của main và nhánh dở. Con vẫn đòi chính chủ đồng ý thì không ép, báo chủ. PHP đúng bản: `~/.config/herd/bin/php85`.
 
 ## Báo cáo sáng 24/12/2026
