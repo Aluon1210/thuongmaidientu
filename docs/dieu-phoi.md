@@ -6,19 +6,19 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 
 | Đang làm | Con | Tình trạng |
 |---|---|---|
-| ND-01 giao diện (2, 3, 4) | CON 1 | 09:49 đã trình kế hoạch, chưa viết mã, chờ chính chủ nhắn đồng ý ở phiên CON 1 |
+| ND-01 giao diện (2, 3, 4) | CON 1 | chủ đã đồng ý ở phiên CON 1; đang làm, mã nháp `db2c416`, đang thử trên trình duyệt |
 | KHO-07 máy chủ (1, 4) | CON 2 | đã giao 10:02 |
 
 **Hàng đợi:** ND-02 CON 1 → ND-03 CON 2 (4) rồi CON 3 (1, 2, 3, 5); chủ đẩy cả nhóm ND-01 đến ND-03 lên đầu → KHO-07 CON 1 (2, 3) → KHO-10 (1, 3) CON 1 → QUAY-01 CON 1 (1, 3) → QUAY-02 → QUAY-03 → QUAY-06 → QUAY-11 → VH-06 CON 2 → KH-01 → ND-05 CON 3 → WEB-04 → ND-06. ND-04, WEB-02 chờ chủ gửi nội dung và giấy tờ. Chia mục theo phần 3 của `phan-cong-the.md`. CON 3 chưa có thẻ nào làm được trước ND-02.
 **QĐ-06 đến QĐ-09 đã chốt** (nội dung ở phần 1 của `phan-cong-the.md`); thẻ Trello còn ghi "chưa chốt" nên khi giao phải nói rõ câu trả lời.
-**Bước tiếp:** con nào báo xong: xem diff, đối chiếu thẻ, gộp `--no-ff`, chạy bộ kiểm tra và `npm run build` (nền: 404 kiểm thử, 389 đạt, 15 bỏ qua), rồi giao thẻ kế.
-**Dặn kèm mọi lần giao:** đưa nhánh lên main mới nhất; đọc `docs/ke-hoach-agile-scrum.md` mục 1, mục 3 và phần đợt của thẻ TRƯỚC khi làm; mở đầu báo cáo bằng dòng "Mục tiêu đợt: … · Thẻ này góp: …". Gửi kèm nguyên văn thẻ Trello và nguyên văn lời ủy quyền của chủ.
+**Bước tiếp:** con nào báo xong: xem diff, đối chiếu thẻ, gộp `--no-ff`, chạy bộ kiểm tra và `npm run build` (nền: 404 kiểm thử, 389 đạt, 15 bỏ qua), **đẩy main lên git** (`git push origin main`, chủ cho phép sáng 24/12), xem CI, rồi giao thẻ kế. CI đỏ thì không giao thẻ mới, sửa hoặc quay lui trước. Chỉ CON TỔNG đẩy, chỉ nhánh main, không ép ghi đè, không triển khai lên máy chủ. Kho trên mạng công khai (chủ chọn giữ vậy): quét thông tin riêng trước mỗi lần đẩy.
+**Dặn kèm mọi lần giao:** đưa nhánh lên main mới nhất; trước khi báo xong gộp main vào nhánh lần nữa rồi mới chạy ci:check; đọc `docs/ke-hoach-agile-scrum.md` mục 1, mục 3 và phần đợt của thẻ TRƯỚC khi làm; mở đầu báo cáo bằng dòng "Mục tiêu đợt: … · Thẻ này góp: …". Gửi kèm nguyên văn thẻ Trello và nguyên văn lời ủy quyền của chủ.
 **Lời duyệt:** CON 2 nhận thẻ là làm luôn (chủ nhắn ở phiên CON 2: "TỰ ĐỘNG LÀM CHO TÔI"). CON 1 và CON 3 chưa có lời này.
 **Khi chạy lại:** đọc tệp này, `git status`, `git log -5` của main và nhánh dở. Con vẫn đòi chính chủ đồng ý thì không ép, báo chủ. PHP đúng bản: `~/.config/herd/bin/php85`.
 
 ## Báo cáo sáng 24/12/2026
 
-**Kết quả kiểm tra main sau lần gộp cuối (`9cb3922`):** 362 kiểm thử, 350 đạt, 12 bỏ qua (cần MariaDB); Pint, PHPStan, `npm run build` đạt. Chưa push gì.
+**Kết quả kiểm tra main sau lần gộp cuối (`9cb3922`):** 362 kiểm thử, 350 đạt, 12 bỏ qua (cần MariaDB); Pint, PHPStan, `npm run build` đạt. Từ 10:02 đẩy lên git sau mỗi thẻ.
 
 | Thẻ | Commit gộp | Còn thiếu để chủ nghiệm thu |
 |---|---|---|
@@ -38,5 +38,6 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 4. **QĐ-06, QĐ-07, QĐ-08, QĐ-09:** chủ đã chốt cả bốn theo gợi ý, sáng 24/12.
 5. **KHO-05 mục 3:** cách kiểm hiện tại đã đủ chưa, hay bạn đăng nhập thử thêm.
 6. **Ai được thấy giá vốn:** chưa có quyền riêng. Thủ kho đang thấy giá vốn ở Sổ kho và giá nhập trên phiếu nhập; màn hình chuyển kho sẽ không hiện. Giữ vậy hay ẩn với Thủ kho?
+7. **Quên đóng ca:** ca hôm trước vẫn mở và vẫn bán được. Có cần quản lý đóng hộ, hay tự đóng cuối ngày không? Quyết trước QUAY-12.
 
 **Nên biết:** hàng đã đưa vào cửa hàng chưa bỏ ra được, và hiện "Hết hàng" trên bảng tổng quan cho tới khi có tồn (định xử lý ở KHO-10). Khi kiểm kê, phải hoàn thành phiếu nhập trước khi đếm, nếu không hàng bị cộng hai lần. `XacNhanDonCungLucTest` có sẵn từ trước không chạy được trên MariaDB vì so khớp dấu nháy kiểu SQLite.
