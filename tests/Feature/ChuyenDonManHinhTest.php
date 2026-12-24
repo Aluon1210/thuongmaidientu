@@ -55,7 +55,10 @@ class ChuyenDonManHinhTest extends TestCase
 
         $this->man()->mountAction('chuyen')
             ->assertMountedActionModalSee('Không cửa hàng nào khác còn đủ hàng trong vùng giao.')
-            ->assertMountedActionModalDontSee('Chuyển đơn');
+            ->assertMountedActionModalDontSee(['Chuyển đơn', 'Cửa hàng nhận'])
+            // Ep gui: van khong chuyen.
+            ->callMountedAction();
+        $this->assertSame($this->donVi('A02'), (int) $this->don->refresh()->don_vi_id);
     }
 
     public function test_chuyen_xong_mat_quyen_thi_ve_danh_sach(): void

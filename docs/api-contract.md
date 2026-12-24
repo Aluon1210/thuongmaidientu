@@ -550,7 +550,7 @@ $nguoiDuyet = app(MaPin::class)->kiem($thuNgan, $cuaHang, $nguoiDuyetId, $pin, $
 
 ### WEB-04 · Chuyển đơn sang cửa hàng khác (mục 1 máy chủ, 2, 3, 4)
 
-**Trạng thái:** đã giao, 24/12/2026. Hộp chọn và nút trên màn hình đơn của CON 1. Lớp `App\Actions\XuLyDonHang`.
+**Trạng thái:** đã giao, 24/12/2026. Nút "Chuyển cửa hàng khác" và hộp chọn ở màn hình đơn (`ViewDonHang`); kiểm thử `ChuyenDonManHinhTest`. Lớp `App\Actions\XuLyDonHang`.
 
 **Quyền.** Người đang xử lý được đơn (`XuLy:DonHang` và phạm vi trên cửa hàng đang giữ đơn; dùng `can('xuLy', $don)` để hiện nút). Cửa hàng nhận được nằm ngoài phạm vi. Không thêm quyền.
 

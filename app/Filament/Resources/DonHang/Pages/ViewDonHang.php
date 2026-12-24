@@ -146,13 +146,14 @@ class ViewDonHang extends ViewRecord
                             ->mapWithKeys(fn (array $c): array => [$c['id'] => $c['ten'].' · '.number_format($c['km'], 1, ',', '.').' km'])
                             ->all())
                         ->required()
+                        ->visible(fn (): bool => $this->noiNhan() !== [])
                         // Cua hang vua het hang hoac gia tri bi sua tay tu trinh duyet.
                         ->validationMessages(['in' => fn (): string => $this->record->trang_thai === 'cho_xac_nhan'
                             ? 'Cửa hàng này không còn nhận được đơn. Chọn cửa hàng khác.'
                             : 'Đơn đã được xử lý. Xem lại trạng thái mới của đơn.']),
                 ])
                 ->action($this->chay(
-                    fn (XuLyDonHang $xuLy, DonHang $don, User $nguoi, array $data) => $xuLy->chuyen($don, $nguoi, (int) $data['don_vi_id']),
+                    fn (XuLyDonHang $xuLy, DonHang $don, User $nguoi, array $data) => $xuLy->chuyen($don, $nguoi, (int) ($data['don_vi_id'] ?? 0)),
                     fn (DonHang $don): string => 'Đã chuyển đơn cho '.$don->donVi->name.'.',
                 )),
             $this->thaoTac('huy', 'cho_xac_nhan')
