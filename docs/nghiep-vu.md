@@ -170,6 +170,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 - **Phiếu:** nhập hàng, chuyển kho, kiểm kê. Tồn kho chỉ đổi qua phiếu.
 - **Chuyển kho cần duyệt. Nhập hàng vượt hạn mức cần duyệt** (hạn mức trong Cài đặt, mặc định 20 triệu).
 - **Kiểm kê vào giữa tháng và cuối tháng.** Chênh lệch kiểm kê phải được duyệt.
+- **Màn hình kiểm kê** (`/admin/phieu-kiem-ke`, nhóm "Kho"): quét mã vạch hoặc gõ mã hàng rồi Enter thì cộng 1; gõ số bằng "Nhập số" ở từng dòng; "Bỏ đếm" đưa dòng về chưa đếm. Trước khi gửi, duyệt, từ chối đều hiện danh sách lệch (hệ thống, đếm được, chênh), không kèm giá vốn. Kế toán chỉ xem. Dòng kiểm kê ở sổ kho bấm được để mở phiếu.
 - **Cách kiểm kê** (KHO-11): phiếu chép số hệ thống lúc bắt đầu; mặt hàng chưa đếm không bị đổi tồn, đếm 0 là thiếu hết. Chênh lệch tính tại lúc đếm từng mặt hàng nên vẫn bán được trong lúc đếm và chờ duyệt. Phiếu không lệch hoàn thành ngay; phiếu lệch chờ duyệt, người lập và người ghi số đếm cuối không tự duyệt (trừ chủ). Mỗi nơi một phiếu đang mở. Hàng thừa lấy giá vốn bình quân, chưa từng có giá vốn ở đâu thì phải nhập bằng phiếu nhập hoặc tồn đầu kỳ.
 - **Cảnh báo sắp hết hàng** theo mức tồn tối thiểu của từng cửa hàng.
 
