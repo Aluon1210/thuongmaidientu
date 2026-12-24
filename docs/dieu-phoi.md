@@ -6,7 +6,7 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 
 | Đang làm | Con | Tình trạng |
 |---|---|---|
-| QUAY-02 mục 1, 2, 3, 5 (màn hình bán) | CON 1 | giao 14:22; CON 1 hỏi chủ trước mỗi thẻ; mục 5 cần chủ thử máy quét và máy tính bảng thật. ND-01 còn một việc: chủ thử xóa "Ảnh thử ND-01" ở kho ảnh, rồi CON 1 lưu trữ hồ sơ |
+| QUAY-02 mục 1, 2, 3, 5 (màn hình bán) | CON 1 | giao 14:22, chưa viết mã; 14:46 CON TỔNG chuyển lời duyệt "Thêm giữ giỏ" nhưng CON 1 cần chủ nhắn thẳng ở phiên của mình; mục 5 cần chủ thử máy quét và máy tính bảng thật. ND-01 còn một việc: chủ thử xóa "Ảnh thử ND-01" ở kho ảnh, rồi CON 1 lưu trữ hồ sơ |
 | KH-01 mục 1, 4 (máy chủ) | CON 2 | giao 14:29; ai được xem khách hàng thì CON 2 trình trước khi viết mã |
 | ND-05 cả thẻ (1, 2, 3, 4) | CON 3 | giao 14:37; mục 4 phần thử trên công cụ của Google cần trang có địa chỉ thật |
 
