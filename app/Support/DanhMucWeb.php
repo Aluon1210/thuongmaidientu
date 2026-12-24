@@ -219,15 +219,21 @@ final class DanhMucWeb
      */
     public static function daBan(): array
     {
-        return Cache::remember('da-ban-theo-san-pham:'.DB::getDatabaseName(), self::SONG_DEM, fn (): array => DB::table('chi_tiet_don_hang')
-            ->join('don_hang', 'don_hang.id', '=', 'chi_tiet_don_hang.don_hang_id')
-            ->join('bien_the', 'bien_the.id', '=', 'chi_tiet_don_hang.bien_the_id')
-            ->where('don_hang.trang_thai', 'hoan_thanh')
-            ->groupBy('bien_the.san_pham_id')
-            ->selectRaw('bien_the.san_pham_id, sum(chi_tiet_don_hang.so_luong) as so')
-            ->pluck('so', 'san_pham_id')
-            ->map(fn ($so) => (int) $so)
-            ->all());
+        return Cache::remember('da-ban-theo-san-pham:'.DB::getDatabaseName(), self::SONG_DEM, function (): array {
+            // Gom theo bien the truoc va tru don chua xong (it hon don hoan thanh nhieu): nhanh gap 3 lan noi thang (VH-06).
+            $theoBienThe = DB::table('chi_tiet_don_hang')
+                ->whereNotIn('don_hang_id', DB::table('don_hang')->where('trang_thai', '!=', 'hoan_thanh')->select('id'))
+                ->groupBy('bien_the_id')
+                ->selectRaw('bien_the_id, sum(so_luong) as so');
+
+            return DB::table('bien_the')
+                ->joinSub($theoBienThe, 'ban', 'ban.bien_the_id', '=', 'bien_the.id')
+                ->groupBy('bien_the.san_pham_id')
+                ->selectRaw('bien_the.san_pham_id, sum(ban.so) as so')
+                ->pluck('so', 'san_pham_id')
+                ->map(fn ($so) => (int) $so)
+                ->all();
+        });
     }
 
     /**

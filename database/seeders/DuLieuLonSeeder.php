@@ -15,12 +15,17 @@ class DuLieuLonSeeder extends Seeder
 {
     public const SO_SAN_PHAM = 1000;
 
-    public function run(): void
+    /** Chot an toan dung chung cho cac bo sinh du lieu lon. */
+    public static function chiChayTrenCsdlDo(string $csdl): void
     {
-        $csdl = DB::getDatabaseName();
-        if ($csdl !== ':memory:' && ! str_contains($csdl, '_do_') && ! str_ends_with($csdl, '_kiem_thu')) {
+        if (app()->isProduction() || ($csdl !== ':memory:' && ! str_contains($csdl, '_do_') && ! str_ends_with($csdl, '_kiem_thu'))) {
             throw new RuntimeException("Khong sinh du lieu lon vao $csdl: chi chay tren co so du lieu do rieng.");
         }
+    }
+
+    public function run(): void
+    {
+        self::chiChayTrenCsdlDo(DB::getDatabaseName());
 
         $nhom = DB::table('nhom_hang')->whereNotNull('nhom_cha_id')->pluck('id')->all();
         $cuaHang = DB::table('org_units')->where('type', OrgUnitType::Store->value)->pluck('id')->all();
