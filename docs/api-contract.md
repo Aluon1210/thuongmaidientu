@@ -538,6 +538,15 @@ $nguoiDuyet = app(MaPin::class)->kiem($thuNgan, $cuaHang, $nguoiDuyetId, $pin, $
 
 **Kiểm thử:** `KhachHangTest`.
 
+## Máy tìm kiếm (ND-05)
+
+- `/sitemap.xml`: trang chủ, cửa hàng, nhóm hàng có sản phẩm, sản phẩm đang hiện, tin đã đến giờ và chuyên mục có bài. Sinh mỗi lần gọi.
+- `/robots.txt`: do Laravel trả (không còn tệp trong `public/`), ghi địa chỉ sơ đồ theo `APP_URL`, không chặn trang nào.
+- `ChanLapChiMuc`: mọi đường dẫn ngoài trang chủ, cửa hàng, sản phẩm, tin trả `X-Robots-Tag: noindex`. Trang công khai mới phải thêm vào danh sách trong lớp này.
+- `TheSeo`: thẻ mô tả, địa chỉ chuẩn và dữ liệu `Product`. Trang mới truyền `seo` vào `layouts::cua-hang`.
+- **Khi triển khai:** cấu hình nginx mẫu của Laravel có khối riêng cho `/robots.txt`; phải cho nó đi qua `index.php`, không thì trả 404.
+- **Chưa thử bằng công cụ của Google** (chưa có tên miền). Khi có: đặt `APP_URL` đúng tên miền; dán một trang sản phẩm vào "Rich Results Test"; khai `sitemap.xml` trong Search Console.
+
 ### WEB-04 · Chuyển đơn sang cửa hàng khác (mục 1 máy chủ, 2, 3, 4)
 
 **Trạng thái:** đã giao, 24/12/2026. Hộp chọn và nút trên màn hình đơn của CON 1. Lớp `App\Actions\XuLyDonHang`.

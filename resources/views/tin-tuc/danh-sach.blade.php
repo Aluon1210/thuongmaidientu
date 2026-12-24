@@ -1,5 +1,5 @@
 {{-- Danh sach tin, dung chung cho trang tin va trang chuyen muc ($muc). --}}
-<x-layouts::cua-hang :title="$muc?->ten ?? 'Tin tức'">
+<x-layouts::cua-hang :title="$muc?->ten ?? 'Tin tức'" :seo="$seo">
     <x-dau-trang>
         @include('partials.o-tim')
     </x-dau-trang>

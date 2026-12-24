@@ -69,7 +69,7 @@
 | QUAY-08 | Hủy đơn đã thu tiền | 5 | Con 2 → Con 1 | QUAY-06, QUAY-03† | QĐ-11 |
 | QUAY-09 | Trả bằng nhiều cách | 5 | Con 2 → Con 1 | QUAY-03 | – |
 | QUAY-10 | Đổi trả hàng | 6 | Con 2 → Con 1 | QUAY-03, QUAY-07† | QĐ-12 |
-| QUAY-11 | Tra cứu hóa đơn và bảo hành | 6 | Con 2 → Con 1 | – | – |
+| QUAY-11 | Tra cứu hóa đơn và bảo hành | 6 | Con 2 → Con 3 | – | – |
 | QUAY-12 | Đếm két và xác nhận ca | 6 | Con 2 → Con 1 | QUAY-01, QUAY-08†, QUAY-10† | gián tiếp: QĐ-11, QĐ-12 |
 | QUAY-13 | Tiền thu hộ vào ca | 6 | Con 2 → Con 1 | QUAY-12 | gián tiếp: QĐ-11, QĐ-12 |
 | QUAY-14 | Số liệu quầy trong báo cáo | 6 | Con 2 | QUAY-10 | gián tiếp: QĐ-12 |
@@ -147,7 +147,7 @@ Số là thứ tự mục trong danh sách "Việc con" của thẻ trên Trello
 | QUAY-08 | Con 2: 2, 3, 4 | Con 1: 1 |  |
 | QUAY-09 | Con 2: 2, 3, 4 | Con 1: 1 |  |
 | QUAY-10 | Con 2: 2 (máy chủ), 3, 4, 5 (máy chủ), 6 | Con 1: 1, 2 (giao diện), 5 (giao diện) |  |
-| QUAY-11 | Con 2: 1 (máy chủ), 2 (máy chủ), 4 | Con 1: 1 (giao diện), 2 (giao diện), 3 |  |
+| QUAY-11 | Con 2: 1 (máy chủ), 2 (máy chủ), 4 | Con 3: 1 (giao diện), 2 (giao diện), 3 | Chuyển từ con 1 sang con 3 ngày 24/12/2026 vì con 3 rảnh |
 | QUAY-12 | Con 2: 1, 4 | Con 1: 2, 3 |  |
 | QUAY-13 | Con 2: 1, 3 (máy chủ), 4 | Con 1: 2, 3 (giao diện) |  |
 | QUAY-15 | Con 2: 1, 2, 4 | Con 1: 3 | Mục 1 cần chủ đăng ký tài khoản thử |
