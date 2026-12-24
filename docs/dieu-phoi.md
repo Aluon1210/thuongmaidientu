@@ -2,21 +2,23 @@
 
 CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend security scaling", `backend-security-scaling` · CON 3 "CON 3 sửa lỗi storefront", `storefront-progressive-loading`. Mỗi con một thẻ; gộp và kiểm tra đạt rồi mới giao thẻ kế. Số trong ngoặc là mục "Việc con" trên Trello.
 
-**Trạng thái (24/12, 15:56):** đã gộp và kiểm tra đạt: KHO-06 `990afbf`, `cfdeaa3` (đã chạy RoleSeeder), KHO-12 `37f4930`, ND-01 `e7a25e9`, `c8e16aa`, KHO-07 `6e2532f`, `7d61422`, KHO-10 `81141ef`, `c87db8c`, QUAY-01 `15ab311`, `33799ab`, QUAY-02 máy chủ `44ace2f`, ND-02 `2129254`, ND-03 `9c9a227`, `656d6f5`, QUAY-06 máy chủ `bb2fe32`, QUAY-11 `f4c07d2`, `f887e99`, VH-06 `20fe824`, KH-01 `d74a841`, `77d6f76` (đã chạy RoleSeeder), WEB-04 máy chủ `7d48d37`, ND-05 `bd5291b` (còn thử bằng công cụ của Google khi có tên miền). KH-01, KHO-06, KHO-07, KHO-10, KHO-11, KHO-12, KHO-13, ND-02, ND-03, QUAY-01, QUAY-11, VH-06 đủ mọi mục.
+**TẠM DỪNG TỪ 16:00 THEO LỜI CHỦ:** không giao thẻ mới cho con nào cho đến khi chủ bảo chạy lại; CON 1 làm nốt QUAY-06 mục 1, CON 3 làm nốt WEB-04, xong thì dừng và tôi gộp vào main. Lịch tự theo dõi đã tắt. Kết quả đối soát ở cuối tệp.
+
+**Trạng thái (24/12, 16:05):** đã gộp và kiểm tra đạt: KHO-06 `990afbf`, `cfdeaa3` (đã chạy RoleSeeder), KHO-12 `37f4930`, ND-01 `e7a25e9`, `c8e16aa`, KHO-07 `6e2532f`, `7d61422`, KHO-10 `81141ef`, `c87db8c`, QUAY-01 `15ab311`, `33799ab`, QUAY-02 máy chủ `44ace2f`, ND-02 `2129254`, ND-03 `9c9a227`, `656d6f5`, QUAY-06 máy chủ `bb2fe32`, QUAY-11 `f4c07d2`, `f887e99`, VH-06 `20fe824`, KH-01 `d74a841`, `77d6f76` (đã chạy RoleSeeder), WEB-04 máy chủ `7d48d37`, ND-06 máy chủ `46166e8`, ND-05 `bd5291b` (còn thử bằng công cụ của Google khi có tên miền). KH-01, KHO-06, KHO-07, KHO-10, KHO-11, KHO-12, KHO-13, ND-02, ND-03, QUAY-01, QUAY-11, VH-06 đủ mọi mục.
 
 | Đang làm | Con | Tình trạng |
 |---|---|---|
-| QUAY-02 mục 1, 2, 3, 5 (màn hình bán) | CON 2, **sau ND-06** | chủ chuyển từ CON 1 lúc 15:56, chưa giao, chưa viết mã; thiết kế đã duyệt, có "Thêm giữ giỏ"; tin giao soạn sẵn ở `giao-quay-02.md` trong thư mục nháp của CON TỔNG; mục 5 cần chủ thử máy quét và máy tính bảng thật |
-| QUAY-06 mục 1 (màn hình đặt mã PIN) | CON 1 | giao 15:56, 15:58 đã trình kế hoạch, chờ chủ nhắn "Đồng ý làm" ở phiên CON 1. ND-01 còn một việc: chủ thử xóa "Ảnh thử ND-01" ở kho ảnh, rồi CON 1 lưu trữ hồ sơ |
-| ND-06 mục 1 (máy chủ), 3, 4 | CON 2 | giao 15:30; duyệt thiết kế 15:32, đang viết mã |
+| QUAY-02 mục 1, 2, 3, 5 (màn hình bán) | CON 2, **khi chạy lại** | tạm dừng; chủ chuyển từ CON 1 lúc 15:56, chưa giao, chưa viết mã; thiết kế đã duyệt, có "Thêm giữ giỏ"; tin giao soạn sẵn ở `giao-quay-02.md` trong thư mục nháp của CON TỔNG; mục 5 cần chủ thử máy quét và máy tính bảng thật |
+| QUAY-06 mục 1 (màn hình đặt mã PIN) | CON 1 | đang làm: chủ nhắn thẳng "Đồng ý làm" ở phiên CON 1 sau tin tạm dừng; xong thẻ này thì dừng. ND-01 còn một việc: chủ thử xóa "Ảnh thử ND-01" ở kho ảnh, rồi CON 1 lưu trữ hồ sơ |
+| ND-06 mục 1 (máy chủ), 3, 4 | CON 2 | xong, đã gộp `46166e8`; CON 2 dừng. Còn mục 1 giao diện (CON 3), mục 2 (CON 1) |
 | WEB-04 mục 1 (giao diện: hộp chọn cửa hàng và nút chuyển) | CON 3 | giao 15:47; CON 1 đang chờ chủ nên giao CON 3 |
 
 **Hàng đợi:** QUAY-02 CON 2 (ngay khi ND-06 vào main) → QUAY-03 và QUAY-06 mục 2 CON 1 (chờ màn hình QUAY-02 vào main) → ND-06 CON 1 (2), CON 3 (1 giao diện), chờ máy chủ. ND-04, WEB-02 chờ chủ gửi nội dung và giấy tờ. Chia mục theo phần 3 của `phan-cong-the.md`.
 **QĐ-06 đến QĐ-09 đã chốt** (nội dung ở phần 1 của `phan-cong-the.md`); thẻ Trello còn ghi "chưa chốt" nên khi giao phải nói rõ câu trả lời.
-**Bước tiếp:** con nào báo xong: xem diff, đối chiếu thẻ, gộp `--no-ff`, chạy bộ kiểm tra và `npm run build` (nền: 486 kiểm thử, 468 đạt, 18 bỏ qua), **đẩy main lên git** (`git push origin main`, chủ cho phép sáng 24/12), xem CI, rồi giao thẻ kế. CI đỏ thì không giao thẻ mới, sửa hoặc quay lui trước. Chỉ CON TỔNG đẩy, chỉ nhánh main, không ép ghi đè, không triển khai lên máy chủ. Kho trên mạng công khai (chủ chọn giữ vậy): quét thông tin riêng trước mỗi lần đẩy.
+**Bước tiếp:** con nào báo xong: xem diff, đối chiếu thẻ, gộp `--no-ff`, chạy bộ kiểm tra và `npm run build` (nền: 494 kiểm thử, 475 đạt, 19 bỏ qua), **đẩy main lên git** (`git push origin main`, chủ cho phép sáng 24/12), xem CI, rồi giao thẻ kế. CI đỏ thì không giao thẻ mới, sửa hoặc quay lui trước. Chỉ CON TỔNG đẩy, chỉ nhánh main, không ép ghi đè, không triển khai lên máy chủ. Kho trên mạng công khai (chủ chọn giữ vậy): quét thông tin riêng trước mỗi lần đẩy.
 **Dặn kèm mọi lần giao:** đưa nhánh lên main mới nhất; trước khi báo xong gộp main vào nhánh lần nữa rồi mới chạy ci:check; đọc `docs/ke-hoach-agile-scrum.md` mục 1, mục 3 và phần đợt của thẻ TRƯỚC khi làm; mở đầu báo cáo bằng dòng "Mục tiêu đợt: … · Thẻ này góp: …". Gửi kèm nguyên văn thẻ Trello và nguyên văn lời ủy quyền của chủ. **Ghi tên lên Trello** (chủ dặn 24/12): lúc giao thì gắn nhãn "CON n đang làm" và bình luận mục đang làm, giờ nhận, nhánh; gộp xong thì gỡ nhãn, bình luận mã commit và phần còn lại dành cho con nào. **Kéo cột** cùng lúc: giao thì sang Đang làm; đủ mọi mục trong main thì sang Chờ nghiệm thu; còn phần của con khác thì để ở Đang làm. Chỉ chủ kéo sang Increment. Con nào cũng đọc nhãn và bình luận trước khi làm; thấy nhãn của con khác thì không làm thẻ đó.
 **Lời duyệt:** CON 2 nhận thẻ là làm luôn (chủ nhắn ở phiên CON 2: "TỰ ĐỘNG LÀM CHO TÔI"). CON 3 cũng vậy (chủ nhắn ở phiên CON 3: "làm tiếp các đầu việc khác trong Agile + Trello"). CON 1 chưa có lời này, vẫn hỏi chủ từng thẻ. Chủ nhắn ở phiên CON TỔNG 24/12: "theo dõi trello và agile scrum cho tôi , con nào xong thì tự động giao thêm việc hoặc tạo phiên làm viẹc mới mà không cần tôi duyệt": con nào rảnh thì giao ngay thẻ kế; chỉ mở phiên mới khi một con hỏng hoặc không liên lạc được, và hai phiên không bao giờ dùng chung một thư mục.
-**Khi chạy lại:** phiên này có lịch tự theo dõi 30 phút một lần; tắt ứng dụng là mất, phải đặt lại (`CronCreate`). Đọc tệp này, `git status`, `git log -5` của main và nhánh dở. Con vẫn đòi chính chủ đồng ý thì không ép, báo chủ. PHP đúng bản: `~/.config/herd/bin/php85`.
+**Khi chạy lại:** lịch tự theo dõi 30 phút đã tắt lúc 16:00 theo lời chủ; chủ bảo chạy lại thì đặt lại (`CronCreate`). Đọc tệp này, `git status`, `git log -5` của main và nhánh dở. Con vẫn đòi chính chủ đồng ý thì không ép, báo chủ. PHP đúng bản: `~/.config/herd/bin/php85`.
 
 ## Báo cáo sáng 24/12/2026
 
@@ -43,3 +45,18 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 7. **Quên đóng ca:** ca hôm trước vẫn mở và vẫn bán được. Có cần quản lý đóng hộ, hay tự đóng cuối ngày không? Quyết trước QUAY-12.
 
 **Nên biết:** màn hình Vai trò hiện thừa vài ô quyền khách hàng như "Tạo khách hàng"; bật lên cũng không có tác dụng (KH-01). nút chọn đơn vị ở đầu trang quản trị xuống nhiều dòng trên màn hình rộng 375 (CON 3 thấy khi làm QUAY-11, chưa có thẻ). hàng đã đưa vào cửa hàng chưa bỏ ra được, và hiện "Hết hàng" trên bảng tổng quan cho tới khi có tồn (định xử lý ở KHO-10). Khi kiểm kê, phải hoàn thành phiếu nhập trước khi đếm, nếu không hàng bị cộng hai lần. `XacNhanDonCungLucTest` có sẵn từ trước không chạy được trên MariaDB vì so khớp dấu nháy kiểu SQLite.
+
+## Đối soát 16:05 ngày 24/12/2026
+
+**Vì sao tiến độ đứng yên:** ô "Đã xong" của Excel chỉ cộng thẻ ở trạng thái "Xong". Theo kế hoạch mục 3.5, chỉ chủ nhận thì thẻ mới "Xong", mà chủ chưa nhận thẻ nào. Mã thì đã có: 77/238 điểm trong Excel đang ở "Chờ nghiệm thu".
+
+| Chỗ lệch | Số liệu | Do đâu |
+|---|---|---|
+| Danh sách việc trên Trello chưa đánh dấu | 30 thẻ Chờ nghiệm thu có 183 mục, mới đánh dấu 83. 15 thẻ chưa có dấu nào: KHO-06, 07, 09, 10, 11, 12, 13, BC-11, QUAY-01, QUAY-11, VH-06, KH-01, ND-01, 02, 03; KHO-05, KHO-08 còn thiếu vài mục | CON TỔNG gộp và kéo cột nhưng không đánh dấu |
+| NM-01 | Excel: Chờ nghiệm thu. Trello: Sprint Backlog, 0/8 mục | Chưa đồng bộ |
+| BC-11, WEB-11 (10 điểm) | Có trên Trello và trong main, không có dòng trong Excel | Thẻ thêm sau khi lập Excel |
+| GitHub | 47 lần lưu phiên bản chưa đẩy từ 14:37 (ND-05, QUAY-11, KH-01, phần máy chủ WEB-04 và ND-06) | Chờ chủ trả lời về 7 số điện thoại mẫu |
+
+**Thẻ ở Chờ nghiệm thu nhưng còn điều phải biết khi nhận:** QUAY-01 chặn bán khi chưa mở ca mới kiểm ở máy chủ, chưa có màn hình bán để thử. KHO-08 chưa mở được đơn bán tại quầy vì chưa có màn hình đó. KHO-12 chuông chỉ kêu khi máy chủ bật lịch chạy. KHO-13 cửa hàng mẫu chưa có địa chỉ, điện thoại. KHO-05 chưa đăng nhập bằng mật khẩu từng vai trò trên trình duyệt. KHO-11, QUAY-11 chưa thử máy quét thật.
+
+**Đã khớp:** không còn thay đổi cơ sở dữ liệu nào chưa chạy; nhánh CON 1 và CON 2 đã vào main hết; trạng thái thẻ giữa Excel và Trello giống nhau trừ NM-01.
