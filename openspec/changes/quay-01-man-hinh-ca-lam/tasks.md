@@ -6,7 +6,7 @@
 
 ## 2. Kiểm chứng
 
-- [ ] 2.1 Thử trên trang thật ở 375, 768 và 1440 điểm ảnh, đóng ca thử
+- [x] 2.1 Thử trên trang thật ở 375, 768 và 1440 điểm ảnh, đóng ca thử
 - [ ] 2.2 Gộp main, `ci:check`, build, tài liệu, lưu trữ hồ sơ
 
-Bước tiếp: 2.1
+Bước tiếp: 2.2

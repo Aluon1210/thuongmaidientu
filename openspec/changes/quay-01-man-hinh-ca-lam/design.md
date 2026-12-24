@@ -18,3 +18,7 @@
 ## Đã duyệt
 
 Chủ đồng ý kế hoạch ngày 24/12/2026.
+
+## Kết quả thử ngày 24/12/2026
+
+Trên `khoinghiep-con1.test`, thu ngân A01: gõ "500.000", mở ca (375 điểm ảnh, ô tiền bật bàn phím số), thấy ca đang mở (768), bấm "Đóng ca", xác nhận (1440), trang trở về ô mở ca. Không cuộn ngang. Ca thử đã đóng. Chưa thử trên máy tính bảng thật.
