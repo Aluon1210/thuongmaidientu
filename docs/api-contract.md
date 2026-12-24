@@ -465,7 +465,8 @@ Gọi **sau khi** hàm nghiệp vụ trả về (giao dịch đã xong) và **ch
 - **Ảnh:** đã nạp sẵn; `$bai->anhDaiDien?->getFirstMediaUrl('tep', 'thu_nho')`, chữ thay thế `$bai->anhDaiDien?->van_ban_thay_the`. Bài có thể không có ảnh.
 - **Nội dung:** chỉ in bằng `{{ $bai->noiDungHien() }}` (đã lọc), không in `noi_dung`.
 - **Giờ:** `dang_luc` đổi sang giờ cửa hàng khi hiện. Không lưu đệm trang, để bài hẹn giờ tự hiện.
-- **Kiểm thử:** `TinTucTest`.
+- **Nơi gọi:** `TinTucController` (`/tin-tuc`, `/tin-tuc/chuyen-muc/{duongDan}`, `/tin-tuc/{duongDan}`) và khối "Tin mới" ở trang chủ.
+- **Kiểm thử:** `TinTucTest`, `TrangTinTucTest`.
 
 ### QUAY-06 · Mã PIN duyệt tại máy (mục 1 máy chủ, 3, 4)
 

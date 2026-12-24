@@ -492,3 +492,36 @@ body:has(.ct-dinh) .chan-trang { padding-bottom: 96px; }
   .tk-loc { grid-template-columns: 1fr; }
   .tk-tab button { flex: none; }
 }
+
+/* Tin tuc (the ND-03) */
+.dau-trang__lien-ket > a[aria-current] { background: var(--giay); }
+.luoi-tin { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+.tin { border-radius: 20px; background: var(--mat); border: 1px solid var(--vien); overflow: hidden; }
+.tin:hover { border-color: var(--vien-dam); box-shadow: var(--bong); }
+.tin a { display: flex; flex-direction: column; height: 100%; }
+.tin__anh { aspect-ratio: 16 / 9; background: var(--giay); }
+.tin__anh img { width: 100%; height: 100%; object-fit: cover; }
+.tin__than { display: grid; gap: 4px; padding: 14px 16px 16px; }
+.tin h3 { font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
+.phan-trang { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin-top: 28px; color: var(--muc-2); font-size: 14px; }
+.phan-trang > :first-child { justify-self: start; }
+.phan-trang > :last-child { justify-self: end; }
+.bai { max-width: 760px; margin: 20px auto 0; overflow-wrap: anywhere; }
+.bai h1 { font-family: var(--chu-tieu-de); font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -0.02em; }
+.bai__phu { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 14px; color: var(--muc-3); }
+.bai__anh { width: 100%; margin-top: 20px; border-radius: 20px; }
+.bai__noi-dung { margin-top: 20px; font-size: 16px; line-height: 1.7; }
+.bai__noi-dung > * + * { margin-top: 14px; }
+.bai__noi-dung h2, .bai__noi-dung h3 { margin-top: 28px; }
+.bai__noi-dung ul, .bai__noi-dung ol { padding-left: 22px; }
+.bai__noi-dung ul { list-style: disc; }
+.bai__noi-dung ol { list-style: decimal; }
+.bai__noi-dung a { color: var(--cam-dam); text-decoration: underline; text-underline-offset: 3px; }
+.bai__noi-dung img { height: auto; border-radius: 12px; }
+.bai__noi-dung blockquote { margin-inline: 0; padding-left: 16px; border-left: 3px solid var(--vien-dam); color: var(--muc-2); }
+.bai__noi-dung pre, .bai__noi-dung table { display: block; max-width: 100%; overflow-x: auto; }
+.bai__noi-dung td, .bai__noi-dung th { padding: 6px 10px; border: 1px solid var(--vien); }
+@media (max-width: 860px) { .luoi-tin { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .luoi-tin { grid-template-columns: minmax(0, 1fr); } }
+/* May rat hep: o khu vuc co lai, khong de lien ket "Tin tuc" day gio hang xuong dong. */
+@media (max-width: 359px) { .vi-tri select { max-width: 68px; } }
