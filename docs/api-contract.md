@@ -569,3 +569,28 @@ $nguoiDuyet = app(MaPin::class)->kiem($thuNgan, $cuaHang, $nguoiDuyetId, $pin, $
 - **Sau khi chuyển** người bấm có thể không còn quyền mở đơn: đưa về danh sách đơn kèm thông báo, không tải lại trang chi tiết.
 - **Bấm cùng lúc:** xác nhận, hủy hoặc chuyển cùng đơn thì một bên được. Khách tự hủy vẫn được dù đơn vừa chuyển. Nút xác nhận và hủy của nhân viên trên màn hình cũ báo "Đơn đã được chuyển sang cửa hàng khác.".
 - **Kiểm thử:** `ChuyenDonTest`, `GhiKhoCungLucTest` (MariaDB).
+
+### ND-06 · Gửi và duyệt đánh giá sản phẩm (mục 1 máy chủ, 3, 4)
+
+**Trạng thái:** đã giao, 24/12/2026. Biểu mẫu gửi của CON 3; màn hình duyệt (mục 2) của CON 1.
+
+#### Gửi (CON 3): `App\Actions\GuiDanhGia::handle(?User $khach, int $sanPham, array $duLieu, string $diaChiMang, string $bay = ''): void`
+
+- `$khach`: `auth()->user()`; `$diaChiMang`: `request()->ip()`; `$bay`: giá trị ô bẫy ẩn (người thật để trống, đặt `tabindex="-1"`, `autocomplete="off"`, ẩn khỏi trình đọc màn hình).
+- `$duLieu`: `so_sao` (1–5, bắt buộc), `noi_dung` (chữ thường, ≤1000); khách vãng lai thêm `ho_ten` (≤100), `email` (bắt buộc). Có tài khoản thì tên, email lấy từ tài khoản, gửi kèm cũng bị bỏ qua.
+- **Biểu mẫu phải ghi rõ: "Tên của bạn sẽ hiện trên trang web, email thì không."**
+- Thành công (kể cả ô bẫy, hoặc khách vãng lai gửi trùng): không lỗi, luôn báo "Đã nhận đánh giá, chờ duyệt.".
+- **Lỗi** (`ValidationException`): khóa `so_sao`, `noi_dung`, `ho_ten`, `email` cho từng ô; khóa `danh_gia` cho: gửi quá nhiều lần (20 lần/giờ theo địa chỉ mạng; 5 lần/giờ theo tài khoản hoặc email), đã gửi rồi (chỉ tài khoản), sản phẩm không còn trên trang web.
+- Một tài khoản hoặc một email vãng lai chỉ có một đánh giá đang chờ hoặc đã duyệt cho một sản phẩm; bị từ chối thì gửi lại được.
+- Hiện lại bằng `{{ }}` (thoát HTML); không bao giờ dùng `{!! !!}`.
+
+#### Duyệt (CON 1): `App\Actions\KiemDuyetNoiDung`, mô hình `App\Models\DanhGia`
+
+- `duyet($nguoi, $danhGia)`, `tuChoi($nguoi, $danhGia)` (cũng là bỏ duyệt, dòng giữ lại), `traLoi($nguoi, $danhGia, string $traLoi)` (chỉ đánh giá đã duyệt, một lần, ≤1000 ký tự). Xóa hẳn: `$danhGia->delete()`.
+- **Lỗi:** `ValidationException` khóa `trang_thai` (đã được xử lý) hoặc `tra_loi` (trống, quá dài, đã trả lời, chưa duyệt); `AuthorizationException`. Trên biểu mẫu Filament phải ném lại theo khóa của ô.
+- Trạng thái: `DanhGia::TRANG_THAI`. `email` bị giấu khỏi mảng và JSON của mô hình: muốn hiện trong quản trị thì lấy thẳng thuộc tính (`->state(fn (DanhGia $record) => $record->email)`), không đưa vào biểu mẫu.
+- Điểm trung bình và số lượt tính lúc đọc; duyệt, từ chối, xóa thì đổi ngay.
+
+**Quyền.** `ViewAny`, `View`, `Update` (duyệt, từ chối, trả lời), `Delete:DanhGia`, đều chỉ có tác dụng khi đang làm ở **đơn vị gốc**. Không vai trò mẫu nào có. Đang khai ở `custom_permissions`: **khi tạo Resource thì chuyển sang `resources.manage`** (`viewAny`, `view`, `update`, `delete`) và xóa bốn dòng cũ; không để `shield:generate` ghi đè `DanhGiaPolicy`. Không có nút tạo.
+
+**Kiểm thử:** `DanhGiaTest`, `GhiKhoCungLucTest` (MariaDB). Bình luận tin tức (ND-07) dùng lại `KiemDuyetNoiDung` và `App\Support\ChanGuiRac`.

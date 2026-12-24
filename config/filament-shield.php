@@ -301,6 +301,11 @@ return [
         'ViewAny:PhieuChiNhaCungCap' => 'Xem danh sách phiếu chi và công nợ',
         'View:PhieuChiNhaCungCap' => 'Xem phiếu chi',
         'Create:PhieuChiNhaCungCap' => 'Ghi phiếu chi',
+        // shortcut: khai o day den khi co tai nguyen duyet danh gia (ND-06 muc 2); luc do chuyen sang resources.manage.
+        'ViewAny:DanhGia' => 'Xem đánh giá chờ duyệt (ở đơn vị gốc)',
+        'View:DanhGia' => 'Xem chi tiết đánh giá (ở đơn vị gốc)',
+        'Update:DanhGia' => 'Duyệt, từ chối, trả lời đánh giá',
+        'Delete:DanhGia' => 'Xóa đánh giá',
     ],
 
     /*
