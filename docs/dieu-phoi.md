@@ -6,7 +6,7 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 
 | Đang làm | Con | Tình trạng |
 |---|---|---|
-| KHO-13 giao diện (1) | CON 1 | đang làm; chủ nhắn "Đồng ý làm" ở phiên CON 1, chỉ cho thẻ này |
+| KHO-13 giao diện (1) | CON 1 | báo xong `73cce30`, chờ kiểm tra |
 | KHO-06 máy chủ (1, 3, 4, 5, 6) | CON 2 | mã `48dba01` đã đọc trước, đạt; con đang gộp main vào nhánh để gỡ xung đột `config/filament-shield.php` |
 
 **Hàng đợi:** ND-01 CON 2 (1, 3, 5, 6) rồi CON 1 (2, 3, 4) → ND-02 CON 1 → ND-03 CON 2 (4) rồi CON 3 (1, 2, 3, 5); chủ đẩy ba thẻ này lên đầu → KHO-06 (2, 5) CON 1 → KHO-07 → KHO-10 → KHO-12 CON 1 → QUAY-01 → QUAY-02 → QUAY-03 → QUAY-06 → QUAY-11 → VH-06 CON 2 → KH-01 → ND-05 CON 3 → WEB-04 → ND-06. ND-04, WEB-02 chờ chủ gửi nội dung và giấy tờ. Chia mục theo phần 3 của `phan-cong-the.md`. CON 3 chưa có thẻ nào làm được trước ND-02.
