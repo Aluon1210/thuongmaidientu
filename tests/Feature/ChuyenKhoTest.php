@@ -110,6 +110,8 @@ class ChuyenKhoTest extends TestCase
         $this->assertSame([7, 5], [$this->ton('A-KHO', $this->may), $this->ton('A01', $this->may)]);
         $this->assertSame([5], array_column(TraCuuConHang::noiCon($this->thuKhoA01(), $this->may)['cua_hang'], 'so_con'));
 
+        // Noi nhan ngung hoat dong khi hang dang tren duong: van phai nhan duoc, khong thi hang ket.
+        DB::table('org_units')->where('code', 'A01')->update(['is_active' => false]);
         $phieu = $this->chuyenKho()->nhan($this->thuKhoA01(), $id);
 
         $this->assertSame(['da_nhan', $this->nhanVien('thukho.a01@example.com')->id], [$phieu->trang_thai, $phieu->nguoi_nhan_id]);

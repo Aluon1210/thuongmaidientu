@@ -347,6 +347,8 @@ Từ chối khi cặp đơn vị, biến thể đã có dòng **sổ kho** (trư
 - **`$duLieu`:** `tu_don_vi_id`, `den_don_vi_id` (cửa hàng hoặc kho đang hoạt động, khác nhau), `ghi_chu` (tối đa 255), `dong` = `[['bien_the_id' => …, 'so_luong' => …]]`, 1–500 dòng, không trùng mặt hàng, số lượng 1 đến 1.000.000.
 - **Ô chọn:** nơi gửi lấy `OrgUnit::queryVisibleTo($user)`; nơi nhận lấy mọi cửa hàng, kho đang hoạt động **cùng chuỗi** với nơi gửi (không lọc theo phạm vi người dùng), người bao trùm được chuỗi khác mới thấy thêm.
 - **Nút Nhận:** hiện khi `trang_thai = dang_chuyen`, `can('Update:PhieuChuyenKho')` và `canAccessUnit($phieu->denDonVi)`. Đang chuyển thì không có nút Hủy.
+- **Giá vốn:** màn hình chuyển kho **không hiện** `chiTiet.gia_von` (không cần cho việc lập, duyệt, nhận; theo mục 1 của tài liệu này). Lưu ý: hiện chưa có quyền "xem giá vốn" riêng, Thủ kho vẫn thấy giá vốn ở Sổ kho và giá nhập trên phiếu nhập.
+- **Nơi nhận ngừng hoạt động khi đang chuyển:** vẫn nhận được, đừng ẩn nút Nhận.
 - **Nhận thiếu:** không có ô "số thực nhận". Ghi rõ trên màn hình: nhận theo phiếu, phần thiếu thì kiểm kê ở nơi nhận.
 - **Lỗi:** `AuthorizationException`; `ValidationException`, khóa theo ô (`tu_don_vi_id`, `den_don_vi_id`, `ghi_chu`, `dong…`) hoặc `phieu` (đã xử lý, đã đổi, không đủ hàng để xuất). Câu báo hiện thẳng cho người dùng.
 - **Bấm hai lần, hai người cùng bấm:** gửi, duyệt, nhận, hủy chỉ một lần có hiệu lực. Lưu phiếu mới hai lần thì ra hai bản nháp.
