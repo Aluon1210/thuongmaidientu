@@ -60,3 +60,4 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 08:16 | Duyệt không dùng được | CON 1 không nhận lời duyệt chuyển qua CON TỔNG cho KHO-13 giao diện, chờ chính chủ; chưa viết mã | CON 1 báo thẻ này ngoài phạm vi chủ đã duyệt cho phiên đó. Không ép, không giao con khác làm thay | Chủ nhắn ở phiên CON 1 |
 | 08:18 | Sửa hàng đợi | ND-01 lên đầu: CON 2 làm phần máy chủ ngay sau KHO-06, rồi CON 1 làm giao diện. Thẻ đang làm không đổi | Chủ chọn "Đẩy ND-01 lên sớm" ở phiên CON 3 | Sửa dòng "Hàng đợi" trong `docs/dieu-phoi.md` |
 | 08:28 | Sửa hàng đợi | ND-02 và ND-03 lên ngay sau ND-01, trước các thẻ kho và quầy | Chủ nhắn "Đẩy cả ba" để CON 3 có việc | Sửa dòng "Hàng đợi" trong `docs/dieu-phoi.md` |
+| 08:29 | Trả lại | KHO-06 máy chủ xung đột với KHO-11 ở `config/filament-shield.php`; CON 2 gộp `main` vào nhánh rồi báo lại | Quy tắc của chủ: xung đột thì con đó xử lý; mới gộp thử, `main` chưa bị đụng | – |
