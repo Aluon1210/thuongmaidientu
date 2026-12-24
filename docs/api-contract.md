@@ -300,3 +300,22 @@ Từ chối khi cặp đơn vị, biến thể đã có dòng **sổ kho** (trư
 - Đếm lại một dòng mà ra đúng số cũ: gửi `null` rồi gửi số mới.
 - Quét mã: tìm `ma_vach` trước, rồi `ma_hang` (như `LapPhieu`). Mặt hàng ngoài phiếu vẫn ghi được (hàng thừa).
 - Có màn hình phiếu thì thêm vào `SoKhoResource::duongDanChungTu` và quan hệ ở `BienDongKho` (KHO-08).
+
+### KHO-13 · Tra cứu "còn hàng ở đâu"
+
+**Trạng thái:** phần máy chủ đã giao, 24/12/2026. CON 1 làm trang tra cứu (mục 1): quét mã hoặc gõ tên.
+
+**Quyền:** không có quyền riêng. Tài khoản còn hoạt động và có ít nhất một phân công là dùng được; trang phải mở cho mọi vai trò (đừng để Shield sinh quyền trang).
+
+#### `App\Support\TraCuuConHang`
+
+**`tim(User $nguoi, string $tuKhoa): array`**: khớp đúng `ma_vach`, rồi đúng `ma_hang`, rồi tên sản phẩm chứa từ khóa (tối đa `TOI_DA` = 20). Mỗi phần tử: `bien_the_id`, `ten`, `ma_hang`, `ma_vach`, `ngung_ban`.
+
+**`noiCon(User $nguoi, int $bienTheId): array`**: `['xep_theo' => 'khoang_cach'|'ten', 'cua_hang' => [...]]`. Mỗi cửa hàng: `ten`, `dia_chi`, `dien_thoai` (hai cột này có thể trống), `so_con`, `km` (trống khi thiếu tọa độ, chưa làm tròn), `la_noi_dang_lam`.
+
+- **Phạm vi:** cửa hàng đang hoạt động, còn hàng, của **mọi chuỗi**. Không tính kho. Gọi với người đang đăng nhập, khoảng cách tính từ đơn vị đang làm.
+- **Thứ tự:** gần trước; cửa hàng thiếu tọa độ xếp cuối theo tên. `xep_theo = ten` khi nơi đang làm chưa có tọa độ: giao diện nói rõ "xếp theo tên".
+- **Lỗi:** `AuthorizationException`: "Chỉ nhân viên đang làm việc mới tra cứu được."; `ValidationException` khóa `tu_khoa` (trống, quá 255 ký tự) hoặc `bien_the_id` ("Mặt hàng không tồn tại.", "Mặt hàng đã ngừng bán."). Câu báo hiện thẳng cho người dùng.
+- **Ba câu trả lời cần hiện:** `tim` rỗng là mã lạ; `ngung_ban` thì không gọi `noiCon`; `cua_hang` rỗng là không nơi nào còn. Một kết quả thì gọi `noiCon` luôn, nhiều thì cho chọn.
+- **Đừng** tự truy vấn `ton_kho` để thêm cột: đây là ngoại lệ phạm vi, chỉ được trả đúng các trường trên.
+- **Kiểm thử:** `TraCuuConHangTest`.

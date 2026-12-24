@@ -1,6 +1,6 @@
 # Đề xuất: KHO-13 tra cứu "còn hàng ở đâu" (máy chủ)
 
-**Trạng thái:** chờ chủ đồng ý, chưa viết mã.
+**Trạng thái:** chủ đồng ý ngày 24/12/2026 (chỉ cửa hàng, không tính kho, không thêm quyền).
 
 ## Why
 
