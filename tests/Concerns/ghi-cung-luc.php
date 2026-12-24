@@ -1,6 +1,6 @@
 <?php
 
-// Mot "nguoi bam nut" chay o tien trinh rieng cho GhiKhoCungLucTest: xac-nhan <don> <nguoi> | khach-huy <don> <khach> | nhap-ton <don vi> <nguoi> <bien the> | duyet <phieu nhap> <nguoi> <bien the> | hoan-thanh <phieu nhap> <chu> | duyet-nhap, tu-choi-nhap <phieu nhap> <chu> | chi <nha cung cap> <nguoi> <so tien> | duyet-kiem-ke <phieu> <chu> | kiem-ke <don vi> <chu> | cong-dem <phieu> <chu> <bien the> | duyet-chuyen, nhan-chuyen <phieu> <chu> | dat-muc <don vi> <chu> <bien the> | mo-ca <don vi> <nguoi>.
+// Mot "nguoi bam nut" chay o tien trinh rieng cho GhiKhoCungLucTest: xac-nhan <don> <nguoi> | khach-huy <don> <khach> | nhap-ton <don vi> <nguoi> <bien the> | duyet <phieu nhap> <nguoi> <bien the> | hoan-thanh <phieu nhap> <chu> | duyet-nhap, tu-choi-nhap <phieu nhap> <chu> | chi <nha cung cap> <nguoi> <so tien> | duyet-kiem-ke <phieu> <chu> | kiem-ke <don vi> <chu> | cong-dem <phieu> <chu> <bien the> | duyet-chuyen, nhan-chuyen <phieu> <chu> | dat-muc <don vi> <chu> <bien the> | mo-ca <don vi> <nguoi> | chuyen <don> <nguoi> <don vi moi>.
 
 use App\Actions\CaLamViec;
 use App\Actions\ChiNhaCungCap;
@@ -36,6 +36,9 @@ try {
     if ($viec === 'xac-nhan') {
         $don = DonHang::query()->findOrFail($doiTuong);
         app(XuLyDonHang::class)->xacNhan($don, $nguoi->workAt($don->donVi), $nguoi->id);
+    } elseif ($viec === 'chuyen') {
+        // Nguoi chuyen la chu, lam viec o don vi goc.
+        app(XuLyDonHang::class)->chuyen(DonHang::query()->findOrFail($doiTuong), $nguoi->workAt(OrgUnit::query()->whereNull('parent_id')->firstOrFail()), (int) $argv[4]);
     } elseif ($viec === 'khach-huy') {
         app(XuLyDonHang::class)->khachHuy(DonHang::query()->findOrFail($doiTuong), $nguoi);
     } elseif ($viec === 'hoan-thanh') {
