@@ -275,6 +275,7 @@ return [
         'NhapTonDauKy:SanPham' => 'Nhập tồn đầu kỳ',
         'ChonHang:SanPham' => 'Chọn hàng và đặt mức tồn tối thiểu cho cửa hàng',
         'XuLy:DonHang' => 'Xử lý đơn trực tuyến',
+        'TraCuu:DonHang' => 'Tra cứu hóa đơn và bảo hành (mọi cửa hàng)',
         'Duyet:ChungTu' => 'Duyệt phiếu kho, giảm giá, hủy đơn',
         'View:TongQuan' => 'Xem bảng tổng quan (gồm lãi gộp)',
         // shortcut: chua co tai nguyen Filament nen khai o day, khong thi luu vai tro la mat quyen; go khi co tai nguyen.
