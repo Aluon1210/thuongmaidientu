@@ -11,7 +11,7 @@
 ## 3. Nghiệm thu
 
 - [x] 3.1 Thử trên trang thật ở 375 và 1440 điểm ảnh, dọn dữ liệu thử
-- [ ] 3.2 `composer ci:check`, `npm run build`, `openspec validate --all --strict`
-- [ ] 3.3 Cập nhật `docs/nghiep-vu.md`, `docs/api-contract.md`; lưu trữ hồ sơ
+- [x] 3.2 `composer ci:check`, `npm run build`, `openspec validate --all --strict`
+- [x] 3.3 Cập nhật `docs/nghiep-vu.md`, `docs/api-contract.md`; lưu trữ hồ sơ
 
-Bước tiếp: 3.2 đợi ci:check, rồi 3.3 lưu trữ hồ sơ, báo CON TỔNG
+Bước tiếp: không còn, thẻ đã xong
