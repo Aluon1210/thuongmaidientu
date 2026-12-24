@@ -17,3 +17,11 @@ Không thêm quyền; sáu quyền `BaiViet` chuyển từ khai tay sang tài ng
 ## Phê duyệt
 
 **Đã duyệt:** người yêu cầu đồng ý trực tiếp trong phiên ngày 24/12/2026 ("Đồng ý làm"), được thử ảnh trên trang thật, bài thử để bản nháp.
+
+## Kết quả thử trên trang thật (24/12/2026)
+
+`http://khoinghiep-con1.test`, tài khoản chủ, 1440 và 375 điểm ảnh, không cuộn ngang. Đường dẫn tự tạo; chèn ảnh từ kho, lưu nháp, mở lại, lưu lần nữa: ảnh vẫn còn. `Anh::dangDung()` của ảnh đó trả về đúng.
+
+**Chưa thử:** bấm xóa ảnh đó ở kho ảnh trên trang thật (chế độ tự động của công cụ chặn thao tác xóa). Máy chủ chặn đã có kiểm thử ở `BaiVietTest`.
+
+Còn trong cơ sở dữ liệu chung: bài nháp #1 `thu-nd-01-anh-chen` và ảnh #10 "Ảnh thử ND-01".
