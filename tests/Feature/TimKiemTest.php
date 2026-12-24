@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Anh;
 use App\Models\BaiViet;
 use App\Models\ChuyenMuc;
 use App\Models\User;
@@ -11,7 +12,9 @@ use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /** The ND-05: the mo ta, so do trang, du lieu co cau truc, chan lap chi muc. */
@@ -60,6 +63,22 @@ class TimKiemTest extends TestCase
             ->assertSee('rel="canonical" href="https://vi-du.test/tin-tuc/khai-truong"', false)
             ->assertDontSee('og:image', false);
         $this->get('/tin-tuc?page=2')->assertSee('rel="canonical" href="https://vi-du.test/tin-tuc?page=2"', false);
+    }
+
+    public function test_co_anh_thi_co_anh_chia_se(): void
+    {
+        Storage::fake('public');
+        $anh = Anh::query()->create(['van_ban_thay_the' => 'Ảnh']);
+        $anh->addMedia(UploadedFile::fake()->image('a.png', 50, 50))->toMediaCollection('tep');
+        DB::table('san_pham')->where('duong_dan', self::MA)->update(['anh_dai_dien_id' => $anh->id]);
+        $bai = new BaiViet(['tieu_de' => 'Có ảnh', 'duong_dan' => 'co-anh', 'anh_dai_dien_id' => $anh->id, 'trang_thai' => 'da_dang', 'dang_luc' => now()->subHour()]);
+        $bai->nguoi_viet_id = User::factory()->create()->id;
+        $bai->save();
+        $the = 'property="og:image" content="'.$anh->getFirstMediaUrl('tep').'"';
+
+        $html = $this->get('/san-pham/'.self::MA)->assertSee($the, false)->getContent();
+        $this->assertContains($anh->getFirstMediaUrl('tep'), $this->duLieu($html)['image']);
+        $this->get('/tin-tuc/co-anh')->assertSee($the, false);
     }
 
     public function test_trang_rieng_khong_duoc_lap_chi_muc(): void

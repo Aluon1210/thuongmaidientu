@@ -5,4 +5,4 @@
 - [x] 3. Dữ liệu có cấu trúc của sản phẩm (mục 3)
 - [ ] 4. Thử trên trang thật, `composer ci:check`, `npm run build`, `openspec validate`; cập nhật tài liệu, lưu trữ hồ sơ. Mục 4 của thẻ (công cụ của Google) để ngỏ.
 
-Bước tiếp: mục 4, thử trên trang thật
+Bước tiếp: mục 4, gộp main, ci:check, build, lưu trữ hồ sơ

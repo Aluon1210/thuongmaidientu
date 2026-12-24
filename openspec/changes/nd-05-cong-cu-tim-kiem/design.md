@@ -20,6 +20,10 @@
 
 Kiểm thử tự động theo các trường bắt buộc. Chưa thử được bằng công cụ của Google vì chưa có tên miền.
 
+## Thử trên trang thật (24/12/2026)
+
+`robots.txt` và sơ đồ trang trả 200 trên Herd; giỏ hàng có header `noindex`; trang sản phẩm có một thẻ tiêu đề, đổi phiên bản vẫn chạy; trang `?nhom=laptop` có địa chỉ chuẩn đúng. Dữ liệu mẫu không có ảnh tệp thật nên thẻ ảnh chia sẻ chỉ được kiểm bằng kiểm thử tự động.
+
 ## Phê duyệt
 
 CON TỔNG duyệt thay chủ, 24/12/2026, kèm sáu điểm bổ sung.

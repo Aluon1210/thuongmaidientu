@@ -51,10 +51,10 @@ final class TheSeo
                 ->url($diaChi.'?bt='.$b['id'])
                 ->price($b['gia'])
                 ->priceCurrency('VND')
-                ->availability($b['kho'] === [] ? ItemAvailability::OutOfStock : $conHang), $chiTiet['bienThe']));
+                ->setProperty('availability', $b['kho'] === [] ? ItemAvailability::OutOfStock : $conHang), $chiTiet['bienThe']));
 
         if ($chiTiet['anh'] !== []) {
-            $sanPham->image(array_values(array_column($chiTiet['anh'], 'url')));
+            $sanPham->image(array_column($chiTiet['anh'], 'url'));
         }
         if ($chiTiet['moTa'] !== '') {
             $sanPham->description($chiTiet['moTa']);
