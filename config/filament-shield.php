@@ -4,6 +4,7 @@ declare(strict_types=1);
 use App\Filament\Pages\ChonHang;
 use App\Filament\Pages\ConHang;
 use App\Filament\Pages\TongQuan;
+use App\Filament\Widgets\ChuaKiemKe;
 use App\Filament\Widgets\DoanhThuTheoChuoi;
 use App\Filament\Widgets\HangBanChay;
 use App\Filament\Widgets\HangSapHet;
@@ -246,6 +247,7 @@ return [
         'subject' => 'class',
         'prefix' => 'view',
         'exclude' => [
+            ChuaKiemKe::class,
             AccountWidget::class,
             // Bang tong quan dung chung quyen View:TongQuan o muc custom_permissions.
             SoLieuTongQuan::class,

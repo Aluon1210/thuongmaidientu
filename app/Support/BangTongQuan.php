@@ -14,6 +14,13 @@ final class BangTongQuan
     /** @return list<string> */
     public static function khoi(User $nguoi): array
     {
+        // Nhac kiem ke (KHO-12): ai xem duoc phieu thi thay, khong phu thuoc bang cua vai tro.
+        return [...self::theoBang($nguoi), ...($nguoi->can('ViewAny:PhieuKiemKe') ? ['chua_kiem_ke'] : [])];
+    }
+
+    /** @return list<string> */
+    private static function theoBang(User $nguoi): array
+    {
         if ($nguoi->can(BaoCaoBanHang::QUYEN_TONG_QUAN)) {
             // So sanh giua cac chuoi khong danh cho quan ly. Chu co moi quyen nen phai loai truoc bang isOwner().
             return ! $nguoi->isOwner() && $nguoi->can('XuLy:DonHang')
