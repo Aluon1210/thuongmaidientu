@@ -7,7 +7,7 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 | Đang làm | Con | Tình trạng |
 |---|---|---|
 | KHO-06 giao diện (2, 5, các nút) | CON 1 | đã trình kế hoạch 09:01, chưa viết mã, chờ chính chủ nhắn đồng ý ở phiên CON 1 |
-| KHO-10 máy chủ (1, 2) | CON 2 | báo xong `ab5a6c0`, chờ kiểm tra |
+| KHO-10 máy chủ (1, 2) | CON 2 | đã gộp `81141ef`, đang kiểm tra |
 
 **Hàng đợi:** ND-01 CON 1 (2, 3, 4) sau phần máy chủ → ND-02 CON 1 → ND-03 CON 2 (4) rồi CON 3 (1, 2, 3, 5); chủ đẩy ba thẻ này lên đầu → KHO-07 → KHO-10 (1, 3) CON 1 → QUAY-01 → QUAY-02 → QUAY-03 → QUAY-06 → QUAY-11 → VH-06 CON 2 → KH-01 → ND-05 CON 3 → WEB-04 → ND-06. ND-04, WEB-02 chờ chủ gửi nội dung và giấy tờ. Chia mục theo phần 3 của `phan-cong-the.md`. CON 3 chưa có thẻ nào làm được trước ND-02.
 **QĐ-06 đến QĐ-09 đã chốt** (nội dung ở phần 1 của `phan-cong-the.md`); thẻ Trello còn ghi "chưa chốt" nên khi giao phải nói rõ câu trả lời.
