@@ -91,3 +91,5 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 12:45 | Kéo thẻ Trello | Sang Chờ nghiệm thu: KHO-05, 06, 08, 09, 11, 12, 13, BC-11, ND-01. Sang Đang làm: KHO-07, KHO-10, QUAY-01, QUAY-02, ND-02 | Chủ chọn "Kéo đúng cột" | KHO-05, KHO-08 trước đó ở Đang làm, 12 thẻ còn lại ở Product Backlog; kéo ngược lại |
 | 12:51 | Lời ủy quyền | Tự giao thẻ kế cho con rảnh, được mở phiên mới khi cần | Chủ nhắn: "theo dõi trello và agile scrum cho tôi , con nào xong thì tự động giao thêm việc hoặc tạo phiên làm viẹc mới mà không cần tôi duyệt" | Chủ nhắn dừng là dừng |
 | 12:51 | Duyệt và gộp | QUAY-02 máy chủ (mục 4): quét mã, tìm tên, đọc lại giá và số còn của giỏ | 417 kiểm thử, 402 đạt, 15 bỏ qua (cần MariaDB); Pint, PHPStan, build đạt | `git revert -m 1 44ace2f` |
+| 12:56 | Duyệt thiết kế | ND-03 máy chủ: trang chuyên mục cha gồm cả bài của chuyên mục con; không lưu đệm | Hồ sơ `nd-03-tin-tuc-trang-web`, `3a51569` | Nhắn CON 2 đổi trước khi gộp |
+| 12:56 | Đổi người làm | KHO-10 mục 1 (giao diện), 3: CON 1 sang CON 3 | Chủ hỏi "con 3 đâu"; CON 3 rảnh, CON 1 đang dồn bốn màn hình | Sửa lại `docs/phan-cong-the.md` và nhắn hai con |

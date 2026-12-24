@@ -52,7 +52,7 @@
 | KHO-07 | Danh sách chờ duyệt | 2 | Con 2 → Con 1 | KHO-03, KHO-06 | – |
 | KHO-08 | Xem sổ kho và đối soát | 2 | Con 2 → Con 1 | NM-06 | – |
 | KHO-09 | Cửa hàng chọn sản phẩm | 2 | Con 2 → Con 1 | NM-06† | – |
-| KHO-10 | Mức tồn tối thiểu | 2 | Con 2 → Con 1 | KHO-09 | – |
+| KHO-10 | Mức tồn tối thiểu | 2 | Con 2 → Con 3 | KHO-09 | – |
 | BC-11 | Bảng tổng quan cho 3 vai trò ‡ | 2 | Con 2 → Con 1 | – | – |
 | KHO-11 | Phiếu kiểm kê | 3 | Con 2 → Con 1 | NM-06, NM-07 | – |
 | KHO-12 | Nhắc kiểm kê | 3 | Con 1 | KHO-11 | – |
@@ -134,7 +134,7 @@ Số là thứ tự mục trong danh sách "Việc con" của thẻ trên Trello
 | KHO-07 | Con 2: 1, 4 | Con 1: 2, 3 |  |
 | KHO-08 | Con 2: 3 (máy chủ), 4 | Con 1: 1, 2, 3 (giao diện) |  |
 | KHO-09 | Con 2: 2, 3, 4 | Con 1: 1 |  |
-| KHO-10 | Con 2: 1 (máy chủ), 2 | Con 1: 1 (giao diện), 3 |  |
+| KHO-10 | Con 2: 1 (máy chủ), 2 | Con 3: 1 (giao diện), 3 | Chuyển từ con 1 sang con 3 ngày 24/12/2026 vì con 3 rảnh |
 | BC-11 | Con 2: 1, 2 | Con 1: 3, 4 | Số mục theo phần 4 |
 | KHO-11 | Con 2: 1, 4, 5 | Con 1: 2, 3 |  |
 | KHO-13 | Con 2: 2, 3, 4 | Con 1: 1 |  |
