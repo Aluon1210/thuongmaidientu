@@ -54,7 +54,7 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 | Danh sách việc trên Trello chưa đánh dấu | 30 thẻ Chờ nghiệm thu có 183 mục, mới đánh dấu 83 (tính lúc 16:05; từ WEB-04 trở đi đã đánh dấu ngay khi gộp). 15 thẻ chưa có dấu nào: KHO-06, 07, 09, 10, 11, 12, 13, BC-11, QUAY-01, QUAY-11, VH-06, KH-01, ND-01, 02, 03; KHO-05, KHO-08 còn thiếu vài mục | CON TỔNG gộp và kéo cột nhưng không đánh dấu |
 | NM-01 | Excel: Chờ nghiệm thu. Trello: Sprint Backlog, 0/8 mục | Chưa đồng bộ |
 | BC-11, WEB-11 (10 điểm) | Có trên Trello và trong main, không có dòng trong Excel | Thẻ thêm sau khi lập Excel |
-| GitHub | 47 lần lưu phiên bản chưa đẩy từ 14:37 (ND-05, QUAY-11, KH-01, phần máy chủ WEB-04 và ND-06) | Chờ chủ trả lời về 7 số điện thoại mẫu |
+| GitHub | Đã đẩy hết lúc 16:30: main, ba nhánh của các con và tệp Excel | Chủ đồng ý 7 số mẫu; các lần sau vẫn quét trước khi đẩy |
 
 **Thẻ ở Chờ nghiệm thu nhưng còn điều phải biết khi nhận:** QUAY-01 chặn bán khi chưa mở ca mới kiểm ở máy chủ, chưa có màn hình bán để thử. KHO-08 chưa mở được đơn bán tại quầy vì chưa có màn hình đó. KHO-12 chuông chỉ kêu khi máy chủ bật lịch chạy. KHO-13 cửa hàng mẫu chưa có địa chỉ, điện thoại. KHO-05 chưa đăng nhập bằng mật khẩu từng vai trò trên trình duyệt. KHO-11, QUAY-11 chưa thử máy quét thật.
 
