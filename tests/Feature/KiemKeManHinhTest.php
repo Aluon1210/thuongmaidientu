@@ -156,6 +156,7 @@ class KiemKeManHinhTest extends TestCase
 
         $this->trang($id)->callAction('gui')->assertActionHidden('gui')->assertActionHidden('duyet');
         $this->assertSame('cho_duyet', PhieuKiemKe::query()->findOrFail($id)->trang_thai);
+        $this->assertChuongBaoNguoiDuyet(app(KiemKe::class)->nguoiNhanBao(PhieuKiemKe::query()->findOrFail($id)));
         $this->assertSame(5, $this->ton('A02', $this->may));
 
         $this->nguoi('ql.chuoia@example.com', 'A');

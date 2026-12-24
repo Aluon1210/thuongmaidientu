@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Actions\ChuyenKho;
 use App\Filament\Resources\PhieuChuyenKho\Pages\CreatePhieuChuyenKho;
 use App\Filament\Resources\PhieuChuyenKho\Pages\EditPhieuChuyenKho;
 use App\Filament\Resources\PhieuChuyenKho\Pages\ListPhieuChuyenKho;
@@ -80,6 +81,7 @@ class ChuyenKhoManHinhTest extends TestCase
             ->assertSee(PhieuChuyenKhoResource::CAU_NHAN_THIEU)
             ->assertDontSee(['123456', '123.456'])
             ->callAction('gui');
+        $this->assertChuongBaoNguoiDuyet(app(ChuyenKho::class)->nguoiNhanBao($phieu->refresh()));
         $this->xem($phieu)->assertActionHidden('gui')->assertActionHidden('duyet');
 
         $this->nguoi('chu@example.com', 'DN');
