@@ -63,3 +63,6 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 08:29 | Trả lại | KHO-06 máy chủ xung đột với KHO-11 ở `config/filament-shield.php`; CON 2 gộp `main` vào nhánh rồi báo lại | Quy tắc của chủ: xung đột thì con đó xử lý; mới gộp thử, `main` chưa bị đụng | – |
 | 08:32 | Duyệt và gộp | KHO-13 giao diện (mục 1) vào `main`, `554cdcf` | Chủ đồng ý trực tiếp ở phiên CON 1. 377 kiểm thử: 365 đạt, 12 bỏ qua; Pint, PHPStan, bản dựng đạt. Đơn vị mẫu chưa có địa chỉ, điện thoại | `git revert -m 1 554cdcf` |
 | 08:32 | Giao việc | CON 1 làm KHO-12 (mục 1, 2, 3), sớm hơn thứ tự trong hàng đợi | Màn hình ND-01 và KHO-06 đều chờ phần máy chủ; KHO-12 không chờ gì | – |
+| 08:49 | Duyệt và gộp | KHO-06 máy chủ (mục 1, 3, 4, 5, 6) vào `main`, `990afbf` | 384 kiểm thử: 371 đạt, 13 bỏ qua; Pint, PHPStan, bản dựng đạt. CON 2 báo kiểm thử MariaDB đạt, tôi không chạy lại | `git revert -m 1 990afbf` |
+| 08:49 | Cấp quyền vai trò mẫu | Chạy RoleSeeder: Thủ kho và Quản lý thêm 4 quyền phiếu chuyển kho, Kế toán thêm 2 quyền xem | Đã xem trước: chỉ thiếu các quyền này. Quản lý 36→40, Kế toán 21→23, Thủ kho 14→18, Thu ngân giữ 3 | Bỏ tích ở `/admin/shield/roles` |
+| 08:49 | Giao việc | CON 2 làm ND-01 máy chủ (mục 1, 3, 5, 6) | Chủ nhắn "Đẩy cả ba" | – |
