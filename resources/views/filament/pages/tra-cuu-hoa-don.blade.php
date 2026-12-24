@@ -32,13 +32,7 @@
                         @if ($mon['da_tra'] > 0)
                             <x-filament::badge color="warning">Đã trả {{ $mon['da_tra'] }}</x-filament::badge>
                         @endif
-                        @if ($mon['con_bao_hanh'] === null)
-                            <x-filament::badge color="gray">Không bảo hành</x-filament::badge>
-                        @elseif ($mon['con_bao_hanh'])
-                            <x-filament::badge color="success">Còn bảo hành đến {{ $mon['bao_hanh_den'] }}</x-filament::badge>
-                        @else
-                            <x-filament::badge color="danger">Hết hạn ngày {{ $mon['bao_hanh_den'] }}</x-filament::badge>
-                        @endif
+                        @include('filament.partials.bao-hanh')
                     </li>
                 @endforeach
             </ul>
