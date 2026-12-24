@@ -103,3 +103,5 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 13:29 | Duyệt thiết kế | QUAY-06: chọn tên người duyệt rồi nhập PIN 6 số; sai 5 lần trong 15 phút thì khóa theo cặp thu ngân và người duyệt, không thêm giới hạn chung cho mỗi quản lý | Giới hạn chung sẽ để một thu ngân bấm bừa khóa luôn quản lý ở mọi máy | Nói "thêm giới hạn chung cho mã PIN" |
 | 13:29 | Duyệt và gộp | QUAY-06 máy chủ (mục 1 máy chủ, 3, 4) | 430 kiểm thử, 415 đạt, 15 bỏ qua (cần MariaDB); Pint, PHPStan, build đạt | `git revert -m 1 bb2fe32` |
 | 13:29 | Giao việc | QUAY-11 mục 1, 2 (máy chủ), 4 cho CON 2 | Lời ủy quyền trưa 24/12; thẻ không chờ thẻ hay quyết định nào | Nhắn CON 2 dừng |
+| 13:47 | Duyệt và gộp | QUAY-11 máy chủ (mục 1, 2 máy chủ, 4): tra cứu hóa đơn ở mọi cửa hàng, chỉ đơn đã hoàn thành, không trả giá hay thông tin khách | 435 kiểm thử, 420 đạt, 15 bỏ qua (cần MariaDB); Pint, PHPStan, build đạt | `git revert -m 1 f4c07d2` |
+| 13:47 | Giao việc | VH-06 mục 1, 2, 4 cho CON 2 | Lời ủy quyền trưa 24/12; WEB-11 đã xong nên thẻ không còn chờ gì | Nhắn CON 2 dừng |
