@@ -421,3 +421,15 @@ Gọi **sau khi** hàm nghiệp vụ trả về (giao dịch đã xong) và **ch
 - Người nhận: mọi người có quyền duyệt bao trùm nơi của phiếu (chuyển kho: nơi gửi), trừ người lập, người sửa; không có ai thì báo chủ.
 - Gửi như `XuLyDonHang::baoCuaHang` (`sendNow`, bọc `rescue`). Liên kết tới trang phiếu; người nhận đang làm ở đơn vị khác thì phải chuyển đơn vị.
 - **Kiểm thử:** `ChoDuyetTest`.
+
+### QUAY-02 · Hàng cho màn hình bán (mục 4)
+
+`App\Support\HangTaiQuay`, chỉ đọc. Ba hàm đều lấy theo **cửa hàng đang làm việc** và đòi quyền `CaLamViec::QUYEN` (không đòi ca đang mở; nhắc mở ca bằng `CaLamViec::dangMo`, xem QUAY-01). Không được bán: `AuthorizationException`. Trang cũng thêm vào `pages.exclude` và `canAccess()` = `can(CaLamViec::QUYEN)`.
+
+- **`quet(User $nguoi, string $ma): array{hang, loi}`** — mã vạch trước, rồi mã hàng (tự bỏ khoảng trắng, dấu xuống dòng của máy quét). Được thì `hang` = `bien_the_id, ten, ma_hang, ma_vach, gia, so_con`, `loi` = `null`; không thì `hang` = `null` và `loi` là câu hiện cho thu ngân (không tìm thấy, ngừng bán, cửa hàng chưa chọn bán, hết hàng). **Không ném lỗi**: giỏ giữ nguyên, báo `loi` rồi để ô quét sẵn sàng.
+- **`timTen(User $nguoi, string $tuKhoa): list<hang>`** — tối đa 20 mặt hàng bán được có tên chứa từ khóa; gồm cả món `so_con` 0 (hiện "hết hàng", không cho thêm). Từ khóa trống trả danh sách rỗng.
+- **`gio(User $nguoi, array $gio): array{dong, tong, hop_le}`** — `$gio` = `[bien_the_id => so_luong]`, tối đa 200 dòng (quá thì `ValidationException` khóa `gio`). Mỗi dòng: `bien_the_id, ten, ma_hang, gia, so_luong, so_con, thanh_tien, loi`. `hop_le` = giỏ có hàng và không dòng nào có `loi`; chỉ khi đó mới cho thu tiền. `so_luong` sai thì trả 0 kèm `loi`; mặt hàng đã xóa thì `gia` = `null`.
+- **Giá:** gọi `gio()` sau **mỗi lần** thêm, đổi số lượng, xóa dòng; trình duyệt chỉ giữ mã biến thể và số lượng, hiện đúng `gia`, `thanh_tien`, `tong` máy chủ trả. Không có giá vốn.
+- **Tồn âm** (QĐ-09): không cho. Ở đây chỉ báo; QUAY-03 kiểm lại có khóa lúc ghi đơn.
+- **Đang bán ở quầy** = sản phẩm và biến thể còn kinh doanh, không cần đăng trang web.
+- **Kiểm thử:** `HangTaiQuayTest`.
