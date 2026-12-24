@@ -103,8 +103,12 @@ class CaLamViec
         return $ca;
     }
 
-    /** Don vi dang lam viec phai la cua hang dang hoat dong, va vai tro o do duoc ban. */
-    private function cuaHangDangLam(User $nguoi): OrgUnit
+    /**
+     * Don vi dang lam viec phai la cua hang dang hoat dong, va vai tro o do duoc ban.
+     *
+     * @throws AuthorizationException
+     */
+    public function cuaHangDangLam(User $nguoi): OrgUnit
     {
         $donVi = $nguoi->activeUnit();
 
