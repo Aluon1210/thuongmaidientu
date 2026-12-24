@@ -387,6 +387,17 @@ Từ chối khi cặp đơn vị, biến thể đã có dòng **sổ kho** (trư
 - **Ý nghĩa mức 0** (cho mục 3): 0 là không đặt ngưỡng "Sắp hết". Mặt hàng tồn 0 vẫn hiện "Hết hàng" ở bảng tổng quan dù mức là 0, vì `HangSapHet` so `so_luong <= ton_toi_thieu`; đó là đúng ý (hết thì phải biết). Còn hàng và mức 0 thì không bao giờ hiện.
 - **Kiểm thử:** `ChonSanPhamTest`, `GhiKhoCungLucTest` (MariaDB).
 
+### ND-02 · Chuyên mục tin tức
+
+**Trạng thái:** màn hình `ChuyenMucResource` (`/admin/chuyen-muc`) và ô chọn chuyên mục ở bài viết đã có, 24/12/2026, hồ sơ `nd-02-chuyen-muc-tin-tuc`.
+
+- **Mô hình:** `App\Models\ChuyenMuc` (bảng `chuyen_muc`): `ten`, `duong_dan` (không trùng), `chuyen_muc_cha_id`, `cha()`, `con()`, nhiều cấp. `ChuyenMuc::luaChon()` trả `[id => "Cha › Con"]`.
+- **Quan hệ:** `$baiViet->chuyenMuc()`, `$chuyenMuc->baiViet()` (không gồm thùng rác).
+- **Trang theo chuyên mục** (ND-03): `$chuyenMuc->baiViet()->dangHien()->latest('dang_luc')`. Bài ở chuyên mục con chưa tự gộp vào chuyên mục cha.
+- **Trang tĩnh** không có chuyên mục.
+- **Xóa:** còn chuyên mục con hoặc còn bài thì `delete()` trả `false`; lý do ở `lyDoKhongXoa()`.
+- **Kiểm thử:** `ChuyenMucTest`.
+
 ### QUAY-01 · Mở ca và đóng ca
 
 - **Lớp:** `App\Actions\CaLamViec`, mô hình `App\Models\CaLam` (bảng `ca_lam`, `dong_luc` trống = đang mở).
