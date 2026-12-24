@@ -6,7 +6,7 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 
 | Đang làm | Con | Tình trạng |
 |---|---|---|
-| ND-01 giao diện (2, 3, 4) | CON 1 | đã giao 09:50; CON 1 sẽ trình kế hoạch và chờ chính chủ đồng ý ở phiên đó |
+| ND-01 giao diện (2, 3, 4) | CON 1 | 09:49 đã trình kế hoạch, chưa viết mã, chờ chính chủ nhắn đồng ý ở phiên CON 1 |
 | QUAY-01 máy chủ (1, 2, 3, 4, 5) | CON 2 | mã xong `11997ef`, đọc trước chưa thấy lỗi; chờ CON 2 báo kết quả kiểm tra |
 
 **Hàng đợi:** ND-02 CON 1 → ND-03 CON 2 (4) rồi CON 3 (1, 2, 3, 5); chủ đẩy cả nhóm ND-01 đến ND-03 lên đầu → KHO-07 (hết bị chặn, CON 2 làm ngay sau QUAY-01) → KHO-10 (1, 3) CON 1 → QUAY-01 CON 1 (1, 3) → QUAY-02 → QUAY-03 → QUAY-06 → QUAY-11 → VH-06 CON 2 → KH-01 → ND-05 CON 3 → WEB-04 → ND-06. ND-04, WEB-02 chờ chủ gửi nội dung và giấy tờ. Chia mục theo phần 3 của `phan-cong-the.md`. CON 3 chưa có thẻ nào làm được trước ND-02.
