@@ -105,3 +105,8 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 13:29 | Giao việc | QUAY-11 mục 1, 2 (máy chủ), 4 cho CON 2 | Lời ủy quyền trưa 24/12; thẻ không chờ thẻ hay quyết định nào | Nhắn CON 2 dừng |
 | 13:47 | Duyệt và gộp | QUAY-11 máy chủ (mục 1, 2 máy chủ, 4): tra cứu hóa đơn ở mọi cửa hàng, chỉ đơn đã hoàn thành, không trả giá hay thông tin khách | 435 kiểm thử, 420 đạt, 15 bỏ qua (cần MariaDB); Pint, PHPStan, build đạt | `git revert -m 1 f4c07d2` |
 | 13:47 | Giao việc | VH-06 mục 1, 2, 4 cho CON 2 | Lời ủy quyền trưa 24/12; WEB-11 đã xong nên thẻ không còn chờ gì | Nhắn CON 2 dừng |
+| 13:50 | Chạy dữ liệu | RoleSeeder trên cơ sở dữ liệu chung: chỉ thêm quyền "Tra cứu hóa đơn" cho Quản lý và Thu ngân | Đã so trước khi chạy: không quyền nào khác thay đổi | Bỏ chọn quyền này ở màn hình Vai trò |
+| 13:50 | Sửa lệnh quét | Bước quét trước khi đẩy bỏ qua thêm một số điện thoại mẫu dùng trong kiểm thử | Số này đã công khai trong kho từ 23/12, không phải số của ai; phần còn lại của dòng vẫn bị quét | Nói "quét cả số mẫu" |
+| 13:50 | Trả lại | KHO-07 của CON 1 đạt thẻ nhưng xung đột tệp đặc tả với QUAY-06 | Quy tắc: xung đột thì con đó tự xử lý | – |
+| 13:57 | Duyệt và gộp | KHO-07 màn hình và chuông (mục 2, 3), thẻ đủ mọi mục; kế hoạch do chủ duyệt trực tiếp ở phiên CON 1 | 437 kiểm thử, 422 đạt, 15 bỏ qua (cần MariaDB); Pint, PHPStan, build đạt | `git revert -m 1 7d61422` |
+| 13:57 | Giao việc | QUAY-01 mục 1, 3 (màn hình) cho CON 1 | Lời ủy quyền trưa 24/12; phần máy chủ đã ở main | Nhắn CON 1 dừng |

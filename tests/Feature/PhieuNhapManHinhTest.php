@@ -132,11 +132,13 @@ class PhieuNhapManHinhTest extends TestCase
 
         $bang = Livewire::test(EditPhieuNhapHang::class, ['record' => $this->phieuTri($chu, 20_000_000)->id]);
         $bang->callAction('hoanThanh')->assertNotified('Đã nhập hàng vào kho.');
+        $this->assertDatabaseCount('notifications', 0);
 
         $vuot = $this->phieuTri($chu, 20_000_001);
         $trang = Livewire::test(EditPhieuNhapHang::class, ['record' => $vuot->id]);
         $trang->mountAction('hoanThanh')->assertMountedActionModalSee('hàng chưa vào kho');
         $trang->callMountedAction()->assertNotified('Phiếu vượt hạn mức, đã chuyển chờ duyệt. Hàng chưa vào kho.');
+        $this->assertChuongBaoNguoiDuyet(app(NhapHang::class)->nguoiNhanBao(PhieuNhapHang::query()->where('trang_thai', 'cho_duyet')->sole()));
 
         $this->assertSame('cho_duyet', $vuot->refresh()->trang_thai);
         $this->assertSame(1, DB::table('bien_dong_kho')->count());

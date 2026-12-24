@@ -9,6 +9,7 @@ use App\Models\BienThe;
 use App\Models\ChiTietPhieuKiemKe;
 use App\Models\PhieuKiemKe;
 use App\Models\User;
+use App\Support\ChoDuyet;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Hidden;
@@ -246,7 +247,7 @@ class XemPhieuKiemKe extends Page implements HasTable
             ->modalSubmitActionLabel(fn (): string => $this->dongLech()->exists() ? 'Gửi duyệt' : 'Hoàn thành')
             ->fillForm(fn (): array => ['dau' => $this->dauVanTay()])
             ->schema(fn (): array => [Hidden::make('dau'), $this->danhSachLech()])
-            ->action(fn (array $data, Action $action) => $this->khiChuaDoi($data['dau'], $action, fn (KiemKe $k, User $u, int $id) => $k->gui($u, $id), 'Đã gửi phiếu.'));
+            ->action(fn (array $data, Action $action) => $this->khiChuaDoi($data['dau'], $action, fn (KiemKe $k, User $u, int $id) => ChoDuyet::bao($k->gui($u, $id)), 'Đã gửi phiếu.'));
     }
 
     private function nutXet(string $ten): Action
