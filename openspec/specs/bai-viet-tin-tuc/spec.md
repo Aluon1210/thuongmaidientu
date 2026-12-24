@@ -1,0 +1,39 @@
+# bai-viet-tin-tuc Specification
+
+## Purpose
+
+Quy định việc soạn, đăng, hẹn giờ, bỏ vào thùng rác tin tức và trang tĩnh, và giữ cho nội dung hiện ra trang web an toàn.
+
+## Requirements
+
+### Requirement: Soạn tin tức và trang tĩnh
+Hệ thống MUST lưu tin tức và trang tĩnh với tiêu đề, đường dẫn không trùng (kể cả với bài trong thùng rác), nội dung, ảnh đại diện và người viết. Xem cần quyền; tạo, sửa, xóa, khôi phục MUST cần thêm việc đang làm ở đơn vị gốc.
+
+#### Scenario: Không có quyền
+- **WHEN** nhân viên không được cấp quyền bài viết mở danh sách bài
+- **THEN** bị từ chối
+
+#### Scenario: Xóa và khôi phục
+- **WHEN** xóa một bài rồi khôi phục
+- **THEN** bài nằm trong thùng rác, giữ đường dẫn, rồi trở lại như cũ
+
+### Requirement: Đăng và hẹn giờ
+Bài MUST có trạng thái bản nháp, chờ duyệt, đã đăng như sản phẩm. Chỉ bài đã đăng, đã đến giờ và không nằm trong thùng rác MUST được coi là đang hiện.
+
+#### Scenario: Hẹn giờ
+- **WHEN** bài đã đăng có thời điểm đăng ở tương lai
+- **THEN** chưa hiện, đến giờ thì tự hiện
+
+### Requirement: Nội dung an toàn khi hiện
+Nội dung đưa ra trang web MUST được lọc, không còn mã chạy được.
+
+#### Scenario: Chèn mã lạ
+- **WHEN** nội dung có thẻ `script`, thuộc tính sự kiện hoặc liên kết `javascript:`
+- **THEN** các phần đó bị bỏ, định dạng và ảnh thường vẫn còn
+
+### Requirement: Giữ ảnh đang chèn trong bài
+Ảnh trong kho đang được chèn vào nội dung một bài, kể cả bài trong thùng rác, MUST NOT xóa được.
+
+#### Scenario: Xóa ảnh đang chèn
+- **WHEN** xóa ảnh mà nội dung bài còn đường dẫn tới ảnh đó
+- **THEN** bị chặn

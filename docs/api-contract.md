@@ -356,3 +356,16 @@ Từ chối khi cặp đơn vị, biến thể đã có dòng **sổ kho** (trư
 - **Nút Filament:** `databaseTransaction(false)`.
 - **Sổ kho:** có màn hình phiếu thì thêm `phieu_chuyen_kho` vào `SoKhoResource::duongDanChungTu` và quan hệ ở `BienDongKho`.
 - **Kiểm thử:** `ChuyenKhoTest`, `GhiKhoCungLucTest` (MariaDB).
+
+### ND-01 · Bài viết và trang tĩnh
+
+- **Mô hình:** `App\Models\BaiViet` (bảng `bai_viet`). Ô trên biểu mẫu: `loai` (`BaiViet::LOAI`: `bai_viet`, `trang`), `tieu_de`, `duong_dan`, `noi_dung`, `anh_dai_dien_id`, `trang_thai` (`BaiViet::TRANG_THAI`), `dang_luc`. `nguoi_viet_id` máy chủ tự ghi, đừng đưa vào biểu mẫu. Lưu bằng Filament bình thường, không có lớp nghiệp vụ riêng.
+- **Đường dẫn, đăng, ảnh đại diện:** làm y như `SanPhamForm` (tự tạo bằng `Str::slug` khi rời ô tiêu đề, `regex`, `unique(ignoreRecord: true)` tính cả bài trong thùng rác, `DateTimePicker` theo giờ Việt Nam, `chonAnh`). `tieu_de`, `duong_dan` tối đa 255.
+- **Trạng thái:** `da_dang` mà để trống `dang_luc` thì máy chủ lấy giờ hiện tại; giờ tương lai là hẹn giờ. Ai sửa được thì đăng được.
+- **Quyền** (`BaiVietPolicy`): `ViewAny`, `View` để xem; `Create`, `Update`, `Delete`, `Restore` cần thêm việc đang làm ở đơn vị gốc. Không có xóa hẳn: **không** thêm `ForceDeleteAction`, `ForceDeleteBulkAction`, `RestoreBulkAction`, `DeleteBulkAction`.
+- **Thùng rác:** `TrashedFilter`, `DeleteAction`, `RestoreAction`; bỏ `SoftDeletingScope` ở `getRecordRouteBindingEloquentQuery` để mở được bài trong thùng rác.
+- **Nội dung:** `RichEditor::make('noi_dung')` lưu HTML. Quá `BaiViet::NOI_DUNG_TOI_DA` byte thì `ValidationException` khóa `noi_dung`.
+- **Chèn ảnh:** chỉ chèn ảnh có sẵn trong kho, giữ nguyên đường dẫn của `Anh::getFirstMediaUrl('tep')` (hoặc `thu_nho`) trong `<img src>`. Tắt tải tệp của `RichEditor` (`->fileAttachments(false)`): tệp tải kiểu đó nằm ngoài kho ảnh. Sau khi tắt, thử trên trình duyệt rằng ảnh đã chèn vẫn còn khi mở lại bài rồi lưu (phía máy chủ Filament giữ nguyên `src` của ảnh không có `data-id`; phần trình duyệt tôi chưa thử).
+- **Hiện ra trang web** (ND-03, ND-04): `BaiViet::query()->dangHien()` (đã loại nháp, chờ duyệt, chưa đến giờ, thùng rác; tự lọc thêm `loai`), nội dung in bằng `{{ $bai->noiDungHien() }}`. **Không** in `noi_dung` bằng `{!! !!}`. Bộ lọc bỏ `script`, `iframe`, biểu mẫu và thuộc tính sự kiện nên chưa nhúng được video.
+- **Quyền khai tạm:** 6 quyền `*:BaiViet` ở `custom_permissions` của `config/filament-shield.php`; gỡ khi thêm `BaiVietResource`, đừng chạy `shield:generate` đè `BaiVietPolicy`.
+- **Kiểm thử:** `BaiVietTest`.
