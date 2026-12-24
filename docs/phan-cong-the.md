@@ -60,7 +60,7 @@
 | KHO-14 | Nhập sản phẩm và tồn từ tệp | 3 | Con 2 → Con 1 | NM-06† | QĐ-02 |
 | KHO-15 | In tem mã vạch | 3 | Con 1 | – | – |
 | QUAY-01 | Mở ca và đóng ca | 4 | Con 2 → Con 1 | – | – |
-| QUAY-02 | Màn hình bán | 4 | Con 2 → Con 1 | – | – |
+| QUAY-02 | Màn hình bán | 4 | Con 2 | – | – |
 | QUAY-03 | Hoàn thành đơn tiền mặt | 4 | Con 2 → Con 1 | NM-06, QUAY-01, QUAY-02 | – |
 | QUAY-04 | Quyền bán tại quầy | 4 | Con 2 | QUAY-03 | – |
 | QUAY-05 | In hóa đơn và mở két | 5 | Con 1 | QUAY-03 | QĐ-10 |
@@ -140,7 +140,7 @@ Số là thứ tự mục trong danh sách "Việc con" của thẻ trên Trello
 | KHO-13 | Con 2: 2, 3, 4 | Con 1: 1 |  |
 | KHO-14 | Con 2: 1, 2, 4 | Con 1: 3, 5 | Con 2 chốt mẫu tệp trước, con 1 làm bước xem trước |
 | QUAY-01 | Con 2: 1 (máy chủ), 2, 3 (máy chủ), 4, 5 | Con 1: 1 (giao diện), 3 (giao diện) | Con 1 làm màn hình mở ca, đóng ca |
-| QUAY-02 | Con 2: 4 | Con 1: 1, 2, 3, 5 |  |
+| QUAY-02 | Con 2: 4 | Con 2: 1, 2, 3, 5 | Chủ chuyển phần màn hình từ con 1 sang con 2 ngày 24/12/2026, làm sau ND-06 |
 | QUAY-03 | Con 2: 1, 2, 3 (máy chủ), 4, 5, 6 | Con 1: 3 (giao diện) | Con 1 nối nút thanh toán vào màn hình bán, thêm ô sê-ri và số điện thoại |
 | QUAY-06 | Con 2: 1 (máy chủ), 3, 4 | Con 1: 1 (giao diện), 2 |  |
 | QUAY-07 | Con 2: 1 (máy chủ), 2 (máy chủ), 3, 4 | Con 1: 1 (giao diện), 2 (giao diện) |  |
