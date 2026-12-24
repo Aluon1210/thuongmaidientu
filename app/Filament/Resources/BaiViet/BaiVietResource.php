@@ -8,6 +8,7 @@ use App\Filament\Resources\BaiViet\Pages\ListBaiViet;
 use App\Filament\Resources\SanPham\Schemas\SanPhamForm;
 use App\Models\Anh;
 use App\Models\BaiViet;
+use App\Models\ChuyenMuc;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -65,7 +66,8 @@ class BaiVietResource extends Resource
                     ->options(BaiViet::LOAI)
                     ->default('bai_viet')
                     ->selectablePlaceholder(false)
-                    ->required(),
+                    ->required()
+                    ->live(),
                 TextInput::make('tieu_de')
                     ->label('Tiêu đề')
                     ->required()
@@ -84,6 +86,15 @@ class BaiVietResource extends Resource
                     ->regex('/^[a-z0-9]+(-[a-z0-9]+)*$/')
                     ->unique(ignoreRecord: true)
                     ->validationMessages(['regex' => 'Đường dẫn chỉ gồm chữ thường không dấu, số và gạch ngang.', 'unique' => 'Đường dẫn này đã được dùng, kể cả bài trong thùng rác.'])
+                    ->columnSpanFull(),
+                Select::make('chuyenMuc')
+                    ->label('Chuyên mục')
+                    ->relationship('chuyenMuc', 'ten')
+                    // shortcut: doc lai bang chuyen muc cho tung muc, nho lai khi co hang tram chuyen muc.
+                    ->getOptionLabelFromRecordUsing(fn (ChuyenMuc $record): string => ChuyenMuc::luaChon()[$record->id])
+                    ->multiple()
+                    ->preload()
+                    ->visible(fn (Get $get): bool => $get('loai') === 'bai_viet')
                     ->columnSpanFull(),
                 RichEditor::make('noi_dung')
                     ->label('Nội dung')
