@@ -25,6 +25,7 @@ class RoleSeeder extends Seeder
         'ViewAny:BienDongKho', 'View:BienDongKho',
         'ViewAny:SanPham', 'View:SanPham',
         'ViewAny:PhieuKiemKe', 'View:PhieuKiemKe', 'Create:PhieuKiemKe', 'Update:PhieuKiemKe',
+        'ViewAny:PhieuChuyenKho', 'View:PhieuChuyenKho', 'Create:PhieuChuyenKho', 'Update:PhieuChuyenKho',
     ];
 
     private const KE_TOAN = [
@@ -34,6 +35,7 @@ class RoleSeeder extends Seeder
         'ViewAny:PhieuChiNhaCungCap', 'View:PhieuChiNhaCungCap', 'Create:PhieuChiNhaCungCap',
         'ViewAny:BienDongKho', 'View:BienDongKho',
         'ViewAny:PhieuKiemKe', 'View:PhieuKiemKe',
+        'ViewAny:PhieuChuyenKho', 'View:PhieuChuyenKho',
     ];
 
     /**

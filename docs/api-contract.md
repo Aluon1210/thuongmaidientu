@@ -319,3 +319,40 @@ Từ chối khi cặp đơn vị, biến thể đã có dòng **sổ kho** (trư
 - **Ba câu trả lời cần hiện:** `tim` rỗng là mã lạ; `ngung_ban` thì không gọi `noiCon`; `cua_hang` rỗng là không nơi nào còn. Một kết quả thì gọi `noiCon` luôn, nhiều thì cho chọn.
 - **Đừng** tự truy vấn `ton_kho` để thêm cột: đây là ngoại lệ phạm vi, chỉ được trả đúng các trường trên.
 - **Kiểm thử:** `TraCuuConHangTest`.
+
+### KHO-06 · Phiếu chuyển kho
+
+**Trạng thái:** phần máy chủ đã giao, 24/12/2026. CON 1 làm biểu mẫu chọn nơi gửi, nơi nhận, dòng hàng (mục 2) và các nút.
+
+**Quyền:** `ViewAny:`, `View:`, `Create:`, `Update:PhieuChuyenKho` (Thủ kho, Quản lý đủ; Kế toán chỉ xem), đang khai ở `filament-shield.custom_permissions`. **Khi CON 1 thêm tài nguyên Filament cho `PhieuChuyenKho` thì phải gỡ bốn dòng đó.** Duyệt, từ chối: `Duyet:ChungTu` (NM-07).
+
+#### `PhieuChuyenKho` (chỉ đọc từ giao diện)
+
+- **Cột:** `tu_don_vi_id`, `den_don_vi_id`, `trang_thai` (`TRANG_THAI`), `ghi_chu`, `nguoi_tao_id`, `nguoi_duyet_id`, `duyet_luc`, `xuat_luc`, `nhan_luc`, `nguoi_nhan_id`.
+- **Quan hệ:** `tuDonVi`, `denDonVi`, `nguoiTao`, `nguoiDuyet`, `nguoiNhan`, `chiTiet` (`bien_the_id`, `so_luong`, `gia_von` = 0 cho đến lúc xuất; nạp `bienThe.sanPham`).
+- **Phạm vi:** danh sách gọi `trongPhamVi($user)` (nơi gửi **hoặc** nơi nhận); mở từng phiếu qua `PhieuChuyenKhoPolicy`.
+
+#### `ChuyenKho` (mọi hàm trả `PhieuChuyenKho`)
+
+| Hàm | Ai | Trạng thái |
+|---|---|---|
+| `luu(User $nguoi, array $duLieu, ?int $id = null)` | `Create` (mới) hoặc người lập (sửa); nơi gửi trong phạm vi | → `ban_nhap` |
+| `gui(User $nguoi, int $id)` | người lập | `ban_nhap` → `cho_duyet` |
+| `duyet(User $nguoi, int $id)` | người duyệt được nơi gửi, không phải người lập (chủ thì được). Trừ tồn nơi gửi, chép giá vốn | `cho_duyet` → `dang_chuyen` |
+| `tuChoi(User $nguoi, int $id)` | như `duyet`. Không có lý do | `cho_duyet` → `ban_nhap` |
+| `nhan(User $nguoi, int $id)` | `Update` và **nơi nhận** trong phạm vi. Cộng tồn theo giá vốn đã chép | `dang_chuyen` → `da_nhan` |
+| `huy(User $nguoi, int $id)` | `Update` và nơi gửi trong phạm vi | `ban_nhap`, `cho_duyet` → `da_huy` |
+| `duocDuyet(User $nguoi, PhieuChuyenKho $phieu): bool` | ẩn hiện nút Duyệt, Từ chối; chỉ gọi trên trang một phiếu | |
+
+- **`$duLieu`:** `tu_don_vi_id`, `den_don_vi_id` (cửa hàng hoặc kho đang hoạt động, khác nhau), `ghi_chu` (tối đa 255), `dong` = `[['bien_the_id' => …, 'so_luong' => …]]`, 1–500 dòng, không trùng mặt hàng, số lượng 1 đến 1.000.000.
+- **Ô chọn:** nơi gửi lấy `OrgUnit::queryVisibleTo($user)`; nơi nhận lấy mọi cửa hàng, kho đang hoạt động **cùng chuỗi** với nơi gửi (không lọc theo phạm vi người dùng), người bao trùm được chuỗi khác mới thấy thêm.
+- **Nút Nhận:** hiện khi `trang_thai = dang_chuyen`, `can('Update:PhieuChuyenKho')` và `canAccessUnit($phieu->denDonVi)`. Đang chuyển thì không có nút Hủy.
+- **Giá vốn:** màn hình chuyển kho **không hiện** `chiTiet.gia_von` (không cần cho việc lập, duyệt, nhận; theo mục 1 của tài liệu này). Lưu ý: hiện chưa có quyền "xem giá vốn" riêng, Thủ kho vẫn thấy giá vốn ở Sổ kho và giá nhập trên phiếu nhập.
+- **Nơi nhận ngừng hoạt động khi đang chuyển:** vẫn nhận được, đừng ẩn nút Nhận.
+- **Nhận thiếu:** không có ô "số thực nhận". Ghi rõ trên màn hình: nhận theo phiếu, phần thiếu thì kiểm kê ở nơi nhận.
+- **Lỗi:** `AuthorizationException`; `ValidationException`, khóa theo ô (`tu_don_vi_id`, `den_don_vi_id`, `ghi_chu`, `dong…`) hoặc `phieu` (đã xử lý, đã đổi, không đủ hàng để xuất). Câu báo hiện thẳng cho người dùng.
+- **Bấm hai lần, hai người cùng bấm:** gửi, duyệt, nhận, hủy chỉ một lần có hiệu lực. Lưu phiếu mới hai lần thì ra hai bản nháp.
+- **Người duyệt đang mở màn hình cũ:** người lập có thể đã sửa sau khi bị từ chối; so `updated_at` trước khi gọi `duyet` như màn hình phiếu nhập.
+- **Nút Filament:** `databaseTransaction(false)`.
+- **Sổ kho:** có màn hình phiếu thì thêm `phieu_chuyen_kho` vào `SoKhoResource::duongDanChungTu` và quan hệ ở `BienDongKho`.
+- **Kiểm thử:** `ChuyenKhoTest`, `GhiKhoCungLucTest` (MariaDB).

@@ -231,6 +231,25 @@ class GhiKhoCungLucTest extends TestCase
         $this->assertSame(2, (int) DB::table('chi_tiet_phieu_kiem_ke')->where('phieu_kiem_ke_id', $phieu)->value('so_luong_dem'));
     }
 
+    public function test_duyet_va_nhan_chuyen_kho_hai_lan_cung_luc_moi_viec_chi_mot_lan(): void
+    {
+        $chu = $this->nhanVien('chu@example.com')->id;
+        $phieu = DB::table('phieu_chuyen_kho')->insertGetId(['tu_don_vi_id' => $this->donVi('A02'), 'den_don_vi_id' => $this->donVi('A01'), 'trang_thai' => 'cho_duyet', 'nguoi_tao_id' => $chu, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('chi_tiet_phieu_chuyen_kho')->insert(['phieu_chuyen_kho_id' => $phieu, 'bien_the_id' => $this->may, 'so_luong' => 2]);
+        $tonDich = (int) DB::table('ton_kho')->where(['don_vi_id' => $this->donVi('A01'), 'bien_the_id' => $this->may])->value('so_luong');
+
+        foreach (['duyet-chuyen' => ['ton_kho', ['don_vi_id' => $this->donVi('A02'), 'bien_the_id' => $this->may]], 'nhan-chuyen' => ['phieu_chuyen_kho', ['id' => $phieu]]] as $viec => $khoa) {
+            $ketQua = $this->chayCungLuc('A02', $this->may, array_fill(0, 2, [$viec, $phieu, $chu]), $khoa);
+            sort($ketQua);
+
+            $this->assertStringStartsWith('tu-choi: Phiếu đã được xử lý', $ketQua[0], implode("\n", $ketQua));
+            $this->assertSame('xong', $ketQua[1]);
+        }
+
+        $this->assertSame(3, $this->ton('A02', $this->may));
+        $this->assertSame($tonDich + 2, $this->ton('A01', $this->may));
+    }
+
     public function test_hai_nguoi_cung_lap_phieu_kiem_ke_chi_mot_phieu(): void
     {
         $donVi = $this->donVi('A02');
