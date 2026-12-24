@@ -446,3 +446,21 @@ Gọi **sau khi** hàm nghiệp vụ trả về (giao dịch đã xong) và **ch
 - **Tồn âm** (QĐ-09): không cho. Ở đây chỉ báo; QUAY-03 kiểm lại có khóa lúc ghi đơn.
 - **Đang bán ở quầy** = sản phẩm và biến thể còn kinh doanh, không cần đăng trang web.
 - **Kiểm thử:** `HangTaiQuayTest`.
+
+### ND-03 · Tin tức trên trang web (mục 4: truy vấn)
+
+`App\Support\TinTuc`, chỉ đọc, chỉ trả bài **tin tức đã đăng, đã đến giờ, không trong thùng rác**. Trang tĩnh không lọt vào.
+
+| Hàm | Trả về |
+|---|---|
+| `danhSach()` | phân trang 10 bài (`?page=`), mới nhất trước |
+| `theoChuyenMuc(string $duongDan)` | `['chuyen_muc' => ChuyenMuc, 'bai' => phân trang]`, **gồm cả bài của chuyên mục con và cháu**, mỗi bài một lần |
+| `chiTiet(string $duongDan)` | một `BaiViet` đủ nội dung |
+| `moiNhat(int $so = 3)` | bộ sưu tập bài mới nhất cho trang chủ |
+
+- **Không tìm thấy:** `theoChuyenMuc`, `chiTiet` ném `ModelNotFoundException`, Laravel tự trả 404; gọi thẳng trong bộ điều khiển, không bắt lỗi. Trang chuyên mục không có bài thì vẫn 200 với danh sách trống.
+- **Danh sách** (`danhSach`, `theoChuyenMuc`, `moiNhat`) chỉ có `id, tieu_de, duong_dan, anh_dai_dien_id, dang_luc`, không có `noi_dung`.
+- **Ảnh:** đã nạp sẵn; `$bai->anhDaiDien?->getFirstMediaUrl('tep', 'thu_nho')`, chữ thay thế `$bai->anhDaiDien?->van_ban_thay_the`. Bài có thể không có ảnh.
+- **Nội dung:** chỉ in bằng `{{ $bai->noiDungHien() }}` (đã lọc), không in `noi_dung`.
+- **Giờ:** `dang_luc` đổi sang giờ cửa hàng khi hiện. Không lưu đệm trang, để bài hẹn giờ tự hiện.
+- **Kiểm thử:** `TinTucTest`.
