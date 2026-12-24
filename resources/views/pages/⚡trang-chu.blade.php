@@ -3,6 +3,7 @@
 use App\Livewire\TrangMuaHang;
 use App\Support\DanhMucWeb;
 use App\Support\LocSanPham;
+use App\Support\TheSeo;
 use App\Support\TinTuc;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
@@ -70,6 +71,14 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
             'tinMoi' => TinTuc::moiNhat(),
             'tenKhu' => Str::before(DanhMucWeb::KHU_VUC[$this->khuVuc][0], ','),
         ];
+    }
+    public function render()
+    {
+        return $this->view()->layoutData(['seo' => TheSeo::trang(
+            'Trang chủ',
+            'Giá trên web là giá tại quầy, ở mọi cửa hàng. Đặt trực tuyến, cửa hàng gần bạn giao đến tận nơi.',
+            TheSeo::diaChi('home'),
+        )]);
     }
 }; ?>
 

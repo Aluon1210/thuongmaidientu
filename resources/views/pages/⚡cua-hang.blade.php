@@ -3,6 +3,7 @@
 use App\Livewire\TrangMuaHang;
 use App\Support\DanhMucWeb;
 use App\Support\LocSanPham;
+use App\Support\TheSeo;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -338,6 +339,17 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
             $tu !== null => "Từ {$tu} triệu",
             default => "Đến {$den} triệu",
         };
+    }
+    public function render()
+    {
+        // Dia chi chuan chi giu nhom hang: cac bo loc, sap xep, khu vuc khong tao trang rieng.
+        $tenNhom = $this->danhMuc['nhom'][$this->nhom]['ten'] ?? null;
+
+        return $this->view()->layoutData(['seo' => TheSeo::trang(
+            $tenNhom ?? 'Sản phẩm',
+            ($tenNhom ?? 'Sản phẩm').' có sẵn ở cửa hàng gần bạn. Một giá ở mọi cửa hàng, đã gồm thuế GTGT.',
+            TheSeo::diaChi('cua-hang', $tenNhom === null ? [] : ['nhom' => $this->nhom]),
+        )]);
     }
 }; ?>
 
