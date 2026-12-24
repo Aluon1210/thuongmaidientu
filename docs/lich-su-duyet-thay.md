@@ -81,3 +81,4 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 10:02 | Giao việc | CON 2 làm KHO-07 máy chủ (mục 1, 4) | KHO-03, KHO-06 đã gộp trọn | – |
 | 10:02 | Ghi nhận | CON 1 làm màn hình ND-01 theo kế hoạch đã trình | Chủ nhắn trực tiếp ở phiên CON 1: "Đồng ý làm" | – |
 | 10:02 | Đẩy lên git | `main` từ `2cee591` đến `5bb64a2` (144 commit) lên `origin/main`. Từ nay đẩy sau mỗi thẻ đã gộp và kiểm tra đạt | Chủ nhắn: "tôi muốn cứ xong 1 task trello / agile + scrum thì tự động ci / cd lên git để các con khác cập nhật được nguồn code mới nhất tránh lỗi sau này". Đã quét, không thấy mật khẩu, khóa, email thật | Quay lui bằng `git revert` rồi đẩy tiếp; nội dung đã công khai thì không thu lại được |
+| 10:04 | Ghi nhận | Kho GitHub giữ công khai; vẫn tự đẩy sau mỗi thẻ | Chủ nhắn: "Giữ công khai. Để nguyên, vẫn tự đẩy và quét thông tin riêng trước mỗi lần" | Chủ đổi sang riêng tư trong phần cài đặt của kho trên GitHub |
