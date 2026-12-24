@@ -206,7 +206,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 
 ### 6.4 Ca làm và chốt két
 
-- Mở ca với tiền đầu ca.
+- Mở ca với tiền đầu ca. Mỗi người chỉ có một ca đang mở; chưa mở ca thì không bán được.
 - Cuối ca thu ngân đếm két; hệ thống so với doanh thu tiền mặt, ghi chênh lệch, quản lý xác nhận.
 - **Tiền thu hộ** người giao mang về được tính vào ca của người giao.
 - Hệ thống **không tính lương**.
