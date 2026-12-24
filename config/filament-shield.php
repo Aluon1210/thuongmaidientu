@@ -8,6 +8,7 @@ use App\Filament\Pages\MucTonToiThieu;
 use App\Filament\Pages\PhieuChoDuyet;
 use App\Filament\Pages\TongQuan;
 use App\Filament\Pages\TraCuuBaoHanh;
+use App\Filament\Resources\KhachHang\KhachHangResource;
 use App\Filament\Widgets\ChuaKiemKe;
 use App\Filament\Widgets\DoanhThuTheoChuoi;
 use App\Filament\Widgets\HangBanChay;
@@ -207,6 +208,13 @@ return [
                 'update',
                 'delete',
             ],
+            // Bon quyen dung den (KH-01). merge = true nen Shield hien them quyen mac dinh; KhachHangPolicy tu choi chung.
+            KhachHangResource::class => [
+                'viewAny',
+                'view',
+                'update',
+                'delete',
+            ],
         ],
         'exclude' => [
             //
@@ -293,11 +301,6 @@ return [
         'ViewAny:PhieuChiNhaCungCap' => 'Xem danh sách phiếu chi và công nợ',
         'View:PhieuChiNhaCungCap' => 'Xem phiếu chi',
         'Create:PhieuChiNhaCungCap' => 'Ghi phiếu chi',
-        // shortcut: khai o day den khi co tai nguyen khach hang (KH-01 muc 2, 3); luc do xoa, moi quyen chi khai mot cho.
-        'ViewAny:KhachHang' => 'Xem danh sách khách hàng trong phạm vi',
-        'View:KhachHang' => 'Xem hồ sơ khách hàng',
-        'Update:KhachHang' => 'Sửa thông tin khách hàng',
-        'Delete:KhachHang' => 'Xóa khách hàng chưa mua gì',
     ],
 
     /*
