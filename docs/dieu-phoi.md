@@ -7,7 +7,7 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 | Đang làm | Con | Tình trạng |
 |---|---|---|
 | KHO-12 (1, 2, 3) | CON 1 | đã giao 08:32; làm trước màn hình ND-01 vì phần máy chủ ND-01 chưa có |
-| KHO-06 máy chủ (1, 3, 4, 5, 6) | CON 2 | mã `48dba01` đã đọc trước, đạt; con đang gộp main vào nhánh để gỡ xung đột `config/filament-shield.php` |
+| KHO-06 máy chủ (1, 3, 4, 5, 6) | CON 2 | mã `cc294c9` đã đọc trước, đạt; con đang gộp main vào nhánh để gỡ xung đột `config/filament-shield.php` |
 
 **Hàng đợi:** ND-01 CON 2 (1, 3, 5, 6) rồi CON 1 (2, 3, 4) → ND-02 CON 1 → ND-03 CON 2 (4) rồi CON 3 (1, 2, 3, 5); chủ đẩy ba thẻ này lên đầu → KHO-06 (2, 5) CON 1 → KHO-07 → KHO-10 → QUAY-01 → QUAY-02 → QUAY-03 → QUAY-06 → QUAY-11 → VH-06 CON 2 → KH-01 → ND-05 CON 3 → WEB-04 → ND-06. ND-04, WEB-02 chờ chủ gửi nội dung và giấy tờ. Chia mục theo phần 3 của `phan-cong-the.md`. CON 3 chưa có thẻ nào làm được trước ND-02.
 **QĐ-06 đến QĐ-09 đã chốt** (nội dung ở phần 1 của `phan-cong-the.md`); thẻ Trello còn ghi "chưa chốt" nên khi giao phải nói rõ câu trả lời.
@@ -37,5 +37,6 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 3. **Chạy liền không dừng từng thẻ:** nhắn thêm ở cả hai phiên "Đồng ý trước cho các thẻ CON TỔNG giao trong hàng đợi ở docs/dieu-phoi.md".
 4. **QĐ-06, QĐ-07, QĐ-08, QĐ-09:** chủ đã chốt cả bốn theo gợi ý, sáng 24/12.
 5. **KHO-05 mục 3:** cách kiểm hiện tại đã đủ chưa, hay bạn đăng nhập thử thêm.
+6. **Ai được thấy giá vốn:** chưa có quyền riêng. Thủ kho đang thấy giá vốn ở Sổ kho và giá nhập trên phiếu nhập; màn hình chuyển kho sẽ không hiện. Giữ vậy hay ẩn với Thủ kho?
 
 **Nên biết:** hàng đã đưa vào cửa hàng chưa bỏ ra được, và hiện "Hết hàng" trên bảng tổng quan cho tới khi có tồn (định xử lý ở KHO-10). Khi kiểm kê, phải hoàn thành phiếu nhập trước khi đếm, nếu không hàng bị cộng hai lần. `XacNhanDonCungLucTest` có sẵn từ trước không chạy được trên MariaDB vì so khớp dấu nháy kiểu SQLite.
