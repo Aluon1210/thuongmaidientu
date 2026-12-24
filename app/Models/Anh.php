@@ -112,21 +112,31 @@ class Anh extends Model implements HasMedia
             }
         }
 
-        return $this->dangChenTrongBai();
+        return $this->dangChenTrongNoiDung();
     }
 
     /**
-     * Noi dung bai chi giu duong dan toi tep, nen do theo ten tep (anh goc va anh thu nho).
+     * Noi dung bai va mo ta san pham chi giu duong dan toi tep, nen do theo ten tep (anh goc va anh thu nho).
      * Tinh ca bai trong thung rac: khoi phuc lai thi anh phai con.
      */
-    private function dangChenTrongBai(): bool
+    private function dangChenTrongNoiDung(): bool
     {
         $tep = $this->getFirstMedia('tep')?->file_name;
 
-        return $tep !== null && DB::table('bai_viet')
-            ->where(fn (Builder $query) => $query->where('noi_dung', 'like', '%/'.$tep.'%')
-                ->orWhere('noi_dung', 'like', '%/'.pathinfo($tep, PATHINFO_FILENAME).'-thu_nho.%'))
-            ->exists();
+        if ($tep === null) {
+            return false;
+        }
+
+        foreach (['bai_viet' => 'noi_dung', 'san_pham' => 'mo_ta'] as $bang => $cot) {
+            if (DB::table($bang)
+                ->where(fn (Builder $query) => $query->where($cot, 'like', '%/'.$tep.'%')
+                    ->orWhere($cot, 'like', '%/'.pathinfo($tep, PATHINFO_FILENAME).'-thu_nho.%'))
+                ->exists()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function ten(): string

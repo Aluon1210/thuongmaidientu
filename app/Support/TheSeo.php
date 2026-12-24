@@ -32,10 +32,16 @@ final class TheSeo
     /** Doan mo ta mot dong tu van ban hoac HTML; null khi khong con chu nao. */
     public static function moTa(string $noiDung): ?string
     {
-        // Chen khoang trang truoc moi the de hai doan khong dinh lien nhau.
-        $chu = Str::squish(html_entity_decode(strip_tags(str_replace('<', ' <', $noiDung)), ENT_QUOTES | ENT_HTML5));
+        $chu = self::chu($noiDung);
 
         return $chu === '' ? null : Str::limit($chu, 160);
+    }
+
+    /** Chu tran mot dong tu van ban hoac HTML. */
+    public static function chu(string $noiDung): string
+    {
+        // Chen khoang trang truoc moi the de hai doan khong dinh lien nhau.
+        return Str::squish(html_entity_decode(strip_tags(str_replace('<', ' <', $noiDung)), ENT_QUOTES | ENT_HTML5));
     }
 
     /**
@@ -62,8 +68,9 @@ final class TheSeo
         if ($chiTiet['anh'] !== []) {
             $sanPham->image(array_map(self::anhTuyetDoi(...), array_column($chiTiet['anh'], 'url')));
         }
-        if ($chiTiet['moTa'] !== '') {
-            $sanPham->description($chiTiet['moTa']);
+        $moTa = self::chu($chiTiet['moTa']);
+        if ($moTa !== '') {
+            $sanPham->description($moTa);
         }
         if ($sp['dg'] > 0) {
             $sanPham->aggregateRating(Schema::aggregateRating()->ratingValue($sp['sao'])->reviewCount($sp['dg']));

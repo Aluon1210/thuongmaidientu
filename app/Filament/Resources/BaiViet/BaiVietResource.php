@@ -2,23 +2,19 @@
 
 namespace App\Filament\Resources\BaiViet;
 
+use App\Filament\Forms\KhungSoan;
 use App\Filament\Resources\BaiViet\Pages\CreateBaiViet;
 use App\Filament\Resources\BaiViet\Pages\EditBaiViet;
 use App\Filament\Resources\BaiViet\Pages\ListBaiViet;
 use App\Filament\Resources\SanPham\Schemas\SanPhamForm;
-use App\Models\Anh;
 use App\Models\BaiViet;
 use App\Models\ChuyenMuc;
 use BackedEnum;
-use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\RichEditor;
-use Filament\Forms\Components\RichEditor\EditorCommand;
-use Filament\Forms\Components\RichEditor\RichEditorTool;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
@@ -96,13 +92,8 @@ class BaiVietResource extends Resource
                     ->preload()
                     ->visible(fn (Get $get): bool => $get('loai') === 'bai_viet')
                     ->columnSpanFull(),
-                RichEditor::make('noi_dung')
+                KhungSoan::make('noi_dung')
                     ->label('Nội dung')
-                    // Tep tai thang vao khung soan nam ngoai kho anh: chi chen anh co san trong kho.
-                    ->fileAttachments(false)
-                    ->tools([RichEditorTool::make('anhKho')->label('Chèn ảnh từ kho')->icon(Heroicon::OutlinedPhoto)->action()])
-                    ->registerActions([self::chenAnh()])
-                    ->enableToolbarButtons(['anhKho'])
                     ->columnSpanFull(),
             ]),
             Section::make('Đăng web')->columns(['default' => 1, 'md' => 2])->schema([
@@ -120,26 +111,6 @@ class BaiVietResource extends Resource
                 SanPhamForm::chonAnh('anh_dai_dien_id')->label('Ảnh đại diện'),
             ]),
         ]);
-    }
-
-    private static function chenAnh(): Action
-    {
-        return Action::make('anhKho')
-            ->label('Chèn ảnh từ kho')
-            ->modalHeading('Chèn ảnh từ kho')
-            ->modalSubmitActionLabel('Chèn')
-            ->schema([SanPhamForm::chonAnh('anh_id')->label('Ảnh')->required()])
-            ->action(function (array $arguments, array $data, RichEditor $component): void {
-                $anh = Anh::query()->whereKey($data['anh_id'])->firstOrFail();
-
-                $component->runCommands(
-                    [EditorCommand::make('insertContent', arguments: [[
-                        'type' => 'image',
-                        'attrs' => ['src' => $anh->getFirstMediaUrl('tep'), 'alt' => $anh->ten()],
-                    ]])],
-                    editorSelection: $arguments['editorSelection'] ?? null,
-                );
-            });
     }
 
     public static function table(Table $table): Table

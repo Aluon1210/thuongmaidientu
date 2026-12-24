@@ -137,8 +137,8 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
         $anh = $ct['anh'][$ct['anhDaiDienId']] ?? (array_values($ct['anh'])[0] ?? null);
         $diaChi = TheSeo::diaChi('san-pham', $this->duongDan);
         $seo = TheSeo::trang(
-            $sp['ten'],
-            TheSeo::moTa($ct['moTa']) ?? $sp['ten'].' giá từ '.number_format($sp['gia'], 0, ',', '.').'đ, đã gồm thuế GTGT.',
+            $ct['seo']['tieuDe'] ?: $sp['ten'],
+            $ct['seo']['moTa'] ?: TheSeo::moTa($ct['moTa']) ?? $sp['ten'].' giá từ '.number_format($sp['gia'], 0, ',', '.').'đ, đã gồm thuế GTGT.',
             $diaChi,
             $anh['url'] ?? null,
             'product',
@@ -329,7 +329,8 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
                 @if ($ct['moTa'] !== '')
                     <section class="the" id="mo-ta" aria-labelledby="mo-ta-ten" x-data="{ mo: false, dai: false }" x-init="dai = $refs.nd.scrollHeight > 240">
                         <h2 id="mo-ta-ten">Mô tả</h2>
-                        <p class="ct-mo-ta" id="mo-ta-nd" x-ref="nd" x-bind:class="{ gon: dai && ! mo }">{{ $ct['moTa'] }}</p>
+                        {{-- moTa da loc ma doc trong MoTaSanPham::hien(). --}}
+                        <div class="ct-mo-ta bai__noi-dung" id="mo-ta-nd" x-ref="nd" x-bind:class="{ gon: dai && ! mo }">{!! $ct['moTa'] !!}</div>
                         <button type="button" class="nut nut-vien nut-nho" x-cloak x-show="dai" x-on:click="mo = ! mo" x-bind:aria-expanded="mo" aria-controls="mo-ta-nd" x-text="mo ? 'Thu gọn' : 'Xem thêm'"></button>
                     </section>
                 @endif

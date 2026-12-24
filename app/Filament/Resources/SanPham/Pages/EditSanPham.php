@@ -4,12 +4,15 @@ namespace App\Filament\Resources\SanPham\Pages;
 
 use App\Actions\NhapTonDauKy;
 use App\Enums\OrgUnitType;
+use App\Filament\Resources\SanPham\Pages\Concerns\LuuSanPham;
 use App\Filament\Resources\SanPham\SanPhamResource;
 use App\Models\Anh;
 use App\Models\BienThe;
 use App\Models\OrgUnit;
 use App\Models\SanPham;
 use App\Models\User;
+use App\Support\DanhMucWeb;
+use App\Support\MoTaSanPham;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\Hidden;
@@ -31,11 +34,19 @@ use Illuminate\Validation\ValidationException;
  */
 class EditSanPham extends EditRecord
 {
+    use LuuSanPham;
+
     protected static string $resource = SanPhamResource::class;
 
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('xemTrenWeb')
+                ->label('Xem trên web')
+                ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                ->color('gray')
+                ->visible(fn (): bool => DanhMucWeb::sanPhamDangBan()->where('id', $this->record->id)->exists())
+                ->url(fn (): string => route('san-pham', $this->record->duong_dan), shouldOpenInNewTab: true),
             $this->nhapTonDauKy(),
             DeleteAction::make()
                 ->failureNotificationTitle('Không xóa được: sản phẩm đã có tồn kho hoặc chứng từ. Hãy tắt "Còn kinh doanh".'),
@@ -49,8 +60,29 @@ class EditSanPham extends EditRecord
     protected function mutateFormDataBeforeFill(array $data): array
     {
         $data['bo_anh'] = $this->record->boAnh->map(fn (Anh $anh): array => ['anh_id' => $anh->id])->all();
+        $data['mo_ta'] = MoTaSanPham::html($data['mo_ta'] ?? null);
+        $data['seo'] = $this->record->seo?->only(['title', 'description']) ?? [];
+
+        foreach ([1, 2] as $i) {
+            $data["gia_tri_{$i}"] = $this->record->bienThe->pluck("thuoc_tinh_{$i}")->filter()->unique()->values()->all();
+        }
 
         return $data;
+    }
+
+    protected function mutateFormDataBeforeSave(array $data): array
+    {
+        return $this->kiemMoTa($data);
+    }
+
+    private function luu(): void
+    {
+        $this->save();
+    }
+
+    protected function getSavedNotificationTitle(): ?string
+    {
+        return $this->thongBaoDaLuu($this->record);
     }
 
     private function nhapTonDauKy(): Action

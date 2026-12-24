@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Enums\OrgUnitType;
 use App\Models\Anh;
+use App\Models\SanPham;
 use Closure;
 use DateTimeInterface;
 use Illuminate\Database\Query\Builder;
@@ -321,10 +322,10 @@ final class DanhMucWeb
     }
 
     /**
-     * Phan rieng cua trang chi tiet; null khi san pham khong dang ban. Khong doc gia von, so luong ton, email.
+     * Phan rieng cua trang chi tiet, moTa la HTML da loc; null khi san pham khong dang ban. Khong doc gia von, so luong ton, email.
      *
      * @param  list<int>  $idCuaHang
-     * @return array{moTa: string, tenThuocTinh: list<string>, bienThe: list<array{id: int, ten: string, tt: list<string|null>, gia: int, anhId: int|null, kho: list<int>}>, anh: array<int, array{url: string, nho: string, moTa: string}>, anhDaiDienId: int|null, danhGia: Collection<int, \stdClass>, soSao: array<int, int>}|null
+     * @return array{moTa: string, seo: array{tieuDe: string|null, moTa: string|null}, tenThuocTinh: list<string>, bienThe: list<array{id: int, ten: string, tt: list<string|null>, gia: int, anhId: int|null, kho: list<int>}>, anh: array<int, array{url: string, nho: string, moTa: string}>, anhDaiDienId: int|null, danhGia: Collection<int, \stdClass>, soSao: array<int, int>}|null
      */
     public static function chiTiet(string $duongDan, array $idCuaHang): ?array
     {
@@ -338,6 +339,8 @@ final class DanhMucWeb
         if ($bienThe->isEmpty()) {
             return null;
         }
+
+        $seo = DB::table('seo')->where('model_type', (new SanPham)->getMorphClass())->where('model_id', $sp->id)->first(['title', 'description']);
 
         $kho = DB::table('ton_kho')
             ->whereIn('bien_the_id', $bienThe->pluck('id'))
@@ -363,7 +366,8 @@ final class DanhMucWeb
         }
 
         return [
-            'moTa' => trim((string) $sp->mo_ta),
+            'moTa' => MoTaSanPham::hien($sp->mo_ta),
+            'seo' => ['tieuDe' => $seo?->title, 'moTa' => $seo?->description],
             'tenThuocTinh' => [$sp->ten_thuoc_tinh_1 ?: 'Phiên bản', $sp->ten_thuoc_tinh_2 ?: 'Tùy chọn'],
             'bienThe' => array_values($bienThe->map(fn (\stdClass $b, int $i) => [
                 'id' => (int) $b->id,

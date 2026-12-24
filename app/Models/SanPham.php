@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
+use RalphJSmit\Laravel\SEO\Models\SEO;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
@@ -47,6 +49,10 @@ class SanPham extends Model
     {
         // Bien the bi xoa theo o co so du lieu; da co chung tu thi khong cho xoa san pham.
         static::deleting(fn (SanPham $sanPham): ?bool => $sanPham->bienThe->contains(fn (BienThe $bienThe): bool => $bienThe->coChungTu()) ? false : null);
+        // Bang seo khong co khoa ngoai.
+        static::deleted(function (SanPham $sanPham): void {
+            $sanPham->seo()->delete();
+        });
     }
 
     /** @return BelongsTo<NhomHang, $this> */
@@ -73,6 +79,17 @@ class SanPham extends Model
         return $this->belongsToMany(Anh::class, 'san_pham_anh', 'san_pham_id', 'anh_id')
             ->withPivot('thu_tu')
             ->orderByPivot('thu_tu');
+    }
+
+    /**
+     * Tieu de va mo ta rieng cho may tim kiem; khong co dong nao thi lay tu san pham.
+     * Khong dung trait HasSEO: no ghi them mot dong moi lan tao san pham (xem TheSeo).
+     *
+     * @return MorphOne<SEO, $this>
+     */
+    public function seo(): MorphOne
+    {
+        return $this->morphOne(SEO::class, 'model');
     }
 
     public function getActivitylogOptions(): LogOptions
