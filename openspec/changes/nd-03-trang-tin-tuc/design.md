@@ -18,4 +18,4 @@ Không đổi cấu trúc, không ghi dữ liệu. Quay lui bằng cách bỏ đ
 
 ## Phê duyệt
 
-Chờ CON TỔNG duyệt kế hoạch (chủ ủy quyền giao và duyệt thẻ).
+CON TỔNG duyệt thay chủ, 24/12/2026.

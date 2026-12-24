@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\SwitchActiveOrgUnitController;
+use App\Http\Controllers\TinTucController;
 use Illuminate\Support\Facades\Route;
 
 Route::livewire('/', 'pages::trang-chu')->name('home');
@@ -11,6 +12,13 @@ Route::livewire('san-pham/{duongDan}', 'pages::san-pham')->name('san-pham');
 
 // Gio hang mo cho moi nguoi; dat hang moi can dang nhap va xac nhan email (kiem tra trong trang).
 Route::livewire('gio-hang', 'pages::gio-hang')->name('gio-hang');
+
+// Tin tuc (the ND-03): trang chi doc, du lieu qua App\Support\TinTuc.
+Route::controller(TinTucController::class)->prefix('tin-tuc')->group(function () {
+    Route::get('/', 'danhSach')->name('tin-tuc');
+    Route::get('chuyen-muc/{duongDan}', 'chuyenMuc')->name('tin-tuc.chuyen-muc');
+    Route::get('{duongDan}', 'bai')->name('tin-tuc.bai');
+});
 
 Route::middleware('auth')->prefix('tai-khoan')->group(function () {
     Route::livewire('/', 'pages::tai-khoan')->name('tai-khoan');
