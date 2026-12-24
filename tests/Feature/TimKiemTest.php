@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\BaiViet;
 use App\Models\ChuyenMuc;
 use App\Models\User;
+use App\Settings\BusinessSettings;
 use App\Support\DanhMucWeb;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
@@ -138,5 +139,46 @@ class TimKiemTest extends TestCase
         $this->assertFileDoesNotExist(public_path('robots.txt'));
         $this->get('/robots.txt')->assertOk()
             ->assertSee("User-agent: *\nDisallow:\n\nSitemap: https://vi-du.test/sitemap.xml", false);
+    }
+
+    public function test_du_lieu_san_pham_khop_trang_va_an_toan(): void
+    {
+        $id = DB::table('san_pham')->where('duong_dan', self::MA)->value('id');
+        $ten = 'Máy </script><script>alert(1)</script>';
+        DB::table('san_pham')->where('id', $id)->update(['ten' => $ten, 'mo_ta' => 'Mô tả </script> "thử"']);
+        DB::table('danh_gia')->where('san_pham_id', $id)->delete();
+
+        $html = $this->get('/san-pham/'.self::MA)->assertOk()->assertDontSee('<script>alert(1)', false)->getContent();
+        $duLieu = $this->duLieu($html);
+        $gia = DB::table('bien_the')->where('san_pham_id', $id)->where('dang_hoat_dong', true)->orderBy('id')->pluck('gia_ban')->map(fn ($g) => (int) $g)->all();
+
+        $this->assertSame($ten, $duLieu['name']);
+        $this->assertSame($gia, array_column($duLieu['offers'], 'price'));
+        $this->assertSame(['VND'], array_values(array_unique(array_column($duLieu['offers'], 'priceCurrency'))));
+        $this->assertContains('https://schema.org/InStock', array_column($duLieu['offers'], 'availability'));
+        $this->assertArrayNotHasKey('aggregateRating', $duLieu);
+        $this->assertArrayNotHasKey('brand', $duLieu);
+
+        foreach ([['da_duyet', 4], ['cho_duyet', 1]] as [$trangThai, $sao]) {
+            DB::table('danh_gia')->insert(['san_pham_id' => $id, 'ho_ten' => 'Người Mua', 'email' => 'a@example.com', 'so_sao' => $sao, 'trang_thai' => $trangThai, 'created_at' => now()]);
+        }
+        app(BusinessSettings::class)->fill(['nhan_don_truc_tuyen' => false])->save();
+        $duLieu = $this->duLieu($this->get('/san-pham/'.self::MA)->getContent());
+        $this->assertSame(1, $duLieu['aggregateRating']['reviewCount']);
+        $this->assertEquals(4, $duLieu['aggregateRating']['ratingValue']);
+        $this->assertNotContains('https://schema.org/InStock', array_column($duLieu['offers'], 'availability'));
+        $this->assertContains('https://schema.org/InStoreOnly', array_column($duLieu['offers'], 'availability'));
+
+        DB::table('ton_kho')->update(['so_luong' => 0]);
+        $duLieu = $this->duLieu($this->get('/san-pham/'.self::MA)->getContent());
+        $this->assertSame(['https://schema.org/OutOfStock'], array_values(array_unique(array_column($duLieu['offers'], 'availability'))));
+    }
+
+    /** @return array<string, mixed> */
+    private function duLieu(string $html): array
+    {
+        $this->assertSame(1, preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $khop));
+
+        return json_decode($khop[1], true, flags: JSON_THROW_ON_ERROR);
     }
 }

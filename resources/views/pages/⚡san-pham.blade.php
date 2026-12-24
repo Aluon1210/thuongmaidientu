@@ -135,15 +135,19 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
         $sp = $this->sanPham;
         $ct = $this->chiTiet;
         $anh = $ct['anh'][$ct['anhDaiDienId']] ?? (array_values($ct['anh'])[0] ?? null);
+        $diaChi = TheSeo::diaChi('san-pham', $this->duongDan);
         $seo = TheSeo::trang(
             $sp['ten'],
             TheSeo::moTa($ct['moTa']) ?? $sp['ten'].' giá từ '.number_format($sp['gia'], 0, ',', '.').'đ, đã gồm thuế GTGT.',
-            TheSeo::diaChi('san-pham', $this->duongDan),
+            $diaChi,
             $anh['url'] ?? null,
             'product',
         );
 
-        return $this->view()->title($sp['ten'])->layoutData(['seo' => $seo]);
+        return $this->view()->title($sp['ten'])->layoutData([
+            'seo' => $seo,
+            'duLieuCoCauTruc' => TheSeo::sanPham($sp, $ct, $diaChi, \App\Settings\BusinessSettings::dangNhanDon()),
+        ]);
     }
 }; ?>
 
