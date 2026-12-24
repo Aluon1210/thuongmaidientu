@@ -3,6 +3,7 @@
 declare(strict_types=1);
 use App\Filament\Pages\ChonHang;
 use App\Filament\Pages\ConHang;
+use App\Filament\Pages\MucTonToiThieu;
 use App\Filament\Pages\TongQuan;
 use App\Filament\Widgets\ChuaKiemKe;
 use App\Filament\Widgets\DoanhThuTheoChuoi;
@@ -227,6 +228,7 @@ return [
             TongQuan::class,
             // Dung quyen ChonHang:SanPham o muc custom_permissions.
             ChonHang::class,
+            MucTonToiThieu::class,
             // Moi nhan vien tra cuu duoc (KHO-13), khong sinh quyen trang.
             ConHang::class,
         ],
