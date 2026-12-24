@@ -26,7 +26,8 @@
     @endif
 
     @if ($dangXem)
-        <div>
+        {{-- Chon trong danh sach dai thi ket qua nam ngoai man hinh: cuon toi. --}}
+        <div wire:key="xem-{{ $dangXem['bien_the_id'] }}" x-data x-init="{{ count($matHang) > 1 ? '$el.scrollIntoView()' : '' }}" style="scroll-margin-top: 5rem">
             <h2 style="font-weight: 700; font-size: 1.125rem">{{ $dangXem['ten'] }} · {{ $dangXem['ma_hang'] }}</h2>
             <p>
                 @if ($dangXem['cua_hang'] === [])

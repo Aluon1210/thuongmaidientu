@@ -53,9 +53,12 @@ class ConHangManHinhTest extends TestCase
         $this->nguoi('thungan.a01@example.com', 'A01');
         $ten = fn (string $ma): string => DB::table('org_units')->where('code', $ma)->value('name');
 
+        DB::table('org_units')->where('code', 'B01')->update(['address' => '2 Phố Thử', 'phone' => '0900000000']);
+
         Livewire::test(ConHang::class)
             ->set('tuKhoa', '8930000000017')->call('tim')
             ->assertSee([$ten('A02'), $ten('B01'), 'Còn 5'])
+            ->assertSee('2 Phố Thử')->assertSeeHtml('href="tel:0900000000"')
             ->assertDontSee(['123456', '123.456']);
     }
 

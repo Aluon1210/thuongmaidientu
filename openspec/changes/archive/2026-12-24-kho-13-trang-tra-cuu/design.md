@@ -20,3 +20,11 @@ Không thêm quyền. Quay lui bằng cách gỡ mã.
 ## Phê duyệt
 
 **Đã duyệt:** người yêu cầu đồng ý trực tiếp trong phiên ngày 24/12/2026 ("Đồng ý làm") với kế hoạch KHO-13 mục 1.
+
+## Kết quả thử trên trang thật (24/12/2026)
+
+`http://khoinghiep-con1.test`, tài khoản thu ngân A01, 375 và 1440 điểm ảnh. Chỉ đọc, không tạo dữ liệu.
+
+- Gõ tên: 20 mặt hàng để chọn; chọn xong trang cuộn tới kết quả. Gõ mã hàng: hiện cửa hàng ngay. Không cuộn ngang.
+- Cửa hàng A01 đứng đầu, ghi "Nơi bạn đang làm". Dữ liệu mẫu chưa có địa chỉ, điện thoại nên hiện "Chưa có"; liên kết gọi điện kiểm bằng `ConHangManHinhTest`.
+- Chưa thử máy quét thật và điện thoại thật.
