@@ -9,11 +9,17 @@ use App\Filament\Resources\PhieuChuyenKho\PhieuChuyenKhoResource;
 use App\Filament\Resources\PhieuKiemKe\PhieuKiemKeResource;
 use App\Filament\Resources\PhieuNhapHang\PhieuNhapHangResource;
 use App\Models\OrgUnit;
+use App\Models\PhieuChuyenKho;
+use App\Models\PhieuKiemKe;
+use App\Models\PhieuNhapHang;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification as NotificationFacade;
 
 /**
  * Phieu kho dang cho ma nguoi nay duyet duoc va mo duoc (the KHO-07). Luat duyet nam o choDuyet() cua tung lop nghiep vu.
@@ -58,6 +64,29 @@ class ChoDuyet
                 'url' => $trangPhieu::getUrl('view', ['record' => $d->id], panel: 'admin'),
             ]];
         }));
+    }
+
+    /**
+     * Chuong cho nguoi duyet; goi sau khi ham nghiep vu tra ve. Gui loi khong duoc lam hong viec luu phieu.
+     * sendNow: thong bao cua Filament mac dinh vao hang doi, du an chua chay tien trinh hang doi.
+     */
+    public static function bao(PhieuNhapHang|PhieuChuyenKho|PhieuKiemKe $phieu): void
+    {
+        if ($phieu->trang_thai !== 'cho_duyet') {
+            return;
+        }
+
+        rescue(function () use ($phieu): void {
+            [$nhan, , $lop, $trang] = self::LOAI[$phieu->getMorphClass()];
+            // Nguoi nhan dang lam o don vi khac phai chuyen don vi moi mo duoc, nen ghi ro noi.
+            $noi = $phieu instanceof PhieuChuyenKho ? $phieu->tuDonVi->name.' → '.$phieu->denDonVi->name : $phieu->donVi->name;
+
+            NotificationFacade::sendNow(app($lop)->nguoiNhanBao($phieu), Notification::make()
+                ->title($nhan.' chờ duyệt #'.$phieu->id)
+                ->body($noi)
+                ->actions([Action::make('xem')->label('Xem phiếu')->url($trang::getUrl('view', ['record' => $phieu->id], panel: 'admin'))->markAsRead()])
+                ->toDatabase());
+        });
     }
 
     public static function dem(User $nguoi): int

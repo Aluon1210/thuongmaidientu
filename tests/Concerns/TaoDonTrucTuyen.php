@@ -5,6 +5,7 @@ namespace Tests\Concerns;
 use App\Models\DonHang;
 use App\Models\OrgUnit;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -74,6 +75,13 @@ trait TaoDonTrucTuyen
     private function nhanVien(string $email): User
     {
         return User::query()->where('email', $email)->firstOrFail();
+    }
+
+    /** @param Collection<int, User> $nguoiNhan */
+    private function assertChuongBaoNguoiDuyet(Collection $nguoiNhan): void
+    {
+        $this->assertNotEmpty($nguoiNhan->modelKeys());
+        $this->assertEqualsCanonicalizing($nguoiNhan->modelKeys(), DB::table('notifications')->pluck('notifiable_id')->all());
     }
 
     private function lamViec(string $email, string $ma): User

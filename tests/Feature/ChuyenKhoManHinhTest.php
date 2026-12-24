@@ -80,6 +80,7 @@ class ChuyenKhoManHinhTest extends TestCase
             ->assertSee(PhieuChuyenKhoResource::CAU_NHAN_THIEU)
             ->assertDontSee(['123456', '123.456'])
             ->callAction('gui');
+        $this->assertChuongBaoNguoiDuyet(app(ChuyenKho::class)->nguoiNhanBao($phieu->refresh()));
         $this->xem($phieu)->assertActionHidden('gui')->assertActionHidden('duyet');
 
         $this->nguoi('chu@example.com', 'DN');
