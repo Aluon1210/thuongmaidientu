@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use App\Filament\Pages\BanHang;
 use App\Filament\Pages\CaLamCuaToi;
 use App\Filament\Pages\ChonHang;
 use App\Filament\Pages\ConHang;
@@ -246,6 +247,8 @@ return [
             PhieuChoDuyet::class,
             // Dung CaLamViec::QUYEN (QUAY-01).
             CaLamCuaToi::class,
+            // Dung CaLamViec::QUYEN (QUAY-02).
+            BanHang::class,
             // Dung TraCuuHoaDon::QUYEN (QUAY-11).
             TraCuuBaoHanh::class,
         ],
