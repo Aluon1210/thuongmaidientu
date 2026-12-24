@@ -27,6 +27,10 @@
 - **‡** là thẻ thêm sau kế hoạch ban đầu, đã có trên Trello, nội dung ở [phần 4](#4-thẻ-thêm-sau-kế-hoạch-ban-đầu).
 - Có câu trả lời cho một quyết định thì xóa mã đó khỏi bảng.
 - **Đã chốt sau ngày lập bảng:** QĐ-03 (chủ chốt 23/12/2026): giá nhập ghi trên phiếu là giá **chưa thuế** GTGT, thuế ghi riêng. Kế toán chưa xác nhận.
+  - **QĐ-06** (chủ chốt 24/12/2026): chuyển kho mà nhận thiếu thì nhận theo phiếu, rồi kiểm kê phần thiếu ở nơi nhận.
+  - **QĐ-07** (chủ chốt 24/12/2026): quản lý đặt mức tồn tối thiểu cho cửa hàng của mình.
+  - **QĐ-08** (chủ chốt 24/12/2026): người tư vấn bán và người thu tiền có thể khác nhau; mặc định là người lập đơn.
+  - **QĐ-09** (chủ chốt 24/12/2026): không cho bán tại quầy khi tồn về âm, giống đơn trực tuyến.
 
 ## 2. Thứ tự thẻ
 
@@ -44,11 +48,11 @@
 | KHO-03 | Duyệt phiếu vượt hạn mức | 1 | Con 2 → Con 1 | NM-07, KHO-02 | – |
 | KHO-04 | Công nợ và phiếu chi | 1 | Con 2 → Con 1 | KHO-02 | – |
 | KHO-05 | Quyền kho cho vai trò mẫu | 1 | Con 2 | KHO-02, KHO-03†, KHO-04† | – |
-| KHO-06 | Phiếu chuyển kho | 2 | Con 2 → Con 1 | NM-06, NM-07 | QĐ-06 |
-| KHO-07 | Danh sách chờ duyệt | 2 | Con 2 → Con 1 | KHO-03, KHO-06 | gián tiếp: QĐ-06 |
+| KHO-06 | Phiếu chuyển kho | 2 | Con 2 → Con 1 | NM-06, NM-07 | – |
+| KHO-07 | Danh sách chờ duyệt | 2 | Con 2 → Con 1 | KHO-03, KHO-06 | – |
 | KHO-08 | Xem sổ kho và đối soát | 2 | Con 2 → Con 1 | NM-06 | – |
 | KHO-09 | Cửa hàng chọn sản phẩm | 2 | Con 2 → Con 1 | NM-06† | – |
-| KHO-10 | Mức tồn tối thiểu | 2 | Con 2 → Con 1 | KHO-09 | QĐ-07 |
+| KHO-10 | Mức tồn tối thiểu | 2 | Con 2 → Con 1 | KHO-09 | – |
 | BC-11 | Bảng tổng quan cho 3 vai trò ‡ | 2 | Con 2 → Con 1 | – | – |
 | KHO-11 | Phiếu kiểm kê | 3 | Con 2 → Con 1 | NM-06, NM-07 | – |
 | KHO-12 | Nhắc kiểm kê | 3 | Con 1 | KHO-11 | – |
@@ -57,37 +61,37 @@
 | KHO-15 | In tem mã vạch | 3 | Con 1 | – | – |
 | QUAY-01 | Mở ca và đóng ca | 4 | Con 2 → Con 1 | – | – |
 | QUAY-02 | Màn hình bán | 4 | Con 2 → Con 1 | – | – |
-| QUAY-03 | Hoàn thành đơn tiền mặt | 4 | Con 2 → Con 1 | NM-06, QUAY-01, QUAY-02 | QĐ-08, QĐ-09 |
-| QUAY-04 | Quyền bán tại quầy | 4 | Con 2 | QUAY-03 | gián tiếp: QĐ-08, QĐ-09 |
-| QUAY-05 | In hóa đơn và mở két | 5 | Con 1 | QUAY-03 | QĐ-10; gián tiếp: QĐ-08, QĐ-09 |
+| QUAY-03 | Hoàn thành đơn tiền mặt | 4 | Con 2 → Con 1 | NM-06, QUAY-01, QUAY-02 | – |
+| QUAY-04 | Quyền bán tại quầy | 4 | Con 2 | QUAY-03 | – |
+| QUAY-05 | In hóa đơn và mở két | 5 | Con 1 | QUAY-03 | QĐ-10 |
 | QUAY-06 | Mã PIN duyệt tại máy | 5 | Con 2 → Con 1 | NM-07 | – |
-| QUAY-07 | Giảm giá trên đơn | 5 | Con 2 → Con 1 | QUAY-06, QUAY-03† | gián tiếp: QĐ-08, QĐ-09 |
-| QUAY-08 | Hủy đơn đã thu tiền | 5 | Con 2 → Con 1 | QUAY-06, QUAY-03† | QĐ-11; gián tiếp: QĐ-08, QĐ-09 |
-| QUAY-09 | Trả bằng nhiều cách | 5 | Con 2 → Con 1 | QUAY-03 | gián tiếp: QĐ-08, QĐ-09 |
-| QUAY-10 | Đổi trả hàng | 6 | Con 2 → Con 1 | QUAY-03, QUAY-07† | QĐ-12; gián tiếp: QĐ-08, QĐ-09 |
+| QUAY-07 | Giảm giá trên đơn | 5 | Con 2 → Con 1 | QUAY-06, QUAY-03† | – |
+| QUAY-08 | Hủy đơn đã thu tiền | 5 | Con 2 → Con 1 | QUAY-06, QUAY-03† | QĐ-11 |
+| QUAY-09 | Trả bằng nhiều cách | 5 | Con 2 → Con 1 | QUAY-03 | – |
+| QUAY-10 | Đổi trả hàng | 6 | Con 2 → Con 1 | QUAY-03, QUAY-07† | QĐ-12 |
 | QUAY-11 | Tra cứu hóa đơn và bảo hành | 6 | Con 2 → Con 1 | – | – |
-| QUAY-12 | Đếm két và xác nhận ca | 6 | Con 2 → Con 1 | QUAY-01, QUAY-08†, QUAY-10† | gián tiếp: QĐ-08, QĐ-09, QĐ-11, QĐ-12 |
-| QUAY-13 | Tiền thu hộ vào ca | 6 | Con 2 → Con 1 | QUAY-12 | gián tiếp: QĐ-08, QĐ-09, QĐ-11, QĐ-12 |
-| QUAY-14 | Số liệu quầy trong báo cáo | 6 | Con 2 | QUAY-10 | gián tiếp: QĐ-08, QĐ-09, QĐ-12 |
-| QUAY-15 | Mã QR theo đơn | 7 | Con 2 → Con 1 | QUAY-09 | QĐ-13; gián tiếp: QĐ-08, QĐ-09 |
-| QUAY-16 | Nhận báo tiền tự động | 7 | Con 2 → Con 1 | QUAY-15 | gián tiếp: QĐ-08, QĐ-09, QĐ-13 |
+| QUAY-12 | Đếm két và xác nhận ca | 6 | Con 2 → Con 1 | QUAY-01, QUAY-08†, QUAY-10† | gián tiếp: QĐ-11, QĐ-12 |
+| QUAY-13 | Tiền thu hộ vào ca | 6 | Con 2 → Con 1 | QUAY-12 | gián tiếp: QĐ-11, QĐ-12 |
+| QUAY-14 | Số liệu quầy trong báo cáo | 6 | Con 2 | QUAY-10 | gián tiếp: QĐ-12 |
+| QUAY-15 | Mã QR theo đơn | 7 | Con 2 → Con 1 | QUAY-09 | QĐ-13 |
+| QUAY-16 | Nhận báo tiền tự động | 7 | Con 2 → Con 1 | QUAY-15 | gián tiếp: QĐ-13 |
 | HD-01 | Kết nối nhà cung cấp hóa đơn | 7 | Con 2 | – | QĐ-14 |
-| HD-02 | Phát hành khi hoàn thành đơn | 7 | Con 2 → Con 1 | HD-01, QUAY-03 | QĐ-01, QĐ-02; gián tiếp: QĐ-08, QĐ-09, QĐ-14 |
-| HD-03 | Điều chỉnh khi trả hàng hoặc hủy | 7 | Con 2 | HD-02, QUAY-10, QUAY-08† | gián tiếp: QĐ-01, QĐ-02, QĐ-08, QĐ-09, QĐ-11, QĐ-12, QĐ-14 |
+| HD-02 | Phát hành khi hoàn thành đơn | 7 | Con 2 → Con 1 | HD-01, QUAY-03 | QĐ-01, QĐ-02; gián tiếp: QĐ-14 |
+| HD-03 | Điều chỉnh khi trả hàng hoặc hủy | 7 | Con 2 | HD-02, QUAY-10, QUAY-08† | gián tiếp: QĐ-01, QĐ-02, QĐ-11, QĐ-12, QĐ-14 |
 | VH-01 | Dựng máy chủ thật | 8 | Con 2 | – | QĐ-17 |
 | VH-02 | Sao lưu ra ngoài và thử khôi phục | 8 | Con 2 | VH-01 | QĐ-17 |
 | VH-03 | Nạp dữ liệu công ty | 8 | Con 1 | VH-01 | QĐ-16; gián tiếp: QĐ-17 |
 | VH-04 | Báo lỗi và theo dõi | 8 | Con 3 | VH-01 | gián tiếp: QĐ-17 |
-| VH-05 | Rà soát bảo mật | 8 | Con 2 | QUAY-16† | gián tiếp: QĐ-08, QĐ-09, QĐ-13 |
+| VH-05 | Rà soát bảo mật | 8 | Con 2 | QUAY-16† | gián tiếp: QĐ-13 |
 | WEB-11 | Tải dần và bộ nhớ đệm trang khách ‡ | 8 | Con 3 | – | – |
 | VH-06 | Thử với dữ liệu lớn | 8 | Con 2 | WEB-11† | – |
 | VH-07 | Hướng dẫn và tập huấn | 8 | Con 1 | VH-03 | QĐ-15; gián tiếp: QĐ-16, QĐ-17 |
 | WEB-01 | Công tắc đặt hàng trực tuyến | 8 | Con 3 | – | – |
 | KH-01 | Màn hình khách hàng | 9 | Con 2 → Con 1 | – | – |
-| KH-02 | Tích điểm | 9 | Con 2 | QUAY-03 | gián tiếp: QĐ-08, QĐ-09 |
-| KH-03 | Đổi điểm tại quầy | 9 | Con 2 → Con 1 | KH-02 | gián tiếp: QĐ-08, QĐ-09 |
-| KH-04 | Hạng thành viên | 9 | Con 1 → Con 3 | KH-02 | QĐ-18; gián tiếp: QĐ-08, QĐ-09 |
-| KH-05 | Trừ điểm khi trả hàng | 9 | Con 2 | KH-02, QUAY-10 | gián tiếp: QĐ-08, QĐ-09, QĐ-12 |
+| KH-02 | Tích điểm | 9 | Con 2 | QUAY-03 | – |
+| KH-03 | Đổi điểm tại quầy | 9 | Con 2 → Con 1 | KH-02 | – |
+| KH-04 | Hạng thành viên | 9 | Con 1 → Con 3 | KH-02 | QĐ-18 |
+| KH-05 | Trừ điểm khi trả hàng | 9 | Con 2 | KH-02, QUAY-10 | gián tiếp: QĐ-12 |
 | VH-08 | Sửa lỗi từ cửa hàng chạy thật | 9 | Con 2 | VH-07 | gián tiếp: QĐ-15, QĐ-16, QĐ-17 |
 | ND-01 | Soạn bài viết và trang tĩnh | 10 | Con 2 → Con 1 | – | – |
 | ND-02 | Chuyên mục tin tức | 10 | Con 1 | ND-01 | – |
@@ -95,23 +99,23 @@
 | ND-04 | Trang chính sách trên trang web | 10 | Con 3 | ND-01 | – |
 | ND-05 | Tìm thấy trên công cụ tìm kiếm | 10 | Con 3 | ND-03 | – |
 | WEB-02 | Thông báo trang web với cơ quan quản lý | 10 | Con 3 | ND-04 | – |
-| WEB-03 | Trả bằng QR trên trang web | 11 | Con 2 → Con 1 → Con 3 | QUAY-16 | QĐ-13, QĐ-21; gián tiếp: QĐ-08, QĐ-09 |
+| WEB-03 | Trả bằng QR trên trang web | 11 | Con 2 → Con 1 → Con 3 | QUAY-16 | QĐ-13, QĐ-21 |
 | WEB-04 | Chuyển đơn sang cửa hàng khác | 11 | Con 2 → Con 1 | – | – |
 | WEB-05 | Khách tự hủy đơn | 11 | Con 3 | NM-06† | – |
 | WEB-06 | Báo qua thư | 11 | Con 2 | VH-01 | gián tiếp: QĐ-17 |
 | WEB-07 | Tin nhắn thật | 11 | Con 2 | – | QĐ-19 |
 | WEB-08 | Vị trí giao hàng thật | 11 | Con 2 → Con 3 | – | QĐ-20 |
-| BC-01 | Doanh số theo người bán | 12 | Con 2 → Con 1 | QUAY-14 | QĐ-22; gián tiếp: QĐ-08, QĐ-09, QĐ-12 |
-| BC-02 | Chỉ tiêu tháng | 12 | Con 2 → Con 1 | BC-01 | QĐ-22; gián tiếp: QĐ-08, QĐ-09, QĐ-12 |
-| BC-03 | Đổi người bán sau khi hoàn thành | 12 | Con 1 | BC-01 | QĐ-22; gián tiếp: QĐ-08, QĐ-09, QĐ-12 |
+| BC-01 | Doanh số theo người bán | 12 | Con 2 → Con 1 | QUAY-14 | QĐ-22; gián tiếp: QĐ-12 |
+| BC-02 | Chỉ tiêu tháng | 12 | Con 2 → Con 1 | BC-01 | QĐ-22; gián tiếp: QĐ-12 |
+| BC-03 | Đổi người bán sau khi hoàn thành | 12 | Con 1 | BC-01 | QĐ-22; gián tiếp: QĐ-12 |
 | BC-04 | Biểu đồ theo ngày và so kỳ trước | 12 | Con 2 → Con 1 | – | QĐ-22 |
-| BC-05 | Ô "chờ duyệt" trên bảng tổng quan | 12 | Con 1 | KHO-07 | QĐ-22; gián tiếp: QĐ-06 |
+| BC-05 | Ô "chờ duyệt" trên bảng tổng quan | 12 | Con 1 | KHO-07 | QĐ-22 |
 | BC-06 | Lãi gộp đã tách thuế | 12 | Con 2 | – | QĐ-22 |
 | VH-09 | Nhân rộng cửa hàng | 12 | Con 2 | VH-07 | gián tiếp: QĐ-15, QĐ-16, QĐ-17 |
-| BC-07 | Quy tắc hoa hồng | 13 | Con 2 → Con 1 | BC-01 | QĐ-22; gián tiếp: QĐ-08, QĐ-09, QĐ-12 |
-| BC-08 | Tính hoa hồng | 13 | Con 2 | BC-07, QUAY-10 | QĐ-22; gián tiếp: QĐ-08, QĐ-09, QĐ-12 |
-| BC-09 | Xuất bảng cho kế toán | 13 | Con 1 | BC-08 | QĐ-22; gián tiếp: QĐ-08, QĐ-09, QĐ-12 |
-| BC-10 | Nhân viên xem hoa hồng tạm tính | 13 | Con 1 | BC-08 | QĐ-22; gián tiếp: QĐ-08, QĐ-09, QĐ-12 |
+| BC-07 | Quy tắc hoa hồng | 13 | Con 2 → Con 1 | BC-01 | QĐ-22; gián tiếp: QĐ-12 |
+| BC-08 | Tính hoa hồng | 13 | Con 2 | BC-07, QUAY-10 | QĐ-22; gián tiếp: QĐ-12 |
+| BC-09 | Xuất bảng cho kế toán | 13 | Con 1 | BC-08 | QĐ-22; gián tiếp: QĐ-12 |
+| BC-10 | Nhân viên xem hoa hồng tạm tính | 13 | Con 1 | BC-08 | QĐ-22; gián tiếp: QĐ-12 |
 | ND-06 | Gửi và duyệt đánh giá sản phẩm | 13 | Con 2 → Con 1 → Con 3 | – | – |
 | ND-07 | Bình luận dưới tin tức | 13 | Con 1 → Con 3 | ND-03, ND-06 | – |
 
