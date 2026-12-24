@@ -19,6 +19,7 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Locked;
 
 /**
  * @property DonHang $record
@@ -33,10 +34,63 @@ class ViewDonHang extends ViewRecord
      */
     public string $trangThaiDangXem = '';
 
+    /** Cua hang giu don luc nguoi dung dang xem: de biet don vua bi nguoi khac chuyen di (the WEB-04). */
+    #[Locked]
+    public int $donViDangXem = 0;
+
+    private bool $vuaBiChuyen = false;
+
+    /** @var list<array{id: int, ten: string, km: float}>|null Doc mot lan moi yeu cau, chi khi mo hop chuyen. */
+    private ?array $noiNhan = null;
+
     public function mount(int|string $record): void
     {
         parent::mount($record);
         $this->trangThaiDangXem = $this->record->trang_thai;
+        $this->donViDangXem = (int) $this->record->don_vi_id;
+    }
+
+    /**
+     * Filament tra 404 ngay khi don ra ngoai pham vi. Rieng don vua bi chuyen thi cho qua,
+     * de hydrate() bao cho nguoi dang mo roi dua ve danh sach; moi thao tac deu bi chan.
+     */
+    public function resolveScopedModelProperties(): void
+    {
+        if ($this->vuaBiChuyen || $this->daBiChuyen()) {
+            return;
+        }
+
+        parent::resolveScopedModelProperties();
+    }
+
+    /**
+     * Livewire doc lai don o moi yeu cau nen XuLyDonHang khong tu nhan ra man hinh da cu: so o day.
+     */
+    public function hydrate(): void
+    {
+        if (! $this->daBiChuyen()) {
+            return;
+        }
+
+        $this->vuaBiChuyen = true;
+        Notification::make()->danger()->title('Đơn đã được chuyển sang cửa hàng khác.')->persistent()->send();
+        $this->capNhat();
+    }
+
+    public function mountAction(string $name, array $arguments = [], array $context = []): mixed
+    {
+        return $this->vuaBiChuyen ? null : parent::mountAction($name, $arguments, $context);
+    }
+
+    public function callMountedAction(array $arguments = []): mixed
+    {
+        if ($this->vuaBiChuyen) {
+            $this->unmountAction(true);
+
+            return null;
+        }
+
+        return parent::callMountedAction($arguments);
     }
 
     public function getTitle(): string
@@ -76,6 +130,31 @@ class ViewDonHang extends ViewRecord
                 ->modalDescription('Chỉ bấm khi hàng đã mang về cửa hàng: số lượng được cộng lại vào tồn kho.')
                 ->schema([$this->oLyDo()])
                 ->action($this->chay(fn (XuLyDonHang $xuLy, DonHang $don, User $nguoi, array $data) => $xuLy->giaoThatBai($don, $nguoi, $data['ly_do']), 'Đã ghi giao không thành và nhập hàng về.')),
+            $this->thaoTac('chuyen', 'cho_xac_nhan')
+                ->label('Chuyển cửa hàng khác')
+                ->color('gray')
+                ->icon(Heroicon::OutlinedArrowsRightLeft)
+                ->modalDescription(fn (): string => $this->noiNhan() === []
+                    ? 'Không cửa hàng nào khác còn đủ hàng trong vùng giao.'
+                    : 'Cửa hàng nhận sẽ được báo và xử lý tiếp đơn này.')
+                ->modalSubmitActionLabel('Chuyển đơn')
+                ->modalSubmitAction(fn (Action $action): Action => $action->visible($this->noiNhan() !== []))
+                ->schema([
+                    Select::make('don_vi_id')
+                        ->label('Cửa hàng nhận')
+                        ->options(fn (): array => collect($this->noiNhan())
+                            ->mapWithKeys(fn (array $c): array => [$c['id'] => $c['ten'].' · '.number_format($c['km'], 1, ',', '.').' km'])
+                            ->all())
+                        ->required()
+                        // Cua hang vua het hang hoac gia tri bi sua tay tu trinh duyet.
+                        ->validationMessages(['in' => fn (): string => $this->record->trang_thai === 'cho_xac_nhan'
+                            ? 'Cửa hàng này không còn nhận được đơn. Chọn cửa hàng khác.'
+                            : 'Đơn đã được xử lý. Xem lại trạng thái mới của đơn.']),
+                ])
+                ->action($this->chay(
+                    fn (XuLyDonHang $xuLy, DonHang $don, User $nguoi, array $data) => $xuLy->chuyen($don, $nguoi, (int) $data['don_vi_id']),
+                    fn (DonHang $don): string => 'Đã chuyển đơn cho '.$don->donVi->name.'.',
+                )),
             $this->thaoTac('huy', 'cho_xac_nhan')
                 ->label('Hủy đơn')
                 ->modalSubmitActionLabel('Hủy đơn')
@@ -94,7 +173,23 @@ class ViewDonHang extends ViewRecord
             ->visible(fn (): bool => $this->trangThaiDangXem === $trangThai);
     }
 
-    private function chay(Closure $goi, string $thanhCong): Closure
+    private function daBiChuyen(): bool
+    {
+        return (int) DonHang::query()->whereKey($this->record->getKey())->value('don_vi_id') !== $this->donViDangXem;
+    }
+
+    /**
+     * @return list<array{id: int, ten: string, km: float}>
+     */
+    private function noiNhan(): array
+    {
+        /** @var User $nguoi */
+        $nguoi = Auth::user();
+
+        return $this->noiNhan ??= app(XuLyDonHang::class)->cuaHangNhanDuoc($this->record, $nguoi);
+    }
+
+    private function chay(Closure $goi, string|Closure $thanhCong): Closure
     {
         return function (array $data, DonHang $record, Action $action) use ($goi, $thanhCong): void {
             /** @var User $nguoi */
@@ -103,13 +198,18 @@ class ViewDonHang extends ViewRecord
             try {
                 $goi(app(XuLyDonHang::class), $record, $nguoi, $data);
             } catch (ValidationException $loi) {
+                // Loi cua o chon cua hang: bao ngay o o do, giu hop mo, doc lai danh sach.
+                if ($thongBao = $loi->errors()['don_vi_id'] ?? null) {
+                    $this->noiNhan = null;
+                    throw ValidationException::withMessages(['mountedActions.'.$action->getNestingIndex().'.data.don_vi_id' => $thongBao]);
+                }
                 $this->capNhat();
                 Notification::make()->danger()->title($loi->getMessage())->persistent()->send();
                 $action->halt();
             }
 
             $this->capNhat();
-            Notification::make()->success()->title($thanhCong)->send();
+            Notification::make()->success()->title($thanhCong instanceof Closure ? $thanhCong($record) : $thanhCong)->send();
         };
     }
 
@@ -117,8 +217,13 @@ class ViewDonHang extends ViewRecord
     {
         $this->record->refresh();
         $this->trangThaiDangXem = $this->record->trang_thai;
+        $this->donViDangXem = (int) $this->record->don_vi_id;
         // So don cho tren thanh ben doi ngay, khong doi chuyen trang.
         $this->dispatch('refresh-sidebar');
+        // Don da sang cua hang ngoai pham vi: ve danh sach, khong ve lai trang chi tiet.
+        if (! Gate::allows('view', $this->record)) {
+            $this->redirect(DonHangResource::getUrl('index'));
+        }
     }
 
     /**
