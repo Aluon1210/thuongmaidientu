@@ -49,30 +49,6 @@ Khách MUST sửa được họ tên, email, số điện thoại nhận hàng v
 - **WHEN** người chưa đăng nhập mở `/tai-khoan`
 - **THEN** họ được đưa tới trang đăng nhập
 
-### Requirement: Xác minh số điện thoại trước khi gộp đơn
-
-Tài khoản MUST chỉ được liên kết với khách hàng sau khi nhập đúng mã 6 số gửi tới số điện thoại đó. Mã MUST hết hạn sau 5 phút, bị hủy sau 5 lần sai, và việc gửi mã MUST bị giới hạn theo tài khoản và theo số.
-
-#### Scenario: Nhập đúng mã
-
-- **WHEN** khách nhập đúng mã còn hạn
-- **THEN** tài khoản liên kết với khách hàng của số đó, tạo mới nếu chưa có
-
-#### Scenario: Nhập sai hoặc hết hạn
-
-- **WHEN** khách nhập sai mã hoặc mã đã hết hạn
-- **THEN** không liên kết và khách được báo cách gửi lại
-
-#### Scenario: Số đã thuộc tài khoản khác
-
-- **WHEN** khách nhập đúng mã của số đang liên kết với tài khoản khác
-- **THEN** không liên kết và khách được hướng dẫn liên hệ cửa hàng
-
-#### Scenario: Chưa có dịch vụ tin nhắn
-
-- **WHEN** máy chủ chưa cấu hình cách gửi tin nhắn
-- **THEN** trang báo chưa mở xác minh số điện thoại và không sinh mã
-
 ### Requirement: Lịch sử đơn hàng chỉ của chính mình
 
 Lịch sử MUST gồm đơn do chính tài khoản đặt và, khi đã xác minh số điện thoại, mọi đơn của khách hàng đó ở mọi cửa hàng. MUST NOT hiện giá vốn hay thông tin nhân viên. Thông tin người nhận chỉ hiện với đơn do chính tài khoản đặt.
@@ -96,3 +72,42 @@ Lịch sử MUST gồm đơn do chính tài khoản đặt và, khi đã xác mi
 
 - **WHEN** khách chưa có đơn nào
 - **THEN** trang báo chưa có đơn và có nút về trang sản phẩm
+
+### Requirement: Xác minh số bằng mã gửi qua email và hóa đơn
+
+Tài khoản MUST chỉ được liên kết với khách hàng sau khi nhập đúng mã 6 số do hệ thống gửi tới email của tài khoản. Khi số đã có hồ sơ khách, tài khoản MUST có thêm một trong các căn cứ: hồ sơ có email do nhân viên ghi đúng email đó, mọi đơn của số đó do chính tài khoản đặt, hoặc mã một đơn tại quầy đã hoàn thành của đúng số đó. Mã MUST hết hạn sau 5 phút và bị hủy sau 5 lần sai. Việc lấy mã MUST bị giới hạn 1 lần mỗi phút, 5 lần mỗi ngày theo tài khoản và theo số, tính cả lần nhập sai hóa đơn.
+
+#### Scenario: Số chưa có hồ sơ
+
+- **WHEN** khách gõ số chưa có hồ sơ và nhập đúng mã trong email
+- **THEN** tài khoản liên kết với khách hàng mới của số đó
+
+#### Scenario: Số đã mua tại quầy
+
+- **WHEN** khách nhập đúng mã hóa đơn tại quầy của số đó và đúng mã trong email
+- **THEN** tài khoản liên kết với khách hàng đó và thấy đơn tại quầy
+
+#### Scenario: Thiếu hoặc sai hóa đơn
+
+- **WHEN** số cần hóa đơn mà khách để trống, nhập mã đơn của số khác hoặc mã đơn đặt trên trang web
+- **THEN** không gửi mã, không liên kết và khách được báo cần hóa đơn nào
+
+#### Scenario: Gắn trước rồi bỏ số
+
+- **WHEN** tài khoản từng gắn một số chưa có hồ sơ, đổi sang số khác, rồi gắn lại số cũ sau khi số đó có đơn tại quầy
+- **THEN** vẫn cần mã hóa đơn, tài khoản không thấy đơn đó
+
+#### Scenario: Nhập sai hoặc hết hạn mã
+
+- **WHEN** khách nhập sai mã hoặc mã đã hết hạn
+- **THEN** không liên kết và khách được báo cách lấy mã mới
+
+#### Scenario: Số thuộc tài khoản khác
+
+- **WHEN** khách xác minh số đang liên kết với tài khoản khác
+- **THEN** không liên kết và khách được hướng dẫn liên hệ cửa hàng
+
+#### Scenario: Không gửi được email
+
+- **WHEN** máy chủ thư báo lỗi
+- **THEN** mã bị hủy và khách được báo thử lại sau

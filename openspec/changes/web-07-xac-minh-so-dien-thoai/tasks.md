@@ -1,4 +1,0 @@
-- [x] 1.1 Chủ chốt cách làm: mã tự sinh gửi qua email; quét hóa đơn hoặc gõ số
-- [x] 1.2 Máy chủ: gửi mã qua email, kiểm hóa đơn, bỏ `TinNhan`; kèm kiểm thử
-- [x] 1.3 Trang tài khoản: ô mã hóa đơn, nút quét; kèm kiểm thử
-- [x] 1.4 Thử trang thật ở 1440 và 375, chạy toàn bộ kiểm tra
