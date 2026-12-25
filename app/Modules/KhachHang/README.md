@@ -13,7 +13,7 @@ Lớp mới đặt trong `App\Modules\KhachHang`. Cách dùng chung cho mọi m�
 - [UC-603](../../../docs/ca-su-dung.md#uc-603) Tự xóa tài khoản
 - [UC-604](../../../docs/ca-su-dung.md#uc-604) Tra cứu, sửa hồ sơ khách
 - [UC-605](../../../docs/ca-su-dung.md#uc-605) Tích điểm (đã có) và thu hồi điểm (chưa làm)
-- [UC-606](../../../docs/ca-su-dung.md#uc-606) Đổi điểm thành tiền tại quầy (đã có phần máy chủ `DoiDiem`)
+- [UC-606](../../../docs/ca-su-dung.md#uc-606) Đổi điểm thành tiền tại quầy (máy chủ `DoiDiem`, ô dùng điểm ở hộp thu tiền)
 - [UC-607](../../../docs/ca-su-dung.md#uc-607) Xem hạng thành viên và điểm (chưa làm)
 
 ## Mã

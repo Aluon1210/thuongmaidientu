@@ -21,7 +21,7 @@
     <div>
         <label for="so-dien-thoai">Số điện thoại khách{{ $canKhach ? '' : ' (không bắt buộc)' }}</label>
         <x-filament::input.wrapper :valid="! $errors->has('so_dien_thoai')">
-            <x-filament::input id="so-dien-thoai" type="tel" inputmode="tel" wire:model="soDienThoai" maxlength="20" autocomplete="off" />
+            <x-filament::input id="so-dien-thoai" type="tel" inputmode="tel" wire:model.live.debounce.500ms="soDienThoai" maxlength="20" autocomplete="off" />
         </x-filament::input.wrapper>
         @error('so_dien_thoai') <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
     </div>
@@ -58,15 +58,6 @@
             </x-filament::input.wrapper>
         </div>
         @error('giam_gia') <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
-        @if ($tienGiam > 0)
-            <div role="status" style="margin-top: .5rem">
-                <p>Đã giảm {{ \App\Modules\DonTrucTuyen\Support\DonCuaKhach::tien($tienGiam) }}</p>
-                <p style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; font-size: 1.25rem; font-weight: 700">
-                    <span>Khách phải trả</span>
-                    <span>{{ \App\Modules\DonTrucTuyen\Support\DonCuaKhach::tien($phaiTra) }}</span>
-                </p>
-            </div>
-        @endif
     </div>
     @if ($canLyDo || $errors->has('ly_do_giam_gia'))
         <div wire:key="ly-do-giam">
@@ -75,6 +66,32 @@
                 <x-filament::input id="ly-do-giam" wire:model="lyDoGiam" maxlength="255" autocomplete="off" />
             </x-filament::input.wrapper>
             @error('ly_do_giam_gia') <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
+        </div>
+    @endif
+    @if ($diemCo !== null)
+        <div wire:key="dung-diem">
+            <label for="so-diem">Dùng điểm · khách có {{ number_format($diemCo, 0, ',', '.') }} điểm, đơn này dùng tối đa {{ number_format($diemToiDa, 0, ',', '.') }}</label>
+            <div style="display: flex; gap: .5rem">
+                <x-filament::input.wrapper :valid="! $errors->has('so_diem') && $loiDiem === null" style="flex: 1; min-width: 0">
+                    <x-filament::input id="so-diem" inputmode="numeric" wire:model.live.debounce.400ms="soDiem" maxlength="20" autocomplete="off" />
+                </x-filament::input.wrapper>
+                <x-filament::button color="gray" wire:click="$set('soDiem', '{{ $diemToiDa }}')" :disabled="$diemToiDa === 0">Dùng tối đa</x-filament::button>
+            </div>
+            @if ($loiDiem !== null || $errors->has('so_diem'))
+                <p role="alert" style="color: var(--danger-600)">{{ $loiDiem ?? $errors->first('so_diem') }}</p>
+            @endif
+        </div>
+    @else
+        @error('so_diem') <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
+    @endif
+    @if ($tienGiam > 0 || $truDiem > 0)
+        <div role="status">
+            @if ($tienGiam > 0) <p>Đã giảm {{ \App\Modules\DonTrucTuyen\Support\DonCuaKhach::tien($tienGiam) }}</p> @endif
+            @if ($truDiem > 0) <p>Trừ điểm {{ \App\Modules\DonTrucTuyen\Support\DonCuaKhach::tien($truDiem) }}</p> @endif
+            <p style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; font-size: 1.25rem; font-weight: 700">
+                <span>Khách phải trả</span>
+                <span>{{ \App\Modules\DonTrucTuyen\Support\DonCuaKhach::tien($phaiTra) }}</span>
+            </p>
         </div>
     @endif
     <div>

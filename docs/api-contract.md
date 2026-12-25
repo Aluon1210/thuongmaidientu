@@ -611,7 +611,8 @@ Kiểm thử: `BaiVietWordpressTest`, `BaiVietCungLucTest`, cùng các nhóm bà
 - **Giao dịch phải cho thử lại** (`DB::transaction(..., 5)`): MariaDB báo lỗi cho người đến sau, chạy lại mới thấy số điểm mới.
 - **So số tiền trả về với số đang hiện cho thu ngân;** khác nhau (chủ vừa đổi mức) thì từ chối như `tong_da_xem`.
 - **Từ chối:** `ValidationException` ở khóa `so_diem`: không dương, quá số điểm có, quá số phải trả, đổi điểm đang tắt, khách không còn, không phải đơn quầy của khách đó, đơn đã đổi điểm.
-- **Kiểm thử:** `DoiDiemTest`, `GhiKhoCungLucTest` (hai máy cùng đổi).
+- **Màn hình:** hộp thu tiền gửi `so_diem` vào `BanTaiQuay::hoanThanh`; `tong_da_xem` là số sau giảm giá và trừ điểm.
+- **Kiểm thử:** `DoiDiemTest`, `DungDiemTaiQuayTest`, `GhiKhoCungLucTest` (hai máy cùng đổi).
 
 ### Chấm công
 
