@@ -5,6 +5,7 @@ namespace App\Modules\DonTrucTuyen\Support;
 use App\Models\Anh;
 use App\Models\SanPham;
 use App\Modules\Nen\Enums\OrgUnitType;
+use App\Modules\Nen\Support\TienIch;
 use App\Support\MoTaSanPham;
 use Closure;
 use DateTimeInterface;
@@ -241,10 +242,10 @@ final class DanhMucWeb
             $nhomTheoId = self::dongNhom()->keyBy('id')->all();
 
             return self::sanPhamDangBan()->get(['id', 'ten', 'nhom_hang_id'])
-                ->mapWithKeys(fn (\stdClass $sp) => [$sp->id => self::khongDau($sp->ten.' '.implode(' ', array_column(self::chuoiNhom($sp->nhom_hang_id, $nhomTheoId), 'ten')))])
+                ->mapWithKeys(fn (\stdClass $sp) => [$sp->id => TienIch::khongDau($sp->ten.' '.implode(' ', array_column(self::chuoiNhom($sp->nhom_hang_id, $nhomTheoId), 'ten')))])
                 ->all();
         });
-        $tu = preg_split('/\s+/', self::khongDau($cau), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $tu = preg_split('/\s+/', TienIch::khongDau($cau), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
         return array_keys(array_filter($chiMuc, fn (string $chuoi): bool => array_all($tu, fn (string $t): bool => str_contains($chuoi, $t))));
     }
@@ -399,27 +400,6 @@ final class DanhMucWeb
             ->select(['bien_the.id', 'bien_the.gia_ban', 'bien_the.thuoc_tinh_1', 'bien_the.thuoc_tinh_2', 'san_pham.ten', 'san_pham.duong_dan', 'san_pham.so_thang_bao_hanh', 'san_pham.thue_suat']);
     }
 
-    /** Ten hien thi cua mot bien the, vi du "iPhone 17 - 256GB / Đen". */
-    public static function tenBienThe(\stdClass $bienThe): string
-    {
-        $thuocTinh = implode(' / ', array_filter([$bienThe->thuoc_tinh_1, $bienThe->thuoc_tinh_2]));
-
-        return $thuocTinh === '' ? $bienThe->ten : $bienThe->ten.' - '.$thuocTinh;
-    }
-
-    /** Khoang cach duong chim bay (km) tu mot toa do den cua hang; null khi cua hang chua co toa do. */
-    public static function kmGiua(float $viDo, float $kinhDo, \stdClass $cuaHang): ?float
-    {
-        if ($cuaHang->latitude === null || $cuaHang->longitude === null) {
-            return null;
-        }
-
-        $a = sin(deg2rad($cuaHang->latitude - $viDo) / 2) ** 2
-            + cos(deg2rad($viDo)) * cos(deg2rad((float) $cuaHang->latitude)) * sin(deg2rad($cuaHang->longitude - $kinhDo) / 2) ** 2;
-
-        return 12742 * asin(min(1.0, sqrt($a)));
-    }
-
     /**
      * Cua hang con hang gan noi giao nhat; null khi het o moi cua hang.
      *
@@ -431,7 +411,7 @@ final class DanhMucWeb
     {
         $tot = null;
         foreach ($idConHang as $id) {
-            $km = self::kmGiua($viDo, $kinhDo, $cuaHang[$id]);
+            $km = TienIch::kmGiua($viDo, $kinhDo, $cuaHang[$id]);
             // Cua hang chua co toa do chi duoc chon khi khong con cua hang nao co toa do.
             if ($tot === null || ($km ?? INF) < ($tot['km'] ?? INF)) {
                 $tot = ['ma' => $cuaHang[$id]->code, 'ten' => $cuaHang[$id]->name, 'km' => $km];
@@ -456,12 +436,6 @@ final class DanhMucWeb
         }
 
         return 'tren-30';
-    }
-
-    /** Bo dau va viet thuong de tim "dien thoai" ra "Điện thoại". */
-    public static function khongDau(string $chuoi): string
-    {
-        return Str::lower(Str::ascii($chuoi));
     }
 
     /**

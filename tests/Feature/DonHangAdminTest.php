@@ -7,9 +7,9 @@ use App\Models\User;
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\DonHangResource;
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\Pages\ListDonHang;
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\Pages\ViewDonHang;
-use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use App\Modules\Nen\Filament\Resources\OrgUnits\Pages\EditOrgUnit;
 use App\Modules\Nen\Filament\Resources\Users\Pages\EditUser;
+use App\Modules\Nen\Support\TienIch;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;
@@ -50,7 +50,7 @@ class DonHangAdminTest extends TestCase
             ->set('activeTab', 'xong')
             ->assertCanSeeTableRecords([$huy])
             ->set('activeTab', 'tat_ca')
-            ->searchTable(DonCuaKhach::ma($choA02->id))
+            ->searchTable(TienIch::ma($choA02->id))
             ->assertCanSeeTableRecords([$choA02])
             ->assertCanNotSeeTableRecords([$huy]);
         $this->assertSame('1', DonHangResource::getNavigationBadge());

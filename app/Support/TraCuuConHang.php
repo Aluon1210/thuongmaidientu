@@ -3,8 +3,8 @@
 namespace App\Support;
 
 use App\Models\User;
-use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\Nen\Enums\OrgUnitType;
+use App\Modules\Nen\Support\TienIch;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -45,7 +45,7 @@ class TraCuuConHang
 
         return array_values($dong->map(fn (\stdClass $d): array => [
             'bien_the_id' => (int) $d->id,
-            'ten' => DanhMucWeb::tenBienThe($d),
+            'ten' => TienIch::tenBienThe($d),
             'ma_hang' => (string) $d->ma_hang,
             'ma_vach' => $d->ma_vach === null ? null : (string) $d->ma_vach,
             'ngung_ban' => ! ($d->sp_ban && $d->bt_ban),
@@ -84,7 +84,7 @@ class TraCuuConHang
                 'dia_chi' => $c->address === null ? null : (string) $c->address,
                 'dien_thoai' => $c->phone === null ? null : (string) $c->phone,
                 'so_con' => (int) $c->so_luong,
-                'km' => $coViTri ? DanhMucWeb::kmGiua($noi->latitude, $noi->longitude, $c) : null,
+                'km' => $coViTri ? TienIch::kmGiua($noi->latitude, $noi->longitude, $c) : null,
                 'la_noi_dang_lam' => (int) $c->id === $noi?->id,
             ])
             // Gan truoc, khong tinh duoc khoang cach thi xep cuoi theo ten.

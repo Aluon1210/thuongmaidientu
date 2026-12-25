@@ -1,5 +1,5 @@
 {{-- Lich su mua cua khach ($lichSu tu LichSuMua::cua). Don ngoai pham vi khong co tien va trang thai: hien gach. --}}
-@php($tien = fn (?int $so): string => $so === null ? '—' : \App\Modules\DonTrucTuyen\Support\DonCuaKhach::tien($so))
+@php($tien = fn (?int $so): string => $so === null ? '—' : \App\Modules\Nen\Support\TienIch::tien($so))
 <div style="display: flex; flex-direction: column; gap: 1rem">
     <h2 style="font-weight: 700; font-size: 1.125rem">Lịch sử mua</h2>
 

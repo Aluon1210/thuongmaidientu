@@ -2,6 +2,8 @@
 
 namespace App\Modules\DonTrucTuyen\Support;
 
+use App\Modules\Nen\Support\TienIch;
+
 /**
  * Phuong khach chon lam noi giao, luu trong phien (WEB-08).
  * Chi luu ma phuong, khong luu vi tri that cua khach.
@@ -38,7 +40,7 @@ final class NoiGiao
 
         return $noi !== null && array_all(
             DanhMucWeb::khung()['cuaHang'],
-            fn (\stdClass $c): bool => (DanhMucWeb::kmGiua($noi['vi_do'], $noi['kinh_do'], $c) ?? INF) >= DanhMucWeb::BAN_KINH_GIAO,
+            fn (\stdClass $c): bool => (TienIch::kmGiua($noi['vi_do'], $noi['kinh_do'], $c) ?? INF) >= DanhMucWeb::BAN_KINH_GIAO,
         );
     }
 }

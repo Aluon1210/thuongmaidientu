@@ -6,8 +6,8 @@ use App\Models\OrgUnit;
 use App\Models\User;
 use App\Modules\BaoCao\Filament\Widgets\Concerns\ThuocTongQuan;
 use App\Modules\BaoCao\Support\BaoCaoBanHang;
-use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use App\Modules\Nen\Enums\OrgUnitType;
+use App\Modules\Nen\Support\TienIch;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
@@ -50,7 +50,7 @@ class DoanhThuTheoChuoi extends TableWidget
             ->columns([
                 TextColumn::make('name')->label('Chuỗi'),
                 TextColumn::make('so_don')->label('Đơn bán')->alignEnd(),
-                TextColumn::make('doanh_thu')->label('Doanh thu')->alignEnd()->formatStateUsing(fn (int|string $state): string => DonCuaKhach::tien($state)),
+                TextColumn::make('doanh_thu')->label('Doanh thu')->alignEnd()->formatStateUsing(fn (int|string $state): string => TienIch::tien($state)),
             ]);
     }
 

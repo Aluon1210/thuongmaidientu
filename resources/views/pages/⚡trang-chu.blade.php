@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
+use App\Modules\Nen\Support\TienIch;
 
 new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMuaHang {
     private const SO_SAN_PHAM = 8;
@@ -34,7 +35,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
     /** Cua hang, gan toa do truoc; cua hang chua co toa do xep cuoi. */
     private function cuaHangTheoKhoangCach(float $viDo, float $kinhDo): array
     {
-        $km = fn (\stdClass $c) => DanhMucWeb::kmGiua($viDo, $kinhDo, $c) ?? INF;
+        $km = fn (\stdClass $c) => TienIch::kmGiua($viDo, $kinhDo, $c) ?? INF;
         $ds = array_values($this->danhMuc['cuaHang']);
         usort($ds, fn (\stdClass $a, \stdClass $b) => $km($a) <=> $km($b));
 
@@ -132,7 +133,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
                             @foreach (array_slice($cuaHang, 0, 3) as $c)
                                 @php
                                     $con = in_array($c->id, $noiBat['kho']);
-                                    $km = DanhMucWeb::kmGiua($this->noiGiao['vi_do'], $this->noiGiao['kinh_do'], $c);
+                                    $km = TienIch::kmGiua($this->noiGiao['vi_do'], $this->noiGiao['kinh_do'], $c);
                                 @endphp
                                 <li wire:key="gan-{{ $c->id }}">
                                     <i @class(['cham', 'cham-xanh' => $con, 'cham-xam' => ! $con])></i>

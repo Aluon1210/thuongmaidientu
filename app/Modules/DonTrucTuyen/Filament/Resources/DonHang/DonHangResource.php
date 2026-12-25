@@ -9,6 +9,7 @@ use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use App\Modules\Nen\Support\SoDienThoai;
+use App\Modules\Nen\Support\TienIch;
 use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\RepeatableEntry;
@@ -86,7 +87,7 @@ class DonHangResource extends Resource
             ->columns([
                 TextColumn::make('id')
                     ->label('Mã đơn')
-                    ->formatStateUsing(fn (int $state): string => DonCuaKhach::ma($state))
+                    ->formatStateUsing(fn (int $state): string => TienIch::ma($state))
                     // Tim theo ma don (DH000123) hoac so dien thoai nguoi nhan.
                     ->searchable(query: function (Builder $query, string $search): Builder {
                         $so = (int) preg_replace('/\D/', '', $search);
@@ -97,7 +98,7 @@ class DonHangResource extends Resource
                     }),
                 TextColumn::make('created_at')->label('Đặt lúc')->dateTime('d/m/Y H:i', self::GIO)->visibleFrom('md'),
                 TextColumn::make('ten_nguoi_nhan')->label('Người nhận')->description(fn (DonHang $record): ?string => $record->getAttribute('so_dien_thoai_nhan'))->wrap(),
-                TextColumn::make('tong_tien')->label('Tổng tiền')->alignEnd()->formatStateUsing(fn (int $state): string => DonCuaKhach::tien($state)),
+                TextColumn::make('tong_tien')->label('Tổng tiền')->alignEnd()->formatStateUsing(fn (int $state): string => TienIch::tien($state)),
                 TextColumn::make('trang_thai')
                     ->label('Trạng thái')
                     ->badge()
@@ -111,7 +112,7 @@ class DonHangResource extends Resource
 
     public static function infolist(Schema $schema): Schema
     {
-        $tien = fn (int|string $state): string => DonCuaKhach::tien($state);
+        $tien = fn (int|string $state): string => TienIch::tien($state);
         $luc = fn (string $ten, string $nhan): TextEntry => TextEntry::make($ten)->label($nhan)->dateTime('d/m/Y H:i', self::GIO)->visible(fn (DonHang $record): bool => $record->getAttribute($ten) !== null);
 
         return $schema->columns(1)->components([

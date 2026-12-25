@@ -3,9 +3,9 @@
 namespace App\Modules\KhachHang\Actions;
 
 use App\Models\User;
-use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use App\Modules\KhachHang\Notifications\MaXacMinhSo;
 use App\Modules\Nen\Support\SoDienThoai;
+use App\Modules\Nen\Support\TienIch;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -114,7 +114,7 @@ class XacMinhSoDienThoai
         $maHoaDon = Str::upper(trim($maHoaDon));
 
         return preg_match('/^DH(\d{6,18})\z/', $maHoaDon, $khop) === 1
-            && DonCuaKhach::ma((int) $khop[1]) === $maHoaDon
+            && TienIch::ma((int) $khop[1]) === $maHoaDon
             && (clone $don)->where('id', (int) $khop[1])->where('kenh', 'tai_quay')->where('trang_thai', 'hoan_thanh')->exists();
     }
 

@@ -8,7 +8,7 @@ use App\Filament\Resources\NhaCungCap\RelationManagers\PhieuChiRelationManager;
 use App\Filament\Resources\NhaCungCap\RelationManagers\PhieuNhapRelationManager;
 use App\Models\NhaCungCap;
 use App\Models\PhieuChiNhaCungCap;
-use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
+use App\Modules\Nen\Support\TienIch;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -85,7 +85,7 @@ class NhaCungCapResource extends Resource
                 TextColumn::make('con_no')
                     ->label('Còn nợ')
                     ->alignEnd()
-                    ->formatStateUsing(fn (int $state): string => DonCuaKhach::tien($state))
+                    ->formatStateUsing(fn (int $state): string => TienIch::tien($state))
                     ->sortable(query: fn (Builder $query, string $direction): Builder => $direction === 'desc' ? $query->orderByDesc('con_no') : $query->orderBy('con_no'))
                     ->visible(fn (): bool => self::xemCongNo()),
                 IconColumn::make('dang_hoat_dong')->label('Hoạt động')->boolean(),

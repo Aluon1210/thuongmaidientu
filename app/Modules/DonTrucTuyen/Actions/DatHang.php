@@ -8,6 +8,7 @@ use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\KhachHang\Actions\KhachTheoSo;
 use App\Modules\Nen\Enums\OrgUnitType;
 use App\Modules\Nen\Settings\BusinessSettings;
+use App\Modules\Nen\Support\TienIch;
 use App\Modules\ThanhToan\Actions\GhiThanhToan;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -107,7 +108,7 @@ class DatHang
             $dong = [
                 'don_hang_id' => $don,
                 'bien_the_id' => $id,
-                'ten_hang' => DanhMucWeb::tenBienThe($b),
+                'ten_hang' => TienIch::tenBienThe($b),
                 'don_gia' => $b->gia_ban,
                 'gia_von' => $ton[$id]->gia_von_binh_quan,
                 'thue_suat' => $b->thue_suat,
@@ -137,7 +138,7 @@ class DatHang
             ->where('type', OrgUnitType::Store->value)
             ->where('is_active', true)
             ->get(['id', 'latitude', 'longitude'])
-            ->map(fn (\stdClass $c): array => ['id' => (int) $c->id, 'km' => DanhMucWeb::kmGiua($viDo, $kinhDo, $c)])
+            ->map(fn (\stdClass $c): array => ['id' => (int) $c->id, 'km' => TienIch::kmGiua($viDo, $kinhDo, $c)])
             ->filter(fn (array $c): bool => $c['km'] !== null && $c['km'] < DanhMucWeb::BAN_KINH_GIAO)
             ->sortBy('km')
             ->pluck('id');
@@ -164,7 +165,7 @@ class DatHang
             }
         }
 
-        $ten = array_map(fn (int $b): string => DanhMucWeb::tenBienThe($bienThe[$b]), $itThieuNhat);
+        $ten = array_map(fn (int $b): string => TienIch::tenBienThe($bienThe[$b]), $itThieuNhat);
         $this->tuChoi('Không cửa hàng nào giao được đến nơi này có đủ: '.implode('; ', $ten).'. Giảm số lượng, bỏ món hoặc đổi nơi giao.');
     }
 

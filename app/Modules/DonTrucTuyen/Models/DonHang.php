@@ -4,7 +4,7 @@ namespace App\Modules\DonTrucTuyen\Models;
 
 use App\Models\OrgUnit;
 use App\Models\User;
-use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
+use App\Modules\Nen\Support\TienIch;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -79,6 +79,6 @@ class DonHang extends Model
 
     public function ma(): string
     {
-        return DonCuaKhach::ma($this->id);
+        return TienIch::ma($this->id);
     }
 }

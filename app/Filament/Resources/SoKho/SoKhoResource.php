@@ -12,8 +12,8 @@ use App\Models\OrgUnit;
 use App\Models\SanPham;
 use App\Models\User;
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\DonHangResource;
-use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use App\Modules\Nen\Enums\OrgUnitType;
+use App\Modules\Nen\Support\TienIch;
 use BackedEnum;
 use Filament\Forms\Components\DatePicker;
 use Filament\Resources\Resource;
@@ -84,10 +84,10 @@ class SoKhoResource extends Resource
                     ->color(fn (int $state): string => $state > 0 ? 'success' : 'danger'),
                 TextColumn::make('ton_sau')->label('Tồn sau')->alignEnd()->numeric(0, ',', '.'),
                 TextColumn::make('gia_von')->label('Giá vốn')->alignEnd()->visibleFrom('xl')
-                    ->formatStateUsing(fn (int $state): string => DonCuaKhach::tien($state)),
+                    ->formatStateUsing(fn (int $state): string => TienIch::tien($state)),
                 TextColumn::make('chung_tu')->label('Chứng từ')
                     ->state(fn (BienDongKho $record): string => $record->loai_chung_tu === 'don_hang'
-                        ? 'Đơn '.DonCuaKhach::ma($record->chung_tu_id)
+                        ? 'Đơn '.TienIch::ma($record->chung_tu_id)
                         : (self::CHUNG_TU[$record->loai_chung_tu] ?? $record->loai_chung_tu).' #'.$record->chung_tu_id)
                     // Loai chua co man hinh hoac khong duoc xem thi chi la chu.
                     ->url(fn (BienDongKho $record): ?string => self::duongDanChungTu($record))

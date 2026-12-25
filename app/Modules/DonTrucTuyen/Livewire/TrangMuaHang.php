@@ -6,6 +6,7 @@ use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\DonTrucTuyen\Support\GioHang;
 use App\Modules\DonTrucTuyen\Support\NoiGiao;
 use App\Modules\Nen\Settings\BusinessSettings;
+use App\Modules\Nen\Support\TienIch;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
@@ -78,7 +79,7 @@ abstract class TrangMuaHang extends Component
 
             return;
         }
-        $this->thongBao = 'Đã thêm '.DanhMucWeb::tenBienThe($bienThe).' vào giỏ.';
+        $this->thongBao = 'Đã thêm '.TienIch::tenBienThe($bienThe).' vào giỏ.';
         $this->dispatch('da-them', ma: $bienThe->duong_dan);
     }
 
@@ -108,7 +109,7 @@ abstract class TrangMuaHang extends Component
 
         return array_values($bienThe->map(fn (\stdClass $b) => [
             'id' => (int) $b->id,
-            'ten' => DanhMucWeb::tenBienThe($b),
+            'ten' => TienIch::tenBienThe($b),
             'gia' => (int) $b->gia_ban,
             'con' => $conHang->has($b->id),
         ])->all());

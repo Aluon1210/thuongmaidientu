@@ -10,6 +10,7 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
+use App\Modules\Nen\Support\TienIch;
 
 new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng đã mua')] class extends Component
 {
@@ -131,7 +132,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng đã mua')] class extend
 
             @forelse ($this->don as $d)
                 @php
-                    $maDon = DonCuaKhach::ma($d->id);
+                    $maDon = TienIch::ma($d->id);
                     $mon = $this->mon[$d->id] ?? null;
                 @endphp
                 <article class="the tk-don" wire:key="don-{{ $d->id }}" aria-label="Đơn {{ $maDon }}">
@@ -163,8 +164,8 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng đã mua')] class extend
                                 <p>{{ $mon['ten'] }}</p>
                                 @if ($mon['khac']) <p class="phu">và {{ $mon['khac'] }} món khác</p> @endif
                             @endif
-                            <p>Tổng tiền: <b class="so">{{ DonCuaKhach::tien($d->tong_tien) }}</b></p>
-                            <span class="phu">{{ DonCuaKhach::ngay($d->created_at) }} · {{ DonCuaKhach::KENH[$d->kenh] ?? $d->kenh }} · {{ $d->cua_hang }}</span>
+                            <p>Tổng tiền: <b class="so">{{ TienIch::tien($d->tong_tien) }}</b></p>
+                            <span class="phu">{{ TienIch::ngay($d->created_at) }} · {{ DonCuaKhach::KENH[$d->kenh] ?? $d->kenh }} · {{ $d->cua_hang }}</span>
                         </div>
                     </div>
                     <a class="tk-don__xem" href="{{ route('don-hang.xem', $d->id) }}" aria-label="Xem chi tiết đơn {{ $maDon }}">Xem chi tiết ›</a>

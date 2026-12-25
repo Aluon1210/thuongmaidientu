@@ -4,7 +4,7 @@ namespace App\Modules\BanTaiQuay\Support;
 
 use App\Models\User;
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
-use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
+use App\Modules\Nen\Support\TienIch;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
@@ -103,7 +103,7 @@ class HangTaiQuay
 
             $dong[] = [
                 'bien_the_id' => (int) $id,
-                'ten' => $d === null ? '' : DanhMucWeb::tenBienThe($d),
+                'ten' => $d === null ? '' : TienIch::tenBienThe($d),
                 'ma_hang' => $d === null ? '' : (string) $d->ma_hang,
                 'gia' => $gia,
                 'so_luong' => (int) $so,
@@ -127,7 +127,7 @@ class HangTaiQuay
     /** Cau bao khi mon nay khong them duoc $can cai; null la ban duoc. */
     private static function loi(\stdClass $d, int $can): ?string
     {
-        $ten = DanhMucWeb::tenBienThe($d);
+        $ten = TienIch::tenBienThe($d);
 
         return match (true) {
             ! ($d->sp_ban && $d->bt_ban) => "{$ten} đã ngừng bán.",
@@ -143,7 +143,7 @@ class HangTaiQuay
     {
         return [
             'bien_the_id' => (int) $d->id,
-            'ten' => DanhMucWeb::tenBienThe($d),
+            'ten' => TienIch::tenBienThe($d),
             'ma_hang' => (string) $d->ma_hang,
             'ma_vach' => $d->ma_vach === null ? null : (string) $d->ma_vach,
             'gia' => (int) $d->gia_ban,

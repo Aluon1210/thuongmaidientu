@@ -4,8 +4,8 @@ namespace App\Filament\Pages;
 
 use App\Filament\Resources\SanPham\Schemas\SanPhamForm;
 use App\Models\User;
-use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use App\Modules\Nen\Actions\QuyTacDuyet;
+use App\Modules\Nen\Support\TienIch;
 use App\Support\ChoDuyet;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -64,7 +64,7 @@ class PhieuChoDuyet extends Page implements HasTable
                 TextColumn::make('noi')->label('Nơi')->wrap(),
                 TextColumn::make('nguoi_lap')->label('Người lập'),
                 TextColumn::make('cho_tu')->label('Chờ từ')->dateTime('d/m/Y H:i', SanPhamForm::MUI_GIO),
-                TextColumn::make('tong_tien')->label('Tổng tiền')->alignEnd()->placeholder('—')->formatStateUsing(fn (int $state): string => DonCuaKhach::tien($state)),
+                TextColumn::make('tong_tien')->label('Tổng tiền')->alignEnd()->placeholder('—')->formatStateUsing(fn (int $state): string => TienIch::tien($state)),
             ])
             ->recordActions([
                 Action::make('xem')->label('Xem và duyệt')->icon(Heroicon::OutlinedEye)->url(fn (array $record): string => $record['url']),

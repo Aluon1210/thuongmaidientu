@@ -10,7 +10,7 @@ use App\Modules\BaoCao\Filament\Widgets\Concerns\ThuocTongQuan;
 use App\Modules\BaoCao\Support\BaoCaoBanHang;
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\DonHangResource;
 use App\Modules\DonTrucTuyen\Models\DonHang;
-use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
+use App\Modules\Nen\Support\TienIch;
 use App\Support\ChoDuyet;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
@@ -76,10 +76,10 @@ class SoLieuTongQuan extends StatsOverviewWidget
         }
 
         return [
-            Stat::make('Doanh thu', DonCuaKhach::tien($doanhThu))
+            Stat::make('Doanh thu', TienIch::tien($doanhThu))
                 ->description($moTaDoanhThu)
                 ->url(XepHangCuaHang::canAccess() ? XepHangCuaHang::getUrl() : null),
-            Stat::make('Lãi gộp', DonCuaKhach::tien($doanhThuTruocThue - $giaVon))
+            Stat::make('Lãi gộp', TienIch::tien($doanhThuTruocThue - $giaVon))
                 ->description('Doanh thu đã tách thuế GTGT, trừ giá vốn'),
         ];
     }
@@ -131,7 +131,7 @@ class SoLieuTongQuan extends StatsOverviewWidget
             ->selectRaw('coalesce(sum(so_luong * gia_von_binh_quan), 0) as gia_tri')
             ->value('gia_tri');
 
-        return Stat::make('Giá trị tồn kho', DonCuaKhach::tien($tonKho))
+        return Stat::make('Giá trị tồn kho', TienIch::tien($tonKho))
             ->description('Theo giá vốn bình quân, hiện tại');
     }
 }

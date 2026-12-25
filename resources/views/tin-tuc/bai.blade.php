@@ -20,10 +20,10 @@
             <p class="bai__phu">
                 @if ($bai->nguoiViet)<span>{{ $bai->nguoiViet->name }}</span>@endif
                 @if ($bai->dang_luc)
-                    <span>Đăng: <time class="so" datetime="{{ $bai->dang_luc->toIso8601String() }}">{{ \App\Modules\DonTrucTuyen\Support\DonCuaKhach::ngay((string) $bai->dang_luc) }}</time></span>
+                    <span>Đăng: <time class="so" datetime="{{ $bai->dang_luc->toIso8601String() }}">{{ \App\Modules\Nen\Support\TienIch::ngay((string) $bai->dang_luc) }}</time></span>
                 @endif
                 @if ($bai->updated_at)
-                    <span>Cập nhật: <time datetime="{{ $bai->updated_at->toIso8601String() }}">{{ \App\Modules\DonTrucTuyen\Support\DonCuaKhach::ngay((string) $bai->updated_at) }}</time></span>
+                    <span>Cập nhật: <time datetime="{{ $bai->updated_at->toIso8601String() }}">{{ \App\Modules\Nen\Support\TienIch::ngay((string) $bai->updated_at) }}</time></span>
                 @endif
                 @foreach ($bai->chuyenMuc as $muc)
                     <a class="chu-lien-ket" href="{{ route('tin-tuc.chuyen-muc', $muc->duong_dan) }}">{{ $muc->ten }}</a>

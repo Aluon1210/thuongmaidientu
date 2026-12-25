@@ -14,8 +14,8 @@ use App\Models\OrgUnit;
 use App\Models\PhieuNhapHang;
 use App\Models\SanPham;
 use App\Models\User;
-use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use App\Modules\Nen\Enums\OrgUnitType;
+use App\Modules\Nen\Support\TienIch;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
@@ -147,9 +147,9 @@ class PhieuNhapHangResource extends Resource
                     ->addable(false)
                     ->reorderable(false),
                 Section::make()->columns(['default' => 1, 'md' => 3])->schema([
-                    TextEntry::make('tien_hang_xem')->label('Tiền hàng')->state(fn (Get $get): string => DonCuaKhach::tien(self::tamTinh($get('dong'))[0])),
-                    TextEntry::make('thue_xem')->label('Thuế GTGT')->state(fn (Get $get): string => DonCuaKhach::tien(self::tamTinh($get('dong'))[1])),
-                    TextEntry::make('tong_xem')->label('Tổng tiền')->weight('bold')->state(fn (Get $get): string => DonCuaKhach::tien(array_sum(self::tamTinh($get('dong'))))),
+                    TextEntry::make('tien_hang_xem')->label('Tiền hàng')->state(fn (Get $get): string => TienIch::tien(self::tamTinh($get('dong'))[0])),
+                    TextEntry::make('thue_xem')->label('Thuế GTGT')->state(fn (Get $get): string => TienIch::tien(self::tamTinh($get('dong'))[1])),
+                    TextEntry::make('tong_xem')->label('Tổng tiền')->weight('bold')->state(fn (Get $get): string => TienIch::tien(array_sum(self::tamTinh($get('dong'))))),
                 ]),
             ]),
         ]);
@@ -166,7 +166,7 @@ class PhieuNhapHangResource extends Resource
                 TextColumn::make('created_at')->label('Lập lúc')->dateTime('d/m/Y H:i', self::GIO),
                 TextColumn::make('nhaCungCap.ten')->label('Nhà cung cấp')->searchable()->wrap(),
                 TextColumn::make('donVi.name')->label('Nơi nhận'),
-                TextColumn::make('tong_tien')->label('Tổng tiền')->alignEnd()->formatStateUsing(fn (int $state): string => DonCuaKhach::tien($state)),
+                TextColumn::make('tong_tien')->label('Tổng tiền')->alignEnd()->formatStateUsing(fn (int $state): string => TienIch::tien($state)),
                 TextColumn::make('trang_thai')
                     ->label('Trạng thái')
                     ->badge()
@@ -185,7 +185,7 @@ class PhieuNhapHangResource extends Resource
 
     public static function infolist(Schema $schema): Schema
     {
-        $tien = fn (int|string $state): string => DonCuaKhach::tien((int) $state);
+        $tien = fn (int|string $state): string => TienIch::tien((int) $state);
 
         return $schema->columns(1)->components([
             Section::make('Phiếu')->columns(['default' => 2, 'md' => 4])->schema([
@@ -198,7 +198,7 @@ class PhieuNhapHangResource extends Resource
                 TextEntry::make('created_at')->label('Lập lúc')->dateTime('d/m/Y H:i', self::GIO),
                 TextEntry::make('hoan_thanh_luc')->label('Nhập kho lúc')->dateTime('d/m/Y H:i', self::GIO)->placeholder('—'),
                 TextEntry::make('ghi_chu')->label('Ghi chú')->placeholder('—'),
-                TextEntry::make('tien_hang')->label('Tiền hàng')->state(fn (PhieuNhapHang $record): string => DonCuaKhach::tien($record->tong_tien - $record->tien_thue)),
+                TextEntry::make('tien_hang')->label('Tiền hàng')->state(fn (PhieuNhapHang $record): string => TienIch::tien($record->tong_tien - $record->tien_thue)),
                 TextEntry::make('tien_thue')->label('Thuế GTGT')->formatStateUsing($tien),
                 TextEntry::make('tong_tien')->label('Tổng tiền')->formatStateUsing($tien)->weight('bold'),
             ]),

@@ -7,7 +7,7 @@ use App\Filament\Pages\Concerns\ChonCuaHang;
 use App\Models\BienThe;
 use App\Models\SanPham;
 use App\Models\TonKho;
-use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
+use App\Modules\Nen\Support\TienIch;
 use BackedEnum;
 use Filament\Actions\BulkAction;
 use Filament\Notifications\Notification;
@@ -62,7 +62,7 @@ class ChonHang extends Page implements HasTable
                     ->searchable(query: fn (Builder $query, string $search): Builder => $query->where(fn (Builder $q) => $q
                         ->where('ma_hang', 'like', '%'.$search.'%')
                         ->orWhereRelation('sanPham', 'ten', 'like', '%'.$search.'%'))),
-                TextColumn::make('gia_ban')->label('Giá bán')->alignEnd()->formatStateUsing(fn (int $state): string => DonCuaKhach::tien($state)),
+                TextColumn::make('gia_ban')->label('Giá bán')->alignEnd()->formatStateUsing(fn (int $state): string => TienIch::tien($state)),
                 TextColumn::make('tinh_trang')->label('Tình trạng')->badge()
                     ->state(fn (BienThe $record): string => $record->getAttribute('da_co') ? 'Đã chọn' : 'Chưa chọn')
                     ->color(fn (string $state): string => $state === 'Đã chọn' ? 'success' : 'gray'),

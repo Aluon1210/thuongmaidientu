@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\NhaCungCap\RelationManagers;
 
 use App\Filament\Resources\NhaCungCap\NhaCungCapResource;
-use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
+use App\Modules\Nen\Support\TienIch;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -39,7 +39,7 @@ class PhieuNhapRelationManager extends RelationManager
                 TextColumn::make('id')->label('Phiếu')->prefix('#'),
                 TextColumn::make('hoan_thanh_luc')->label('Nhập kho lúc')->dateTime('d/m/Y H:i', NhaCungCapResource::GIO)->placeholder('—'),
                 TextColumn::make('donVi.name')->label('Nơi nhận'),
-                TextColumn::make('tong_tien')->label('Tổng tiền')->alignEnd()->formatStateUsing(fn (int $state): string => DonCuaKhach::tien($state)),
+                TextColumn::make('tong_tien')->label('Tổng tiền')->alignEnd()->formatStateUsing(fn (int $state): string => TienIch::tien($state)),
             ]);
     }
 }

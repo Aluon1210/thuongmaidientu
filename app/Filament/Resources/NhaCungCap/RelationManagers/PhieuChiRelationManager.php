@@ -4,7 +4,7 @@ namespace App\Filament\Resources\NhaCungCap\RelationManagers;
 
 use App\Filament\Resources\NhaCungCap\NhaCungCapResource;
 use App\Models\PhieuChiNhaCungCap;
-use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
+use App\Modules\Nen\Support\TienIch;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
@@ -45,7 +45,7 @@ class PhieuChiRelationManager extends RelationManager
             ->emptyStateHeading('Chưa có phiếu chi nào')
             ->columns([
                 TextColumn::make('chi_luc')->label('Ngày chi')->dateTime('d/m/Y', NhaCungCapResource::GIO),
-                TextColumn::make('so_tien')->label('Số tiền')->alignEnd()->formatStateUsing(fn (int $state): string => DonCuaKhach::tien($state)),
+                TextColumn::make('so_tien')->label('Số tiền')->alignEnd()->formatStateUsing(fn (int $state): string => TienIch::tien($state)),
                 TextColumn::make('hinh_thuc')->label('Hình thức')->formatStateUsing(fn (string $state): string => PhieuChiNhaCungCap::HINH_THUC[$state] ?? $state),
                 TextColumn::make('nguoiTao.name')->label('Người ghi'),
                 TextColumn::make('ghi_chu')->label('Ghi chú')->placeholder('—')->wrap(),

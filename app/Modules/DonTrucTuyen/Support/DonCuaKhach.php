@@ -101,19 +101,4 @@ final class DonCuaKhach
             ];
         })->all();
     }
-
-    public static function ma(int $id): string
-    {
-        return 'DH'.str_pad((string) $id, 6, '0', STR_PAD_LEFT);
-    }
-
-    public static function ngay(?string $luc): string
-    {
-        return $luc === null ? '' : Carbon::parse($luc, 'UTC')->setTimezone(self::GIO)->format('d/m/Y H:i');
-    }
-
-    public static function tien(int|string $dong): string
-    {
-        return number_format((int) $dong, 0, ',', '.').'đ';
-    }
 }
