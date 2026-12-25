@@ -74,3 +74,28 @@ Người có quyền xem khách hàng MUST tìm được khách theo số điệ
 
 - **WHEN** chủ xóa một khách đã có đơn
 - **THEN** khách còn nguyên và hiện lý do
+
+### Requirement: Tích điểm khi đơn hoàn thành
+
+Khi đơn quầy hoặc đơn trực tuyến có gắn khách hoàn thành, hệ thống MUST cộng cho khách số điểm bằng tổng tiền đơn chia mức tích điểm trong Cài đặt, bỏ phần lẻ, trong cùng giao dịch hoàn thành đơn. Mỗi đơn MUST chỉ được tích điểm một lần và cơ sở dữ liệu MUST từ chối dòng tích điểm thứ hai của cùng đơn. Đơn không có khách, đơn trả hàng hoặc đơn chưa đủ một điểm MUST NOT ghi sổ điểm. Dòng do hệ thống tự cộng để trống người thực hiện.
+
+#### Scenario: Đơn 105.000đ
+
+- **Trước đó** mức tích điểm là 10.000đ được 1 điểm
+- **WHEN** đơn 105.000đ của một khách hoàn thành ở quầy hoặc trên trang web
+- **THEN** sổ điểm của khách thêm một dòng 10 điểm
+
+#### Scenario: Hoàn thành hai lần
+
+- **WHEN** đơn đã tích điểm được xử lý hoàn thành lần nữa
+- **THEN** số điểm của khách không đổi
+
+#### Scenario: Hoàn thành đơn bị lỗi
+
+- **WHEN** giao dịch hoàn thành đơn bị hủy giữa chừng
+- **THEN** đơn chưa hoàn thành và khách không được cộng điểm
+
+#### Scenario: Cộng bù đơn cũ
+
+- **WHEN** chạy lệnh cộng bù hai lần liên tiếp
+- **THEN** đơn cũ đã hoàn thành được cộng điểm ở lần đầu, lần sau không cộng thêm

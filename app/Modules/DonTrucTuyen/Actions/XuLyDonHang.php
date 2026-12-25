@@ -6,6 +6,7 @@ use App\Actions\GhiKho;
 use App\Models\OrgUnit;
 use App\Models\Role;
 use App\Models\User;
+use App\Modules\DonTrucTuyen\Events\DonHoanThanh;
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\DonHangResource;
 use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
@@ -85,7 +86,8 @@ class XuLyDonHang
                 ->orderByDesc('mo_luc')
                 ->value('id'));
 
-            $don->forceFill(['trang_thai' => 'hoan_thanh', 'hoan_thanh_luc' => now()]);
+            $don->forceFill(['trang_thai' => 'hoan_thanh', 'hoan_thanh_luc' => now()])->save();
+            DonHoanThanh::dispatch($don->id);
         });
     }
 

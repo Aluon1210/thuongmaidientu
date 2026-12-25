@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Modules\BanTaiQuay\Support\HangTaiQuay;
 use App\Modules\DonTrucTuyen\Actions\KhoCuaDon;
 use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
+use App\Modules\DonTrucTuyen\Events\DonHoanThanh;
 use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\KhachHang\Actions\KhachTheoSo;
@@ -93,6 +94,7 @@ class BanTaiQuay
             $this->khoDon->truTon($don, $thuNgan);
             $this->thanhToan->tienMat($don->id, $doc['tong'], $ca->id, $thuNgan->id);
             $this->khoDon->ghiBaoHanh($don);
+            DonHoanThanh::dispatch($don->id);
 
             return $don;
         }, 5);

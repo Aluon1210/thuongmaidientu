@@ -11,8 +11,10 @@ use App\Models\PhieuKiemKe;
 use App\Models\PhieuNhapHang;
 use App\Models\SanPham;
 use App\Modules\BanTaiQuay\Models\CaLam;
+use App\Modules\DonTrucTuyen\Events\DonHoanThanh;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
+use App\Modules\KhachHang\Actions\TichDiem;
 use App\Modules\KhachHang\Models\KhachHang;
 use App\Modules\NoiDung\Models\BaiViet;
 use App\Modules\NoiDung\Models\BinhLuan;
@@ -27,6 +29,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -55,6 +58,8 @@ class AppServiceProvider extends ServiceProvider
             $lop::saved(DanhMucWeb::xoaDem(...));
             $lop::deleted(DanhMucWeb::xoaDem(...));
         }
+
+        Event::listen(DonHoanThanh::class, TichDiem::class);
 
         // Moi lan tim nguoi dung de dang nhap (mat khau, passkey, "ghi nho", phien dang mo) deu bo qua tai khoan da tat.
         Auth::provider('active-users', fn (Application $app, array $config): EloquentUserProvider => (new EloquentUserProvider($app->make(Hasher::class), $config['model']))
