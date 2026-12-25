@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Role;
 use App\Models\User;
+use App\Modules\BanTaiQuay\Actions\CaLamViec;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;
@@ -68,6 +70,24 @@ class GhiKhoCungLucTest extends TestCase
         $tong = (int) DB::table('bien_dong_kho')->where(['don_vi_id' => $this->donVi($ma), 'bien_the_id' => $bienThe])->sum('so_luong');
 
         $this->assertSame($tonDau + $tong, $this->ton($ma, $bienThe));
+    }
+
+    public function test_hai_may_cung_ban_cai_cuoi_thi_mot_may_bi_tu_choi(): void
+    {
+        DB::table('ton_kho')->where(['don_vi_id' => $this->donVi('A02'), 'bien_the_id' => $this->op])->update(['so_luong' => 1]);
+        $gia = (int) DB::table('bien_the')->where('id', $this->op)->value('gia_ban');
+        // Nguoi thu thu hai: chi nguoi co phan cong tai cua hang moi ban duoc.
+        $this->nhanVien('thungan.a01@example.com')->assignments()->create(['org_unit_id' => $this->donVi('A02'), 'role_id' => Role::findByName('Thu ngân', 'web')->id]);
+        $viec = [];
+        foreach (['ql.a01@example.com', 'thungan.a01@example.com'] as $email) {
+            app(CaLamViec::class)->mo($this->lamViec($email, 'A02'), 0);
+            $viec[] = ['ban-quay', $this->donVi('A02'), $this->nhanVien($email)->id, $this->op, $gia, $this->nhanVien('ql.a01@example.com')->id];
+        }
+
+        $ketQua = $this->chayCungLuc('A02', $this->op, $viec);
+
+        $this->assertSame(1, DB::table('don_hang')->where('kenh', 'tai_quay')->count(), implode(' | ', $ketQua));
+        $this->assertSame(0, $this->ton('A02', $this->op));
     }
 
     public function test_tam_don_cung_lay_mot_mon_con_nam_cai(): void

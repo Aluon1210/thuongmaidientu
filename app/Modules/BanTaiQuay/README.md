@@ -4,7 +4,7 @@ Ca làm, giỏ tại quầy, thu tiền, giảm giá, hủy, đổi trả, in h�
 
 Lớp mới đặt trong `App\Modules\BanTaiQuay`. Cách dùng chung cho mọi mô-đun: [README](../README.md).
 
-**Bảng được ghi:** `ca_lam`.
+**Bảng được ghi:** `ca_lam`; `don_hang` và `chi_tiet_don_hang`, chỉ đơn `tai_quay`.
 
 ## Ca sử dụng
 
