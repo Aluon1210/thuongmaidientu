@@ -1,8 +1,8 @@
 <?php
 
-use App\Actions\XuLyDonHang;
-use App\Models\DonHang;
-use App\Support\DonCuaKhach;
+use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
+use App\Modules\DonTrucTuyen\Models\DonHang;
+use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -132,7 +132,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Compone
                             <span>Lý do (không bắt buộc)</span>
                             <select wire:model="lyDo">
                                 <option value="">Không nêu lý do</option>
-                                @foreach (\App\Actions\XuLyDonHang::LY_DO_KHACH as $l)
+                                @foreach (\App\Modules\DonTrucTuyen\Actions\XuLyDonHang::LY_DO_KHACH as $l)
                                     <option value="{{ $l }}">{{ $l }}</option>
                                 @endforeach
                             </select>

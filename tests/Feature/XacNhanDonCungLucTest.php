@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Resources\DonHang\Pages\ViewDonHang;
+use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\Pages\ViewDonHang;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;

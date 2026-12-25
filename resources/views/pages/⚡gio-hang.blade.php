@@ -1,9 +1,9 @@
 <?php
 
-use App\Actions\DatHang;
+use App\Modules\DonTrucTuyen\Actions\DatHang;
 use App\Settings\BusinessSettings;
-use App\Support\DanhMucWeb;
-use App\Support\GioHang;
+use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
+use App\Modules\DonTrucTuyen\Support\GioHang;
 use App\Support\SoDienThoai;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -137,7 +137,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
                                 <div class="so-luong">
                                     <button type="button" class="nut-tron" wire:click="doiSoLuong({{ $d['id'] }}, {{ $d['so_luong'] - 1 }})" aria-label="Bớt một {{ $d['ten'] }}" @disabled($d['so_luong'] <= 1)>−</button>
                                     <span class="so" aria-live="polite"><span class="an-chu">Số lượng </span>{{ $d['so_luong'] }}</span>
-                                    <button type="button" class="nut-tron" wire:click="doiSoLuong({{ $d['id'] }}, {{ $d['so_luong'] + 1 }})" aria-label="Thêm một {{ $d['ten'] }}" @disabled($d['so_luong'] >= \App\Support\GioHang::TOI_DA_MOI_MON)>+</button>
+                                    <button type="button" class="nut-tron" wire:click="doiSoLuong({{ $d['id'] }}, {{ $d['so_luong'] + 1 }})" aria-label="Thêm một {{ $d['ten'] }}" @disabled($d['so_luong'] >= \App\Modules\DonTrucTuyen\Support\GioHang::TOI_DA_MOI_MON)>+</button>
                                 </div>
                                 <b class="so thanh-tien">{{ number_format($d['gia'] * $d['so_luong'], 0, ',', '.') }}đ</b>
                                 <button type="button" class="xoa-het" wire:click="doiSoLuong({{ $d['id'] }}, 0)" aria-label="Xóa {{ $d['ten'] }}">Xóa</button>

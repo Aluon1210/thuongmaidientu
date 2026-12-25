@@ -90,16 +90,13 @@ class XacMinhSoDienThoai
 
             if ($khach !== null) {
                 DB::table('khach_hang')->where('id', $khach->id)->update(['tai_khoan_id' => $user->id, 'updated_at' => now()]);
-            } else {
-                DB::table('khach_hang')->insert([
-                    'tai_khoan_id' => $user->id,
-                    'so_dien_thoai' => $so,
-                    'ten' => $user->name,
-                    'email' => $user->email,
-                    'dia_chi' => $user->dia_chi,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
+            } elseif (! app(KhachTheoSo::class)->tao($so, $user->name, [
+                'tai_khoan_id' => $user->id,
+                'email' => $user->email,
+                'dia_chi' => $user->dia_chi,
+            ])) {
+                // Nguoi khac vua tao khach voi so nay giua luc doc va ghi.
+                $this->tuChoi('so', 'Số này vừa được ghi nhận. Bấm "Gửi mã" để thử lại.');
             }
         });
     }

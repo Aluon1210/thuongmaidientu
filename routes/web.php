@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::livewire('/', 'pages::trang-chu')->name('home');
 
-// Trang cua hang cong khai: danh muc, bo loc, sap xep. Du lieu doc qua App\Support\DanhMucWeb.
+// Trang cua hang cong khai: danh muc, bo loc, sap xep. Du lieu doc qua App\Modules\DonTrucTuyen\Support\DanhMucWeb.
 Route::livewire('cua-hang', 'pages::cua-hang')->name('cua-hang');
 Route::livewire('san-pham/{duongDan}', 'pages::san-pham')->name('san-pham');
 

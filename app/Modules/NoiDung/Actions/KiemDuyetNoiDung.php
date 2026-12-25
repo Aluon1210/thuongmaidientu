@@ -3,7 +3,7 @@
 namespace App\Modules\NoiDung\Actions;
 
 use App\Models\User;
-use App\Support\DanhMucWeb;
+use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;

@@ -2,20 +2,20 @@
 
 namespace Tests\Tai;
 
-use App\Filament\Pages\TongQuan;
-use App\Filament\Pages\XepHangCuaHang;
 use App\Filament\Resources\SanPham\Pages\EditSanPham;
-use App\Filament\Widgets\DoanhThuTheoChuoi;
-use App\Filament\Widgets\HangBanChay;
-use App\Filament\Widgets\HangSapHet;
-use App\Filament\Widgets\SoLieuTongQuan;
 use App\Models\Anh;
 use App\Models\OrgUnit;
 use App\Models\SanPham;
 use App\Models\User;
+use App\Modules\BaoCao\Filament\Pages\TongQuan;
+use App\Modules\BaoCao\Filament\Pages\XepHangCuaHang;
+use App\Modules\BaoCao\Filament\Widgets\DoanhThuTheoChuoi;
+use App\Modules\BaoCao\Filament\Widgets\HangBanChay;
+use App\Modules\BaoCao\Filament\Widgets\HangSapHet;
+use App\Modules\BaoCao\Filament\Widgets\SoLieuTongQuan;
+use App\Modules\DonTrucTuyen\Support\TraCuuHoaDon;
 use App\Modules\KhachHang\Models\KhachHang;
 use App\Modules\KhachHang\Support\LichSuMua;
-use App\Support\TraCuuHoaDon;
 use Closure;
 use Filament\Facades\Filament;
 use Illuminate\Database\Events\QueryExecuted;

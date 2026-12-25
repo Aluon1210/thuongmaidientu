@@ -1,8 +1,8 @@
 <?php
 
-use App\Livewire\TrangMuaHang;
-use App\Support\DanhMucWeb;
-use App\Support\LocSanPham;
+use App\Modules\DonTrucTuyen\Livewire\TrangMuaHang;
+use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
+use App\Modules\DonTrucTuyen\Support\LocSanPham;
 use App\Modules\NoiDung\Support\TheSeo;
 use App\Modules\NoiDung\Support\TinTuc;
 use Illuminate\Support\Str;

@@ -4,10 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\Anh;
 use App\Models\User;
+use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\NoiDung\Models\BaiViet;
 use App\Modules\NoiDung\Models\ChuyenMuc;
 use App\Settings\BusinessSettings;
-use App\Support\DanhMucWeb;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;

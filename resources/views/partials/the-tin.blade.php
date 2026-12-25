@@ -7,7 +7,7 @@
             @endif
         </div>
         <div class="tin__than">
-            <time class="phu so" datetime="{{ $bai->dang_luc->toIso8601String() }}">{{ \App\Support\DonCuaKhach::ngay((string) $bai->dang_luc) }}</time>
+            <time class="phu so" datetime="{{ $bai->dang_luc->toIso8601String() }}">{{ \App\Modules\DonTrucTuyen\Support\DonCuaKhach::ngay((string) $bai->dang_luc) }}</time>
             <h3>{{ $bai->tieu_de }}</h3>
         </div>
     </a>

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Support\TraCuuHoaDon;
+use App\Modules\DonTrucTuyen\Support\TraCuuHoaDon;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;

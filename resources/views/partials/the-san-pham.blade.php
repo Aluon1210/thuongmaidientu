@@ -2,7 +2,7 @@
 @php
     [$nen, $than, $man, $phu] = $sp['mau'];
     $gan = $sp['gan'];
-    $giaoDuoc = \App\Support\DanhMucWeb::giaoDuoc($gan);
+    $giaoDuoc = \App\Modules\DonTrucTuyen\Support\DanhMucWeb::giaoDuoc($gan);
     $tomTat = collect($sp['tt'])->map(fn ($v, $ten) => $ten === 'Màu' ? count($v).' màu' : implode(' · ', $v))->implode(' · ');
 @endphp
 <li class="sp" wire:key="sp-{{ $sp['ma'] }}">

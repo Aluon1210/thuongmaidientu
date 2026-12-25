@@ -12,7 +12,7 @@
                     <dt>Mở lúc</dt>
                     <dd style="font-weight: 600">{{ $ca->mo_luc->timezone(\App\Filament\Resources\SanPham\Schemas\SanPhamForm::MUI_GIO)->format('H:i d/m/Y') }}</dd>
                     <dt>Tiền đầu ca</dt>
-                    <dd style="font-weight: 600">{{ \App\Support\DonCuaKhach::tien($ca->tien_dau_ca) }}</dd>
+                    <dd style="font-weight: 600">{{ \App\Modules\DonTrucTuyen\Support\DonCuaKhach::tien($ca->tien_dau_ca) }}</dd>
                 </dl>
 
                 @if ($ca->don_vi_id !== $cuaHang?->id)
