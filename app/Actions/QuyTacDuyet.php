@@ -15,14 +15,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Ai duoc duyet: dung chung cho nam viec can quan ly dong y (nghiep-vu.md muc 9.1).
+ * Ai duoc duyet: dung chung cho ba viec kho can quan ly dong y (nghiep-vu.md muc 9.1).
  */
 class QuyTacDuyet
 {
     public const QUYEN = 'Duyet:ChungTu';
 
     /**
-     * Xet moi phan cong, khong theo don vi dang chon: quan ly nhap PIN tren may thu ngan khong co phien dang nhap.
+     * Xet moi phan cong, khong theo don vi dang chon.
      *
      * @param  int|null  $nguoiLapId  truyen vao thi nguoi lap khong duoc tu duyet, tru chu (QD-04)
      */

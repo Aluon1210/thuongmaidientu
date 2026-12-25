@@ -43,12 +43,12 @@ Mọi phân hệ đều được gọi NEN nên không vẽ mũi tên. Đường
 
 | | |
 |---|---|
-| Lo việc | Cây đơn vị, tài khoản, vai trò, phân công, quy tắc duyệt, mã PIN, trang Cài đặt |
+| Lo việc | Cây đơn vị, tài khoản, vai trò, phân công, quy tắc duyệt, trang Cài đặt |
 | Bảng | `org_units`, `users`, `roles`, `permissions`, `model_has_roles` (phân công nhân viên, mô hình `StaffAssignment`), `settings`, `notifications`, `activity_log` |
-| Cửa vào | `QuyTacDuyet`, `MaPin`, `ChoDuyet`, `BusinessSettings`, `OrgUnit::queryVisibleTo`, `User::activeUnit`, `SoDienThoai` |
+| Cửa vào | `QuyTacDuyet`, `ChoDuyet`, `BusinessSettings`, `OrgUnit::queryVisibleTo`, `User::activeUnit`, `SoDienThoai` |
 | Lớp khác | `CreateNewUser`, `ResetUserPassword`, `SwitchActiveOrgUnitController`, `StaffAssignment`, `Role`, `OrgUnitPolicy`, `RolePolicy`, `UserPolicy` |
 | Màn hình | `OrgUnits`, `Users`, `ManageBusinessSettings`, `PhieuChoDuyet`, trang hồ sơ trong `pages/settings` |
-| Kiểm thử | `OrgScopeTest`, `QuyTacDuyetTest`, `MaPinTest`, `ChoDuyetTest`, `PhanCongDonViTest`, `DatDonViTrongCayTest`, `SecurityTest` |
+| Kiểm thử | `OrgScopeTest`, `QuyTacDuyetTest`, `ChoDuyetTest`, `PhanCongDonViTest`, `DatDonViTrongCayTest`, `SecurityTest` |
 
 ### SP · Sản phẩm và ảnh
 

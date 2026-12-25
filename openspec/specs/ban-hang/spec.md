@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Lưu đơn bán tại quầy và trực tuyến, đơn trả hàng, các lần thanh toán, ca làm và chốt két, thông tin giao hàng của cửa hàng và việc duyệt bằng mã PIN.
+Lưu đơn bán tại quầy và trực tuyến, đơn trả hàng, các lần thanh toán, ca làm, chốt két và thông tin giao hàng của cửa hàng.
 
 ## Requirements
 
@@ -121,22 +121,22 @@ Người có quyền "Tra cứu hóa đơn" MUST tìm được đơn của mọi
 
 ### Requirement: Giảm giá và đổi điểm trên đơn
 
-Đơn MUST lưu số tiền giảm giá trên cả đơn và số tiền trừ bằng điểm. Khi giảm giá vượt ngưỡng, đơn MUST lưu người đã duyệt bằng mã PIN.
+Đơn MUST lưu số tiền giảm giá trên cả đơn và số tiền trừ bằng điểm. Đơn giảm giá vượt ngưỡng MUST NOT cần người duyệt.
 
 #### Scenario: Giảm giá vượt ngưỡng
 
 - **Trước đó** ngưỡng giảm giá trong Cài đặt là 10%
-- **WHEN** thu ngân giảm 15% và quản lý nhập mã PIN trên máy
-- **THEN** đơn lưu số tiền giảm và người duyệt là quản lý đó
+- **WHEN** thu ngân giảm 15%
+- **THEN** đơn lưu số tiền giảm, không cần người duyệt
 
-### Requirement: Hủy đơn đã thu tiền có người duyệt
+### Requirement: Hủy đơn đã thu tiền có lý do
 
-Khi hủy một đơn đã thu tiền, đơn MUST lưu người hủy, người duyệt, lý do và thời điểm hủy.
+Khi hủy một đơn đã thu tiền, đơn MUST lưu người hủy, lý do và thời điểm hủy. Việc hủy MUST NOT cần người duyệt.
 
 #### Scenario: Hủy đơn đã thu tiền
 
-- **WHEN** thu ngân hủy một đơn đã thu tiền với lý do "khách đổi ý" và quản lý duyệt bằng mã PIN
-- **THEN** đơn ở trạng thái đã hủy, lưu người hủy, người duyệt, lý do và thời điểm hủy
+- **WHEN** thu ngân hủy một đơn đã thu tiền với lý do "khách đổi ý"
+- **THEN** đơn ở trạng thái đã hủy, lưu người hủy, lý do và thời điểm hủy
 
 ### Requirement: Một đơn có thể có nhiều lần thanh toán
 
@@ -185,15 +185,6 @@ Mỗi ca MUST thuộc một người và một cửa hàng, lưu tiền đầu c
 
 - **WHEN** nhân viên giao mang về 500.000đ tiền thu hộ của một đơn trực tuyến
 - **THEN** lần thanh toán thu hộ đó thuộc ca đang mở của nhân viên giao
-
-### Requirement: Mã PIN duyệt được lưu an toàn
-
-Người dùng MUST có thể có một mã PIN dùng để duyệt trên máy bán hàng. Mã PIN MUST lưu dưới dạng đã băm, không lưu dạng đọc được.
-
-#### Scenario: Đặt mã PIN
-
-- **WHEN** quản lý đặt mã PIN "4826"
-- **THEN** cơ sở dữ liệu chỉ lưu chuỗi đã băm, không chứa "4826"
 
 ### Requirement: Không xóa người hoặc cửa hàng đã có chứng từ bán hàng
 

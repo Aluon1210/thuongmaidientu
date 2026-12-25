@@ -201,8 +201,9 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 ### 6.3 Giảm giá, hủy, đổi trả
 
 - Chỉ giảm giá **trên từng đơn**, không có chương trình khuyến mãi.
-- Thu ngân giảm trong ngưỡng (mặc định 10%). **Vượt ngưỡng thì quản lý nhập mã PIN ngay trên máy** để duyệt.
-- **Hủy đơn đã thu tiền:** quản lý nhập mã PIN ngay trên máy, chỉ khi ca còn mở. Ca đã đóng thì dùng trả hàng.
+- Thu ngân giảm trong ngưỡng (mặc định 10%). **Vượt ngưỡng thì thu ngân vẫn tự giảm được nhưng phải ghi lý do**, và quản lý nhận chuông để xem lại.
+- **Hủy đơn đã thu tiền:** thu ngân tự hủy, phải ghi lý do, chỉ khi ca còn mở; quản lý nhận chuông để xem lại. Ca đã đóng thì dùng trả hàng.
+- **Không dùng mã PIN duyệt tại máy** (chủ chốt 25/12/2026), để không làm chậm việc bán hàng. Đổi lại, giảm giá hoặc hủy đơn sai chỉ phát hiện được sau, qua chuông và lý do.
 - **Trả hàng:** trong 7 ngày, tại cửa hàng đã bán, hoàn tiền từ ca đang mở.
 
 ### 6.4 Ca làm và chốt két
@@ -260,19 +261,17 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 
 ## 9. Duyệt và cài đặt
 
-### 9.1 Năm việc cần duyệt
+### 9.1 Ba việc cần duyệt
 
 | Việc | Ai duyệt |
 |---|---|
-| Hủy đơn đã thu tiền | Người có quyền duyệt và có phạm vi bao trùm cửa hàng đó (thường là quản lý cấp ngay trên) |
-| Giảm giá vượt ngưỡng | như trên (duyệt bằng PIN tại máy) |
-| Chênh lệch kiểm kê | như trên |
+| Chênh lệch kiểm kê | Người có quyền duyệt và có phạm vi bao trùm đơn vị đó (thường là quản lý cấp ngay trên) |
 | Chuyển kho | như trên |
 | Nhập hàng vượt hạn mức | như trên |
 
-"Quyền duyệt" là một quyền chung cho cả năm việc, vai trò Quản lý có sẵn; quyền và phạm vi phải đến từ cùng một phân công. Người lập phiếu kho (nhập hàng, chuyển kho, kiểm kê) không tự duyệt phiếu của mình, trừ chủ. Phiếu nhập: người sửa cuối cũng không tự duyệt; so hạn mức với tổng tiền gồm thuế, bằng hạn mức thì không cần duyệt; từ chối phải có lý do và phiếu về bản nháp.
+"Quyền duyệt" là một quyền chung cho cả ba việc, vai trò Quản lý có sẵn; quyền và phạm vi phải đến từ cùng một phân công. Người lập phiếu kho (nhập hàng, chuyển kho, kiểm kê) không tự duyệt phiếu của mình, trừ chủ. Phiếu nhập: người sửa cuối cũng không tự duyệt; so hạn mức với tổng tiền gồm thuế, bằng hạn mức thì không cần duyệt; từ chối phải có lý do và phiếu về bản nháp.
 
-Mã PIN duyệt tại máy có 6 chữ số, mỗi người tự đặt sau khi nhập lại mật khẩu. Thu ngân chọn người duyệt rồi người đó nhập PIN; sai 5 lần trong 15 phút thì cặp thu ngân và người duyệt đó bị khóa tạm.
+Giảm giá vượt ngưỡng và hủy đơn đã thu tiền không cần duyệt trước: thu ngân ghi lý do, quản lý được báo để xem lại (mục 6.3).
 
 Người duyệt xem mọi phiếu kho đang chờ ở một danh sách, theo đơn vị đang làm việc; chỉ gồm phiếu mình duyệt được.
 
@@ -383,7 +382,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 | **1. Tổ chức** | Cây đơn vị có tọa độ, phân công nhiều nơi, chọn "đang làm ở", vai trò do chủ tự tạo, chống tự nâng quyền, trang Cài đặt | **Xong** |
 | **2. Sản phẩm** | Danh mục, biến thể, mã vạch, giá, bảo hành, thuế suất, cửa hàng chọn sản phẩm | Có màn hình quản trị, kho ảnh và tồn đầu kỳ (mục 13.7). Cửa hàng chọn sản phẩm ở trang "Chọn hàng cho cửa hàng" |
 | **3. Kho** | Nhà cung cấp và công nợ, phiếu nhập, chuyển kho, kiểm kê, giá vốn, cảnh báo, tra cứu "còn hàng ở đâu" | Đã có cơ sở dữ liệu, màn hình nhà cung cấp, công nợ, phiếu nhập, sổ kho (kèm cảnh báo tồn lệch), kiểm kê, chuyển kho và tra cứu còn hàng |
-| **4. Bán tại quầy** | Màn hình bán, thanh toán, in hóa đơn, ca và chốt két, duyệt bằng PIN, đổi trả, khách thân thiết, ghi nhận người bán, bảo hành và tra cứu hóa đơn | Đã có cơ sở dữ liệu, chưa có màn hình |
+| **4. Bán tại quầy** | Màn hình bán, thanh toán, in hóa đơn, ca và chốt két, đổi trả, khách thân thiết, ghi nhận người bán, bảo hành và tra cứu hóa đơn | Đã có cơ sở dữ liệu, chưa có màn hình |
 | **5. Trang web** | Trang sản phẩm, còn hàng ở đâu, đặt hàng, gán cửa hàng gần nhất, giao hàng, thanh toán trực tuyến | Khách đặt thu hộ và xem đơn được (mục 13.8); cửa hàng được báo và xử lý đơn (mục 13.9). Chưa có: QR, chuyển đơn sang cửa hàng khác |
 | **6. Báo cáo, chỉ tiêu, hóa đơn điện tử** | Bảng tổng quan, chỉ tiêu và hoa hồng, kết nối nhà cung cấp hóa đơn | Đã có bảng tổng quan và xếp hạng cửa hàng (mục 10). Chưa có: chỉ tiêu, hoa hồng, hóa đơn điện tử |
 

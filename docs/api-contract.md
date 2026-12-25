@@ -74,9 +74,9 @@ Xếp theo thứ tự thẻ trong [phan-cong-the.md](phan-cong-the.md).
 
 #### `QuyTacDuyet::duocDuyet(User $nguoi, OrgUnit $donVi, ?int $nguoiLapId = null): bool`
 
-- **Dùng để:** hỏi một người có được duyệt việc của đơn vị này không. Dùng cho cả năm việc ở `docs/nghiep-vu.md` mục 9.1, kể cả ẩn hiện nút và kiểm người nhập PIN.
+- **Dùng để:** hỏi một người có được duyệt việc của đơn vị này không. Dùng cho cả ba việc ở `docs/nghiep-vu.md` mục 9.1, kể cả ẩn hiện nút.
 - **Quyền và phạm vi:** đang làm việc, và có một phân công vừa có quyền `Duyet:ChungTu` vừa ở đơn vị bao trùm `$donVi`. Xét mọi phân công, không theo đơn vị đang chọn. Chủ doanh nghiệp luôn được.
-- **Tham số:** `$nguoiLapId` truyền vào thì người lập không được tự duyệt, trừ chủ. Phiếu kho **phải** truyền. Giảm giá, hủy đơn tại quầy đi qua `MaPin::kiem`, cũng truyền người lập nên cùng quy tắc.
+- **Tham số:** `$nguoiLapId` truyền vào thì người lập không được tự duyệt, trừ chủ. Phiếu kho **phải** truyền.
 - **Hiệu năng:** tối đa 4 truy vấn cho một người, không tăng theo số phân công. Đừng gọi lặp trên từng dòng của danh sách.
 
 #### `QuyTacDuyet::kiem(User $nguoi, OrgUnit $donVi, ?int $nguoiLapId = null): void`
@@ -92,7 +92,7 @@ Xếp theo thứ tự thẻ trong [phan-cong-the.md](phan-cong-the.md).
 - **Lỗi:** `AuthorizationException` như trên; `ValidationException`, khóa `phieu`: "Phiếu đã được xử lý hoặc đã đổi. Xem lại phiếu." (không tồn tại, không còn chờ duyệt, hoặc đơn vị, người lập đã đổi). Lỗi từ `$kemTheo` thì phiếu vẫn chờ duyệt.
 - **Bấm hai lần hoặc hai người cùng bấm:** chỉ một lần duyệt có hiệu lực, `$kemTheo` chạy một lần.
 - **Nút Filament:** tắt `databaseTransaction(false)` để giao dịch còn được thử lại.
-- **Nơi gọi:** `NhapHang::duyet`, `tuChoi` (KHO-03); KHO-06, KHO-11, QUAY-06 sẽ gọi.
+- **Nơi gọi:** `NhapHang::duyet`, `tuChoi` (KHO-03); KHO-06, KHO-11 sẽ gọi.
 - **Kiểm thử:** `QuyTacDuyetTest`, `GhiKhoCungLucTest` (MariaDB).
 
 ### KHO-08 · Xem sổ kho và đối soát
@@ -470,31 +470,9 @@ Gọi **sau khi** hàm nghiệp vụ trả về (giao dịch đã xong) và **ch
 - **Nơi gọi:** `TinTucController` (`/tin-tuc`, `/tin-tuc/chuyen-muc/{duongDan}`, `/tin-tuc/{duongDan}`) và khối "Tin mới" ở trang chủ.
 - **Kiểm thử:** `TinTucTest`, `TrangTinTucTest`.
 
-### QUAY-06 · Mã PIN duyệt tại máy (mục 1 máy chủ, 3, 4)
+### QUAY-06 · Mã PIN duyệt tại máy (đã bỏ)
 
-`App\Actions\MaPin` (lấy bằng `app(MaPin::class)`). PIN chỉ lưu dạng băm ở `users.ma_pin`, không trả về, không vào nhật ký.
-
-**Màn hình đặt PIN** (trong hồ sơ, CON 1):
-
-- Chỉ hiện khi `duocDat(Auth::user())` (chủ hoặc có quyền duyệt ở một phân công).
-- `dat(User $nguoi, string $matKhau, string $pin)`: luôn truyền người đang đăng nhập. PIN 6 chữ số, không nhận sáu số giống nhau, `123456`, `654321`. Ô nhập lại PIN do màn hình tự so. Lỗi `ValidationException` khóa `mat_khau` hoặc `ma_pin`; không có quyền thì `AuthorizationException`.
-
-**Hộp nhập PIN dùng chung** (CON 1), gồm ô chọn người duyệt và ô PIN:
-
-- `nguoiDuyet(OrgUnit $cuaHang, int $nguoiLapId): list<['id','ten']>` — người duyệt được tại cửa hàng đó, gồm cả người chưa đặt PIN. `nguoiLapId` không phải chủ thì không có trong danh sách.
-- Hộp chỉ **thu** `nguoi_duyet_id` và `ma_pin` rồi gửi cho hành động cần duyệt (giảm giá, hủy đơn). Không kiểm PIN riêng rồi tin kết quả từ trình duyệt.
-
-**Hành động cần duyệt** (QUAY-07, QUAY-08) gọi ở máy chủ:
-
-```php
-$nguoiDuyet = app(MaPin::class)->kiem($thuNgan, $cuaHang, $nguoiDuyetId, $pin, $nguoiLapId);
-```
-
-- `$cuaHang`, `$nguoiLapId` lấy từ máy chủ (cửa hàng đang làm, người lập đơn), không từ trình duyệt.
-- Trả về người duyệt để ghi vào chứng từ. Gọi trước khi ghi dữ liệu.
-- `ValidationException` khóa `nguoi_duyet_id` (không được duyệt) hoặc `ma_pin` (sai, chưa đặt: cùng câu "Mã PIN không đúng."; hoặc đang khóa: có số phút còn lại). Hiện ngay trong hộp, giữ nguyên giỏ, xóa ô PIN.
-- **Khóa:** sai 5 lần trong 15 phút thì khóa đến hết 15 phút đó, theo cặp thu ngân và người duyệt. Lần sai vẫn được đếm khi giao dịch bị hủy.
-- **Kiểm thử:** `MaPinTest`.
+Chủ bỏ ngày 25/12/2026. Lớp `MaPin` và khối đặt PIN trong trang Hồ sơ đã gỡ; `users.ma_pin` để trống, không đọc, không ghi. Giảm giá vượt ngưỡng và hủy đơn không gọi `QuyTacDuyet::kiem`; xem QUAY-07, QUAY-08 trong [phieu-viec.md](phieu-viec.md).
 
 ### QUAY-11 · Tra cứu hóa đơn và bảo hành (mục 1, 2 máy chủ, 4)
 
