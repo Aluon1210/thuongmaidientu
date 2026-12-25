@@ -600,8 +600,8 @@ flowchart LR
 |---|---|---|---|---|
 | [UC-801](#uc-801) | Xem bảng tổng quan | Nhân viên | Đã có | BC-04, BC-06, QUAY-14 |
 | [UC-802](#uc-802) | Xem xếp hạng cửa hàng | Quản lý, Kế toán, Chủ | Đã có | QUAY-14 |
-| [UC-803](#uc-803) | Xem doanh số theo người bán | Nhân viên, Quản lý | Chưa làm | BC-01 |
-| [UC-804](#uc-804) | Đặt và theo dõi chỉ tiêu tháng | Quản lý | Chưa làm | BC-02 |
+| [UC-803](#uc-803) | Xem doanh số theo người bán | Nhân viên, Quản lý | Đã có | BC-01 |
+| [UC-804](#uc-804) | Đặt và theo dõi chỉ tiêu tháng | Quản lý | Đã có | BC-02 |
 | [UC-805](#uc-805) | Đổi người bán của đơn đã xong | Quản lý | Chưa làm | BC-03 |
 | [UC-806](#uc-806) | Đặt quy tắc hoa hồng | Chủ | Chưa làm | BC-07 |
 | [UC-807](#uc-807) | Tính và xuất bảng hoa hồng | Kế toán | Chưa làm | BC-08, BC-09 |
@@ -3052,9 +3052,9 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (BC-01), sau QUAY-14 |
+| **Trạng thái** | Đã có |
 | **Tác nhân** | Nhân viên xem của mình; Quản lý xem mọi người trong phạm vi |
-| **Vào từ** | Trang "Doanh số của tôi"; bảng theo nhân viên (dự kiến) |
+| **Vào từ** | Trang "Doanh số của tôi"; trang "Doanh số nhân viên" |
 | **Điều kiện trước** | Đơn quầy có ghi người bán |
 | **Kết quả** | Biết mỗi người bán được bao nhiêu trong tháng |
 | **Khi thất bại** | Không áp dụng, chỉ xem |
@@ -3075,9 +3075,9 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (BC-02) |
+| **Trạng thái** | Đã có |
 | **Tác nhân** | Cấp trên đặt cho cửa hàng; Quản lý chia cho nhân viên |
-| **Vào từ** | Màn hình chỉ tiêu (dự kiến) |
+| **Vào từ** | Trang "Đặt chỉ tiêu cửa hàng"; trang "Chia chỉ tiêu nhân viên" |
 | **Điều kiện trước** | Có doanh số theo người bán ([UC-803](#uc-803)) |
 | **Kết quả** | Cửa hàng và từng người thấy phần trăm đạt |
 | **Khi thất bại** | Chỉ tiêu cũ giữ nguyên |

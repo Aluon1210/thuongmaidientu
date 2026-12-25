@@ -251,7 +251,7 @@ class ProductAdminTest extends TestCase
 
     public function test_moi_bang_tro_toi_anh_va_bien_the_deu_duoc_kiem_tra_truoc_khi_xoa(): void
     {
-        $troToi = fn (string $dich): array => collect(Schema::getTableListing(schemaQualified: false))
+        $troToi = fn (string $dich): array => collect(Schema::getTableListing(Schema::getCurrentSchemaListing(), schemaQualified: false))
             ->flatMap(fn (string $bang): array => collect(Schema::getForeignKeys($bang))
                 ->where('foreign_table', $dich)
                 ->map(fn (array $khoa): string => $bang.'.'.$khoa['columns'][0])
