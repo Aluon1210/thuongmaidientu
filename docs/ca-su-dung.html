@@ -538,7 +538,7 @@ flowchart LR
 | [UC-407](#uc-407) | Báo quản lý xem lại giảm giá, hủy đơn | Quản lý | Chưa làm | QUAY-07, QUAY-08 |
 | [UC-408](#uc-408) | Hủy đơn đã thu tiền trong ca | Thu ngân | Chưa làm | QUAY-08 |
 | [UC-409](#uc-409) | Đổi và trả hàng | Thu ngân | Chưa làm | QUAY-10 |
-| [UC-410](#uc-410) | In hóa đơn và mở két | Thu ngân | Chưa làm | QUAY-05 |
+| [UC-410](#uc-410) | In hóa đơn và mở két | Thu ngân | Một phần | QUAY-05 |
 | [UC-411](#uc-411) | Tra cứu hóa đơn và bảo hành | Thu ngân, Quản lý | Đã có | |
 | [UC-412](#uc-412) | Đóng ca, đếm két, xác nhận ca | Thu ngân, Quản lý | Một phần | QUAY-12 |
 | [UC-413](#uc-413) | Nhận tiền thu hộ vào ca | Thu ngân | Một phần | QUAY-13 |
@@ -2161,25 +2161,29 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (QUAY-05), chờ mua máy in thử (QĐ-10) |
-| **Tác nhân** | Thu ngân |
-| **Vào từ** | Tự chạy sau [UC-403](#uc-403); hoặc nút "In lại" |
+| **Trạng thái** | Một phần (QUAY-05): đã có mẫu 80 mm và nút in; in thử trên iPad, Android và mở két chờ mua máy in (QĐ-10) |
+| **Tác nhân** | Thu ngân, quản lý |
+| **Vào từ** | Nút "In hóa đơn" ở đơn vừa bán ([UC-403](#uc-403)); nút "In lại" ở [UC-411](#uc-411) |
 | **Điều kiện trước** | Máy in mạng nội bộ, két cắm vào máy in |
 | **Kết quả** | Có hóa đơn giấy; két mở khi đơn có tiền mặt |
 | **Khi thất bại** | **Đơn vẫn được lưu**, in lại sau |
 
-**Luồng chính (dự kiến)**
+**Luồng chính**
 
-1. Đơn hoàn thành, hệ thống gửi hóa đơn tới máy in của cửa hàng.
-2. Hóa đơn có: cửa hàng, từng món, thuế, tổng, tiền thối, mã vạch mã đơn.
-3. Đơn có tiền mặt thì két mở.
+1. Bấm nút in, trình duyệt mở hộp in với hóa đơn khổ 80 mm.
+2. Hóa đơn có: cửa hàng, từng món, giảm giá, trừ điểm, tổng, thuế theo từng thuế suất, từng cách trả, mã vạch mã đơn. In ngay sau khi bán bằng tiền mặt thì có thêm tiền khách đưa và tiền thối.
+3. Đơn có tiền mặt thì két mở (chưa làm).
 
 **Luồng khác và lỗi**
 
-- **1a. Máy in mất mạng, hết giấy:** báo lỗi in, thu ngân bán tiếp được, bấm "In lại" khi máy sẵn sàng.
+- **1a. Máy in mất mạng, hết giấy:** thu ngân bán tiếp được, bấm "In lại" khi máy sẵn sàng.
+- **1b. Đơn đã hủy:** hóa đơn ghi "Đã hủy", giờ hủy và khoản hoàn.
+- **1c. Đơn của cửa hàng ngoài phạm vi:** không có nút, mở thẳng đường dẫn bị từ chối.
 - **3a. Đơn chỉ trả thẻ hoặc QR:** két không mở.
 
-**Quy tắc:** mã vạch trên giấy quét được ở [UC-411](#uc-411) và [UC-409](#uc-409).
+**Quy tắc:** mọi số lấy từ đơn đã lưu, không theo giá hiện tại. Tiền khách đưa không lưu nên in lại không có. Mã vạch trên giấy dùng cho [UC-411](#uc-411) và [UC-409](#uc-409).
+
+**Liên quan:** `HoaDon`, `HoaDonController`. Kiểm thử: `InHoaDonTest`.
 
 <a id="uc-411"></a>
 ### UC-411 · Tra cứu hóa đơn và bảo hành
