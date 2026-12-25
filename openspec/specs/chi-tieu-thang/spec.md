@@ -1,10 +1,10 @@
-# Spec Delta
+# chi-tieu-thang Specification
 
 ## Purpose
 
 Cho phép cấp trên đặt mục tiêu doanh số tháng cho cửa hàng, quản lý cửa hàng chia mục tiêu đó cho từng nhân viên, và cho mọi người xem được phần trăm đạt của mình so với doanh số thực tế.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Đặt chỉ tiêu cho cửa hàng
 Hệ thống MUST cho người có quyền và đang phân công ở một đơn vị **cấp trên** của cửa hàng (chuỗi, vùng, doanh nghiệp) đặt được một chỉ tiêu doanh số mỗi tháng cho cửa hàng đó; chủ doanh nghiệp luôn đặt được. Quản lý đang phân công tại chính cửa hàng đó MUST NOT tự đặt được chỉ tiêu cho cửa hàng mình. Đặt lại chỉ tiêu tháng đã có MUST ghi đè số cũ, không tạo thêm dòng.
