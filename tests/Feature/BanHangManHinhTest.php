@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Modules\BanTaiQuay\Actions\CaLamViec;
 use App\Modules\BanTaiQuay\Filament\Pages\BanHang;
 use App\Modules\BanTaiQuay\Support\HangTaiQuay;
 use Database\Seeders\DemoOrgSeeder;
@@ -162,5 +163,31 @@ class BanHangManHinhTest extends TestCase
         Livewire::test(BanHang::class)->assertForbidden();
 
         $this->trang('chu@example.com', 'DN')->assertSee('cửa hàng')->assertDontSee('Quét mã');
+    }
+
+    public function test_thu_tien_ra_mot_don_xoa_gio_va_bam_lai_khong_ra_don_thu_hai(): void
+    {
+        $trang = $this->trang();
+        app(CaLamViec::class)->mo($this->nhanVien('ql.a01@example.com'), 0);
+
+        $trang->call('quet', self::MA)->assertSet('nguoiBan', $this->nhanVien('ql.a01@example.com')->id)
+            ->set('tienKhachDua', '200.000')
+            ->call('thuTien', 120_000)
+            ->assertSee('Đã bán')->assertSee('Tiền thối 80.000đ')->assertSee('Giỏ đang trống')
+            ->call('thuTien', 120_000);
+
+        $this->assertSame(1, DB::table('don_hang')->where('kenh', 'tai_quay')->count());
+    }
+
+    public function test_thu_tien_bi_tu_choi_thi_gio_giu_nguyen_va_bao_tai_o(): void
+    {
+        $trang = $this->trang();
+        app(CaLamViec::class)->mo($this->nhanVien('ql.a01@example.com'), 0);
+
+        $trang->call('quet', self::MA)->set('tienKhachDua', '1000')->call('thuTien', 120_000)
+            ->assertHasErrors('tien_khach_dua')->assertSee('Chưa thu tiền');
+
+        $this->assertSame([$this->op => 1], Cache::get($this->khoa()));
+        $this->assertSame(0, DB::table('don_hang')->where('kenh', 'tai_quay')->count());
     }
 }
