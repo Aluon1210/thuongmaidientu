@@ -8,7 +8,7 @@ Lớp mới đặt trong `App\Modules\ThanhToan`. Cách dùng chung cho mọi m�
 
 ## Ca sử dụng
 
-- [UC-403](../../../docs/ca-su-dung.md#uc-403) Thu tiền và hoàn thành đơn tại quầy, phần ghi khoản trả (chưa làm)
+- [UC-403](../../../docs/ca-su-dung.md#uc-403) Thu tiền và hoàn thành đơn tại quầy, phần ghi khoản trả
 - [UC-505](../../../docs/ca-su-dung.md#uc-505) Đặt hàng, trả khi nhận, phần tạo khoản chờ thu
 - [UC-506](../../../docs/ca-su-dung.md#uc-506) Đặt hàng, trả trước bằng QR (chưa làm)
 - [UC-510](../../../docs/ca-su-dung.md#uc-510) Ghi đã giao, đã thu tiền, phần ghi đã thu

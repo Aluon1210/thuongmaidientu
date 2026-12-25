@@ -10,12 +10,12 @@ Lớp mới đặt trong `App\Modules\BanTaiQuay`. Cách dùng chung cho mọi m
 
 - [UC-401](../../../docs/ca-su-dung.md#uc-401) Mở ca làm
 - [UC-402](../../../docs/ca-su-dung.md#uc-402) Lập giỏ tại quầy
-- [UC-403](../../../docs/ca-su-dung.md#uc-403) Thu tiền và hoàn thành đơn (chưa làm)
-- [UC-404](../../../docs/ca-su-dung.md#uc-404) Trả một đơn bằng nhiều cách (chưa làm)
-- [UC-405](../../../docs/ca-su-dung.md#uc-405) Trả bằng QR, tự nhận báo tiền (chưa làm)
-- [UC-406](../../../docs/ca-su-dung.md#uc-406) Giảm giá trên đơn (chưa làm)
-- [UC-407](../../../docs/ca-su-dung.md#uc-407) Báo quản lý xem lại giảm giá, hủy đơn (chưa làm)
-- [UC-408](../../../docs/ca-su-dung.md#uc-408) Hủy đơn đã thu tiền trong ca (chưa làm)
+- [UC-403](../../../docs/ca-su-dung.md#uc-403) Thu tiền và hoàn thành đơn
+- [UC-404](../../../docs/ca-su-dung.md#uc-404) Trả một đơn bằng nhiều cách
+- [UC-405](../../../docs/ca-su-dung.md#uc-405) Trả bằng QR, tự nhận báo tiền (có mã QR, chưa tự nhận báo tiền)
+- [UC-406](../../../docs/ca-su-dung.md#uc-406) Giảm giá trên đơn
+- [UC-407](../../../docs/ca-su-dung.md#uc-407) Báo quản lý xem lại giảm giá, hủy đơn
+- [UC-408](../../../docs/ca-su-dung.md#uc-408) Hủy đơn đã thu tiền trong ca
 - [UC-409](../../../docs/ca-su-dung.md#uc-409) Đổi và trả hàng
 - [UC-410](../../../docs/ca-su-dung.md#uc-410) In hóa đơn và mở két (một phần)
 - [UC-411](../../../docs/ca-su-dung.md#uc-411) Tra cứu hóa đơn và bảo hành

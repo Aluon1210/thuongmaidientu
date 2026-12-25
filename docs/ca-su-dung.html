@@ -531,13 +531,13 @@ flowchart LR
 |---|---|---|---|---|
 | [UC-401](#uc-401) | Mở ca làm | Thu ngân | Đã có | |
 | [UC-402](#uc-402) | Lập giỏ tại quầy | Thu ngân | Đã có | QUAY-02 (thử máy thật) |
-| [UC-403](#uc-403) | Thu tiền và hoàn thành đơn | Thu ngân | Chưa làm | QUAY-03 |
-| [UC-404](#uc-404) | Trả một đơn bằng nhiều cách | Thu ngân | Chưa làm | QUAY-09 |
-| [UC-405](#uc-405) | Trả bằng QR, tự nhận báo tiền | Thu ngân | Chưa làm | QUAY-15, QUAY-16 |
-| [UC-406](#uc-406) | Giảm giá trên đơn | Thu ngân | Chưa làm | QUAY-07 |
-| [UC-407](#uc-407) | Báo quản lý xem lại giảm giá, hủy đơn | Quản lý | Chưa làm | QUAY-07, QUAY-08 |
-| [UC-408](#uc-408) | Hủy đơn đã thu tiền trong ca | Thu ngân | Chưa làm | QUAY-08 |
-| [UC-409](#uc-409) | Đổi và trả hàng | Thu ngân | Chưa làm | QUAY-10 |
+| [UC-403](#uc-403) | Thu tiền và hoàn thành đơn | Thu ngân | Đã có | |
+| [UC-404](#uc-404) | Trả một đơn bằng nhiều cách | Thu ngân | Đã có | |
+| [UC-405](#uc-405) | Trả bằng QR, tự nhận báo tiền | Thu ngân | Một phần | QUAY-15 (quét thử), QUAY-16 |
+| [UC-406](#uc-406) | Giảm giá trên đơn | Thu ngân | Đã có | |
+| [UC-407](#uc-407) | Báo quản lý xem lại giảm giá, hủy đơn | Quản lý | Đã có | |
+| [UC-408](#uc-408) | Hủy đơn đã thu tiền trong ca | Thu ngân | Đã có | |
+| [UC-409](#uc-409) | Đổi và trả hàng | Thu ngân | Đã có | |
 | [UC-410](#uc-410) | In hóa đơn và mở két | Thu ngân | Một phần | QUAY-05 |
 | [UC-411](#uc-411) | Tra cứu hóa đơn và bảo hành | Thu ngân, Quản lý | Đã có | |
 | [UC-412](#uc-412) | Đóng ca, đếm két, xác nhận ca | Thu ngân, Quản lý | Một phần | QUAY-12 |
@@ -661,7 +661,7 @@ flowchart LR
 | [UC-603](#uc-603) | Tự xóa tài khoản | Khách có tài khoản | Đã có | |
 | [UC-604](#uc-604) | Tra cứu, sửa hồ sơ khách | Quản lý, Chủ | Đã có | |
 | [UC-605](#uc-605) | Tích điểm và thu hồi điểm | Hệ thống | Một phần | KH-02, KH-05 |
-| [UC-606](#uc-606) | Đổi điểm thành tiền tại quầy | Thu ngân | Một phần | KH-03 |
+| [UC-606](#uc-606) | Đổi điểm thành tiền tại quầy | Thu ngân | Đã có | |
 | [UC-607](#uc-607) | Xem hạng thành viên và điểm | Khách có tài khoản, Thu ngân | Chưa làm | KH-04 |
 
 ### Nhóm 7 · Nội dung trang web
@@ -752,9 +752,9 @@ flowchart LR
 |---|---|---|---|---|
 | [UC-801](#uc-801) | Xem bảng tổng quan | Nhân viên | Đã có | BC-04, BC-06, QUAY-14 |
 | [UC-802](#uc-802) | Xem xếp hạng cửa hàng | Quản lý, Kế toán, Chủ | Đã có | QUAY-14 |
-| [UC-803](#uc-803) | Xem doanh số theo người bán | Nhân viên, Quản lý | Chưa làm | BC-01 |
-| [UC-804](#uc-804) | Đặt và theo dõi chỉ tiêu tháng | Quản lý | Chưa làm | BC-02 |
-| [UC-805](#uc-805) | Đổi người bán của đơn đã xong | Quản lý | Chưa làm | BC-03 |
+| [UC-803](#uc-803) | Xem doanh số theo người bán | Nhân viên, Quản lý | Đã có | BC-01 |
+| [UC-804](#uc-804) | Đặt và theo dõi chỉ tiêu tháng | Quản lý | Đã có | BC-02 |
+| [UC-805](#uc-805) | Đổi người bán của đơn đã xong | Quản lý | Đã có | BC-03 |
 | [UC-806](#uc-806) | Đặt quy tắc hoa hồng | Chủ | Chưa làm | BC-07 |
 | [UC-807](#uc-807) | Tính và xuất bảng hoa hồng | Kế toán | Chưa làm | BC-08, BC-09 |
 | [UC-808](#uc-808) | Xem hoa hồng tạm tính | Nhân viên | Chưa làm | BC-10 |
@@ -1179,7 +1179,7 @@ Mã PIN làm chậm việc bán hàng nên chủ bỏ. Giảm giá vượt ngư�
 | Thu ngân giảm giá vượt … phải ghi lý do và báo quản lý | 10% | [UC-406](#uc-406) | Chưa, chờ QUAY-07 |
 | Phiếu nhập vượt … phải duyệt | 20.000.000đ | [UC-305](#uc-305) | Có |
 | Số tiền mua được 1 điểm | 10.000đ | [UC-605](#uc-605) | Có |
-| 1 điểm đổi được | 100đ | [UC-606](#uc-606) | Chưa, chờ ô dùng điểm ở quầy (KH-03) |
+| 1 điểm đổi được | 100đ | [UC-606](#uc-606) | Có |
 | Mốc Bạc, Vàng, Kim cương | 5, 20, 50 triệu trong 12 tháng | [UC-607](#uc-607) | Chưa, chờ KH-04 |
 
 Đổi hạn mức phiếu nhập không tác động tới phiếu đã hoàn thành.
@@ -1961,14 +1961,14 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (QUAY-03) |
+| **Trạng thái** | Đã có (QUAY-03) |
 | **Tác nhân** | Thu ngân |
 | **Vào từ** | Nút "Thu tiền" dưới giỏ |
 | **Điều kiện trước** | Giỏ hợp lệ; thu ngân đang mở ca **tại đúng cửa hàng này** |
 | **Kết quả** | Đơn `hoan_thanh`, tồn giảm, tiền nằm trong ca, bảo hành bắt đầu tính |
 | **Khi thất bại** | Không có đơn, tồn và ca không đổi, **giỏ còn nguyên** |
 
-**Luồng chính (dự kiến)**
+**Luồng chính**
 
 1. Thu ngân bấm "Thu tiền". Hộp thu tiền hiện tổng phải trả.
 2. Thu ngân chọn người bán nếu khác mình (QĐ-08). Mặc định là người lập đơn.
@@ -1999,14 +1999,14 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (QUAY-09) |
+| **Trạng thái** | Đã có (QUAY-09) |
 | **Tác nhân** | Thu ngân |
 | **Vào từ** | Hộp thu tiền của [UC-403](#uc-403) |
 | **Điều kiện trước** | Đang thu tiền một đơn |
 | **Kết quả** | Mỗi khoản trả là một dòng thanh toán gắn ca |
 | **Khi thất bại** | Đơn chưa hoàn thành |
 
-**Luồng chính (dự kiến)**
+**Luồng chính**
 
 1. Thu ngân thêm dòng trả tiền: tiền mặt, thẻ, ví hoặc chuyển khoản.
 2. Thu ngân nhập số tiền từng dòng; hệ thống luôn hiện "còn thiếu".
@@ -2056,14 +2056,14 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (QUAY-07) |
+| **Trạng thái** | Đã có (QUAY-07) |
 | **Tác nhân** | Thu ngân |
 | **Vào từ** | Hộp thu tiền |
 | **Điều kiện trước** | Giỏ hợp lệ |
 | **Kết quả** | Đơn ghi số tiền giảm, và lý do nếu vượt ngưỡng |
 | **Khi thất bại** | Đơn giữ giá gốc |
 
-**Luồng chính (dự kiến)**
+**Luồng chính**
 
 1. Thu ngân nhập giảm theo % hoặc theo số tiền.
 2. Hệ thống hiện tổng sau giảm.
@@ -2082,14 +2082,14 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (QUAY-07, QUAY-08) |
+| **Trạng thái** | Đã có (QUAY-07, QUAY-08) |
 | **Tác nhân** | Quản lý, Chủ |
 | **Vào từ** | [UC-406](#uc-406) khi vượt ngưỡng, [UC-408](#uc-408) |
 | **Điều kiện trước** | Đơn đã giảm hoặc đã hủy xong |
 | **Kết quả** | Quản lý có một chuông kèm lý do |
 | **Khi thất bại** | Đơn vẫn giữ kết quả đã làm; gửi chuông lỗi không hủy việc bán |
 
-**Luồng chính (dự kiến)**
+**Luồng chính**
 
 1. Thu ngân giảm giá vượt ngưỡng hoặc hủy đơn, có ghi lý do. Việc đó có hiệu lực ngay.
 2. Hệ thống gửi chuông cho người có quyền duyệt ở cửa hàng đó, trừ chính người làm.
@@ -2106,14 +2106,14 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (QUAY-08) |
+| **Trạng thái** | Đã có (QUAY-08) |
 | **Tác nhân** | Thu ngân |
 | **Vào từ** | Danh sách đơn của ca đang mở |
 | **Điều kiện trước** | Đơn bán trong **ca còn đang mở** (QĐ-11) |
 | **Kết quả** | Đơn `da_huy`, hàng về tồn, tiền ra khỏi ca |
 | **Khi thất bại** | Đơn, tồn và ca giữ nguyên |
 
-**Luồng chính (dự kiến)**
+**Luồng chính**
 
 1. Thu ngân chọn đơn, bấm "Hủy đơn", nhập lý do.
 2. Hệ thống cộng lại tồn theo giá vốn đã xuất, ghi khoản tiền âm vào ca, đổi trạng thái, lưu người hủy và lý do.
@@ -2133,14 +2133,14 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (QUAY-10) |
+| **Trạng thái** | Đã có (QUAY-10) |
 | **Tác nhân** | Thu ngân |
-| **Vào từ** | Trang trả hàng (dự kiến) |
+| **Vào từ** | Trang "Đổi, trả hàng" |
 | **Điều kiện trước** | Đơn đã hoàn thành **tại cửa hàng này**, trong vòng **7 ngày**; thu ngân đang mở ca (QĐ-12) |
 | **Kết quả** | Có đơn trả nối về đơn gốc, hàng về tồn, tiền hoàn ra khỏi ca đang mở |
 | **Khi thất bại** | Đơn gốc và tồn giữ nguyên |
 
-**Luồng chính (dự kiến)**
+**Luồng chính**
 
 1. Thu ngân tìm đơn bằng mã trên hóa đơn hoặc số điện thoại.
 2. Hệ thống hiện từng món kèm số còn trả được (đã mua trừ đã trả).
@@ -2845,7 +2845,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Một phần. Đã có tích điểm (KH-02) và thu hồi khi hủy đơn (KH-05); thu hồi khi trả hàng chờ QUAY-10 |
+| **Trạng thái** | Một phần. Đã có tích điểm (KH-02) và thu hồi khi hủy đơn (KH-05); thu hồi khi trả hàng chưa có (KH-05) |
 | **Tác nhân** | Hệ thống |
 | **Vào từ** | Tự chạy khi đơn hoàn thành, bị trả hoặc bị hủy |
 | **Điều kiện trước** | Đơn có gắn khách |
@@ -2876,7 +2876,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Một phần. Máy chủ đã có; chờ ô dùng điểm ở hộp thu tiền (KH-03) |
+| **Trạng thái** | Đã có (KH-03) |
 | **Tác nhân** | Thu ngân, theo yêu cầu của khách |
 | **Vào từ** | Ô dùng điểm trong hộp thu tiền |
 | **Điều kiện trước** | Đã nhập số điện thoại; khách còn điểm |
@@ -3206,9 +3206,9 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (BC-01), sau QUAY-14 |
+| **Trạng thái** | Đã có |
 | **Tác nhân** | Nhân viên xem của mình; Quản lý xem mọi người trong phạm vi |
-| **Vào từ** | Trang "Doanh số của tôi"; bảng theo nhân viên (dự kiến) |
+| **Vào từ** | Trang "Doanh số của tôi"; trang "Doanh số nhân viên" |
 | **Điều kiện trước** | Đơn quầy có ghi người bán |
 | **Kết quả** | Biết mỗi người bán được bao nhiêu trong tháng |
 | **Khi thất bại** | Không áp dụng, chỉ xem |
@@ -3229,9 +3229,9 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (BC-02) |
+| **Trạng thái** | Đã có |
 | **Tác nhân** | Cấp trên đặt cho cửa hàng; Quản lý chia cho nhân viên |
-| **Vào từ** | Màn hình chỉ tiêu (dự kiến) |
+| **Vào từ** | Trang "Đặt chỉ tiêu cửa hàng"; trang "Chia chỉ tiêu nhân viên" |
 | **Điều kiện trước** | Có doanh số theo người bán ([UC-803](#uc-803)) |
 | **Kết quả** | Cửa hàng và từng người thấy phần trăm đạt |
 | **Khi thất bại** | Chỉ tiêu cũ giữ nguyên |
@@ -3252,23 +3252,25 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (BC-03) |
+| **Trạng thái** | Đã có |
 | **Tác nhân** | Quản lý |
-| **Vào từ** | Chi tiết đơn (dự kiến) |
-| **Điều kiện trước** | Đơn hoàn thành, ghi nhầm người bán |
-| **Kết quả** | Doanh số và hoa hồng chuyển sang người đúng, có dấu vết |
+| **Vào từ** | Trang "Doanh số nhân viên", nút "Đổi người bán của đơn" |
+| **Điều kiện trước** | Đơn tại quầy đã hoàn thành (không phải đơn trả), ghi nhầm người bán |
+| **Kết quả** | Doanh số và hoa hồng chuyển sang người đúng ngay, có dấu vết |
 | **Khi thất bại** | Người bán cũ giữ nguyên |
 
-**Luồng chính (dự kiến)**
+**Luồng chính**
 
-1. Quản lý mở đơn, chọn người bán đúng.
-2. Hệ thống kiểm người mới có phân công ở cửa hàng của đơn.
-3. Hệ thống đổi và ghi nhật ký: ai đổi, lúc nào, từ ai sang ai.
+1. Quản lý gõ mã đơn, hệ thống hiện cửa hàng, ngày, tổng tiền, người bán hiện tại (trong phạm vi quản lý mới hiện).
+2. Quản lý chọn người bán mới trong số nhân viên đang có phân công ở cửa hàng của đơn.
+3. Hệ thống kiểm quyền (`Duyet:ChungTu` theo `QuyTacDuyet`, cùng quy tắc với duyệt chứng từ kho), đổi và ghi nhật ký: ai đổi, lúc nào, từ ai sang ai.
 
 **Luồng khác và lỗi**
 
-- **1a. Thu ngân tự đổi:** từ chối.
-- **2a. Người mới không thuộc cửa hàng:** từ chối.
+- **1a. Đơn ngoài phạm vi hoặc không có:** báo "Không tìm thấy đơn.", không phân biệt hai trường hợp.
+- **2a. Thu ngân gọi thẳng hàm, không qua trang:** từ chối, vì thiếu quyền `Duyet:ChungTu`.
+- **2b. Người mới không có phân công ở cửa hàng của đơn, đã nghỉ, trùng người cũ, hoặc trùng người đang đổi (quản lý không tự chuyển về mình):** từ chối, nêu lý do.
+- **2c. Đơn chưa hoàn thành, đã hủy, là đơn trực tuyến hoặc là đơn trả:** từ chối; đổi ở đơn gốc mới có hiệu lực, vì doanh số đơn trả luôn tính theo người bán của đơn gốc.
 
 <a id="uc-806"></a>
 ### UC-806 · Đặt quy tắc hoa hồng
