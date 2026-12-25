@@ -151,7 +151,7 @@ flowchart LR
 <a id="danh-muc"></a>
 ## 4. Danh mục ca sử dụng và sơ đồ từng nhóm
 
-Tổng số **91 ca**: 58 đã có, 6 một phần, 27 chưa làm. Màu trong sơ đồ: xanh là đã có, vàng là một phần, xám nét đứt là chưa làm.
+Tổng số **91 ca**: 60 đã có, 4 một phần, 27 chưa làm. Màu trong sơ đồ: xanh là đã có, vàng là một phần, xám nét đứt là chưa làm.
 
 ### Nhóm 1 · Nền: tổ chức, tài khoản, quyền
 
@@ -541,8 +541,7 @@ flowchart LR
     classDef phan fill:#fef3c7,stroke:#b45309,color:#78350f
     classDef chua fill:#f3f4f6,stroke:#6b7280,color:#374151,stroke-dasharray:4 3
     classDef tn fill:#e0e7ff,stroke:#4338ca,color:#312e81
-    class U701,U702,U703,U708 co
-    class U704,U705 phan
+    class U701,U702,U703,U704,U705,U708 co
     class U706,U707 chua
     class V,B,G tn
 ```
@@ -552,8 +551,8 @@ flowchart LR
 | [UC-701](#uc-701) | Soạn và đăng bài, trang tĩnh | Chủ, Người soạn nội dung | Đã có | |
 | [UC-702](#uc-702) | Quản lý chuyên mục | Chủ, Người soạn nội dung | Đã có | |
 | [UC-703](#uc-703) | Đọc tin tức | Khách | Đã có | |
-| [UC-704](#uc-704) | Gửi đánh giá sản phẩm | Khách | Một phần | ND-06 mục 1 |
-| [UC-705](#uc-705) | Duyệt và trả lời đánh giá | Chủ, Người soạn nội dung | Một phần | ND-06 mục 2 |
+| [UC-704](#uc-704) | Gửi đánh giá sản phẩm | Khách | Đã có | |
+| [UC-705](#uc-705) | Duyệt và trả lời đánh giá | Chủ, Người soạn nội dung | Đã có | |
 | [UC-706](#uc-706) | Bình luận dưới tin tức | Khách | Chưa làm | ND-07 |
 | [UC-707](#uc-707) | Đọc trang chính sách | Khách | Chưa làm | ND-04 |
 | [UC-708](#uc-708) | Lập chỉ mục trang web | Máy tìm kiếm | Đã có | |
@@ -2816,9 +2815,9 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Một phần. Máy chủ đã có; biểu mẫu trên trang chưa có (ND-06 mục 1) |
+| **Trạng thái** | Đã có |
 | **Tác nhân** | Khách vãng lai hoặc có tài khoản |
-| **Vào từ** | *(Dự kiến)* cuối trang sản phẩm |
+| **Vào từ** | Trang sản phẩm, phần "Đánh giá", bấm "Viết đánh giá" |
 | **Điều kiện trước** | Sản phẩm đang hiện trên trang web |
 | **Kết quả** | Đánh giá ở trạng thái chờ duyệt, chưa hiện |
 | **Khi thất bại** | Không lưu gì |
@@ -2828,7 +2827,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 1. Khách chọn 1 đến 5 sao, viết nội dung tối đa 1000 ký tự.
 2. Khách vãng lai nhập thêm họ tên, email. Khách có tài khoản thì lấy từ tài khoản.
 3. Hệ thống kiểm và lưu ở trạng thái `cho_duyet`.
-4. *(Dự kiến)* Trang báo đã nhận và sẽ hiện sau khi duyệt.
+4. Trang báo “Đã nhận đánh giá, chờ duyệt.”
 
 **Luồng khác và lỗi**
 
@@ -2836,26 +2835,26 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 - **3a. Gửi quá nhiều:** “Bạn gửi quá nhiều lần. Thử lại sau … phút.” Mỗi giờ 20 lần theo địa chỉ mạng, 5 lần theo tài khoản hoặc email.
 - **3b. Khách có tài khoản đã đánh giá rồi:** “Bạn đã gửi đánh giá cho sản phẩm này rồi.”
 - **3c. Khách vãng lai dùng lại email đã đánh giá:** trả lời như đã nhận, để không lộ email nào từng gửi.
-- **3d. Sản phẩm vừa gỡ:** “Sản phẩm này không còn trên trang web.”
+- **3d. Sản phẩm vừa gỡ:** không lưu gì, trang báo không tìm thấy.
 
 **Quy tắc:** không kiểm khách đã mua hay chưa. Email không bao giờ hiện ra trang web.
-**Liên quan:** `GuiDanhGia`, `ChanGuiRac`. Kiểm thử: `DanhGiaTest`.
+**Liên quan:** `⚡san-pham.blade.php`, `GuiDanhGia`, `ChanGuiRac`. Kiểm thử: `DanhGiaTest`, `DanhGiaManHinhTest`.
 
 <a id="uc-705"></a>
 ### UC-705 · Duyệt và trả lời đánh giá
 
 | | |
 |---|---|
-| **Trạng thái** | Một phần. Máy chủ đã có; màn hình chưa có (ND-06 mục 2) |
+| **Trạng thái** | Đã có |
 | **Tác nhân** | Chủ, Người soạn nội dung, đang làm ở đơn vị gốc |
-| **Vào từ** | *(Dự kiến)* Nội dung › Đánh giá |
+| **Vào từ** | Nội dung › Đánh giá (`/admin/danh-gia`) |
 | **Điều kiện trước** | Có quyền đánh giá |
 | **Kết quả** | Đánh giá được duyệt hiện ở trang sản phẩm, điểm trung bình đổi |
 | **Khi thất bại** | Trạng thái đánh giá giữ nguyên |
 
 **Luồng chính**
 
-1. Người duyệt lọc đánh giá đang chờ.
+1. Người duyệt mở màn hình, thẻ "Chờ duyệt" mở sẵn.
 2. Người duyệt đọc, bấm "Duyệt" hoặc "Từ chối".
 3. Với đánh giá đã duyệt, người duyệt bấm "Trả lời", viết tối đa 1000 ký tự.
 
@@ -2867,7 +2866,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 - **3b. Trả lời khi chưa duyệt:** “Chỉ trả lời nội dung đã duyệt.”
 
 **Quy tắc:** nên duyệt cả đánh giá thấp sao, chỉ từ chối nội dung tục, sai sản phẩm hoặc quảng cáo.
-**Liên quan:** `KiemDuyetNoiDung`, `DanhGiaPolicy`. Kiểm thử: `DanhGiaTest`.
+**Liên quan:** `DanhGiaResource`, `KiemDuyetNoiDung`, `DanhGiaPolicy`. Kiểm thử: `DanhGiaTest`, `DanhGiaManHinhTest`.
 
 <a id="uc-706"></a>
 ### UC-706 · Bình luận dưới tin tức
@@ -3492,7 +3491,7 @@ Những điểm này lộ ra khi so luồng với mã. Tài liệu này **chưa 
 
 ### 10.5 Đã viết nhưng chưa nơi nào gọi
 
-Đây là phần làm trước cho thẻ sau, không phải mã thừa: `CaLamViec::caDeBan` (chờ QUAY-03), `GuiDanhGia` và `KiemDuyetNoiDung` (chờ ND-06).
+Đây là phần làm trước cho thẻ sau, không phải mã thừa: `CaLamViec::caDeBan` (chờ QUAY-03).
 
 ## Cập nhật tài liệu này
 

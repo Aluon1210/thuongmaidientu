@@ -1,10 +1,12 @@
 <?php
 
+use App\Actions\GuiDanhGia;
 use App\Livewire\TrangMuaHang;
 use App\Support\DanhMucWeb;
 use App\Support\GioHang;
 use App\Support\LocSanPham;
 use App\Support\TheSeo;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -18,6 +20,21 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
     /** Phien ban dang chon, nam tren dia chi trang de gui cho nguoi khac. */
     #[Url(keep: true)]
     public string $bt = '';
+
+    public string $so_sao = '';
+
+    public string $noi_dung = '';
+
+    /** Ho ten, email chi hoi khach vang lai; khach co tai khoan thi GuiDanhGia lay tu tai khoan. */
+    public string $ho_ten = '';
+
+    public string $email = '';
+
+    /** O bay an: nguoi that de trong. */
+    public string $trang_web = '';
+
+    #[Locked]
+    public bool $daGuiDanhGia = false;
 
     public function mount(string $duongDan): void
     {
@@ -130,6 +147,23 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
         }
     }
 
+    public function guiDanhGia(GuiDanhGia $gui): void
+    {
+        // GuiDanhGia tu kiem du lieu nen Livewire khong tu xoa loi cua lan gui truoc.
+        $this->resetErrorBag();
+        $gui->handle(
+            Auth::user(),
+            (int) DanhMucWeb::sanPhamDangBan()->where('duong_dan', $this->duongDan)->value('id'),
+            $this->only(['so_sao', 'noi_dung', 'ho_ten', 'email']),
+            (string) request()->ip(),
+            $this->trang_web,
+        );
+
+        // Xoa ca email vua go: gia tri con giu se nam trong ma nguon trang.
+        $this->reset('so_sao', 'noi_dung', 'ho_ten', 'email', 'trang_web');
+        $this->daGuiDanhGia = true;
+    }
+
     public function render()
     {
         $sp = $this->sanPham;
@@ -215,9 +249,7 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
                 @if ($ct['moTa'] !== '')
                     <a href="#mo-ta">Mô tả</a>
                 @endif
-                @if ($ct['danhGia']->isNotEmpty())
-                    <a href="#danh-gia">Đánh giá</a>
-                @endif
+                <a href="#danh-gia">Đánh giá</a>
             </nav>
         </div>
 
@@ -335,9 +367,9 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
                     </section>
                 @endif
 
-                @if ($ct['danhGia']->isNotEmpty())
-                    <section class="the" id="danh-gia" aria-labelledby="danh-gia-ten">
-                        <h2 id="danh-gia-ten">Đánh giá {{ $sp['ten'] }}</h2>
+                <section class="the" id="danh-gia" aria-labelledby="danh-gia-ten">
+                    <h2 id="danh-gia-ten">Đánh giá {{ $sp['ten'] }}</h2>
+                    @if ($ct['danhGia']->isNotEmpty())
                         <div class="ct-tong-sao">
                             <p><b class="so">{{ number_format($sp['sao'], 1, ',', '') }}</b>/5<span class="phu so">{{ $sp['dg'] }} đánh giá</span></p>
                             <ul>
@@ -350,6 +382,55 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
                                 @endforeach
                             </ul>
                         </div>
+                    @else
+                        <p class="phu">Chưa có đánh giá nào cho sản phẩm này.</p>
+                    @endif
+
+                    @if ($daGuiDanhGia)
+                        <p class="hop-bao" role="status" tabindex="-1" x-init="$el.focus()">Đã nhận đánh giá, chờ duyệt.</p>
+                    @else
+                        <details class="bieu-mau ct-gui" wire:ignore.self>
+                            <summary class="nut nut-vien">Viết đánh giá</summary>
+                            <form wire:submit="guiDanhGia" novalidate>
+                                <div class="o">
+                                    <span id="so-sao-ten">Bạn chấm mấy sao?</span>
+                                    <div class="ct-cham" role="radiogroup" aria-labelledby="so-sao-ten" aria-required="true" @error('so_sao') aria-invalid="true" aria-describedby="loi-so_sao" @enderror>
+                                        @foreach (range(1, 5) as $so)
+                                            <label><input type="radio" name="so_sao" value="{{ $so }}" wire:model="so_sao"><span class="an-chu">{{ $so }} sao</span></label>
+                                        @endforeach
+                                    </div>
+                                    @error('so_sao') <small class="loi" id="loi-so_sao">{{ $message }}</small> @enderror
+                                </div>
+                                <label class="o">
+                                    <span>Nội dung (không bắt buộc)</span>
+                                    <textarea wire:model="noi_dung" rows="4" maxlength="1000" @error('noi_dung') aria-invalid="true" aria-describedby="loi-noi_dung" @enderror></textarea>
+                                    @error('noi_dung') <small class="loi" id="loi-noi_dung">{{ $message }}</small> @enderror
+                                </label>
+                                @auth
+                                    <p>Gửi với tên <b>{{ auth()->user()->name }}</b></p>
+                                @else
+                                    @foreach ([['ho_ten', 'Họ tên', 'name', 'text', 100], ['email', 'Email', 'email', 'email', 255]] as [$o, $nhan, $tuDien, $loai, $toiDa])
+                                        <label class="o">
+                                            <span>{{ $nhan }}</span>
+                                            <input type="{{ $loai }}" wire:model="{{ $o }}" autocomplete="{{ $tuDien }}" maxlength="{{ $toiDa }}" @error($o) aria-invalid="true" aria-describedby="loi-{{ $o }}" @enderror>
+                                            @error($o) <small class="loi" id="loi-{{ $o }}">{{ $message }}</small> @enderror
+                                        </label>
+                                    @endforeach
+                                @endauth
+                                <p class="phu">Tên của bạn sẽ hiện trên trang web, email thì không.</p>
+                                {{-- O bay cho may gui rac. --}}
+                                <div class="an-chu" aria-hidden="true">
+                                    <input type="text" name="trang_web" wire:model="trang_web" tabindex="-1" autocomplete="off">
+                                </div>
+
+                                @error('danh_gia') <p class="loi" role="alert">{{ $message }}</p> @enderror
+
+                                <button type="submit" class="nut nut-chinh" wire:loading.attr="disabled" wire:target="guiDanhGia">Gửi đánh giá</button>
+                            </form>
+                        </details>
+                    @endif
+
+                    @if ($ct['danhGia']->isNotEmpty())
                         <ul class="ct-danh-gia">
                             @foreach ($ct['danhGia'] as $d)
                                 <li>
@@ -364,8 +445,8 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
                                 </li>
                             @endforeach
                         </ul>
-                    </section>
-                @endif
+                    @endif
+                </section>
             </div>
         </div>
 

@@ -422,7 +422,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 
 ### 13.4 Cơ sở dữ liệu nội dung trang web (22/12/2026)
 
-- **8 bảng mới** (kho ảnh, album, bộ ảnh sản phẩm, bài viết, chuyên mục, bài viết – chuyên mục, bình luận, đánh giá) và **5 cột mới** (trạng thái đăng, thời điểm đăng, ảnh đại diện của sản phẩm; đường dẫn nhóm hàng; ảnh biến thể). Quy tắc ở mục 7.1. Kho ảnh, album, đăng sản phẩm và bài viết đã có màn hình; bình luận, đánh giá thì chưa.
+- **8 bảng mới** (kho ảnh, album, bộ ảnh sản phẩm, bài viết, chuyên mục, bài viết – chuyên mục, bình luận, đánh giá) và **5 cột mới** (trạng thái đăng, thời điểm đăng, ảnh đại diện của sản phẩm; đường dẫn nhóm hàng; ảnh biến thể). Quy tắc ở mục 7.1. Kho ảnh, album, đăng sản phẩm, bài viết và đánh giá đã có màn hình; bình luận thì chưa.
 - Cơ sở dữ liệu tự chặn đường dẫn trùng, chặn xóa ảnh đang dùng, chuyên mục còn bài, người viết bài; 11 kiểm thử tự động mới kiểm tra các ràng buộc này. Hồ sơ OpenSpec: `noi-dung-trang-web`.
 
 ### 13.5 Hồ sơ nhân viên (23/12/2026)
@@ -454,7 +454,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 ### 13.8 Giỏ hàng, đặt hàng và tài khoản khách (23/12/2026)
 
 - **Trang chủ `/`** (thay đổi `trang-chu`): phần mở đầu có sản phẩm còn ở cửa hàng nào, ô danh mục, tối đa 8 sản phẩm giao được đến khu vực đã chọn (cửa hàng gần trước), một giá, các bước đặt hàng, danh sách cửa hàng có liên kết chỉ đường. Địa chỉ, điện thoại cửa hàng nhập ở `/admin`. Tên trang web là "ghé" (`APP_NAME`; máy chủ thật cũng phải đặt). **Giỏ hàng** `/gio-hang` lưu trong phiên đăng nhập, mỗi món tối đa 10, giỏ tối đa 20 dòng; sản phẩm nhiều biến thể thì chọn biến thể khi thêm.
-- **Trang sản phẩm `/san-pham/{đường dẫn}`:** mở từ ảnh hoặc tên trên thẻ; chọn phiên bản theo từng thuộc tính, xem từng cửa hàng còn hay hết, "Mua ngay" (vào giỏ rồi mở giỏ hàng) hoặc thêm vào giỏ, thanh mua dính đáy, bảo hành, mô tả, điểm và 20 đánh giá đã duyệt mới nhất, tối đa 5 sản phẩm cùng nhóm. Chưa có: viết đánh giá, bảng thông số kỹ thuật.
+- **Trang sản phẩm `/san-pham/{đường dẫn}`:** mở từ ảnh hoặc tên trên thẻ; chọn phiên bản theo từng thuộc tính, xem từng cửa hàng còn hay hết, "Mua ngay" (vào giỏ rồi mở giỏ hàng) hoặc thêm vào giỏ, thanh mua dính đáy, bảo hành, mô tả, điểm và 20 đánh giá đã duyệt mới nhất, viết đánh giá (chờ duyệt mới hiện), tối đa 5 sản phẩm cùng nhóm. Chưa có: bảng thông số kỹ thuật.
 - **Đặt hàng** cần đăng nhập và email đã xác nhận, chỉ thu hộ. Một cửa hàng giao cả đơn: cửa hàng gần khu vực giao nhất có đủ mọi món, **trong bán kính 100 km**; không tách đơn, chưa trừ tồn kho. Đơn ở trạng thái *Chờ xác nhận*.
 - **Tài khoản** `/tai-khoan`: sửa họ tên, email; xác minh số điện thoại bằng mã 6 số (hạn 5 phút, sai 5 lần thì hủy, gửi tối đa 1 lần mỗi phút và 5 lần mỗi ngày); số nhận hàng và địa chỉ sửa được bất cứ lúc nào và điền sẵn vào giỏ hàng.
 - **Đơn hàng đã mua** `/tai-khoan/don-hang`: đơn tự đặt trên trang web, và khi đã xác minh số thì mọi đơn của số đó, kể cả tại quầy. Lọc theo tab trạng thái và khoảng ngày (mặc định 12 tháng); "Đã hủy" gồm cả giao không thành. Điểm tích lũy chỉ hiện khi đã có ghi nhận điểm.

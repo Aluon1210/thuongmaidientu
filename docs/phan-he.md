@@ -124,8 +124,8 @@ Mọi phân hệ đều được gọi NEN nên không vẽ mũi tên. Đường
 | Bảng | `bai_viet`, `chuyen_muc`, `bai_viet_chuyen_muc`, `danh_gia`, `binh_luan` |
 | Cửa vào | `TinTuc`, `GuiDanhGia`, `KiemDuyetNoiDung`, `ChanGuiRac` |
 | Lớp khác | Mô hình `BaiViet`, `ChuyenMuc`, `DanhGia`; `BaiVietPolicy`, `ChuyenMucPolicy`, `DanhGiaPolicy`; `TinTucController` |
-| Màn hình | `BaiViet`, `ChuyenMuc`; `resources/views/tin-tuc` |
-| Kiểm thử | `BaiVietTest`, `ChuyenMucTest`, `TinTucTest`, `TrangTinTucTest`, `DanhGiaTest` |
+| Màn hình | `BaiViet`, `ChuyenMuc`, `DanhGia`; `resources/views/tin-tuc`; phần "Đánh giá" của `pages/san-pham` |
+| Kiểm thử | `BaiVietTest`, `ChuyenMucTest`, `TinTucTest`, `TrangTinTucTest`, `DanhGiaTest`, `DanhGiaManHinhTest` |
 
 ### BC · Báo cáo, chỉ tiêu, hoa hồng
 

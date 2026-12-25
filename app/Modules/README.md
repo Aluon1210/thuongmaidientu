@@ -10,7 +10,7 @@ Chín mô-đun theo chín nhóm trong [bộ ca sử dụng](../../docs/ca-su-dun
 | 4 | [`BanTaiQuay`](BanTaiQuay/README.md) | Bán tại quầy và ca làm | 13 | 0, đã dời |
 | 5 | [`DonTrucTuyen`](DonTrucTuyen/README.md) | Đơn trực tuyến | 16 | 14 |
 | 6 | [`KhachHang`](KhachHang/README.md) | Khách hàng và điểm | 7 | 0, đã dời |
-| 7 | [`NoiDung`](NoiDung/README.md) | Nội dung trang web | 8 | 27 |
+| 7 | [`NoiDung`](NoiDung/README.md) | Nội dung trang web | 8 | 29 |
 | 8 | [`BaoCao`](BaoCao/README.md) | Báo cáo, chỉ tiêu, hoa hồng | 8 | 10 |
 | 9 | [`HoaDonVanHanh`](HoaDonVanHanh/README.md) | Hóa đơn điện tử và vận hành | 5 | 0 |
 
