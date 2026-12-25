@@ -98,25 +98,28 @@ class DoanhSoNhanVien extends Page implements HasTable
                             $don = $this->donTheoMa($user, (string) $get('ma_don'));
 
                             return $don === null ? [] : User::query()->where('is_active', true)
+                                ->whereKeyNot(array_filter([$don['nguoi_ban_id'], $user->id]))
                                 ->whereHas('assignments', fn (Builder $q) => $q->where('org_unit_id', $don['don_vi_id']))
                                 ->orderBy('name')->pluck('name', 'id')->all();
                         })
-                        ->visible(fn (Get $get): bool => filled($get('ma_don'))),
+                        ->visible(fn (Get $get): bool => filled($get('ma_don')))
+                        ->required(),
                 ])
-                ->action(function (array $data) use ($user): void {
+                ->action(function (array $data, Action $action) use ($user): void {
                     $don = $this->donTheoMa($user, (string) ($data['ma_don'] ?? ''));
 
                     if ($don === null) {
                         Notification::make()->danger()->title('Không tìm thấy đơn.')->send();
+                        $action->halt();
 
                         return;
                     }
 
-                    $idMoi = $data['nguoi_ban_moi_id'] ?? null;
-                    $nguoiMoi = is_numeric($idMoi) ? User::query()->find((int) $idMoi) : null;
+                    $nguoiMoi = User::query()->find((int) $data['nguoi_ban_moi_id']);
 
                     if ($nguoiMoi === null) {
                         Notification::make()->danger()->title('Chọn người bán mới.')->send();
+                        $action->halt();
 
                         return;
                     }
@@ -125,10 +128,12 @@ class DoanhSoNhanVien extends Page implements HasTable
                         app(DoiNguoiBan::class)->doi($user, $don['id'], $nguoiMoi);
                     } catch (ValidationException $loi) {
                         Notification::make()->danger()->title((string) collect($loi->errors())->flatten()->first())->persistent()->send();
+                        $action->halt();
 
                         return;
                     } catch (AuthorizationException $loi) {
                         Notification::make()->danger()->title($loi->getMessage())->persistent()->send();
+                        $action->halt();
 
                         return;
                     }
@@ -142,7 +147,7 @@ class DoanhSoNhanVien extends Page implements HasTable
      * Don theo ma, chi trong pham vi dang lam viec cua nguoi xem; ngoai pham vi hoac khong co deu tra
      * null, khong de lo don co ton tai.
      *
-     * @return array{id: int, don_vi_id: int, cua_hang: string, ngay: string, tong_tien: int, nguoi_ban: string}|null
+     * @return array{id: int, don_vi_id: int, cua_hang: string, ngay: string, tong_tien: int, nguoi_ban: string, nguoi_ban_id: int|null}|null
      */
     private function donTheoMa(User $user, string $ma): ?array
     {
@@ -159,7 +164,7 @@ class DoanhSoNhanVien extends Page implements HasTable
             ->whereIn('don_hang.don_vi_id', OrgUnit::queryVisibleTo($user)->select('id'))
             ->first([
                 'don_hang.id', 'don_hang.don_vi_id', 'don_hang.hoan_thanh_luc', 'don_hang.tong_tien',
-                'org_units.name as cua_hang', 'users.name as nguoi_ban',
+                'don_hang.nguoi_ban_id', 'org_units.name as cua_hang', 'users.name as nguoi_ban',
             ]);
 
         if ($don === null) {
@@ -173,6 +178,7 @@ class DoanhSoNhanVien extends Page implements HasTable
             'ngay' => $don->hoan_thanh_luc === null ? '—' : TienIch::ngay($don->hoan_thanh_luc),
             'tong_tien' => (int) $don->tong_tien,
             'nguoi_ban' => $don->nguoi_ban ?? '—',
+            'nguoi_ban_id' => $don->nguoi_ban_id === null ? null : (int) $don->nguoi_ban_id,
         ];
     }
 

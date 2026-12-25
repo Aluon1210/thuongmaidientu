@@ -37,11 +37,11 @@ class DoiNguoiBan
                 throw ValidationException::withMessages(['nguoi_ban_moi_id' => 'Không tự chuyển doanh số về mình.']);
             }
 
-            if (! $nguoiBanMoi->assignments()->where('org_unit_id', $don->don_vi_id)->exists()) {
-                throw ValidationException::withMessages(['nguoi_ban_moi_id' => 'Người mới phải có phân công tại cửa hàng của đơn.']);
+            if (! $nguoiBanMoi->is_active || ! $nguoiBanMoi->assignments()->where('org_unit_id', $don->don_vi_id)->exists()) {
+                throw ValidationException::withMessages(['nguoi_ban_moi_id' => 'Người mới phải đang làm việc và có phân công tại cửa hàng của đơn.']);
             }
 
-            $cu = (int) $don->nguoi_ban_id;
+            $cu = $don->nguoi_ban_id;
             $don->forceFill(['nguoi_ban_id' => $nguoiBanMoi->id])->save();
 
             activity()

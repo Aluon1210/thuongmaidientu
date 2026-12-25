@@ -175,6 +175,30 @@ class DoiNguoiBanDonHangTest extends TestCase
         app(DoiNguoiBan::class)->doi($quanLy, $donId, $quanLy);
     }
 
+    public function test_nguoi_moi_da_nghi_bi_tu_choi(): void
+    {
+        $a01 = $this->unit('A01');
+        $thungan = User::query()->where('email', 'thungan.a01@example.com')->firstOrFail();
+        $thukho = User::query()->where('email', 'thukho.a01@example.com')->firstOrFail();
+        $thukho->update(['is_active' => false]);
+        $donId = $this->donTaiQuay($a01, $thungan);
+
+        $this->expectException(ValidationException::class);
+        app(DoiNguoiBan::class)->doi($this->nguoi('ql.a01@example.com', 'A01'), $donId, $thukho);
+    }
+
+    public function test_nhat_ky_giu_null_khi_don_cu_chua_co_nguoi_ban(): void
+    {
+        $a01 = $this->unit('A01');
+        $thukho = User::query()->where('email', 'thukho.a01@example.com')->firstOrFail();
+        $donId = $this->donTaiQuay($a01, null);
+
+        app(DoiNguoiBan::class)->doi($this->nguoi('ql.a01@example.com', 'A01'), $donId, $thukho);
+
+        $nhatKy = Activity::query()->where('subject_id', $donId)->where('subject_type', 'don_hang')->where('event', 'doi_nguoi_ban')->firstOrFail();
+        $this->assertNull($nhatKy->properties['old']['nguoi_ban_id']);
+    }
+
     public function test_quan_ly_ngoai_pham_vi_bi_tu_choi(): void
     {
         $b01 = $this->unit('B01');
@@ -202,17 +226,24 @@ class DoiNguoiBanDonHangTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_doi_qua_trang_doanh_so_nhan_vien_khong_tim_thay_don_ngoai_pham_vi(): void
+    /**
+     * donTheoMa() la noi chan ro ri pham vi (khong co va ngoai pham vi tra ve nhu nhau); mo hop thoai
+     * that voi don ngoai pham vi khong co tuy chon nao de chon (Select bi rang buoc theo options cua
+     * chinh pham vi do), nen kiem truc tiep ham tra cuu bang Reflection thay vi nop ca bieu mau.
+     */
+    public function test_tra_cuu_don_ngoai_pham_vi_va_khong_co_deu_tra_ve_null(): void
     {
         $b01 = $this->unit('B01');
-        $donId = $this->donTaiQuay($b01, User::query()->where('email', 'ql.chuoib@example.com')->firstOrFail());
-        $ma = TienIch::ma($donId);
+        $quanLyChuoiB = User::query()->where('email', 'ql.chuoib@example.com')->firstOrFail();
+        $donIdNgoaiPhamVi = $this->donTaiQuay($b01, $quanLyChuoiB);
 
-        Livewire::actingAs($this->nguoi('ql.a01@example.com', 'A01'))->test(DoanhSoNhanVien::class)
-            ->mountAction('doiNguoiBan')
-            ->setActionData(['ma_don' => $ma, 'nguoi_ban_moi_id' => null])
-            ->callMountedAction()
-            ->assertNotified('Không tìm thấy đơn.');
+        $quanLy = $this->nguoi('ql.a01@example.com', 'A01');
+        $this->actingAs($quanLy);
+        $trang = new DoanhSoNhanVien;
+        $ham = new \ReflectionMethod($trang, 'donTheoMa');
+
+        $this->assertNull($ham->invoke($trang, $quanLy, TienIch::ma($donIdNgoaiPhamVi)));
+        $this->assertNull($ham->invoke($trang, $quanLy, TienIch::ma($donIdNgoaiPhamVi + 1_000_000)));
     }
 
     public function test_doi_qua_trang_doanh_so_nhan_vien_thanh_cong(): void
@@ -222,11 +253,13 @@ class DoiNguoiBanDonHangTest extends TestCase
         $thukho = User::query()->where('email', 'thukho.a01@example.com')->firstOrFail();
         $donId = $this->donTaiQuay($a01, $thungan);
         $ma = TienIch::ma($donId);
+        $quanLy = $this->nguoi('ql.a01@example.com', 'A01');
 
-        Livewire::actingAs($this->nguoi('ql.a01@example.com', 'A01'))->test(DoanhSoNhanVien::class)
+        Livewire::actingAs($quanLy)->test(DoanhSoNhanVien::class)
             ->mountAction('doiNguoiBan')
             ->setActionData(['ma_don' => $ma, 'nguoi_ban_moi_id' => $thukho->id])
-            ->callMountedAction();
+            ->callMountedAction()
+            ->assertTableColumnStateSet('tien', 500_000, $thukho);
 
         $this->assertSame($thukho->id, (int) DB::table('don_hang')->where('id', $donId)->value('nguoi_ban_id'));
     }

@@ -602,7 +602,7 @@ flowchart LR
 | [UC-802](#uc-802) | Xem xếp hạng cửa hàng | Quản lý, Kế toán, Chủ | Đã có | QUAY-14 |
 | [UC-803](#uc-803) | Xem doanh số theo người bán | Nhân viên, Quản lý | Đã có | BC-01 |
 | [UC-804](#uc-804) | Đặt và theo dõi chỉ tiêu tháng | Quản lý | Đã có | BC-02 |
-| [UC-805](#uc-805) | Đổi người bán của đơn đã xong | Quản lý | Chưa làm | BC-03 |
+| [UC-805](#uc-805) | Đổi người bán của đơn đã xong | Quản lý | Đã có | BC-03 |
 | [UC-806](#uc-806) | Đặt quy tắc hoa hồng | Chủ | Chưa làm | BC-07 |
 | [UC-807](#uc-807) | Tính và xuất bảng hoa hồng | Kế toán | Chưa làm | BC-08, BC-09 |
 | [UC-808](#uc-808) | Xem hoa hồng tạm tính | Nhân viên | Chưa làm | BC-10 |
