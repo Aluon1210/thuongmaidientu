@@ -4,11 +4,11 @@ Việc phải làm, người làm, thứ tự và trạng thái: chỉ xem [bả
 
 | Con | Nhánh | Thư mục | Mô-đun trong `app/Modules` |
 |---|---|---|---|
-| CON 1 | `admin-dashboards` | `khoinghiep-con1` | `Nen`, `SanPham`, `Kho`, `BaoCao` |
-| CON 2 | `backend-security-scaling` | `khoinghiep-con2` | `BanTaiQuay`, `DonTrucTuyen` |
+| CON 1 | `admin-dashboards` | `khoinghiep-con1` | `Nen`, `XacThuc`, `SanPham`, `Kho`, `BaoCao` |
+| CON 2 | `backend-security-scaling` | `khoinghiep-con2` | `BanTaiQuay`, `DonTrucTuyen`, `ThanhToan` |
 | CON 3 | `storefront-progressive-loading` | `khoinghiep-con3` | `KhachHang`, `NoiDung`, phần khách mua của `DonTrucTuyen` |
 
-**Dời mã:** từ 25/12/2026 mỗi con tự dời tệp cũ của mô-đun mình giữ vào `app/Modules`, lưu phiên bản riêng, không đổi hành vi, rồi mới làm thẻ. `Kho`, `SanPham`, `Nen` dời khi tới thẻ của chúng.
+**Dời mã:** từ 25/12/2026 mỗi con tự dời tệp cũ của mô-đun mình giữ vào `app/Modules`, lưu phiên bản riêng, không đổi hành vi, rồi mới làm thẻ. `Kho`, `SanPham`, `Nen` dời khi tới thẻ của chúng; `XacThuc` dời cùng `Nen`. `ThanhToan` tách ở đầu thẻ QUAY-03, lúc đó bỏ `thanh_toan` và UC-503 khỏi README của `DonTrucTuyen`.
 
 **Con báo xong thì:** xem thay đổi, đối chiếu thẻ, gộp `--no-ff`, chạy bộ kiểm tra và `npm run build`, đẩy `main` (chủ cho phép 24/12), xem kiểm tra tự động, rồi giao thẻ kế. Kiểm tra tự động hỏng thì sửa hoặc quay lui trước, chưa giao thẻ mới. Chỉ phiên điều phối đẩy, chỉ nhánh `main`, không ép ghi đè, không triển khai lên máy chủ. Kho trên mạng công khai: quét thông tin riêng trước mỗi lần đẩy.
 
