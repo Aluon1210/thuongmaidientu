@@ -3,7 +3,7 @@
 namespace App\Modules\NoiDung\Models;
 
 use App\Models\SanPham;
-use App\Support\DanhMucWeb;
+use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

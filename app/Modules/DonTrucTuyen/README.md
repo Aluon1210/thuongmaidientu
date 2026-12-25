@@ -25,21 +25,6 @@ Lớp mới đặt trong `App\Modules\DonTrucTuyen`. Cách dùng chung cho mọi
 - [UC-515](../../../docs/ca-su-dung.md#uc-515) Chọn vị trí giao hàng thật (chưa làm)
 - [UC-516](../../../docs/ca-su-dung.md#uc-516) Hoàn tiền đơn đã trả trước (chưa làm)
 
-## Mã đang chạy thuộc mô-đun này
+## Mã của mô-đun này
 
-Còn nằm ở chỗ cũ, tính từ `app/`:
-
-- `Actions/DatHang.php`
-- `Actions/XuLyDonHang.php`
-- `Filament/Resources/DonHang/DonHangResource.php`
-- `Filament/Resources/DonHang/Pages/ListDonHang.php`
-- `Filament/Resources/DonHang/Pages/ViewDonHang.php`
-- `Livewire/TrangMuaHang.php`
-- `Models/ChiTietDonHang.php`
-- `Models/DonHang.php`
-- `Policies/DonHangPolicy.php`
-- `Support/DanhMucWeb.php`
-- `Support/DonCuaKhach.php`
-- `Support/GioHang.php`
-- `Support/LocSanPham.php`
-- `Support/TraCuuHoaDon.php`
+Nằm trong thư mục này. Giao diện Blade, đường dẫn và kiểm thử vẫn ở `resources/views`, `routes`, `tests`.

@@ -2,8 +2,8 @@
 
 namespace App\Modules\NoiDung\Support;
 
+use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\NoiDung\Models\BaiViet;
-use App\Support\DanhMucWeb;
 use Illuminate\Support\Str;
 use RalphJSmit\Laravel\SEO\Support\SEOData;
 use Spatie\SchemaOrg\ItemAvailability;

@@ -7,7 +7,7 @@ use App\Filament\Resources\NhaCungCap\NhaCungCapResource;
 use App\Models\NhaCungCap;
 use App\Models\PhieuChiNhaCungCap;
 use App\Models\User;
-use App\Support\DonCuaKhach;
+use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;

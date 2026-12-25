@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Actions\DatHang;
 use App\Models\User;
+use App\Modules\DonTrucTuyen\Actions\DatHang;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;

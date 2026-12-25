@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Support;
+namespace App\Modules\DonTrucTuyen\Support;
 
 /**
  * Gio hang luu trong phien: [bien_the_id => so_luong] (thiet ke: mua-hang-va-tai-khoan-khach).

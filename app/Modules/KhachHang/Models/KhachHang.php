@@ -2,9 +2,9 @@
 
 namespace App\Modules\KhachHang\Models;
 
-use App\Models\DonHang;
 use App\Models\OrgUnit;
 use App\Models\User;
+use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Support\SoDienThoai;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;

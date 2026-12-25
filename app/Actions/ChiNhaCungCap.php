@@ -6,7 +6,7 @@ use App\Models\NhaCungCap;
 use App\Models\OrgUnit;
 use App\Models\PhieuChiNhaCungCap;
 use App\Models\User;
-use App\Support\DonCuaKhach;
+use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;

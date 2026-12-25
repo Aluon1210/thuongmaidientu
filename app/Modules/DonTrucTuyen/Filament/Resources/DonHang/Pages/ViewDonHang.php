@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Filament\Resources\DonHang\Pages;
+namespace App\Modules\DonTrucTuyen\Filament\Resources\DonHang\Pages;
 
-use App\Actions\XuLyDonHang;
-use App\Filament\Resources\DonHang\DonHangResource;
-use App\Models\ChiTietDonHang;
-use App\Models\DonHang;
 use App\Models\User;
-use App\Support\DonCuaKhach;
+use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
+use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\DonHangResource;
+use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
+use App\Modules\DonTrucTuyen\Models\DonHang;
+use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;

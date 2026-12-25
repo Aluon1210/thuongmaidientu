@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Anh;
-use App\Support\GioHang;
+use App\Modules\DonTrucTuyen\Support\GioHang;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;

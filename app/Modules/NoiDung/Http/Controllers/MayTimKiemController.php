@@ -3,9 +3,9 @@
 namespace App\Modules\NoiDung\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\NoiDung\Support\TheSeo;
 use App\Modules\NoiDung\Support\TinTuc;
-use App\Support\DanhMucWeb;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Spatie\Sitemap\Sitemap;

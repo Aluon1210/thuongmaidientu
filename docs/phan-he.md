@@ -78,7 +78,7 @@ Mọi phân hệ đều được gọi NEN nên không vẽ mũi tên. Đường
 |---|---|
 | Lo việc | Đơn, dòng đơn, thanh toán, hạn bảo hành, sê-ri, tra cứu hóa đơn |
 | Bảng | `don_hang`, `chi_tiet_don_hang`, `thanh_toan` |
-| Cửa vào | `TraCuuHoaDon`. **Còn thiếu:** trừ tồn theo đơn, cộng lại tồn, ghi hạn bảo hành đang là hàm riêng trong `XuLyDonHang`; thẻ NM-08 tách ra |
+| Cửa vào | `TraCuuHoaDon`; `KhoCuaDon` (trừ tồn, cộng lại tồn, ghi hạn bảo hành của một đơn; nơi gọi tự kiểm quyền và mở giao dịch) |
 | Lớp khác | Mô hình `DonHang`, `ChiTietDonHang`; `DonHangPolicy` |
 | Màn hình | `TraCuuBaoHanh` |
 | Kiểm thử | `TraCuuHoaDonTest`, `TraCuuHoaDonManHinhTest` |
@@ -111,7 +111,7 @@ Mọi phân hệ đều được gọi NEN nên không vẽ mũi tên. Đường
 |---|---|
 | Lo việc | Hồ sơ khách theo số điện thoại, xác minh số, lịch sử mua, điểm, hạng |
 | Bảng | `khach_hang`, `lich_su_diem` |
-| Cửa vào | Mô hình `KhachHang`. **Còn thiếu:** hàm "tìm hoặc tạo khách theo số điện thoại"; hiện viết lặp ở `DatHang` và `XacMinhSoDienThoai`, thẻ NM-08 gom lại |
+| Cửa vào | Mô hình `KhachHang`; `KhachTheoSo` (tìm hoặc tạo khách theo số điện thoại đã chuẩn hóa) |
 | Lớp khác | `XacMinhSoDienThoai`, `LichSuMua`, `KhachHangPolicy` |
 | Màn hình | `KhachHang`; `pages/tai-khoan` |
 | Kiểm thử | `KhachHangTest`, `KhachHangManHinhTest`, `TaiKhoanKhachTest` |
@@ -153,8 +153,6 @@ Không có mã nghiệp vụ. Gồm máy chủ, sao lưu, lịch chạy (`routes
 |---|---|---|---|
 | `DonCuaKhach` là lớp của trang "đơn đã mua" nhưng kho, nhà cung cấp, báo cáo, quầy đều gọi để in số tiền, ngày, mã đơn | Gọi từ 27 tệp | Sửa trang đơn của khách có thể làm hỏng phiếu nhập | NM-09 |
 | `DanhMucWeb` là lớp của trang cửa hàng nhưng kho, quầy, đánh giá gọi để lấy tên biến thể, bỏ dấu, tính khoảng cách | Gọi từ 22 tệp, 489 dòng | Sửa bộ lọc trang web ảnh hưởng quầy và kho | NM-09 |
-| Trừ tồn theo đơn, cộng lại tồn, hạn bảo hành là hàm riêng trong `XuLyDonHang` | 3 hàm, 3 thẻ quầy sắp cần (QUAY-03, 08, 10) | Quầy phải chép lại, hai nơi dễ lệch, giống lỗi đã sửa ở NM-06 | NM-08 |
-| Tạo khách theo số điện thoại viết ở hai nơi | `DatHang`, `XacMinhSoDienThoai`; QUAY-03 sẽ là nơi thứ ba | Trùng khách, lệch quy tắc | NM-08 |
 | Nghiệp vụ gọi ngược giao diện Filament để lấy địa chỉ trang cho chuông báo | `XuLyDonHang`, `ChoDuyet`, `NhacKiemKe` | Đổi màn hình có thể làm hỏng nghiệp vụ | Chấp nhận ba chỗ này, không thêm chỗ mới. NM-09 có kiểm thử chặn |
 
 ## 5. Tệp nhiều người cùng chạm
@@ -167,7 +165,7 @@ Xung đột khi gộp nhánh thường nằm ở đây. Chỉ người giữ đ�
 | `app/Providers/AppServiceProvider.php` | 10 | NEN |
 | `database/seeders/RoleSeeder.php` | 6 | NEN |
 | `app/Support/BangTongQuan.php`, `SoLieuTongQuan.php` | 5 | BC |
-| `app/Support/DanhMucWeb.php`, `pages/san-pham`, `pages/trang-chu`, `cua-hang.css` | 4–5 | WEB |
+| `app/Modules/DonTrucTuyen/Support/DanhMucWeb.php`, `pages/san-pham`, `pages/trang-chu`, `cua-hang.css` | 4–5 | WEB |
 | `app/Filament/Pages/BanHang.php` và giao diện của nó | mới | QUAY. Phân hệ khác muốn hiện gì ở quầy (điểm, hạng) thì giao dữ liệu qua hợp đồng, người giữ QUAY gắn vào |
 | `database/migrations/*` | 3 | Người giữ bảng. Cơ sở dữ liệu dùng chung nên báo chủ trước khi dựng lại |
 

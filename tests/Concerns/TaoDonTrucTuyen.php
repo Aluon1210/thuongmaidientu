@@ -2,9 +2,9 @@
 
 namespace Tests\Concerns;
 
-use App\Models\DonHang;
 use App\Models\OrgUnit;
 use App\Models\User;
+use App\Modules\DonTrucTuyen\Models\DonHang;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 

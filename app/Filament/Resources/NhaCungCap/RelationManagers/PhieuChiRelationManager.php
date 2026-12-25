@@ -4,7 +4,7 @@ namespace App\Filament\Resources\NhaCungCap\RelationManagers;
 
 use App\Filament\Resources\NhaCungCap\NhaCungCapResource;
 use App\Models\PhieuChiNhaCungCap;
-use App\Support\DonCuaKhach;
+use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;

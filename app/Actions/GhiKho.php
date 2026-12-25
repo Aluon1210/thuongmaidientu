@@ -3,7 +3,7 @@
 namespace App\Actions;
 
 use App\Models\User;
-use App\Support\DanhMucWeb;
+use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;

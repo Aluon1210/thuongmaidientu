@@ -82,7 +82,7 @@ new class extends Component {
                 <li wire:key="binh-luan-{{ $b->id }}">
                     <p><b>{{ $b->ho_ten }}</b></p>
                     <p class="ct-mo-ta">{{ $b->noi_dung }}</p>
-                    <span class="phu">{{ \App\Support\DonCuaKhach::ngay((string) $b->created_at) }}</span>
+                    <span class="phu">{{ \App\Modules\DonTrucTuyen\Support\DonCuaKhach::ngay((string) $b->created_at) }}</span>
                     @if ($b->tra_loi)
                         <p class="ct-tra-loi"><b>Cửa hàng trả lời:</b> {{ $b->tra_loi }}</p>
                     @endif

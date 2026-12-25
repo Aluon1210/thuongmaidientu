@@ -3,7 +3,7 @@
     <span class="vi-tri__chu">
         <small>Giao đến</small>
         <select wire:model.live="khuVuc" aria-label="Khu vực giao hàng">
-            @foreach (\App\Support\DanhMucWeb::KHU_VUC as $maKhu => [$tenKhu])
+            @foreach (\App\Modules\DonTrucTuyen\Support\DanhMucWeb::KHU_VUC as $maKhu => [$tenKhu])
                 <option value="{{ $maKhu }}">{{ $tenKhu }}</option>
             @endforeach
         </select>

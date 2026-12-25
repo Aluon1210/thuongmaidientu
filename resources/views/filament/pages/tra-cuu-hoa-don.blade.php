@@ -16,7 +16,7 @@
             Tìm thấy {{ count($don) }} hóa đơn.
         @endif
         @if ($conNua)
-            Còn đơn cũ hơn, chỉ hiện {{ \App\Support\TraCuuHoaDon::TOI_DA }} đơn mới nhất.
+            Còn đơn cũ hơn, chỉ hiện {{ \App\Modules\DonTrucTuyen\Support\TraCuuHoaDon::TOI_DA }} đơn mới nhất.
         @endif
     </div>
 

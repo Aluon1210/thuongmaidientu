@@ -4,9 +4,9 @@ namespace App\Modules\KhachHang\Support;
 
 use App\Models\OrgUnit;
 use App\Models\User;
+use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
+use App\Modules\DonTrucTuyen\Support\TraCuuHoaDon;
 use App\Modules\KhachHang\Models\KhachHang;
-use App\Support\DonCuaKhach;
-use App\Support\TraCuuHoaDon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;

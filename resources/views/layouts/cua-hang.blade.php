@@ -29,7 +29,7 @@
             </div>
             <nav aria-label="Danh mục sản phẩm">
                 <h3>Mua sắm</h3>
-                @foreach (\App\Support\DanhMucWeb::nhom() as $idNhom => $nhomChan)
+                @foreach (\App\Modules\DonTrucTuyen\Support\DanhMucWeb::nhom() as $idNhom => $nhomChan)
                     <a href="{{ route('cua-hang', ['nhom' => $idNhom]) }}">{{ $nhomChan['ten'] }}</a>
                 @endforeach
             </nav>

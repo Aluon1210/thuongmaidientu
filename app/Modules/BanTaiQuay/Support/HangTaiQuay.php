@@ -4,7 +4,7 @@ namespace App\Modules\BanTaiQuay\Support;
 
 use App\Models\User;
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
-use App\Support\DanhMucWeb;
+use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;

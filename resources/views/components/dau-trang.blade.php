@@ -7,7 +7,7 @@
 
         {{ $slot }}
 
-        @php $soMon = \App\Support\GioHang::tongSoLuong(); @endphp
+        @php $soMon = \App\Modules\DonTrucTuyen\Support\GioHang::tongSoLuong(); @endphp
         <nav class="dau-trang__lien-ket" aria-label="Tiện ích">
             <a href="{{ route('tin-tuc') }}" aria-label="Tin tức" @if (request()->routeIs('tin-tuc*')) aria-current="page" @endif>
                 <svg class="bt" aria-hidden="true"><use href="#i-tin"/></svg><span>Tin tức</span>

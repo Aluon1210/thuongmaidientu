@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Support;
+namespace App\Modules\DonTrucTuyen\Support;
 
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
