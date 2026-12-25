@@ -57,13 +57,17 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .logo { font-family: var(--chu-tieu-de); font-size: 30px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
 .logo span { color: var(--cam); }
 .logo--sang { color: #fff; }
-.vi-tri { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 12px; cursor: pointer; }
+.vi-tri { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border: 0; border-radius: 12px; background: none; text-align: left; cursor: pointer; }
 .vi-tri:hover { background: var(--giay); }
 .vi-tri .bt { color: var(--cam); }
 .vi-tri__chu { display: grid; line-height: 1.2; }
 .vi-tri small { font-size: 12px; color: var(--muc-3); }
-.vi-tri select { border: 0; padding: 0 18px 0 0; font-weight: 600; font-size: 14px; appearance: none; cursor: pointer;
+.vi-tri b { max-width: 180px; overflow: hidden; padding-right: 18px; font-weight: 600; font-size: 14px; text-overflow: ellipsis; white-space: nowrap;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315181e' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right center / 14px no-repeat; }
+.noi-giao__o { display: grid; gap: 12px; }
+.noi-giao__o p:empty { display: none; }
+.hop-chon .noi-giao__o + form { margin-top: 16px; }
+.hop-chon .noi-giao__o + form .nut { width: 100%; }
 .tim { flex: 1; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 16px; border-radius: 14px; background: var(--giay); border: 1px solid transparent; }
 .tim:focus-within { background: #fff; border-color: var(--muc); }
 .tim .bt { color: var(--muc-3); }
@@ -214,7 +218,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 @media (max-width: 860px) {
   .dau-trang__hang { flex-wrap: wrap; height: auto; padding: 12px 0; gap: 10px 12px; }
   .tim { order: 3; flex-basis: 100%; }
-  .vi-tri { margin-right: auto; }
+  .noi-giao--gon { margin-right: auto; }
   .danh-muc-ngang { display: none; }
   .bo-cuc { grid-template-columns: minmax(0, 1fr); margin-top: 16px; }
   .luoi-sp { grid-template-columns: repeat(3, 1fr); gap: 12px; }
@@ -239,7 +243,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   .dau-trang__hang { gap: 10px 6px; }
   .logo { font-size: 24px; }
   .vi-tri { padding: 4px; gap: 4px; }
-  .vi-tri select { max-width: 100px; text-overflow: ellipsis; }
+  .vi-tri b { max-width: 122px; }
   .dau-trang__lien-ket { gap: 0; }
   .dau-trang__lien-ket > * { padding: 8px 6px; }
   .sp__than { padding: 12px; }
@@ -536,4 +540,4 @@ body:has(.ct-dinh) .chan-trang { padding-bottom: 96px; }
 @media (max-width: 860px) { .luoi-tin { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .luoi-tin { grid-template-columns: minmax(0, 1fr); } }
 /* May rat hep: o khu vuc co lai, khong de lien ket "Tin tuc" day gio hang xuong dong. */
-@media (max-width: 359px) { .vi-tri select { max-width: 68px; } }
+@media (max-width: 359px) { .vi-tri b { max-width: 68px; } }

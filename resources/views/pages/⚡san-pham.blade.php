@@ -39,15 +39,8 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
     public function mount(string $duongDan): void
     {
         $this->duongDan = $duongDan;
-        $this->docKhuVuc();
-        $this->nhoKhuVuc();
         // Ma phien ban khong thuoc san pham nay thi ve phien ban mac dinh.
         $this->bt = (string) $this->dangChon['id'];
-    }
-
-    public function updatedKhuVuc(): void
-    {
-        $this->nhoKhuVuc();
     }
 
     public function updatedBt(): void
@@ -77,7 +70,7 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
         $bienThe = collect($this->chiTiet['bienThe']);
 
         return $bienThe->firstWhere('id', (int) $this->bt)
-            ?? $bienThe->first(fn (array $b) => DanhMucWeb::giaoDuoc(DanhMucWeb::ganNhat($this->khuVuc, $b['kho'], $this->danhMuc['cuaHang'])))
+            ?? $bienThe->first(fn (array $b) => DanhMucWeb::giaoDuoc(DanhMucWeb::ganNhat($this->noiGiao['vi_do'], $this->noiGiao['kinh_do'], $b['kho'], $this->danhMuc['cuaHang'])))
             ?? $bienThe->first();
     }
 
@@ -192,13 +185,13 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
     $chon = $this->dangChon;
     $dsNhom = $this->danhMuc['nhom'];
     [$nen, $than, $man, $phu] = $sp['mau'];
-    $gan = \App\Modules\DonTrucTuyen\Support\DanhMucWeb::ganNhat($khuVuc, $chon['kho'], $this->danhMuc['cuaHang']);
+    $gan = \App\Modules\DonTrucTuyen\Support\DanhMucWeb::ganNhat($this->noiGiao['vi_do'], $this->noiGiao['kinh_do'], $chon['kho'], $this->danhMuc['cuaHang']);
     $giaoDuoc = \App\Modules\DonTrucTuyen\Support\DanhMucWeb::giaoDuoc($gan);
     $dsAnh = array_values($ct['anh']);
     $idAnh = isset($ct['anh'][$chon['anhId']]) ? $chon['anhId'] : $ct['anhDaiDienId'];
     $viTriAnh = (int) array_search($idAnh, array_keys($ct['anh']), true);
     $cuaHang = collect($this->danhMuc['cuaHang'])
-        ->map(fn ($c) => ['c' => $c, 'km' => \App\Modules\DonTrucTuyen\Support\DanhMucWeb::khoangCach($khuVuc, $c), 'con' => in_array($c->id, $chon['kho'], true)])
+        ->map(fn ($c) => ['c' => $c, 'km' => \App\Modules\DonTrucTuyen\Support\DanhMucWeb::kmGiua($this->noiGiao['vi_do'], $this->noiGiao['kinh_do'], $c), 'con' => in_array($c->id, $chon['kho'], true)])
         ->sortBy(fn (array $d) => $d['km'] ?? INF)
         ->values();
     $gia = number_format($chon['gia'], 0, ',', '.').'đ';
@@ -206,7 +199,7 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
 
 <div x-data="{ dinh: false }" x-on:scroll.window.passive="dinh = $refs.mua?.getBoundingClientRect().bottom < 0">
     <x-dau-trang>
-        @include('partials.chon-khu-vuc')
+        <livewire:noi-giao gon />
 
         <form class="tim" role="search" action="{{ route('cua-hang') }}">
             <svg class="bt" aria-hidden="true"><use href="#i-tim"/></svg>

@@ -303,7 +303,7 @@ flowchart LR
 <a id="danh-muc"></a>
 ## 4. Danh mục ca sử dụng và sơ đồ từng nhóm
 
-Tổng số **91 ca**: 61 đã có, 4 một phần, 26 chưa làm. Màu trong sơ đồ: xanh là đã có, vàng là một phần, xám nét đứt là chưa làm.
+Tổng số **91 ca**: 62 đã có, 4 một phần, 25 chưa làm. Màu trong sơ đồ: xanh là đã có, vàng là một phần, xám nét đứt là chưa làm.
 
 ### Nhóm 1 · Nền: tổ chức, tài khoản, quyền
 
@@ -591,8 +591,8 @@ flowchart LR
     classDef co fill:#dcfce7,stroke:#15803d,color:#14532d
     classDef chua fill:#f3f4f6,stroke:#6b7280,color:#374151,stroke-dasharray:4 3
     classDef tn fill:#e0e7ff,stroke:#4338ca,color:#312e81
-    class U501,U502,U503,U504,U505,U507,U508,U509,U510,U511,U512,U513 co
-    class U506,U514,U515,U516 chua
+    class U501,U502,U503,U504,U505,U507,U508,U509,U510,U511,U512,U513,U515 co
+    class U506,U514,U516 chua
     class V,K,N,T,M,P tn
 ```
 
@@ -612,7 +612,7 @@ flowchart LR
 | [UC-512](#uc-512) | Cửa hàng hủy đơn | Thu ngân, Quản lý | Đã có | |
 | [UC-513](#uc-513) | Chuyển đơn sang cửa hàng khác | Thu ngân, Quản lý | Đã có | |
 | [UC-514](#uc-514) | Gửi thư báo tình trạng đơn | Hệ thống | Chưa làm | WEB-06 |
-| [UC-515](#uc-515) | Chọn vị trí giao hàng thật | Khách có tài khoản | Chưa làm | WEB-08 |
+| [UC-515](#uc-515) | Chọn vị trí giao hàng thật | Khách | Đã có | |
 | [UC-516](#uc-516) | Hoàn tiền đơn đã trả trước | Kế toán, Quản lý | Chưa làm | WEB-03 mục 3 |
 
 ### Nhóm 6 · Khách hàng và điểm
@@ -2253,7 +2253,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 **Luồng chính**
 
-1. Khách chọn "Giao đến" (khu vực giao).
+1. Khách chọn "Giao đến" ([UC-515](#uc-515)).
 2. Khách mở một nhóm hàng hoặc gõ từ khóa ở ô tìm.
 3. Khách lọc theo hãng, giá, thuộc tính, bảo hành, số sao, còn hàng; mỗi lựa chọn ghi rõ số sản phẩm.
 4. Khách đổi cách sắp xếp: gần nhất, bán chạy, mới nhất, giá, đánh giá.
@@ -2367,10 +2367,10 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 **Luồng chính**
 
-1. Khách chọn khu vực giao; tên, số điện thoại, địa chỉ điền sẵn từ tài khoản, sửa được.
+1. Khách chọn nơi giao ([UC-515](#uc-515)); tên, số điện thoại, địa chỉ điền sẵn từ tài khoản, sửa được.
 2. Khách ghi chú nếu cần, xem tạm tính, bấm "Đặt hàng".
 3. Hệ thống đọc lại giá, so với tổng khách đang thấy.
-4. Hệ thống xếp cửa hàng theo khoảng cách tới khu vực giao, lấy cửa hàng **gần nhất có đủ mọi món**.
+4. Hệ thống xếp cửa hàng theo khoảng cách tới nơi giao, lấy cửa hàng **gần nhất có đủ mọi món**.
 5. Hệ thống ghi đơn, dòng đơn và khoản thu hộ chờ thu.
 6. Hệ thống xóa giỏ, mở trang đơn: khách thấy cửa hàng nào giao và trả bao nhiêu khi nhận.
 7. Nhân viên xử lý đơn của cửa hàng đó nhận chuông "Đơn mới". Không có ai thì chủ nhận.
@@ -2382,7 +2382,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 - **2c. Bấm hai lần:** “Đơn vừa được gửi. Xem lịch sử đơn hàng trước khi đặt lại.” Chỉ có một đơn.
 - **3a. Giá hoặc giỏ vừa đổi:** “Giỏ hàng hoặc giá vừa thay đổi. Xem lại tổng tiền rồi bấm đặt hàng lại.”
 - **3b. Có món vừa ngừng bán:** “Một món trong giỏ không còn bán. Kiểm tra lại giỏ rồi đặt lại.”
-- **4a. Không cửa hàng nào trong 100 km đủ mọi món:** “Không cửa hàng nào giao được đến khu vực này có đủ: …”, nêu đúng món thiếu của cửa hàng đáp ứng được nhiều nhất.
+- **4a. Không cửa hàng nào trong 100 km đủ mọi món:** “Không cửa hàng nào giao được đến nơi này có đủ: …”, nêu đúng món thiếu của cửa hàng đáp ứng được nhiều nhất.
 - **7a. Gửi chuông lỗi:** đơn vẫn được lưu, lỗi ghi vào nhật ký.
 
 **Quy tắc**
@@ -2390,7 +2390,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 - **Đặt hàng không trừ tồn.** Tồn chỉ trừ khi cửa hàng xác nhận ([UC-509](#uc-509)). Vì vậy đơn có thể bị thiếu hàng lúc xác nhận.
 - Không tách một đơn cho nhiều cửa hàng.
 - Hàng bảo hành mỗi máy một dòng, để ghi sê-ri riêng.
-- Bốn khu vực giao cố định: Cầu Giấy, Hoàn Kiếm, Hải Châu, Quận 1. Thay bằng vị trí thật ở [UC-515](#uc-515).
+- Chưa chọn nơi giao thì không đặt được, dù trang đang tạm xếp hàng theo phường Cầu Giấy.
 
 **Liên quan:** `DatHang`, `XuLyDonHang::baoCuaHang`. Kiểm thử: `DatHangTest`, `BaoDonMoiTest`, `CongTacNhanDonTest`.
 
@@ -2642,14 +2642,14 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (WEB-08), đã chốt cách làm (QĐ-20) |
+| **Trạng thái** | Đã có |
 | **Tác nhân** | Khách |
 | **Vào từ** | Ô "Giao đến" ở mọi trang bán hàng và giỏ |
-| **Điều kiện trước** | Có danh sách tỉnh, phường kèm tọa độ; chưa có nguồn |
-| **Kết quả** | Đơn về cửa hàng gần **địa chỉ thật** của khách nhất |
+| **Điều kiện trước** | Không có |
+| **Kết quả** | Đơn về cửa hàng gần **phường khách chọn** nhất |
 | **Khi thất bại** | Khách vẫn xem được hàng, chưa biết nơi giao |
 
-**Luồng chính (dự kiến)**
+**Luồng chính**
 
 1. Khách chọn tỉnh rồi phường; hoặc bấm nút dùng vị trí của mình.
 2. Hệ thống lấy tọa độ, xếp lại hàng theo cửa hàng gần.
@@ -2658,9 +2658,11 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 **Luồng khác và lỗi**
 
 - **1a. Khách không cho biết vị trí:** chọn tỉnh, phường là đủ.
+- **1b. Vị trí ngoài Việt Nam:** báo và giữ nơi đã chọn.
 - **2a. Ngoài 100 km mọi cửa hàng:** báo không giao được trước khi khách điền địa chỉ.
 
-**Quy tắc:** không tính đường đi, không tính phí giao hàng.
+**Quy tắc:** không tính đường đi, không tính phí giao hàng. Dùng vị trí thì chỉ giữ phường gần nhất, không lưu vị trí thật.
+**Liên quan:** `⚡noi-giao.blade.php`, `NoiGiao`, `TinhPhuong`. Kiểm thử: `NoiGiaoTest`, `TinhPhuongTest`, `DatHangTest`.
 
 <a id="uc-516"></a>
 ### UC-516 · Hoàn tiền đơn đã trả trước

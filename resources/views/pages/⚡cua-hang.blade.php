@@ -75,7 +75,6 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
 
     public function mount(): void
     {
-        $this->docKhuVuc();
         $this->chuanHoa();
         $this->tuNhap = $this->tu === '' ? '' : $this->trieu((int) $this->tu);
         $this->denNhap = $this->den === '' ? '' : $this->trieu((int) $this->den);
@@ -174,7 +173,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
             $chon[$nl['khoa']] = $this->dangChon($nl['khoa']);
         }
 
-        $dieuKien = [$this->nhom, $chon, $this->q, $this->tu, $this->den, $this->khuVuc];
+        $dieuKien = [$this->nhom, $chon, $this->q, $this->tu, $this->den, $this->noiGiao['vi_do'], $this->noiGiao['kinh_do']];
         $kq = DanhMucWeb::nho('trang:'.md5(serialize([$dieuKien, $this->sap, $this->hien])), function () use ($dieuKien, $nhomLoc): array {
             $tenThuocTinh = [];
             foreach (array_keys($this->luaChon()['tt']) as $ten) {
@@ -227,7 +226,6 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
     private function chuanHoa(): void
     {
         $this->nhom = isset($this->danhMuc['nhom'][$this->nhom]) ? $this->nhom : '';
-        $this->nhoKhuVuc();
         $this->sap = isset(self::SAP_XEP[$this->sap]) ? $this->sap : 'gan';
         $this->q = mb_substr(trim($this->q), 0, 80);
         $this->tu = ctype_digit($this->tu) ? $this->tu : '';
@@ -276,7 +274,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
         )];
         $ds[] = ['khoa' => 'sao', 'bien' => 'sao', 'ten' => 'Đánh giá', 'lua_chon' => ['4.5' => 'Từ 4,5 sao', '4' => 'Từ 4 sao']];
         $ds[] = ['khoa' => 'kho', 'bien' => 'kho', 'ten' => 'Còn hàng', 'lua_chon' => [
-            'giao' => 'Giao được đến '.Str::before(DanhMucWeb::KHU_VUC[$this->khuVuc][0], ','),
+            'giao' => 'Giao được đến '.Str::lcfirst($this->noiGiao['ten']),
             'gan' => 'Còn trong 5 km quanh bạn',
         ]];
 
@@ -365,7 +363,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
     x-on:da-doi-nhom.window="$nextTick(() => document.getElementById('tieu-de')?.focus())"
 >
     <x-dau-trang>
-        @include('partials.chon-khu-vuc')
+        <livewire:noi-giao gon />
 
         <form class="tim" role="search" action="{{ route('cua-hang') }}" wire:submit="$refresh">
             <svg class="bt" aria-hidden="true"><use href="#i-tim"/></svg>
@@ -398,7 +396,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
             <h1 id="tieu-de" tabindex="-1">{{ $nhomDangXem['ten'] ?? 'Tất cả sản phẩm' }}</h1>
             <span class="dau-nhom__so so">{{ $nhomDangXem ? ($trang['demNhom'][$nhom] ?? 0) : $trang['tongTatCa'] }} sản phẩm</span>
         </div>
-        <p class="dau-nhom__phu">Một giá ở mọi cửa hàng, đã gồm thuế GTGT. Mặc định xếp theo cửa hàng còn hàng gần {{ Str::before(DanhMucWeb::KHU_VUC[$khuVuc][0], ',') }} nhất.</p>
+        <p class="dau-nhom__phu">Một giá ở mọi cửa hàng, đã gồm thuế GTGT. Mặc định xếp theo cửa hàng còn hàng gần {{ Str::lcfirst($this->noiGiao['ten']) }} nhất.</p>
 
         <div class="chip-nhom" role="group" aria-label="{{ $nhomDangXem['nhan_con'] ?? 'Danh mục' }}">
             @if ($nhomDangXem)

@@ -22,15 +22,7 @@ use Illuminate\Support\Str;
  */
 final class DanhMucWeb
 {
-    /** Khu vuc giao hang => [nhan hien thi, vi do, kinh do]. */
-    public const KHU_VUC = [
-        'cau-giay' => ['Cầu Giấy, Hà Nội', 21.0308, 105.8000],
-        'hoan-kiem' => ['Hoàn Kiếm, Hà Nội', 21.0287, 105.8525],
-        'hai-chau' => ['Hải Châu, Đà Nẵng', 16.0600, 108.2200],
-        'quan-1' => ['Quận 1, TP.HCM', 10.7757, 106.7004],
-    ];
-
-    /** Cua hang cach khu vuc giao tu chung nay km tro len thi khong giao. */
+    /** Cua hang cach noi giao tu chung nay km tro len thi khong giao. */
     public const BAN_KINH_GIAO = 100;
 
     /** Dem song lau nhat tung nay giay, ke ca khi khong co gi bao doi. */
@@ -415,14 +407,6 @@ final class DanhMucWeb
         return $thuocTinh === '' ? $bienThe->ten : $bienThe->ten.' - '.$thuocTinh;
     }
 
-    /** Khoang cach duong chim bay (km) tu khu vuc giao den cua hang; null khi cua hang chua co toa do. */
-    public static function khoangCach(string $khuVuc, \stdClass $cuaHang): ?float
-    {
-        [, $viDo, $kinhDo] = self::KHU_VUC[$khuVuc];
-
-        return self::kmGiua($viDo, $kinhDo, $cuaHang);
-    }
-
     /** Khoang cach duong chim bay (km) tu mot toa do den cua hang; null khi cua hang chua co toa do. */
     public static function kmGiua(float $viDo, float $kinhDo, \stdClass $cuaHang): ?float
     {
@@ -437,17 +421,17 @@ final class DanhMucWeb
     }
 
     /**
-     * Cua hang con hang gan khu vuc giao nhat; null khi het o moi cua hang.
+     * Cua hang con hang gan noi giao nhat; null khi het o moi cua hang.
      *
      * @param  list<int>  $idConHang
      * @param  array<int, \stdClass>  $cuaHang
      * @return array{ma: string, ten: string, km: float|null}|null
      */
-    public static function ganNhat(string $khuVuc, array $idConHang, array $cuaHang): ?array
+    public static function ganNhat(float $viDo, float $kinhDo, array $idConHang, array $cuaHang): ?array
     {
         $tot = null;
         foreach ($idConHang as $id) {
-            $km = self::khoangCach($khuVuc, $cuaHang[$id]);
+            $km = self::kmGiua($viDo, $kinhDo, $cuaHang[$id]);
             // Cua hang chua co toa do chi duoc chon khi khong con cua hang nao co toa do.
             if ($tot === null || ($km ?? INF) < ($tot['km'] ?? INF)) {
                 $tot = ['ma' => $cuaHang[$id]->code, 'ten' => $cuaHang[$id]->name, 'km' => $km];

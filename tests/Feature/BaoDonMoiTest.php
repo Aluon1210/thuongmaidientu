@@ -60,7 +60,7 @@ class BaoDonMoiTest extends TestCase
         $don = $this->datHang();
 
         $this->assertDatabaseHas('don_hang', ['id' => $don, 'trang_thai' => 'cho_xac_nhan']);
-        // Toa do khu vuc khach chon, de chuyen don tim cua hang gan khach (WEB-04).
+        // Toa do phuong khach chon, de chuyen don tim cua hang gan khach (WEB-04).
         $this->assertNotNull(DB::table('don_hang')->where('id', $don)->value('vi_do_giao'));
     }
 
@@ -71,7 +71,8 @@ class BaoDonMoiTest extends TestCase
         return app(DatHang::class)->handle(
             User::factory()->create(),
             [$this->op => 1],
-            'cau-giay',
+            21.0309,
+            105.788,
             ['ten' => 'Khách', 'so_dien_thoai' => '0912345678', 'dia_chi' => '1 Phố Huế'],
             $gia,
         );

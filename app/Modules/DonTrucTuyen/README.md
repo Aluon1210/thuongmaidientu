@@ -22,7 +22,7 @@ Lớp mới đặt trong `App\Modules\DonTrucTuyen`. Cách dùng chung cho mọi
 - [UC-512](../../../docs/ca-su-dung.md#uc-512) Cửa hàng hủy đơn
 - [UC-513](../../../docs/ca-su-dung.md#uc-513) Chuyển đơn sang cửa hàng khác
 - [UC-514](../../../docs/ca-su-dung.md#uc-514) Gửi thư báo tình trạng đơn (chưa làm)
-- [UC-515](../../../docs/ca-su-dung.md#uc-515) Chọn vị trí giao hàng thật (chưa làm)
+- [UC-515](../../../docs/ca-su-dung.md#uc-515) Chọn vị trí giao hàng thật
 - [UC-516](../../../docs/ca-su-dung.md#uc-516) Hoàn tiền đơn đã trả trước (chưa làm)
 
 ## Mã của mô-đun này

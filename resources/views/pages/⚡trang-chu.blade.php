@@ -3,6 +3,7 @@
 use App\Modules\DonTrucTuyen\Livewire\TrangMuaHang;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\DonTrucTuyen\Support\LocSanPham;
+use App\Modules\DonTrucTuyen\Support\TinhPhuong;
 use App\Modules\NoiDung\Support\TheSeo;
 use App\Modules\NoiDung\Support\TinTuc;
 use Illuminate\Support\Str;
@@ -13,26 +14,15 @@ use Livewire\Attributes\Title;
 new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMuaHang {
     private const SO_SAN_PHAM = 8;
 
-    /** Ba noi o ba thanh pho, de minh hoa mot gia. */
-    private const NOI_SO_GIA = ['hoan-kiem', 'hai-chau', 'quan-1'];
+    /** Phuong Hoan Kiem, Hai Chau, Sai Gon: ba thanh pho, de minh hoa mot gia. */
+    private const NOI_SO_GIA = [70, 20242, 26740];
 
-    public function mount(): void
-    {
-        $this->docKhuVuc();
-        $this->nhoKhuVuc();
-    }
-
-    public function updated(): void
-    {
-        $this->nhoKhuVuc();
-    }
-
-    /** San pham giao duoc den khu vuc: cua hang gan truoc, bang nhau thi ban chay truoc. */
+    /** San pham giao duoc den noi giao: cua hang gan truoc, bang nhau thi ban chay truoc. */
     #[Computed]
     public function coSan(): array
     {
         $cuaHang = $this->danhMuc['cuaHang'];
-        $id = DanhMucWeb::nho('trang-chu:'.$this->khuVuc, fn (): array => (new LocSanPham(chon: ['kho' => ['giao']], khuVuc: $this->khuVuc, cuaHang: $cuaHang))->id('gan-ban', self::SO_SAN_PHAM));
+        $id = DanhMucWeb::nho('trang-chu:'.$this->noiGiao['ma'], fn (): array => (new LocSanPham(chon: ['kho' => ['giao']], viDo: $this->noiGiao['vi_do'], kinhDo: $this->noiGiao['kinh_do'], cuaHang: $cuaHang))->id('gan-ban', self::SO_SAN_PHAM));
 
         // Loc lai tren so doc truc tiep: cua hang vua het hang thi bo san pham do.
         return array_values(array_filter(
@@ -41,10 +31,10 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
         ));
     }
 
-    /** Cua hang, gan khu vuc truoc; cua hang chua co toa do xep cuoi. */
-    private function cuaHangTheoKhoangCach(string $khuVuc): array
+    /** Cua hang, gan toa do truoc; cua hang chua co toa do xep cuoi. */
+    private function cuaHangTheoKhoangCach(float $viDo, float $kinhDo): array
     {
-        $km = fn (\stdClass $c) => DanhMucWeb::khoangCach($khuVuc, $c) ?? INF;
+        $km = fn (\stdClass $c) => DanhMucWeb::kmGiua($viDo, $kinhDo, $c) ?? INF;
         $ds = array_values($this->danhMuc['cuaHang']);
         usort($ds, fn (\stdClass $a, \stdClass $b) => $km($a) <=> $km($b));
 
@@ -53,12 +43,13 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
 
     public function with(): array
     {
-        $cuaHang = $this->cuaHangTheoKhoangCach($this->khuVuc);
+        $cuaHang = $this->cuaHangTheoKhoangCach($this->noiGiao['vi_do'], $this->noiGiao['kinh_do']);
         $soMau = DanhMucWeb::nho('dem-nhom', LocSanPham::demNhom(...))['nhom'];
 
         $noiSoGia = [];
         foreach (self::NOI_SO_GIA as $noi) {
-            if ($gan = $this->cuaHangTheoKhoangCach($noi)[0] ?? null) {
+            ['vi_do' => $viDo, 'kinh_do' => $kinhDo] = TinhPhuong::tim($noi);
+            if ($gan = $this->cuaHangTheoKhoangCach($viDo, $kinhDo)[0] ?? null) {
                 $noiSoGia[$gan->id] = $gan;
             }
         }
@@ -69,7 +60,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
             'noiSoGia' => $noiSoGia,
             'noiBat' => $this->coSan[0] ?? null,
             'tinMoi' => TinTuc::moiNhat(),
-            'tenKhu' => Str::before(DanhMucWeb::KHU_VUC[$this->khuVuc][0], ','),
+            'tenKhu' => Str::lcfirst($this->noiGiao['ten']),
         ];
     }
     public function render()
@@ -89,7 +80,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
 
 <div>
     <x-dau-trang>
-        @include('partials.chon-khu-vuc')
+        <livewire:noi-giao gon />
 
         @include('partials.o-tim')
 
@@ -141,7 +132,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
                             @foreach (array_slice($cuaHang, 0, 3) as $c)
                                 @php
                                     $con = in_array($c->id, $noiBat['kho']);
-                                    $km = DanhMucWeb::khoangCach($khuVuc, $c);
+                                    $km = DanhMucWeb::kmGiua($this->noiGiao['vi_do'], $this->noiGiao['kinh_do'], $c);
                                 @endphp
                                 <li wire:key="gan-{{ $c->id }}">
                                     <i @class(['cham', 'cham-xanh' => $con, 'cham-xam' => ! $con])></i>

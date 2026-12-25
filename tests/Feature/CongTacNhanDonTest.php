@@ -6,6 +6,7 @@ use App\Filament\Pages\ManageBusinessSettings;
 use App\Models\OrgUnit;
 use App\Models\User;
 use App\Modules\DonTrucTuyen\Support\GioHang;
+use App\Modules\DonTrucTuyen\Support\NoiGiao;
 use App\Settings\BusinessSettings;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
@@ -50,6 +51,7 @@ class CongTacNhanDonTest extends TestCase
     {
         $this->bat(true);
         GioHang::them($this->bienThe);
+        NoiGiao::chon(166);
         $gio = Livewire::actingAs(User::factory()->create())->test('pages::gio-hang')
             ->set('ten', 'Nguyễn An')->set('so_dien_thoai', '0912345678')->set('dia_chi', '1 Cầu Giấy');
 

@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Modules\DonTrucTuyen\Support\GioHang;
+use App\Modules\DonTrucTuyen\Support\NoiGiao;
+use App\Modules\DonTrucTuyen\Support\TinhPhuong;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;
@@ -193,8 +195,44 @@ class DatHangTest extends TestCase
         $this->assertTrue(Cache::lock('dat-hang:'.auth()->id(), 1)->get());
     }
 
+    public function test_chua_chon_noi_giao_thi_khong_dat_duoc(): void
+    {
+        GioHang::them($this->bienThe);
+        $trang = $this->dien(User::factory()->create());
+        NoiGiao::chon(0);
+
+        $trang->call('datHang')->assertHasErrors('noi_giao')->assertSee('Chọn tỉnh và phường nhận hàng');
+        $this->assertSame(0, DB::table('don_hang')->count());
+
+        // Khach khong cho biet vi tri: chon phuong la dat duoc.
+        Livewire::test('noi-giao')->set('tinh', '1')->set('phuong', '166')->assertDispatched('doi-noi-giao');
+        $trang->dispatch('doi-noi-giao')->assertHasNoErrors()->call('datHang')->assertHasNoErrors();
+        $don = DB::table('don_hang')->sole();
+        $this->assertEqualsWithDelta([21.0309, 105.788], [(float) $don->vi_do_giao, (float) $don->kinh_do_giao], 0.00001);
+    }
+
+    public function test_noi_giao_ngoai_100_km_thi_bao_khong_giao_duoc(): void
+    {
+        GioHang::them($this->bienThe);
+        $trang = $this->dien(User::factory()->create());
+        NoiGiao::chon($this->phuong('Cà Mau'));
+
+        $trang->call('datHang')->assertHasErrors('dat_hang');
+        $this->assertStringContainsString('cách mọi cửa hàng từ 100 km', $trang->errors()->first('dat_hang'));
+        $this->assertSame(0, DB::table('don_hang')->count());
+        Livewire::test('noi-giao')->assertSee('cách mọi cửa hàng từ 100 km');
+    }
+
+    private function phuong(string $tinh): int
+    {
+        return (int) array_key_first(TinhPhuong::phuong((int) array_search($tinh, TinhPhuong::tinh(), true)));
+    }
+
     private function dien(User $khach): Testable
     {
+        // Phuong Cau Giay.
+        NoiGiao::chon(166);
+
         return Livewire::actingAs($khach)->test('pages::gio-hang')
             ->set('ten', 'Nguyễn An')->set('so_dien_thoai', '+84 912 345 678')->set('dia_chi', '1 Cầu Giấy');
     }

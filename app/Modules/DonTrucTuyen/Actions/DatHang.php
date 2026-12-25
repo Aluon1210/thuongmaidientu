@@ -24,12 +24,13 @@ class DatHang
     /**
      * @param  array<int, int>  $gio  [bien_the_id => so_luong]
      * @param  array{ten: string, so_dien_thoai: string, dia_chi: string, ghi_chu?: string|null}  $nguoiNhan
+     * @param  float  $viDo  Toa do phuong khach chon, KHONG phai dia chi nha.
      * @param  int  $tongDaXem  Tong tien khach dang thay; khac gia hien tai thi khong tao don.
      * @return int id don hang
      *
      * @throws ValidationException
      */
-    public function handle(User $khach, array $gio, string $khuVuc, array $nguoiNhan, int $tongDaXem): int
+    public function handle(User $khach, array $gio, float $viDo, float $kinhDo, array $nguoiNhan, int $tongDaXem): int
     {
         if (! BusinessSettings::dangNhanDon()) {
             $this->tuChoi(BusinessSettings::TAM_NGUNG);
@@ -46,7 +47,7 @@ class DatHang
         }
 
         try {
-            $don = DB::transaction(fn (): int => $this->tao($khach, $gio, $khuVuc, $nguoiNhan, $tongDaXem));
+            $don = DB::transaction(fn (): int => $this->tao($khach, $gio, $viDo, $kinhDo, $nguoiNhan, $tongDaXem));
         } catch (Throwable $e) {
             $khoa->release();
 
@@ -63,7 +64,7 @@ class DatHang
      * @param  array<int, int>  $gio
      * @param  array{ten: string, so_dien_thoai: string, dia_chi: string, ghi_chu?: string|null}  $nguoiNhan
      */
-    private function tao(User $khach, array $gio, string $khuVuc, array $nguoiNhan, int $tongDaXem): int
+    private function tao(User $khach, array $gio, float $viDo, float $kinhDo, array $nguoiNhan, int $tongDaXem): int
     {
         $bienThe = DanhMucWeb::bienTheDangBan()->whereIn('bien_the.id', array_keys($gio))->get()->keyBy('id');
         if ($bienThe->count() !== count($gio)) {
@@ -78,12 +79,9 @@ class DatHang
             $this->tuChoi('Giỏ hàng hoặc giá vừa thay đổi. Xem lại tổng tiền rồi bấm đặt hàng lại.');
         }
 
-        [$donVi, $ton] = $this->chonCuaHang($gio, $bienThe, $khuVuc);
+        [$donVi, $ton] = $this->chonCuaHang($gio, $bienThe, $viDo, $kinhDo);
         $luc = now();
         $moc = ['created_at' => $luc, 'updated_at' => $luc];
-
-        // Toa do cua khu vuc khach chon, KHONG phai dia chi nha: dung de tim cua hang gan khach khi chuyen don.
-        [, $viDo, $kinhDo] = DanhMucWeb::KHU_VUC[$khuVuc];
 
         $don = DB::table('don_hang')->insertGetId([
             'kenh' => 'truc_tuyen',
@@ -97,6 +95,7 @@ class DatHang
             'ten_nguoi_nhan' => $nguoiNhan['ten'],
             'so_dien_thoai_nhan' => $nguoiNhan['so_dien_thoai'],
             'dia_chi_giao' => $nguoiNhan['dia_chi'],
+            // De tim cua hang gan khach khi chuyen don.
             'vi_do_giao' => $viDo,
             'kinh_do_giao' => $kinhDo,
             ...$moc,
@@ -131,22 +130,25 @@ class DatHang
     }
 
     /**
-     * Cua hang gan khu vuc giao nhat co du moi mon; khong tach don.
+     * Cua hang gan noi giao nhat co du moi mon; khong tach don.
      *
      * @param  array<int, int>  $gio
      * @param  Collection<int|string, \stdClass>  $bienThe
      * @return array{int, Collection<int|string, \stdClass>} [don vi, ton kho theo bien the]
      */
-    private function chonCuaHang(array $gio, Collection $bienThe, string $khuVuc): array
+    private function chonCuaHang(array $gio, Collection $bienThe, float $viDo, float $kinhDo): array
     {
         $cuaHang = DB::table('org_units')
             ->where('type', OrgUnitType::Store->value)
             ->where('is_active', true)
             ->get(['id', 'latitude', 'longitude'])
-            ->map(fn (\stdClass $c): array => ['id' => (int) $c->id, 'km' => DanhMucWeb::khoangCach($khuVuc, $c)])
+            ->map(fn (\stdClass $c): array => ['id' => (int) $c->id, 'km' => DanhMucWeb::kmGiua($viDo, $kinhDo, $c)])
             ->filter(fn (array $c): bool => $c['km'] !== null && $c['km'] < DanhMucWeb::BAN_KINH_GIAO)
             ->sortBy('km')
             ->pluck('id');
+        if ($cuaHang->isEmpty()) {
+            $this->tuChoi('Nơi giao này cách mọi cửa hàng từ '.DanhMucWeb::BAN_KINH_GIAO.' km trở lên nên chưa giao được. Chọn nơi giao khác.');
+        }
 
         $ton = DB::table('ton_kho')
             ->whereIn('don_vi_id', $cuaHang)
@@ -168,7 +170,7 @@ class DatHang
         }
 
         $ten = array_map(fn (int $b): string => DanhMucWeb::tenBienThe($bienThe[$b]), $itThieuNhat);
-        $this->tuChoi('Không cửa hàng nào giao được đến khu vực này có đủ: '.implode('; ', $ten).'. Giảm số lượng, bỏ món hoặc đổi khu vực giao.');
+        $this->tuChoi('Không cửa hàng nào giao được đến nơi này có đủ: '.implode('; ', $ten).'. Giảm số lượng, bỏ món hoặc đổi nơi giao.');
     }
 
     /**

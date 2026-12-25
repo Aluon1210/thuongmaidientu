@@ -4,25 +4,24 @@ namespace App\Modules\DonTrucTuyen\Livewire;
 
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\DonTrucTuyen\Support\GioHang;
+use App\Modules\DonTrucTuyen\Support\NoiGiao;
 use App\Settings\BusinessSettings;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
-use Livewire\Attributes\Url;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 /**
- * Phan chung cua trang chu va trang cua hang: khu vuc giao, them vao gio va hop chon bien the.
- * Giao dien di kem: partials/chon-khu-vuc, partials/the-san-pham, partials/hop-chon.
+ * Phan chung cua trang chu va trang cua hang: noi giao, them vao gio va hop chon bien the.
+ * Giao dien di kem: components/noi-giao, partials/the-san-pham, partials/hop-chon.
  *
  * @property-read array{nhom: array<string, array<string, mixed>>, cuaHang: array<int, \stdClass>} $danhMuc
+ * @property-read array{ma: int, ten: string, ma_tinh: int, tinh: string, vi_do: float, kinh_do: float} $noiGiao
  * @property-read list<array{id: int, ten: string, gia: int, con: bool}> $bienTheDeChon
  */
 abstract class TrangMuaHang extends Component
 {
-    #[Url(as: 'kv', except: 'cau-giay')]
-    public string $khuVuc = 'cau-giay';
-
     /** Duong dan san pham dang cho khach chon bien the. */
     #[Locked]
     public string $chon = '';
@@ -30,19 +29,20 @@ abstract class TrangMuaHang extends Component
     #[Locked]
     public string $thongBao = '';
 
-    /** Duong dan khong chi khu vuc thi dung lua chon lan truoc, de cac trang khop nhau. */
-    protected function docKhuVuc(): void
+    /**
+     * Phuong khach chon; chua chon thi phuong mac dinh.
+     *
+     * @return array{ma: int, ten: string, ma_tinh: int, tinh: string, vi_do: float, kinh_do: float}
+     */
+    #[Computed]
+    public function noiGiao(): array
     {
-        if (! request()->has('kv')) {
-            $this->khuVuc = (string) session('khu_vuc', 'cau-giay');
-        }
+        return NoiGiao::lay();
     }
 
-    protected function nhoKhuVuc(): void
-    {
-        $this->khuVuc = isset(DanhMucWeb::KHU_VUC[$this->khuVuc]) ? $this->khuVuc : 'cau-giay';
-        session(['khu_vuc' => $this->khuVuc]);
-    }
+    /** O chon noi giao da ghi vao phien; ve lai trang la theo noi moi. */
+    #[On('doi-noi-giao')]
+    public function doiNoiGiao(): void {}
 
     public function themVaoGio(string $ma): void
     {
@@ -126,13 +126,13 @@ abstract class TrangMuaHang extends Component
     }
 
     /**
-     * Cua hang con hang gan khu vuc giao nhat; null khi het o moi cua hang.
+     * Cua hang con hang gan noi giao nhat; null khi het o moi cua hang.
      *
      * @param  array<string, mixed>  $sp
      * @return array{ma: string, ten: string, km: float|null}|null
      */
     protected function ganNhat(array $sp): ?array
     {
-        return DanhMucWeb::ganNhat($this->khuVuc, $sp['kho'], $this->danhMuc['cuaHang']);
+        return DanhMucWeb::ganNhat($this->noiGiao['vi_do'], $this->noiGiao['kinh_do'], $sp['kho'], $this->danhMuc['cuaHang']);
     }
 }

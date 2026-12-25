@@ -2,20 +2,19 @@
 
 use App\Modules\DonTrucTuyen\Actions\DatHang;
 use App\Settings\BusinessSettings;
-use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\DonTrucTuyen\Support\GioHang;
+use App\Modules\DonTrucTuyen\Support\NoiGiao;
 use App\Support\SoDienThoai;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
 new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Component {
-    public string $khuVuc = 'cau-giay';
-
     public string $ten = '';
 
     public string $so_dien_thoai = '';
@@ -30,9 +29,6 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
 
     public function mount(): void
     {
-        $this->khuVuc = (string) session('khu_vuc', $this->khuVuc);
-        $this->chuanHoaKhuVuc();
-
         if ($user = Auth::user()) {
             $khach = DB::table('khach_hang')->where('tai_khoan_id', $user->id)->first();
             $this->ten = $khach->ten ?? $user->name;
@@ -42,10 +38,10 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
         $this->tongDaXem = $this->gio['tong'];
     }
 
-    public function updatedKhuVuc(): void
+    #[On('doi-noi-giao')]
+    public function doiNoiGiao(): void
     {
-        $this->chuanHoaKhuVuc();
-        session(['khu_vuc' => $this->khuVuc]);
+        $this->resetErrorBag(['noi_giao', 'dat_hang']);
     }
 
     #[Computed]
@@ -74,6 +70,13 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
         }
 
         $this->so_dien_thoai = SoDienThoai::chuanHoa($this->so_dien_thoai);
+        // Chua chon noi giao thi khong dat theo phuong mac dinh.
+        $noi = NoiGiao::daChon();
+        $this->withValidator(fn ($v) => $v->after(function ($v) use ($noi) {
+            if ($noi === null) {
+                $v->errors()->add('noi_giao', 'Chọn tỉnh và phường nhận hàng, hoặc bấm "Dùng vị trí của tôi".');
+            }
+        }));
         $nguoiNhan = $this->validate(
             [
                 'ten' => ['required', 'string', 'max:255'],
@@ -89,16 +92,11 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
         unset($this->gio);
         // Ve lai trang se hien tong moi nhat, nen lan bam sau dung tong do.
         $this->tongDaXem = $this->gio['tong'];
-        $don = $datHang->handle($user, GioHang::lay(), $this->khuVuc, $nguoiNhan, $daXem);
+        $don = $datHang->handle($user, GioHang::lay(), $noi['vi_do'], $noi['kinh_do'], $nguoiNhan, $daXem);
 
         GioHang::xoaHet();
         session()->flash('da_dat', true);
         $this->redirectRoute('don-hang.xem', $don);
-    }
-
-    private function chuanHoaKhuVuc(): void
-    {
-        $this->khuVuc = isset(DanhMucWeb::KHU_VUC[$this->khuVuc]) ? $this->khuVuc : 'cau-giay';
     }
 }; ?>
 
@@ -147,17 +145,11 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
                 </section>
 
                 <form class="the bieu-mau" wire:submit="datHang" novalidate>
-                    <label class="o">
-                        <span>Khu vực giao</span>
-                        <select wire:model.live="khuVuc">
-                            @foreach (DanhMucWeb::KHU_VUC as $maKhu => [$tenKhu])
-                                <option value="{{ $maKhu }}">{{ $tenKhu }}</option>
-                            @endforeach
-                        </select>
-                    </label>
+                    <livewire:noi-giao />
+                    @error('noi_giao') <p class="loi" role="alert">{{ $message }}</p> @enderror
 
                     @if (auth()->user()?->hasVerifiedEmail())
-                        @foreach ([['ten', 'Tên người nhận', 'name', 'text'], ['so_dien_thoai', 'Số điện thoại', 'tel', 'tel'], ['dia_chi', 'Địa chỉ giao', 'street-address', 'text'], ['ghi_chu', 'Ghi chú (không bắt buộc)', 'off', 'text']] as [$o, $nhan, $tuDien, $loai])
+                        @foreach ([['ten', 'Tên người nhận', 'name', 'text'], ['so_dien_thoai', 'Số điện thoại', 'tel', 'tel'], ['dia_chi', 'Địa chỉ giao (số nhà, đường, phường, tỉnh)', 'street-address', 'text'], ['ghi_chu', 'Ghi chú (không bắt buộc)', 'off', 'text']] as [$o, $nhan, $tuDien, $loai])
                             <label class="o">
                                 <span>{{ $nhan }}</span>
                                 <input type="{{ $loai }}" wire:model="{{ $o }}" autocomplete="{{ $tuDien }}" maxlength="255" @error($o) aria-invalid="true" aria-describedby="loi-{{ $o }}" @enderror>

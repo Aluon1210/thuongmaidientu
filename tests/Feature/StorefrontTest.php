@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
+use App\Modules\DonTrucTuyen\Support\NoiGiao;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;
@@ -67,14 +68,13 @@ class StorefrontTest extends TestCase
 
     public function test_gia_tri_la_tu_duong_dan_bi_bo_qua(): void
     {
-        Livewire::withQueryParams(['nhom' => 'khong-co', 'con' => ['iphone'], 'sap' => 'xyz', 'tu' => '-5', 'kv' => 'mars'])
+        Livewire::withQueryParams(['nhom' => 'khong-co', 'con' => ['iphone'], 'sap' => 'xyz', 'tu' => '-5'])
             ->test('pages::cua-hang')
             ->assertOk()
             ->assertSet('nhom', '')
             ->assertSet('con', [])
             ->assertSet('sap', 'gan')
-            ->assertSet('tu', '')
-            ->assertSet('khuVuc', 'cau-giay');
+            ->assertSet('tu', '');
     }
 
     public function test_bo_chi_nhan_khoa_bo_loc_hop_le(): void
@@ -103,11 +103,12 @@ class StorefrontTest extends TestCase
             ->assertSet('tu', '5500000');
     }
 
-    public function test_tim_khong_dau_va_xep_theo_cua_hang_gan_khu_vuc(): void
+    public function test_tim_khong_dau_va_xep_theo_cua_hang_gan_noi_giao(): void
     {
+        // Phuong Sai Gon.
+        NoiGiao::chon(26740);
         $trang = Livewire::test('pages::cua-hang')
             ->set('q', 'dien thoai samsung')
-            ->set('khuVuc', 'quan-1')
             ->instance()->trang;
 
         $this->assertSame(4, $trang['tong']);

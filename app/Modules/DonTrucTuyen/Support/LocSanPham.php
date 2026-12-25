@@ -30,7 +30,8 @@ final class LocSanPham
         private readonly string $q = '',
         private readonly string $tu = '',
         private readonly string $den = '',
-        private readonly string $khuVuc = 'cau-giay',
+        private readonly float $viDo = 0,
+        private readonly float $kinhDo = 0,
         private readonly array $cuaHang = [],
         private readonly array $tenThuocTinh = [],
     ) {
@@ -286,12 +287,12 @@ final class LocSanPham
         return array_keys(array_filter($this->khoangCach(), fn (float $km): bool => $vong === 'gan' ? $km <= 5 : $km < DanhMucWeb::BAN_KINH_GIAO));
     }
 
-    /** @return array<int, float> cua hang co toa do => km tu khu vuc giao */
+    /** @return array<int, float> cua hang co toa do => km tu noi giao */
     private function khoangCach(): array
     {
         $km = [];
         foreach ($this->cuaHang as $id => $cuaHang) {
-            $k = DanhMucWeb::khoangCach($this->khuVuc, $cuaHang);
+            $k = DanhMucWeb::kmGiua($this->viDo, $this->kinhDo, $cuaHang);
             if ($k !== null) {
                 $km[$id] = $k;
             }

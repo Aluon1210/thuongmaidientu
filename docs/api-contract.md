@@ -538,7 +538,7 @@ Chủ bỏ ngày 25/12/2026. Lớp `MaPin` và khối đặt PIN trong trang H�
 #### `cuaHangNhanDuoc(DonHang $don, User $nguoi): list<{id: int, ten: string, km: float}>`
 
 - Cửa hàng đang hoạt động, đủ mọi món, dưới 100 km, trừ cửa hàng hiện tại; gần khách nhất trước. Không trả số lượng tồn.
-- Khoảng cách đo từ khu vực khách chọn; đơn cũ không ghi thì đo từ cửa hàng đang giữ đơn; không có điểm đo thì rỗng.
+- Khoảng cách đo từ phường khách chọn; đơn cũ không ghi thì đo từ cửa hàng đang giữ đơn; không có điểm đo thì rỗng.
 - **Lỗi:** không có quyền thì `AuthorizationException`. Đơn không còn chờ xác nhận thì danh sách rỗng.
 - **Dữ liệu trống:** hiện "Không cửa hàng nào khác còn đủ hàng trong vùng giao." và không cho bấm.
 
