@@ -1,7 +1,7 @@
 # Phiếu việc theo module
 
 **Lập ngày:** 24/12/2026 · **Trạng thái:** đã đưa lên [bảng Trello](https://trello.com/b/8NucHDJC) ngày 24/12/2026
-**Gồm:** 16 module, 51 thẻ cần làm. Thẻ đang chờ nghiệm thu chỉ nhắc tên ở module của nó.
+**Gồm:** 16 module, 50 thẻ cần làm, và ND-08 đã có mã đang chờ nghiệm thu. Các thẻ chờ nghiệm thu khác chỉ nhắc tên ở module của nó.
 **Dùng cùng:** [bản đồ phân hệ trong mã](phan-he.md) · [phân công](phan-cong-the.md) · [hợp đồng](api-contract.md)
 
 ## 1. Cách dùng
@@ -42,16 +42,8 @@ Tên lớp và hàm mới trong phiếu là đề xuất; bước thiết kế �
 
 ## 3. Chia việc cho nhiều người
 
-Mỗi người giữ trọn vài module, làm từ máy chủ đến giao diện, không còn cảnh người này chờ người kia trên cùng một thẻ. Bảng này là **đề xuất**; bảng ở [phan-cong-the.md](phan-cong-the.md) còn hiệu lực đến khi chủ đồng ý đổi người.
+Chủ đồng ý ngày 25/12/2026: mỗi người giữ trọn vài module, làm từ máy chủ đến giao diện, không còn cảnh người này chờ người kia trên cùng một thẻ. Ai giữ module nào, thứ tự thẻ và phần của từng người ở thẻ chung xem [phan-cong-the.md](phan-cong-the.md).
 
-| Người | Module giữ | Số thẻ | Điểm | Thứ tự |
-|---|---|---|---|---|
-| **Con 1** | ADMIN · Dashboard, ADMIN · Hàng hóa, ADMIN · Kho, ADMIN · Nhân viên và hệ thống, ADMIN · Doanh số và hoa hồng, CHUNG · Nền móng mã nguồn | 13 | 42 | NM-09 → BC-05 → BC-06 → BC-04 → KHO-14 → QUAY-14 → BC-01 → BC-02 → BC-07 → BC-08 → BC-09 → BC-10; VH-11 khi duyệt thiết kế |
-| **Con 2** | ADMIN · Bán tại quầy, ADMIN · Đơn hàng, CHUNG · Thanh toán QR | 15 | 50 | NM-08 → QUAY-03 → 04 → 06 → 07 → 08 → 09 → 15 → 16 → 05 → 10 → 12 → 13; WEB-06 và BC-03 khi tới lượt |
-| **Con 3** | ADMIN · Khách hàng và điểm, ADMIN · Bài viết và bình luận, WEB · Mua hàng, WEB · Tài khoản khách, WEB · Tin tức và chính sách | 12 | 36 | ND-06 → ND-07 → WEB-08 → WEB-07 → KH-02 → KH-04 → KH-03 → KH-05 → WEB-03; ND-04, WEB-02, ND-08 khi hết vướng |
-| **Người thứ tư, chưa cần ngay** | CHUNG · Hóa đơn điện tử, CHUNG · Máy chủ và vận hành | 11 | 35 | HD-01 → 02 → 03; VH-01 → 02, 03, 04 → 05, 07 → 08 → 09 |
-
-- **Bắt đầu:** NM-09 làm trước, một mình, vì chạm hơn 30 tệp. Xong thì ba người chạy cùng lúc: NM-08, ND-06, BC-05.
 - **Thêm người thì chia theo module:** người thứ tư nhận Hóa đơn điện tử và Máy chủ; người thứ năm nhận Khách hàng và điểm.
 - **Thẻ chạm tiền, tồn, điểm, quyền** phải có người khác rà trước khi gộp.
 - **Việc bắc qua hai module** thì phiếu ghi rõ phần của ai. Người cung cấp ghi hợp đồng trước, người dùng làm sau.
@@ -95,7 +87,7 @@ QĐ-03 (giá nhập ghi chưa thuế) đã chốt, còn chờ kế toán xác nh
 
 **Ranh giới mã:** `BangTongQuan` quyết định ai thấy khối nào, `BaoCaoBanHang` là nơi duy nhất tính doanh thu, khối hiển thị ở `app/Filament/Widgets`. Module này chỉ đọc đơn hàng và kho, không ghi.
 
-**Người giữ (đề xuất):** Con 1
+**Người giữ:** Con 1
 
 ### BC-05 · Thêm ô "Chờ duyệt" vào bảng tổng quan (1)
 
@@ -158,7 +150,7 @@ QĐ-03 (giá nhập ghi chưa thuế) đã chốt, còn chờ kế toán xác nh
 
 **Ranh giới mã:** `CaLamViec`, `HangTaiQuay`, `BanTaiQuay` (mới), màn hình `BanHang`. Muốn trừ tồn thì gọi phần dùng chung của module ADMIN · Đơn hàng, không tự sửa kho.
 
-**Người giữ (đề xuất):** Con 2
+**Người giữ:** Con 2
 
 ### QUAY-03 · Thu tiền mặt và lưu đơn tại quầy (5)
 
@@ -312,7 +304,7 @@ QĐ-03 (giá nhập ghi chưa thuế) đã chốt, còn chờ kế toán xác nh
 
 **Ranh giới mã:** bảng `don_hang`, `chi_tiet_don_hang`, `thanh_toan`; lớp `XuLyDonHang`, `TraCuuHoaDon`; màn hình `DonHang`. Khi đơn xong hoặc bị hủy thì phát sự kiện, module điểm, hoa hồng, hóa đơn tự nghe.
 
-**Người giữ (đề xuất):** Con 2
+**Người giữ:** Con 2
 
 ### NM-08 · Tách phần đơn hàng dùng chung khỏi xử lý đơn trực tuyến (3)
 
@@ -363,7 +355,7 @@ QĐ-03 (giá nhập ghi chưa thuế) đã chốt, còn chờ kế toán xác nh
 
 **Ranh giới mã:** bảng `san_pham`, `bien_the`, `nhom_hang`, `anh`, `album_anh`; màn hình `SanPham`, `NhomHang`, `Anh`, `AlbumAnh`, `ChonHang`, `MucTonToiThieu`.
 
-**Người giữ (đề xuất):** Con 1
+**Người giữ:** Con 1
 
 ### KHO-14 · Nhập sản phẩm và tồn đầu kỳ từ tệp (5)
 
@@ -400,7 +392,7 @@ QĐ-03 (giá nhập ghi chưa thuế) đã chốt, còn chờ kế toán xác nh
 
 **Ranh giới mã:** `GhiKho` là nơi duy nhất được đổi số lượng và giá vốn. Module khác muốn trừ hoặc cộng tồn thì gọi `GhiKho`, không sửa thẳng bảng `ton_kho`.
 
-**Người giữ (đề xuất):** Con 1
+**Người giữ:** Con 1
 
 ## ADMIN · Khách hàng và điểm
 
@@ -420,7 +412,7 @@ QĐ-03 (giá nhập ghi chưa thuế) đã chốt, còn chờ kế toán xác nh
 
 **Ranh giới mã:** bảng `khach_hang`, `lich_su_diem`; mô hình `KhachHang`, lớp `TichDiem`, `DoiDiem` (mới). Tự nghe sự kiện "đơn đã xong", màn hình bán hàng không phải tính điểm.
 
-**Người giữ (đề xuất):** Con 3
+**Người giữ:** Con 3
 
 ### KH-02 · Tích điểm khi đơn hoàn thành (3)
 
@@ -489,7 +481,7 @@ QĐ-03 (giá nhập ghi chưa thuế) đã chốt, còn chờ kế toán xác nh
 
 **Ranh giới mã:** `OrgUnit`, `StaffAssignment`, `Role`, `QuyTacDuyet`, `MaPin`, `BusinessSettings`; tệp `RoleSeeder` và `config/filament-shield.php`. Người giữ module này giữ hai tệp đó, người khác chỉ thêm dòng của mình.
 
-**Người giữ (đề xuất):** Con 1
+**Người giữ:** Con 1
 
 ### VH-11 · Làm trang giám sát truy cập (5)
 
@@ -516,13 +508,13 @@ QĐ-03 (giá nhập ghi chưa thuế) đã chốt, còn chờ kế toán xác nh
 2. **Chuyên mục** · Đã có. Thẻ: ND-02
 3. **Duyệt đánh giá sản phẩm** · Đã có phần máy chủ. Còn màn hình duyệt và biểu mẫu khách gửi. Thẻ: ND-06
 4. **Duyệt bình luận dưới tin** · Cần làm. Dùng lại cách gửi và duyệt của đánh giá. Thẻ: ND-07
-5. **Soạn bài kiểu WordPress** · Cần làm, thiết kế chưa duyệt. Kéo thả khối, hộp SEO, xem trước bản nháp. Thẻ: ND-08
+5. **Soạn bài kiểu WordPress** · Đã có, chờ chủ nghiệm thu. Kéo thả khối, hộp SEO, xem trước bản nháp. Thẻ: ND-08
 
 **Không thuộc module này:** trang tin khách đọc (WEB · Tin tức và chính sách).
 
 **Ranh giới mã:** bảng `bai_viet`, `chuyen_muc`, `danh_gia`, `binh_luan`; lớp `KiemDuyetNoiDung`, `GuiDanhGia`, `ChanGuiRac`; màn hình `BaiViet`, `ChuyenMuc`, `DanhGia` (mới).
 
-**Người giữ (đề xuất):** Con 3
+**Người giữ:** Con 3
 
 ### ND-06 · Làm biểu mẫu gửi và màn hình duyệt đánh giá (5, còn mục 1 giao diện và mục 2)
 
@@ -551,7 +543,7 @@ QĐ-03 (giá nhập ghi chưa thuế) đã chốt, còn chờ kế toán xác nh
 ### ND-08 · Nâng màn hình soạn bài theo kiểu WordPress (5)
 
 **Nhiệm vụ:** người viết kéo thả khối, định dạng chữ, chèn ảnh mượt, xem trước bản nháp và chỉnh SEO ngay trong màn hình soạn.
-**Phân hệ:** ND · **Chờ:** **đang có một phiên khác viết mã phần này (từ 24/12/2026), đừng nhận trùng.** Thiết kế ở hồ sơ `bai-viet-kieu-wordpress-chuan-seo`. Điểm công tạm tính
+**Phân hệ:** ND · **Chờ:** không có. **Mã đã vào `main` ngày 25/12/2026 (`6ec43fa`), chờ chủ nghiệm thu, không cần viết lại.** Cách dùng: `docs/bai-viet.md`. Điểm công tạm tính
 **Làm:**
 1. Kéo thả đổi thứ tự khối: đoạn văn, tiêu đề, ảnh, danh sách; hoàn tác và làm lại.
 2. Thanh định dạng: đậm, nghiêng, gạch chân, tiêu đề, danh sách, trích dẫn, liên kết, căn lề, màu chữ.
@@ -583,7 +575,7 @@ QĐ-03 (giá nhập ghi chưa thuế) đã chốt, còn chờ kế toán xác nh
 
 **Ranh giới mã:** đọc doanh thu qua `BaoCaoBanHang`; ba bảng mới `chi_tieu_thang`, `quy_tac_hoa_hong`, `hoa_hong`. Không sửa mã bán hàng, chỉ nghe sự kiện "đơn đã xong" và "đơn đã hủy".
 
-**Người giữ (đề xuất):** Con 1
+**Người giữ:** Con 1
 
 ### BC-01 · Xem doanh số theo người bán (3)
 
@@ -672,7 +664,7 @@ QĐ-03 (giá nhập ghi chưa thuế) đã chốt, còn chờ kế toán xác nh
 
 **Ranh giới mã:** `DanhMucWeb`, `LocSanPham`, `GioHang`, `DatHang`; trang trong `resources/views/pages`.
 
-**Người giữ (đề xuất):** Con 3
+**Người giữ:** Con 3
 
 ### WEB-08 · Lấy vị trí giao hàng thật thay bốn khu vực cố định (3)
 
@@ -717,7 +709,7 @@ QĐ-03 (giá nhập ghi chưa thuế) đã chốt, còn chờ kế toán xác nh
 
 **Ranh giới mã:** `XacMinhSoDienThoai`, `DonCuaKhach`, `LichSuMua`; trang `tai-khoan`, `don-hang`, `chi-tiet-don`.
 
-**Người giữ (đề xuất):** Con 3
+**Người giữ:** Con 3
 
 ### WEB-07 · Tự viết xác minh số điện thoại, không mua dịch vụ tin nhắn (3)
 
@@ -751,7 +743,7 @@ QĐ-03 (giá nhập ghi chưa thuế) đã chốt, còn chờ kế toán xác nh
 
 **Ranh giới mã:** `TinTuc`, `TinTucController`, `TheSeo`, `MayTimKiemController`; `resources/views/tin-tuc`.
 
-**Người giữ (đề xuất):** Con 3
+**Người giữ:** Con 3
 
 ### ND-04 · Đăng các trang chính sách (2)
 
@@ -790,7 +782,7 @@ QĐ-03 (giá nhập ghi chưa thuế) đã chốt, còn chờ kế toán xác nh
 
 **Ranh giới mã:** `MaQrChuyenKhoan`, `DoiChieuTienVe`, bảng `tien_ve` (đều mới). Quầy và trang web chỉ gọi vào, không tự ghép mã.
 
-**Người giữ (đề xuất):** Con 2
+**Người giữ:** Con 2
 
 ### QUAY-15 · Tự sinh mã QR chuyển khoản theo đơn (3)
 
@@ -844,7 +836,7 @@ QĐ-03 (giá nhập ghi chưa thuế) đã chốt, còn chờ kế toán xác nh
 
 **Ranh giới mã:** bảng `hoa_don_dien_tu` (mới); chỉ nghe sự kiện "đơn đã xong" và "đơn đã hủy", không sửa mã bán hàng.
 
-**Người giữ (đề xuất):** Người thứ tư, chưa cần ngay
+**Người giữ:** chưa có người
 
 ### HD-01 · Viết lớp gửi hóa đơn (2)
 
@@ -894,7 +886,7 @@ QĐ-03 (giá nhập ghi chưa thuế) đã chốt, còn chờ kế toán xác nh
 1. **Một chỗ ghi kho dùng chung** · Đã có. Thẻ: NM-06
 2. **Kiểm tra tự động mỗi lần đẩy mã** · Đã có. Thẻ: NM-03
 3. **Dọn hồ sơ và tài liệu** · Đã có. Thẻ: NM-01, NM-02, NM-04
-4. **Tách hàm dùng chung, chặn lẫn module** · Cần làm trước tiên. Hàm in số tiền đang nằm trong trang đơn của khách mà 27 tệp gọi tới. Thẻ: NM-09
+4. **Tách hàm dùng chung, chặn lẫn module** · Cần làm, chọn lúc cả ba nhánh vừa gộp xong. Hàm in số tiền đang nằm trong trang đơn của khách mà 27 tệp gọi tới. Thẻ: NM-09
 
 **Ba luật cho mọi module**
 
@@ -904,7 +896,7 @@ QĐ-03 (giá nhập ghi chưa thuế) đã chốt, còn chờ kế toán xác nh
 
 **Ranh giới mã:** bảng đầy đủ ở `docs/phan-he.md`.
 
-**Người giữ (đề xuất):** Con 1
+**Người giữ:** Con 1
 
 ### NM-09 · Tách hàm dùng chung và chặn lẫn ranh giới (2)
 
@@ -937,7 +929,7 @@ QĐ-03 (giá nhập ghi chưa thuế) đã chốt, còn chờ kế toán xác nh
 
 **Ranh giới mã:** `config/backup.php`, `routes/console.php`, `.github/workflows`, `docs/khoi-chay-du-an.md`. Không có nghiệp vụ bán hàng ở đây.
 
-**Người giữ (đề xuất):** Người thứ tư, chưa cần ngay
+**Người giữ:** chưa có người
 
 ### VH-01 · Dựng máy chủ thật (5)
 

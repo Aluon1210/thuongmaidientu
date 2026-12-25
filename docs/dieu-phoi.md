@@ -1,6 +1,8 @@
 # Điều phối (bắt đầu đêm 24/12/2026)
 
-CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend security scaling", `backend-security-scaling` · CON 3 "CON 3 sửa lỗi storefront", `storefront-progressive-loading`. Mỗi con một thẻ; gộp và kiểm tra đạt rồi mới giao thẻ kế. Số trong ngoặc là mục "Việc con" trên Trello.
+**Đổi phân công 25/12/2026 (chủ đồng ý):** từ nay chia theo module, mỗi con làm trọn thẻ từ máy chủ đến giao diện. Ai giữ gì, thứ tự và thẻ chung: [phan-cong-the.md](phan-cong-the.md). Lệnh tạm dừng bên dưới vẫn còn, chủ chưa bảo chạy lại.
+
+CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend security scaling", `backend-security-scaling` · CON 3 "CON 3 sửa lỗi storefront", `storefront-progressive-loading`. Tên phiên và nhánh giữ như cũ. Mỗi con một thẻ; gộp và kiểm tra đạt rồi mới giao thẻ kế. Số trong ngoặc là mục "Việc con" trên Trello.
 
 **TẠM DỪNG TỪ 16:00 THEO LỜI CHỦ:** không giao thẻ mới cho con nào cho đến khi chủ bảo chạy lại; cả ba con đã dừng, cả ba nhánh đã vào main hết (`1941716`). CON 1 đã kết thúc phiên lúc 16:31 theo lời chủ; chạy lại thì phải mở phiên CON 1 trước khi giao. Bản `01be92c` trên GitHub: CI đạt. Lịch tự theo dõi đã tắt. Kết quả đối soát ở cuối tệp.
 
@@ -11,11 +13,11 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 | Đang làm | Con | Tình trạng |
 |---|---|---|
 | QUAY-02 mục 1, 2, 3, 5 (màn hình bán) | CON 2, **khi chạy lại** | tạm dừng; chủ chuyển từ CON 1 lúc 15:56, chưa giao, chưa viết mã; thiết kế đã duyệt, có "Thêm giữ giỏ"; tin giao soạn sẵn ở `giao-quay-02.md` trong thư mục nháp của CON TỔNG; mục 5 cần chủ thử máy quét và máy tính bảng thật |
-| QUAY-06 mục 2 (hộp nhập PIN) | CON 1, **khi chạy lại** | mục 1, 3, 4 xong; mục 2 chờ màn hình bán QUAY-02. ND-01 còn một việc: chủ thử xóa "Ảnh thử ND-01" ở kho ảnh, rồi CON 1 lưu trữ hồ sơ |
-| ND-06 mục 1 (máy chủ), 3, 4 | CON 2 | xong, đã gộp `46166e8`; CON 2 dừng. Còn mục 1 giao diện (CON 3), mục 2 (CON 1) |
+| QUAY-06 mục 2 (hộp nhập PIN) | CON 2, **khi chạy lại** (đổi từ CON 1 ngày 25/12) | mục 1, 3, 4 xong; mục 2 chờ màn hình bán QUAY-02. ND-01 còn một việc: chủ thử xóa "Ảnh thử ND-01" ở kho ảnh, rồi CON 3 lưu trữ hồ sơ |
+| ND-06 mục 1 (máy chủ), 3, 4 | CON 2 | xong, đã gộp `46166e8`; CON 2 dừng. Còn mục 1 giao diện và mục 2, đều CON 3 (đổi 25/12) |
 
-**Hàng đợi:** QUAY-02 CON 2 (ngay khi ND-06 vào main) → QUAY-03 và QUAY-06 mục 2 CON 1 (chờ màn hình QUAY-02 vào main) → ND-06 CON 1 (2), CON 3 (1 giao diện), chờ máy chủ. ND-04, WEB-02 chờ chủ gửi nội dung và giấy tờ. Chia mục theo phần 3 của `phan-cong-the.md`.
-**Đã chốt QĐ-06 đến QĐ-09, QĐ-11, QĐ-12, QĐ-18, QĐ-20, QĐ-21, QĐ-22** (nội dung ở phần 1 của `phan-cong-the.md`); mô tả thẻ Trello còn ghi "chưa chốt" nên khi giao phải nói rõ câu trả lời. WEB-08 làm được ngay.
+**Hàng đợi (25/12/2026):** theo mục 2 của [phan-cong-the.md](phan-cong-the.md). Mở đầu: CON 1 làm BC-05, CON 2 làm QUAY-06 mục 2, CON 3 làm ND-06 (mục 1 giao diện và mục 2). ND-04, WEB-02 chờ chủ gửi nội dung và giấy tờ.
+**Đã chốt QĐ-06 đến QĐ-09, QĐ-11, QĐ-12, QĐ-18, QĐ-20, QĐ-21, QĐ-22** (nội dung ở mục 4 của `phan-cong-the.md`); mô tả thẻ Trello còn ghi "chưa chốt" nên khi giao phải nói rõ câu trả lời. WEB-08 làm được ngay.
 **QUAY-02 (24/12, tối):** chủ nhắn ở một phiên riêng "chọn một task trên trello để làm… làm xong là tự động đẩy lên git". Phiên đó làm mục 1, 2, 3 thay CON 2, trang `BanHang`; còn mục 5 chờ chủ thử máy quét và máy tính bảng thật (`openspec/changes/quay-02-man-hinh-ban/design.md`). CON 2 không làm lại thẻ này; QUAY-03 và QUAY-06 mục 2 không còn chờ màn hình bán. Phát hiện thêm: Livewire gộp các lời gọi giống hệt đang chờ, là một trong hai nguyên nhân rơi lượt quét ở phiếu nhập (`LapPhieu::quetMa`); đã sửa 24/12.
 
 **Bước tiếp:** con nào báo xong: xem diff, đối chiếu thẻ, gộp `--no-ff`, chạy bộ kiểm tra và `npm run build` (nền: 505 kiểm thử, 486 đạt, 19 bỏ qua), **đẩy main lên git** (`git push origin main`, chủ cho phép sáng 24/12), xem CI, rồi giao thẻ kế. CI đỏ thì không giao thẻ mới, sửa hoặc quay lui trước. Chỉ CON TỔNG đẩy, chỉ nhánh main, không ép ghi đè, không triển khai lên máy chủ. Kho trên mạng công khai (chủ chọn giữ vậy): quét thông tin riêng trước mỗi lần đẩy.

@@ -1,17 +1,18 @@
-# Phân công thẻ cho 3 phiên song song
+# Phân công theo module
 
-**Lập ngày:** 23/12/2026 · **Trạng thái:** bản đầu đã lưu vào `main` (`4b9f05c`)
-**Nguồn:** [bảng Trello](https://trello.com/b/8NucHDJC), đọc ngày 23/12/2026. Mô tả, danh sách việc và tiến độ của thẻ xem trên Trello; tệp này chỉ giữ thứ tự và người làm. Cách làm một thẻ: mục "Quy trình một thẻ" trong [CLAUDE.md](../CLAUDE.md).
+**Lập ngày:** 23/12/2026 · **Đổi sang chia theo module:** 25/12/2026 (chủ đồng ý). Bản cũ chia theo lớp máy chủ và giao diện xem trong lịch sử kho mã.
+**Nguồn:** [bảng Trello](https://trello.com/b/8NucHDJC) và [phiếu việc](phieu-viec.md). Tệp này chỉ giữ người làm và thứ tự; phải làm gì thì xem phiếu. Cách làm một thẻ: mục "Quy trình một thẻ" trong [CLAUDE.md](../CLAUDE.md).
 
-> **Đề xuất 24/12/2026, chờ chủ duyệt:** mỗi người giữ trọn vài module, làm từ máy chủ đến giao diện. Xem [bảng chia người](phieu-viec.md#3-chia-việc-cho-nhiều-người). Trello đã xếp lại theo module; riêng **người phụ trách** thì bảng dưới đây còn hiệu lực cho đến khi chủ đồng ý.
->
-> **Đã đổi 24/12/2026 (chủ chốt: tự viết được thì không thuê dịch vụ):** QUAY-15, QUAY-16, WEB-07, HD-01, HD-02 không còn chờ chọn nhà cung cấp; phần chờ mới ghi trong [phiếu việc](phieu-viec.md) và trên thẻ. Cột "Quyết định đang chặn" bên dưới của các thẻ này đã cũ.
+**Quy tắc:** mỗi người giữ trọn module của mình, làm cả máy chủ, giao diện và kiểm thử. Thẻ đã xong mà chủ trả lại thì người đang giữ module sửa, dù trước đây ai làm.
 
-| Con | Việc | Nhánh | Thư mục | Địa chỉ chạy thử |
+| Con | Việc còn lại | Nhánh | Thư mục | Địa chỉ chạy thử |
 |---|---|---|---|---|
-| **Con 1** | Giao diện quản trị, gồm cả màn hình bán tại quầy | `admin-dashboards` | `C:\xampp\htdocs\khoinghiep-con1` | `http://khoinghiep-con1.test` |
-| **Con 2** | Phần máy chủ, thuật toán, bảo mật, tải | `backend-security-scaling` | `C:\xampp\htdocs\khoinghiep-con2` | `http://khoinghiep-con2.test` |
-| **Con 3** | Giao diện khách mua | `storefront-progressive-loading` | `C:\xampp\htdocs\khoinghiep-con3` | `http://khoinghiep-con3.test` |
+| **Con 1** | 13 thẻ, 42 điểm | `admin-dashboards` | `C:\xampp\htdocs\khoinghiep-con1` | `http://khoinghiep-con1.test` |
+| **Con 2** | 15 thẻ, 50 điểm | `backend-security-scaling` | `C:\xampp\htdocs\khoinghiep-con2` | `http://khoinghiep-con2.test` |
+| **Con 3** | 11 thẻ, 31 điểm | `storefront-progressive-loading` | `C:\xampp\htdocs\khoinghiep-con3` | `http://khoinghiep-con3.test` |
+| **Chưa có người** | 11 thẻ, 35 điểm | – | – | – |
+
+Tên nhánh giữ như cũ để khỏi dựng lại thư mục, không còn nói lên phần việc.
 
 **Ba con dùng chung cơ sở dữ liệu `khoinghiep`** (chủ chốt 23/12/2026), chung cả với thư mục gốc:
 
@@ -20,16 +21,138 @@
 - Kiểm thử tự động dùng SQLite trong bộ nhớ, không đụng cơ sở dữ liệu chung.
 - Ảnh tải lên nằm trong thư mục của con đã tải, nên con khác thấy bản ghi mà không thấy ảnh.
 
-**Thẻ 1–2 điểm** (chủ chốt 23/12/2026): con 1 hoặc con 3 làm trọn, gồm cả phần máy chủ và kiểm thử. Con 2 vẫn giữ thẻ ghi hoặc tính tiền, ghi tồn kho, và thẻ về duyệt hay quyền ở kho và quầy: KHO-03, KHO-05, KHO-10, QUAY-04, QUAY-07, QUAY-14, HD-01, KH-05, BC-06.
+## 1. Ai giữ module nào
 
-## 1. Cách đọc
+Cột cuối là thư mục trong [`app/Modules`](../app/Modules/README.md). Mô-đun chưa dời thì mã còn ở chỗ cũ, README của mô-đun ghi rõ tệp nào.
 
-- **Con 2 → Con 1:** con 2 làm phần máy chủ trước, con 1 làm tiếp và hoàn tất thẻ. Mục nào của ai xem ở [phần 3](#3-thẻ-cần-nhiều-con).
-- **Thẻ không bị chặn** khi mọi thẻ ở cột "Phải xong trước" đã được gộp vào `main` và cột "Quyết định đang chặn" không còn mã nào. Người làm tiếp còn phải chờ phần của con trước được gộp vào `main`.
-- **Gián tiếp:** thẻ này không cần quyết định đó, nhưng một thẻ phải xong trước nó thì cần.
-- **†** là phụ thuộc chưa ghi trên Trello: suy ra từ nội dung thẻ, hoặc vì hai thẻ sửa cùng một tệp.
-- **‡** là thẻ thêm sau kế hoạch ban đầu, đã có trên Trello, nội dung ở [phần 4](#4-thẻ-thêm-sau-kế-hoạch-ban-đầu).
-- Có câu trả lời cho một quyết định thì xóa mã đó khỏi bảng.
+| Người giữ | Module trên Trello | Mô-đun trong mã |
+|---|---|---|
+| **Con 1** | ADMIN · Dashboard | `BaoCao` |
+| **Con 1** | ADMIN · Hàng hóa | `SanPham`, `Kho` |
+| **Con 1** | ADMIN · Kho | `Kho` |
+| **Con 1** | ADMIN · Nhân viên và hệ thống | `Nen`, `HoaDonVanHanh` |
+| **Con 1** | ADMIN · Doanh số và hoa hồng | `BaoCao` |
+| **Con 1** | CHUNG · Nền móng mã nguồn | `Nen` |
+| **Con 2** | ADMIN · Bán tại quầy | `BanTaiQuay` |
+| **Con 2** | ADMIN · Đơn hàng | `DonTrucTuyen` |
+| **Con 2** | CHUNG · Thanh toán QR | `BanTaiQuay` |
+| **Con 3** | ADMIN · Khách hàng và điểm | `KhachHang` |
+| **Con 3** | ADMIN · Bài viết và bình luận | `NoiDung` |
+| **Con 3** | WEB · Mua hàng | `DonTrucTuyen` |
+| **Con 3** | WEB · Tài khoản khách | `KhachHang`, `DonTrucTuyen` |
+| **Con 3** | WEB · Tin tức và chính sách | `NoiDung` |
+| **Chưa có người** | CHUNG · Hóa đơn điện tử | `HoaDonVanHanh` |
+| **Chưa có người** | CHUNG · Máy chủ và vận hành | `HoaDonVanHanh` |
+
+**Hai người cùng chạm một mô-đun trong mã thì chia như sau:**
+
+- `DonTrucTuyen`: Con 2 giữ phần xử lý đơn ở trang quản trị (`XuLyDonHang`, `DonHangResource`). Con 3 giữ phần khách mua (`DatHang`, `GioHang`, `DanhMucWeb`, giao diện trang web).
+- `Kho`, `SanPham`, `BaoCao`, `Nen`: một mình Con 1. `BanTaiQuay`: một mình Con 2. `KhachHang`, `NoiDung`: một mình Con 3.
+
+## 2. Thứ tự thẻ
+
+Lấy thẻ trên cùng của mình chưa làm và không còn gì ở hai cột "Chờ". Thẻ phải chờ thì bỏ qua, làm thẻ kế. Ô ghi "chỉ…" hoặc "gửi thật" nghĩa là viết mã ngay được, chỉ phần đó phải chờ. "Chờ thẻ" tính là xong khi mã đã vào `main`. Số trong ngoặc là điểm công.
+
+**Bắt đầu cùng lúc được ngay:** Con 1 làm BC-05, Con 2 làm QUAY-06 (mục 2), Con 3 làm ND-06.
+
+**Đang dời mã vào `app/Modules`:** một phiên riêng dời từng mô-đun. Mô-đun nào đang dời thì người giữ nó làm thẻ khác, dời xong mới quay lại.
+
+### Con 1
+
+| Thứ tự | Mã | Việc | Module | Chờ thẻ | Chờ chủ |
+|--:|---|---|---|---|---|
+| 1 | BC-05 | Thêm ô "Chờ duyệt" vào bảng tổng quan (1) | ADMIN · Dashboard | – | – |
+| 2 | BC-06 | Tách thuế khỏi lãi gộp (2) | ADMIN · Dashboard | – | – |
+| 3 | BC-04 | Vẽ doanh thu theo ngày và so với kỳ trước (3) | ADMIN · Dashboard | BC-06 | – |
+| 4 | NM-09 | Tách hàm dùng chung và chặn lẫn ranh giới (2) | CHUNG · Nền móng mã nguồn | Không ai mở nhánh, không đang dời mô-đun | – |
+| 5 | KHO-14 | Nhập sản phẩm và tồn đầu kỳ từ tệp (5) | ADMIN · Hàng hóa | – | QĐ-02 |
+| 6 | QUAY-14 | Kiểm số liệu quầy trong báo cáo (2) | ADMIN · Dashboard | QUAY-10 | – |
+| 7 | BC-01 | Xem doanh số theo người bán (3) | ADMIN · Doanh số và hoa hồng | QUAY-14 | – |
+| 8 | BC-02 | Đặt chỉ tiêu tháng và hiện phần trăm đạt (5) | ADMIN · Doanh số và hoa hồng | BC-01 | – |
+| 9 | BC-07 | Đặt quy tắc hoa hồng (5) | ADMIN · Doanh số và hoa hồng | BC-01 | – |
+| 10 | BC-08 | Tính hoa hồng khi đơn hoàn thành (5) | ADMIN · Doanh số và hoa hồng | BC-07, QUAY-10, KH-02 | – |
+| 11 | BC-09 | Xuất bảng hoa hồng cho kế toán (2) | ADMIN · Doanh số và hoa hồng | BC-08 | – |
+| 12 | BC-10 | Cho nhân viên xem hoa hồng tạm tính (2) | ADMIN · Doanh số và hoa hồng | BC-08 | – |
+| 13 | VH-11 | Làm trang giám sát truy cập (5) | ADMIN · Nhân viên và hệ thống | – | Duyệt thiết kế `giam-sat-truy-cap` |
+
+NM-09 chạm hơn 30 tệp. Chọn lúc cả ba nhánh vừa gộp xong, làm một mình rồi hai con kia cập nhật nhánh. Gặp được lúc đó thì làm ngay, không cần đợi đúng thứ tự.
+
+### Con 2
+
+| Thứ tự | Mã | Việc | Module | Chờ thẻ | Chờ chủ |
+|--:|---|---|---|---|---|
+| 1 | QUAY-06 | Làm hộp nhập mã PIN dùng chung (3) | ADMIN · Bán tại quầy | – | – |
+| 2 | NM-08 | Tách phần đơn hàng dùng chung khỏi xử lý đơn trực tuyến (3) | ADMIN · Đơn hàng | Dời xong mô-đun `KhachHang` | – |
+| 3 | QUAY-03 | Thu tiền mặt và lưu đơn tại quầy (5) | ADMIN · Bán tại quầy | NM-08 | – |
+| 4 | QUAY-04 | Tách quyền bán tại quầy khỏi quyền xử lý đơn trực tuyến (2) | ADMIN · Bán tại quầy | QUAY-03 | – |
+| 5 | QUAY-07 | Thêm giảm giá trên đơn (2) | ADMIN · Bán tại quầy | QUAY-03, QUAY-06 | – |
+| 6 | QUAY-08 | Cho hủy đơn đã thu tiền trong ca (3) | ADMIN · Bán tại quầy | QUAY-03, QUAY-06, NM-08 | – |
+| 7 | QUAY-09 | Cho trả một đơn bằng nhiều cách (3) | ADMIN · Bán tại quầy | QUAY-03 | – |
+| 8 | QUAY-15 | Tự sinh mã QR chuyển khoản theo đơn (3) | CHUNG · Thanh toán QR | QUAY-09 | QĐ-13, chỉ để chạy thật |
+| 9 | QUAY-16 | Tự viết phần xác nhận tiền đã về (5) | CHUNG · Thanh toán QR | QUAY-15 | QĐ-13, chỉ cho mức tự động |
+| 10 | QUAY-05 | In hóa đơn từ trình duyệt và mở két (5) | ADMIN · Bán tại quầy | QUAY-03 | QĐ-10, chỉ cho bước 4, 5 |
+| 11 | QUAY-10 | Làm đổi và trả hàng (5) | ADMIN · Bán tại quầy | QUAY-03, QUAY-07, NM-08 | – |
+| 12 | QUAY-12 | Đếm két khi đóng ca và quản lý xác nhận (3) | ADMIN · Bán tại quầy | QUAY-08, QUAY-10 | – |
+| 13 | QUAY-13 | Nhận tiền thu hộ chưa có ca vào ca (3) | ADMIN · Bán tại quầy | QUAY-12 | – |
+| 14 | WEB-06 | Gửi thư báo tình trạng đơn (3) | ADMIN · Đơn hàng | Gửi thật: VH-01 | – |
+| 15 | BC-03 | Cho quản lý đổi người bán của đơn đã xong (2) | ADMIN · Đơn hàng | BC-01 | – |
+
+### Con 3
+
+| Thứ tự | Mã | Việc | Module | Chờ thẻ | Chờ chủ |
+|--:|---|---|---|---|---|
+| 1 | ND-06 | Làm biểu mẫu gửi và màn hình duyệt đánh giá (5) | ADMIN · Bài viết và bình luận | – | – |
+| 2 | ND-07 | Cho bình luận dưới tin tức (2) | ADMIN · Bài viết và bình luận | ND-06 | – |
+| 3 | WEB-08 | Lấy vị trí giao hàng thật thay bốn khu vực cố định (3) | WEB · Mua hàng | – | – |
+| 4 | WEB-07 | Tự viết xác minh số điện thoại, không mua dịch vụ tin nhắn (3) | WEB · Tài khoản khách | Dời xong mô-đun `KhachHang` | QĐ-19, chỉ để chạy thật |
+| 5 | KH-02 | Tích điểm khi đơn hoàn thành (3) | ADMIN · Khách hàng và điểm | QUAY-03 | – |
+| 6 | KH-04 | Hiện hạng thành viên (2) | ADMIN · Khách hàng và điểm | KH-02 | – |
+| 7 | KH-03 | Đổi điểm thành tiền tại quầy (3) | ADMIN · Khách hàng và điểm | KH-02 | – |
+| 8 | KH-05 | Thu hồi điểm khi trả hàng hoặc hủy đơn (2) | ADMIN · Khách hàng và điểm | KH-02, KH-03, QUAY-08, QUAY-10 | – |
+| 9 | WEB-03 | Cho trả bằng QR khi đặt hàng trên trang web (5) | WEB · Mua hàng | QUAY-16 | – |
+| 10 | ND-04 | Đăng các trang chính sách (2) | WEB · Tin tức và chính sách | – | Nội dung sáu trang |
+| 11 | WEB-02 | Gắn biểu tượng xác nhận của cơ quan quản lý (1) | WEB · Tin tức và chính sách | ND-04 | Hồ sơ và mã nhúng |
+
+### Chưa có người
+
+Chỉ giao khi chủ thêm người hoặc chỉ định con nào nhận.
+
+| Thứ tự | Mã | Việc | Module | Chờ thẻ | Chờ chủ |
+|--:|---|---|---|---|---|
+| 1 | HD-01 | Viết lớp gửi hóa đơn (2) | CHUNG · Hóa đơn điện tử | – | QĐ-14, chỉ cho bước 2, 3 |
+| 2 | HD-02 | Tự lập hóa đơn khi đơn hoàn thành (5) | CHUNG · Hóa đơn điện tử | HD-01 bước 1, QUAY-03, KH-02 | QĐ-01, QĐ-02 |
+| 3 | HD-03 | Điều chỉnh hóa đơn khi trả hàng hoặc hủy (3) | CHUNG · Hóa đơn điện tử | HD-02, QUAY-08, QUAY-10 | Cách điều chỉnh của kế toán |
+| 4 | VH-01 | Dựng máy chủ thật (5) | CHUNG · Máy chủ và vận hành | – | QĐ-17 |
+| 5 | VH-02 | Sao lưu ra ngoài và khôi phục thử (3) | CHUNG · Máy chủ và vận hành | VH-01 | QĐ-17 |
+| 6 | VH-03 | Nạp dữ liệu công ty (2) | CHUNG · Máy chủ và vận hành | VH-01 | QĐ-16 |
+| 7 | VH-04 | Báo lỗi cho người trực (2) | CHUNG · Máy chủ và vận hành | VH-01 | – |
+| 8 | VH-05 | Rà soát bảo mật trước khi chạy thật (3) | CHUNG · Máy chủ và vận hành | QUAY-16 | – |
+| 9 | VH-07 | Viết hướng dẫn và tập huấn cửa hàng đầu (2) | CHUNG · Máy chủ và vận hành | VH-03 | QĐ-15 |
+| 10 | VH-08 | Sửa lỗi từ cửa hàng chạy thật (5) | CHUNG · Máy chủ và vận hành | VH-07 | – |
+| 11 | VH-09 | Mở cửa hàng thứ hai theo danh sách kiểm (3) | CHUNG · Máy chủ và vận hành | VH-07 | – |
+
+ND-08 (soạn bài kiểu WordPress) không còn trong danh sách: mã đã vào `main` (`6ec43fa`), chờ chủ nghiệm thu.
+
+## 3. Thẻ có phần của hai người
+
+Người giữ thẻ làm phần chính, hoàn tất thẻ và kiểm mọi mục "Nghiệm thu". Người kia chỉ làm đúng phần ghi ở đây. Ai cung cấp hàm thì ghi hợp đồng vào [api-contract.md](api-contract.md) trước.
+
+| Thẻ | Người giữ thẻ | Người kia làm |
+|---|---|---|
+| KH-02 Tích điểm | Con 3 | Con 2 rà dòng phát sự kiện "đơn đã xong" trong `BanTaiQuay` và `XuLyDonHang` |
+| KH-03 Đổi điểm | Con 3: trừ điểm ở máy chủ | Con 2: ô "dùng điểm" ở hộp thu tiền |
+| KH-04 Hạng | Con 3: cách tính hạng, trang tài khoản | Con 2: hiện hạng ở hộp thu tiền |
+| KH-05 Thu hồi điểm | Con 3 | Con 2 rà chỗ gọi từ trả hàng và hủy đơn |
+| WEB-03 QR trên trang web | Con 3 | Con 2 rà cách gọi phần QR và đối chiếu tiền |
+| BC-03 Đổi người bán | Con 2 | Con 1 rà ảnh hưởng tới doanh số |
+| HD-02 Tự lập hóa đơn | Chưa có người | Con 2: ô thông tin người mua ở hộp thu tiền, mã tra cứu trên hóa đơn giấy |
+
+**Thẻ chạm tiền, tồn, điểm, quyền** phải có một con khác rà trước khi gộp, vì nay một người làm trọn cả thẻ.
+
+## 4. Quyết định đã chốt
+
+Việc còn chờ chủ xem [phiếu việc mục 4](phieu-viec.md#4-việc-của-chủ).
+
 - **Đã chốt sau ngày lập bảng:** QĐ-03 (chủ chốt 23/12/2026): giá nhập ghi trên phiếu là giá **chưa thuế** GTGT, thuế ghi riêng. Kế toán chưa xác nhận.
   - **QĐ-06** (chủ chốt 24/12/2026): chuyển kho mà nhận thiếu thì nhận theo phiếu, rồi kiểm kê phần thiếu ở nơi nhận.
   - **QĐ-07** (chủ chốt 24/12/2026): quản lý đặt mức tồn tối thiểu cho cửa hàng của mình.
@@ -42,183 +165,7 @@
   - **QĐ-21** (chủ chốt 24/12/2026): đơn QR trực tuyến hết hạn sau 15 phút, không giữ hàng; đã trả mà hủy thì hoàn tay, có người duyệt.
   - **QĐ-22** (chủ chốt 24/12/2026): theo gợi ý của mọi câu ở mục 11.4 trong `nghiep-vu.md`.
 
-## 2. Thứ tự thẻ
-
-| Mã thẻ | Tên | Đợt | Con phụ trách | Thẻ phải xong trước | Quyết định đang chặn |
-|---|---|---|---|---|---|
-| NM-01 | Lưu phiên bản phần đã làm | 0 | Phiên điều phối (trên `main`) | – | – |
-| NM-02 | Lưu trữ 10 hồ sơ đã xong | 0 | Con 3 | NM-01 | – |
-| NM-03 | Kiểm tra tự động chạy được | 0 | Con 3 | NM-01 | – |
-| NM-04 | Sửa tài liệu lệch với mã | 0 | Con 3 | NM-01† | – |
-| NM-05 | Dọn việc tồn đọng của giai đoạn 1 | 0 | Con 1 | NM-01† | – |
-| NM-06 | Một chỗ ghi kho dùng chung | 1 | Con 2 | – | – |
-| NM-07 | Quy tắc duyệt dùng chung | 1 | Con 2 | – | – |
-| KHO-01 | Nhà cung cấp | 1 | Con 1 | – | – |
-| KHO-02 | Phiếu nhập hàng | 1 | Con 2 → Con 1 | NM-06, KHO-01 | – |
-| KHO-03 | Duyệt phiếu vượt hạn mức | 1 | Con 2 → Con 1 | NM-07, KHO-02 | – |
-| KHO-04 | Công nợ và phiếu chi | 1 | Con 2 → Con 1 | KHO-02 | – |
-| KHO-05 | Quyền kho cho vai trò mẫu | 1 | Con 2 | KHO-02, KHO-03†, KHO-04† | – |
-| KHO-06 | Phiếu chuyển kho | 2 | Con 2 → Con 1 | NM-06, NM-07 | – |
-| KHO-07 | Danh sách chờ duyệt | 2 | Con 2 → Con 1 | KHO-03, KHO-06 | – |
-| KHO-08 | Xem sổ kho và đối soát | 2 | Con 2 → Con 1 | NM-06 | – |
-| KHO-09 | Cửa hàng chọn sản phẩm | 2 | Con 2 → Con 1 | NM-06† | – |
-| KHO-10 | Mức tồn tối thiểu | 2 | Con 2 → Con 3 | KHO-09 | – |
-| BC-11 | Bảng tổng quan cho 3 vai trò ‡ | 2 | Con 2 → Con 1 | – | – |
-| KHO-11 | Phiếu kiểm kê | 3 | Con 2 → Con 1 | NM-06, NM-07 | – |
-| KHO-12 | Nhắc kiểm kê | 3 | Con 1 | KHO-11 | – |
-| KHO-13 | Tra cứu "còn hàng ở đâu" | 3 | Con 2 → Con 1 | – | – |
-| KHO-14 | Nhập sản phẩm và tồn từ tệp | 3 | Con 2 → Con 1 | NM-06† | QĐ-02 |
-| KHO-15 | In tem mã vạch | 3 | Con 1 | – | – |
-| QUAY-01 | Mở ca và đóng ca | 4 | Con 2 → Con 1 | – | – |
-| QUAY-02 | Màn hình bán | 4 | Con 2 | – | – |
-| QUAY-03 | Hoàn thành đơn tiền mặt | 4 | Con 2 → Con 1 | NM-06, QUAY-01, QUAY-02 | – |
-| QUAY-04 | Quyền bán tại quầy | 4 | Con 2 | QUAY-03 | – |
-| QUAY-05 | In hóa đơn và mở két | 5 | Con 1 | QUAY-03 | QĐ-10 |
-| QUAY-06 | Mã PIN duyệt tại máy | 5 | Con 2 → Con 1 | NM-07 | – |
-| QUAY-07 | Giảm giá trên đơn | 5 | Con 2 → Con 1 | QUAY-06, QUAY-03† | – |
-| QUAY-08 | Hủy đơn đã thu tiền | 5 | Con 2 → Con 1 | QUAY-06, QUAY-03† | – |
-| QUAY-09 | Trả bằng nhiều cách | 5 | Con 2 → Con 1 | QUAY-03 | – |
-| QUAY-10 | Đổi trả hàng | 6 | Con 2 → Con 1 | QUAY-03, QUAY-07† | – |
-| QUAY-11 | Tra cứu hóa đơn và bảo hành | 6 | Con 2 → Con 3 | – | – |
-| QUAY-12 | Đếm két và xác nhận ca | 6 | Con 2 → Con 1 | QUAY-01, QUAY-08†, QUAY-10† | – |
-| QUAY-13 | Tiền thu hộ vào ca | 6 | Con 2 → Con 1 | QUAY-12 | – |
-| QUAY-14 | Số liệu quầy trong báo cáo | 6 | Con 2 | QUAY-10 | – |
-| QUAY-15 | Mã QR theo đơn | 7 | Con 2 → Con 1 | QUAY-09 | QĐ-13 |
-| QUAY-16 | Nhận báo tiền tự động | 7 | Con 2 → Con 1 | QUAY-15 | gián tiếp: QĐ-13 |
-| HD-01 | Kết nối nhà cung cấp hóa đơn | 7 | Con 2 | – | QĐ-14 |
-| HD-02 | Phát hành khi hoàn thành đơn | 7 | Con 2 → Con 1 | HD-01, QUAY-03 | QĐ-01, QĐ-02; gián tiếp: QĐ-14 |
-| HD-03 | Điều chỉnh khi trả hàng hoặc hủy | 7 | Con 2 | HD-02, QUAY-10, QUAY-08† | gián tiếp: QĐ-01, QĐ-02, QĐ-14 |
-| VH-01 | Dựng máy chủ thật | 8 | Con 2 | – | QĐ-17 |
-| VH-02 | Sao lưu ra ngoài và thử khôi phục | 8 | Con 2 | VH-01 | QĐ-17 |
-| VH-03 | Nạp dữ liệu công ty | 8 | Con 1 | VH-01 | QĐ-16; gián tiếp: QĐ-17 |
-| VH-04 | Báo lỗi và theo dõi | 8 | Con 3 | VH-01 | gián tiếp: QĐ-17 |
-| VH-05 | Rà soát bảo mật | 8 | Con 2 | QUAY-16† | gián tiếp: QĐ-13 |
-| WEB-11 | Tải dần và bộ nhớ đệm trang khách ‡ | 8 | Con 3 | – | – |
-| VH-06 | Thử với dữ liệu lớn | 8 | Con 2 | WEB-11† | – |
-| VH-07 | Hướng dẫn và tập huấn | 8 | Con 1 | VH-03 | QĐ-15; gián tiếp: QĐ-16, QĐ-17 |
-| WEB-01 | Công tắc đặt hàng trực tuyến | 8 | Con 3 | – | – |
-| KH-01 | Màn hình khách hàng | 9 | Con 2 → Con 3 | – | – |
-| KH-02 | Tích điểm | 9 | Con 2 | QUAY-03 | – |
-| KH-03 | Đổi điểm tại quầy | 9 | Con 2 → Con 1 | KH-02 | – |
-| KH-04 | Hạng thành viên | 9 | Con 1 → Con 3 | KH-02 | – |
-| KH-05 | Trừ điểm khi trả hàng | 9 | Con 2 | KH-02, QUAY-10 | – |
-| VH-08 | Sửa lỗi từ cửa hàng chạy thật | 9 | Con 2 | VH-07 | gián tiếp: QĐ-15, QĐ-16, QĐ-17 |
-| ND-01 | Soạn bài viết và trang tĩnh | 10 | Con 2 → Con 1 | – | – |
-| ND-02 | Chuyên mục tin tức | 10 | Con 1 | ND-01 | – |
-| ND-03 | Tin tức trên trang web | 10 | Con 2 → Con 3 | ND-02 | – |
-| ND-04 | Trang chính sách trên trang web | 10 | Con 3 | ND-01 | – |
-| ND-05 | Tìm thấy trên công cụ tìm kiếm | 10 | Con 3 | ND-03 | – |
-| WEB-02 | Thông báo trang web với cơ quan quản lý | 10 | Con 3 | ND-04 | – |
-| WEB-03 | Trả bằng QR trên trang web | 11 | Con 2 → Con 1 → Con 3 | QUAY-16 | QĐ-13 |
-| WEB-04 | Chuyển đơn sang cửa hàng khác | 11 | Con 2 → Con 3 | – | – |
-| WEB-05 | Khách tự hủy đơn | 11 | Con 3 | NM-06† | – |
-| WEB-06 | Báo qua thư | 11 | Con 2 | VH-01 | gián tiếp: QĐ-17 |
-| WEB-07 | Tin nhắn thật | 11 | Con 2 | – | QĐ-19 |
-| WEB-08 | Vị trí giao hàng thật | 11 | Con 2 → Con 3 | – | – |
-| BC-01 | Doanh số theo người bán | 12 | Con 2 → Con 1 | QUAY-14 | – |
-| BC-02 | Chỉ tiêu tháng | 12 | Con 2 → Con 1 | BC-01 | – |
-| BC-03 | Đổi người bán sau khi hoàn thành | 12 | Con 1 | BC-01 | – |
-| BC-04 | Biểu đồ theo ngày và so kỳ trước | 12 | Con 2 → Con 1 | – | – |
-| BC-05 | Ô "chờ duyệt" trên bảng tổng quan | 12 | Con 1 | KHO-07 | – |
-| BC-06 | Lãi gộp đã tách thuế | 12 | Con 2 | – | – |
-| VH-09 | Nhân rộng cửa hàng | 12 | Con 2 | VH-07 | gián tiếp: QĐ-15, QĐ-16, QĐ-17 |
-| BC-07 | Quy tắc hoa hồng | 13 | Con 2 → Con 1 | BC-01 | – |
-| BC-08 | Tính hoa hồng | 13 | Con 2 | BC-07, QUAY-10 | – |
-| BC-09 | Xuất bảng cho kế toán | 13 | Con 1 | BC-08 | – |
-| BC-10 | Nhân viên xem hoa hồng tạm tính | 13 | Con 1 | BC-08 | – |
-| ND-06 | Gửi và duyệt đánh giá sản phẩm | 13 | Con 2 → Con 1 → Con 3 | – | – |
-| ND-07 | Bình luận dưới tin tức | 13 | Con 1 → Con 3 | ND-03, ND-06 | – |
-
-**NM-01 không giao cho con nào.** Mã đã được lưu và đẩy lên `main` ngày 23/12/2026 (`4b9f05c`), nên các thẻ chờ NM-01 bắt đầu được sau khi con đó cập nhật nhánh từ `main`. Chủ còn nghiệm thu thẻ trên Trello.
-
-## 3. Thẻ cần nhiều con
-
-Số là thứ tự mục trong danh sách "Việc con" của thẻ trên Trello. Mục ghi cả "(máy chủ)" và "(giao diện)" là mục chia đôi, con làm sau mới đánh dấu. Con làm trước ghi hợp đồng vào [api-contract.md](api-contract.md) trước khi giao phần của mình. Con cuối cùng hoàn tất thẻ và kiểm mọi mục "Nghiệm thu".
-
-| Mã thẻ | Làm trước | Làm tiếp và hoàn tất | Ghi chú |
-|---|---|---|---|
-| KHO-02 | Con 2: 1 (máy chủ), 2, 4, 5, 6 | Con 1: 1 (giao diện), 3 |  |
-| KHO-03 | Con 2: 1, 2, 4 | Con 1: 3 |  |
-| KHO-04 | Con 2: 1, 5 | Con 1: 2, 3, 4 |  |
-| KHO-06 | Con 2: 1, 3, 4, 5 (máy chủ), 6 | Con 1: 2, 5 (giao diện) |  |
-| KHO-07 | Con 2: 1, 4 | Con 1: 2, 3 |  |
-| KHO-08 | Con 2: 3 (máy chủ), 4 | Con 1: 1, 2, 3 (giao diện) |  |
-| KHO-09 | Con 2: 2, 3, 4 | Con 1: 1 |  |
-| KHO-10 | Con 2: 1 (máy chủ), 2 | Con 3: 1 (giao diện), 3 | Chuyển từ con 1 sang con 3 ngày 24/12/2026 vì con 3 rảnh |
-| BC-11 | Con 2: 1, 2 | Con 1: 3, 4 | Số mục theo phần 4 |
-| KHO-11 | Con 2: 1, 4, 5 | Con 1: 2, 3 |  |
-| KHO-13 | Con 2: 2, 3, 4 | Con 1: 1 |  |
-| KHO-14 | Con 2: 1, 2, 4 | Con 1: 3, 5 | Con 2 chốt mẫu tệp trước, con 1 làm bước xem trước |
-| QUAY-01 | Con 2: 1 (máy chủ), 2, 3 (máy chủ), 4, 5 | Con 1: 1 (giao diện), 3 (giao diện) | Con 1 làm màn hình mở ca, đóng ca |
-| QUAY-02 | Con 2: 4 | Con 2: 1, 2, 3, 5 | Chủ chuyển phần màn hình từ con 1 sang con 2 ngày 24/12/2026, làm sau ND-06 |
-| QUAY-03 | Con 2: 1, 2, 3 (máy chủ), 4, 5, 6 | Con 1: 3 (giao diện) | Con 1 nối nút thanh toán vào màn hình bán, thêm ô sê-ri và số điện thoại |
-| QUAY-06 | Con 2: 1 (máy chủ), 3, 4 | Con 1: 1 (giao diện), 2 |  |
-| QUAY-07 | Con 2: 1 (máy chủ), 2 (máy chủ), 3, 4 | Con 1: 1 (giao diện), 2 (giao diện) |  |
-| QUAY-08 | Con 2: 2, 3, 4 | Con 1: 1 |  |
-| QUAY-09 | Con 2: 2, 3, 4 | Con 1: 1 |  |
-| QUAY-10 | Con 2: 2 (máy chủ), 3, 4, 5 (máy chủ), 6 | Con 1: 1, 2 (giao diện), 5 (giao diện) |  |
-| QUAY-11 | Con 2: 1 (máy chủ), 2 (máy chủ), 4 | Con 3: 1 (giao diện), 2 (giao diện), 3 | Chuyển từ con 1 sang con 3 ngày 24/12/2026 vì con 3 rảnh |
-| QUAY-12 | Con 2: 1, 4 | Con 1: 2, 3 |  |
-| QUAY-13 | Con 2: 1, 3 (máy chủ), 4 | Con 1: 2, 3 (giao diện) |  |
-| QUAY-15 | Con 2: 1, 2, 4 | Con 1: 3 | Mục 1 cần chủ đăng ký tài khoản thử |
-| QUAY-16 | Con 2: 1, 2, 3, 5 (máy chủ), 6 | Con 1: 4, 5 (giao diện) |  |
-| HD-02 | Con 2: 1, 2, 3, 6 | Con 1: 4, 5 |  |
-| KH-01 | Con 2: 1, 4 | Con 3: 2, 3 | Chuyển từ con 1 sang con 3 ngày 24/12/2026 vì con 3 rảnh |
-| KH-03 | Con 2: 2 (máy chủ), 3, 4 | Con 1: 1, 2 (giao diện) |  |
-| KH-04 | Con 1: 1, 2, 3 (giao diện), 4 | Con 3: 3 (giao diện) | Con 1 hiện hạng ở quầy, con 3 hiện ở trang tài khoản khách |
-| ND-01 | Con 2: 1, 3 (máy chủ), 5, 6 | Con 1: 2, 3 (giao diện), 4 |  |
-| ND-03 | Con 2: 4 | Con 3: 1, 2, 3, 5 | Con 2 kèm truy vấn "bài đang hiện" để con 3 dùng |
-| WEB-03 | Con 2: 1 (máy chủ), 2, 3, 4 (máy chủ), 5 | Con 1: 4 (giao diện); Con 3: 1 (giao diện) | Con 1 làm màn hình duyệt hoàn tiền, con 3 làm bước trả QR |
-| WEB-04 | Con 2: 1 (máy chủ), 2, 3, 4 | Con 3: 1 (giao diện) | Con 3 làm hộp chọn cửa hàng và nút chuyển; chuyển từ con 1 ngày 24/12/2026 vì con 3 rảnh |
-| WEB-08 | Con 2: 2, 3 | Con 3: 1, 4 |  |
-| BC-01 | Con 2: 1, 4 | Con 1: 2, 3 |  |
-| BC-02 | Con 2: 1, 5 | Con 1: 2, 3, 4 |  |
-| BC-04 | Con 2: 1 (máy chủ), 2 (máy chủ), 3 | Con 1: 1 (giao diện), 2 (giao diện) |  |
-| BC-07 | Con 2: 1, 3, 4 | Con 1: 2 |  |
-| ND-06 | Con 2: 1 (máy chủ), 3, 4 | Con 1: 2; Con 3: 1 (giao diện) | Con 1 làm màn hình duyệt và trả lời, con 3 làm biểu mẫu gửi |
-| ND-07 | Con 1: 1 (giao diện) | Con 3: 1 (giao diện), 2, 3 | Con 1 nối vào màn hình duyệt của ND-06, con 3 làm biểu mẫu gửi và phần hiện bình luận |
-
-## 4. Thẻ thêm sau kế hoạch ban đầu
-
-BC-11 và WEB-11 được chủ duyệt ngày 23/12/2026. Hai thẻ đã được tạo trên Trello ngày 24/12/2026 với nội dung dưới đây: [BC-11](https://trello.com/c/KrVw4oDT), [WEB-11](https://trello.com/c/A5jEfuDc). VH-10 chưa có thẻ.
-
-### BC-11 · Bảng tổng quan cho 3 vai trò (5) · Đợt 2 · Con 2 → Con 1
-
-**Hiện có:** một bảng tổng quan chung, lọc theo phạm vi. Chủ, Quản lý và Kế toán xem được; Thu ngân và Thủ kho mở trang đầu thì trống.
-
-- Việc con:
-  1. Con 2 làm số liệu cho từng vai trò, chặn theo quyền và phạm vi. Chọn bảng theo quyền của phân công đang dùng, không theo tên vai trò, vì chủ tự tạo được vai trò mới.
-  2. Con 2 viết kiểm thử không xem được số của vai trò khác.
-  3. Con 1 làm bố cục cho từng vai trò.
-  4. Con 1 thử ở 375 điểm ảnh.
-- **Ba vai trò** (chủ chốt 23/12/2026): chủ, quản lý, nhân viên. Nhân viên gồm thu ngân và thủ kho. Kế toán giữ nguyên bảng hiện tại.
-- Nội dung từng bảng dưới đây là gợi ý, chủ chốt khi con 2 báo kế hoạch ở bước c:
-
-  | Vai trò | Thấy gì |
-  |---|---|
-  | Chủ | Toàn công ty: doanh thu, lãi gộp, so sánh giữa các chuỗi, việc đang tồn đọng |
-  | Quản lý | Trong phạm vi mình: doanh thu, lãi gộp, đơn chờ xử lý, hàng hết và sắp hết |
-  | Thu ngân | Tại nơi đang làm: đơn trực tuyến chờ xác nhận và đang giao |
-  | Thủ kho | Tại nơi đang làm: hàng hết và sắp hết, chỉ có số lượng |
-
-- Nghiệm thu: tài khoản mẫu của chủ, quản lý và nhân viên thấy ba bảng khác nhau; kế toán thấy đúng bảng như hiện nay; thu ngân và thủ kho không thấy doanh thu, lãi gộp hay giá vốn; doanh thu trùng với "Xếp hạng cửa hàng".
-- Khi làm xong, sửa mục 10 của `nghiep-vu.md`, vì mục này đang ghi chủ, quản lý và kế toán xem cùng một màn hình.
-- Không gồm biểu đồ theo ngày (BC-04) và ô chờ duyệt (BC-05).
-
-### WEB-11 · Tải dần và bộ nhớ đệm trang khách (5) · Đợt 8 · Con 3
-
-**Con 3 làm trọn thẻ** (chủ chốt 24/12/2026), gồm cả phần máy chủ, để không phải chờ con 2.
-
-**Hiện có:** nút "Xem thêm" hiện từng 12 sản phẩm, nhưng mỗi lần bấm máy chủ vẫn nạp toàn bộ sản phẩm rồi mới lọc (`DanhMucWeb::doc()`). Chỉ số "Đã bán" có bộ nhớ đệm, 10 phút.
-
-- Việc con:
-  1. Lọc, sắp xếp và phân trang ngay trong truy vấn.
-  2. Thêm bộ nhớ đệm cho danh mục, tự xóa khi sản phẩm, giá hoặc tồn đổi.
-  3. Viết kiểm thử giá và còn hàng luôn đúng sau khi đổi.
-  4. Tự tải thêm khi cuộn, có khung chờ, vẫn giữ nút "Xem thêm".
-  5. Thử ở 375 điểm ảnh với mạng chậm.
-- Nghiệm thu: 1.000 sản phẩm mở dưới 2 giây; đổi giá trong `/admin` thì trang khách hiện giá mới ngay.
-- Mục 1 thay cho mục 3 của VH-06 (chuyển phần lọc sang cơ sở dữ liệu). VH-06 làm sau thẻ này và chỉ còn đo.
+## 5. Để sau
 
 ### VH-10 · Chạy được sau bộ cân bằng tải (5) · để sau
 
