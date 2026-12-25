@@ -6,6 +6,7 @@ use App\Filament\Pages\ConHang;
 use App\Filament\Pages\MucTonToiThieu;
 use App\Filament\Pages\PhieuChoDuyet;
 use App\Filament\Pages\TongQuan;
+use App\Filament\Resources\DanhGia\DanhGiaResource;
 use App\Filament\Widgets\ChuaKiemKe;
 use App\Filament\Widgets\DoanhThuTheoChuoi;
 use App\Filament\Widgets\HangBanChay;
@@ -216,6 +217,13 @@ return [
                 'update',
                 'delete',
             ],
+            // Nhu tren (ND-06); DanhGiaPolicy viet tay, khong de Shield sinh lai.
+            DanhGiaResource::class => [
+                'viewAny',
+                'view',
+                'update',
+                'delete',
+            ],
         ],
         'exclude' => [
             //
@@ -304,11 +312,6 @@ return [
         'ViewAny:PhieuChiNhaCungCap' => 'Xem danh sách phiếu chi và công nợ',
         'View:PhieuChiNhaCungCap' => 'Xem phiếu chi',
         'Create:PhieuChiNhaCungCap' => 'Ghi phiếu chi',
-        // shortcut: khai o day den khi co tai nguyen duyet danh gia (ND-06 muc 2); luc do chuyen sang resources.manage.
-        'ViewAny:DanhGia' => 'Xem đánh giá chờ duyệt (ở đơn vị gốc)',
-        'View:DanhGia' => 'Xem chi tiết đánh giá (ở đơn vị gốc)',
-        'Update:DanhGia' => 'Duyệt, từ chối, trả lời đánh giá',
-        'Delete:DanhGia' => 'Xóa đánh giá',
     ],
 
     /*

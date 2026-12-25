@@ -130,7 +130,7 @@ QĐ-03 (giá nhập ghi chưa thuế) đã chốt, còn chờ kế toán xác nh
 
 **Dùng để:** thu ngân bán hàng trên máy tính bảng, từ mở ca tới chốt két.
 
-**Ai dùng:** thu ngân; quản lý duyệt tại máy bằng mã PIN.
+**Ai dùng:** thu ngân; quản lý xem lại giảm giá, hủy đơn qua chuông báo.
 
 **Các phần trong module**
 
@@ -138,9 +138,9 @@ QĐ-03 (giá nhập ghi chưa thuế) đã chốt, còn chờ kế toán xác nh
 2. **Màn hình bán** (`/admin/ban-hang`) · Đã có, chờ thử máy quét thật. Quét mã, tìm theo tên, sửa số lượng, thấy tổng tiền. Thẻ: QUAY-02
 3. **Thu tiền** · Cần làm. Nhập tiền khách đưa, tính tiền thối, lưu đơn, trừ tồn, ghi bảo hành; bấm hai lần chỉ ra một đơn. Trả được nhiều cách trên một đơn. Thẻ: QUAY-03, QUAY-09
 4. **Quyền bán hàng** · Cần làm. Quyền riêng cho bán tại quầy, tách khỏi quyền xử lý đơn trên trang web. Thẻ: QUAY-04
-5. **Duyệt bằng mã PIN** · Đã có phần máy chủ và chỗ đặt PIN; còn hộp nhập PIN. Thẻ: QUAY-06
-6. **Giảm giá** · Cần làm. Tới 10% thu ngân tự giảm, hơn thì quản lý nhập PIN. Thẻ: QUAY-07
-7. **Hủy đơn** · Cần làm. Chỉ khi ca còn mở, cần PIN và lý do; hàng về kho, tiền ra khỏi két. Thẻ: QUAY-08
+5. **Duyệt bằng mã PIN** · Đã bỏ (chủ chốt 25/12/2026). Thẻ: QUAY-06
+6. **Giảm giá** · Cần làm. Tới 10% thu ngân tự giảm, hơn thì phải ghi lý do và quản lý được báo. Thẻ: QUAY-07
+7. **Hủy đơn** · Cần làm. Chỉ khi ca còn mở, cần lý do và quản lý được báo; hàng về kho, tiền ra khỏi két. Thẻ: QUAY-08
 8. **Đổi và trả hàng** · Cần làm. Trong 7 ngày, tại cửa hàng đã bán, không trả quá số đã mua. Thẻ: QUAY-10
 9. **In hóa đơn, mở két** · Cần làm. Tự dựng mẫu 80 mm và in thẳng từ trình duyệt. Thẻ: QUAY-05
 10. **Chốt két** · Cần làm. Đếm tiền, so với số dự kiến, quản lý xác nhận ca; nhận tiền thu hộ của người giao. Thẻ: QUAY-12, QUAY-13
@@ -183,38 +183,33 @@ QĐ-03 (giá nhập ghi chưa thuế) đã chốt, còn chờ kế toán xác nh
 **Không làm:** quyền giảm giá, quyền hủy (dùng quyền duyệt chung).
 **Xong khi:** người chỉ có quyền đơn trực tuyến mở thẳng `/admin/ban-hang` thì bị chặn; thu ngân mẫu vẫn bán được; quản lý vẫn bổ nhiệm được thu ngân. Báo cáo nhắc chạy lại `RoleSeeder` trên cơ sở dữ liệu chung.
 
-### QUAY-06 · Làm hộp nhập mã PIN dùng chung (3, còn mục 2)
+### QUAY-06 · Mã PIN duyệt tại máy (3, đã bỏ)
 
-**Nhiệm vụ:** quản lý nhập PIN ngay trên máy của thu ngân để duyệt một việc.
-**Phân hệ:** QUAY, dùng `MaPin` của NEN · **Chờ:** không có. Mục 1, 3, 4 đã xong
-**Làm:** một thành phần dùng lại gồm ô chọn người duyệt (`MaPin::nguoiDuyet`) và ô PIN 6 số. Thành phần chỉ **thu** hai giá trị rồi gửi kèm hành động; kiểm PIN nằm trong hành động ở máy chủ (`MaPin::kiem`).
-**Được sửa:** thành phần mới trong `app/Filament/Pages/Concerns` · **Chỉ gọi:** `MaPin`
-**Không làm:** nút giảm giá, nút hủy đơn. Không gửi kết quả "PIN đúng" về trình duyệt rồi tin nó.
-**Xong khi:** sai PIN thì báo ngay trong hộp, xóa ô PIN, giữ giỏ; sai 5 lần thì hiện số phút còn khóa. Thẻ đóng cùng QUAY-07, là nơi đầu tiên dùng hộp này.
+Chủ bỏ mã PIN ngày 25/12/2026 vì làm chậm việc bán hàng. Mục 1, 3, 4 đã gỡ khỏi mã, mục 2 không làm. Cách thay: thu ngân làm luôn kèm lý do, quản lý được báo (QUAY-07, QUAY-08).
 
 ### QUAY-07 · Thêm giảm giá trên đơn (2)
 
-**Nhiệm vụ:** thu ngân giảm theo % hoặc số tiền; vượt ngưỡng thì phải có quản lý nhập PIN.
-**Phân hệ:** QUAY · **Chờ:** QUAY-03, QUAY-06
+**Nhiệm vụ:** thu ngân giảm theo % hoặc số tiền; vượt ngưỡng thì phải ghi lý do và quản lý được báo.
+**Phân hệ:** QUAY · **Chờ:** QUAY-03 · **Đã chốt:** không duyệt trước, không mã PIN (chủ, 25/12/2026)
 **Làm:**
-1. Máy chủ: `BanTaiQuay::hoanThanh` nhận thêm giảm giá và người duyệt, PIN. Ngưỡng đọc từ `BusinessSettings::discount_approval_percent`. Ghi `tien_giam_gia`, `nguoi_duyet_giam_gia_id`.
-2. Giao diện: ô giảm giá trong hộp thu tiền, hiện tổng sau giảm; vượt ngưỡng thì mở hộp PIN.
+1. Máy chủ: `BanTaiQuay::hoanThanh` nhận thêm giảm giá và lý do. Ngưỡng đọc từ `BusinessSettings::discount_approval_percent`. Ghi `tien_giam_gia` và lý do; `don_hang` chưa có cột lý do giảm giá nên phải thêm. Vượt ngưỡng thì gửi chuông cho người có quyền duyệt ở cửa hàng đó, trừ người bán, không có ai thì báo chủ, như chuông phiếu kho.
+2. Giao diện: ô giảm giá trong hộp thu tiền, hiện tổng sau giảm; vượt ngưỡng thì hiện ô lý do bắt buộc.
 
-**Được sửa:** `BanTaiQuay`, trait thu tiền · **Chỉ gọi:** `MaPin`, `BusinessSettings`
+**Được sửa:** `BanTaiQuay`, trait thu tiền, thêm cột lý do cho `don_hang` · **Chỉ gọi:** `QuyTacDuyet`, `BusinessSettings`
 **Không làm:** giảm giá từng dòng, mã khuyến mãi.
-**Xong khi:** giảm đúng 10% không cần PIN; hơn 10% một đồng thì cần; giảm quá tổng đơn bị từ chối; thu ngân tự nhập PIN của mình bị từ chối.
+**Xong khi:** giảm đúng 10% không cần lý do; hơn 10% một đồng thì cần, và quản lý nhận một chuông; giảm quá tổng đơn bị từ chối; gửi chuông lỗi thì đơn vẫn lưu.
 
 ### QUAY-08 · Cho hủy đơn đã thu tiền trong ca (3)
 
-**Nhiệm vụ:** quản lý nhập PIN để hủy một đơn vừa bán sai khi ca còn mở; hàng về kho, tiền ra khỏi két.
-**Phân hệ:** QUAY, DON · **Chờ:** QUAY-03, QUAY-06, NM-08† · **Đã chốt:** PIN tại máy, chỉ khi ca còn mở; ca đã đóng thì dùng trả hàng (QĐ-11)
+**Nhiệm vụ:** thu ngân tự hủy một đơn vừa bán sai khi ca còn mở, có ghi lý do; hàng về kho, tiền ra khỏi két, quản lý được báo.
+**Phân hệ:** QUAY, DON · **Chờ:** QUAY-03, NM-08† · **Đã chốt:** không duyệt trước, không mã PIN (chủ, 25/12/2026); chỉ khi ca còn mở, ca đã đóng thì dùng trả hàng (QĐ-11)
 **Làm:**
-1. Máy chủ: `App\Actions\HuyDonTaiQuay::huy(User $thuNgan, int $don, string $lyDo, int $nguoiDuyet, string $pin): void`. Khóa đơn và ca, cộng lại tồn theo giá vốn đã xuất, ghi `thanh_toan` âm vào ca, đổi `trang_thai` = `da_huy`, lưu `nguoi_huy_id`, `nguoi_duyet_huy_id`, `ly_do_huy`.
-2. Giao diện: danh sách đơn của ca đang mở, nút "Hủy đơn" mở hộp lý do và PIN.
+1. Máy chủ: `App\Actions\HuyDonTaiQuay::huy(User $thuNgan, int $don, string $lyDo): void`. Khóa đơn và ca, cộng lại tồn theo giá vốn đã xuất, ghi `thanh_toan` âm vào ca, đổi `trang_thai` = `da_huy`, lưu `nguoi_huy_id`, `ly_do_huy`, `huy_luc`. Hủy xong thì gửi chuông như QUAY-07.
+2. Giao diện: danh sách đơn của ca đang mở, nút "Hủy đơn" mở hộp lý do.
 
-**Được sửa:** `HuyDonTaiQuay` (mới), trang danh sách đơn trong ca (mới) · **Chỉ gọi:** `MaPin`, `CaLamViec`, phần cộng lại tồn của NM-08
+**Được sửa:** `HuyDonTaiQuay` (mới), trang danh sách đơn trong ca (mới) · **Chỉ gọi:** `QuyTacDuyet`, `CaLamViec`, phần cộng lại tồn của NM-08
 **Không làm:** hủy đơn của ca đã đóng, hủy một phần đơn.
-**Xong khi:** hủy xong tồn và tiền trong ca trở về như trước khi bán; hủy lần hai bị từ chối; đơn ở ca đã đóng bị từ chối và câu báo chỉ sang trả hàng.
+**Xong khi:** hủy xong tồn và tiền trong ca trở về như trước khi bán; thiếu lý do hoặc hủy lần hai bị từ chối; quản lý nhận một chuông có lý do; đơn ở ca đã đóng bị từ chối và câu báo chỉ sang trả hàng.
 
 ### QUAY-09 · Cho trả một đơn bằng nhiều cách (3)
 
@@ -479,7 +474,7 @@ QĐ-03 (giá nhập ghi chưa thuế) đã chốt, còn chờ kế toán xác nh
 
 **Không thuộc module này:** quyền riêng của từng module do module đó thêm vào, ví dụ quyền bán tại quầy.
 
-**Ranh giới mã:** `OrgUnit`, `StaffAssignment`, `Role`, `QuyTacDuyet`, `MaPin`, `BusinessSettings`; tệp `RoleSeeder` và `config/filament-shield.php`. Người giữ module này giữ hai tệp đó, người khác chỉ thêm dòng của mình.
+**Ranh giới mã:** `OrgUnit`, `StaffAssignment`, `Role`, `QuyTacDuyet`, `BusinessSettings`; tệp `RoleSeeder` và `config/filament-shield.php`. Người giữ module này giữ hai tệp đó, người khác chỉ thêm dòng của mình.
 
 **Người giữ:** Con 1
 

@@ -181,6 +181,7 @@ Tài liệu này trả lời: **ai làm được việc gì trên hệ thống, 
 | **Đã có** | Chạy được trong mã hiện tại. Câu báo đặt trong “ngoặc cong” là nguyên văn trong mã. |
 | **Một phần** | Có phần máy chủ hoặc có một đoạn của luồng; phần thiếu được ghi rõ. |
 | **Chưa làm** | Luồng là **dự kiến**, dựng từ quyết định đã chốt và phiếu việc. Có thể đổi khi thiết kế thẻ đó. |
+| **Đã bỏ** | Từng có hoặc từng định làm, chủ đã quyết định bỏ. Giữ số để liên kết cũ không hỏng. |
 
 **Ký hiệu trong luồng.** Bước `3a` là nhánh rẽ ra từ bước 3. «gồm» nghĩa là luôn chạy ca kia. «mở rộng» nghĩa là chỉ chạy thêm khi đủ điều kiện.
 
@@ -302,7 +303,7 @@ flowchart LR
 <a id="danh-muc"></a>
 ## 4. Danh mục ca sử dụng và sơ đồ từng nhóm
 
-Tổng số **91 ca**: 58 đã có, 6 một phần, 27 chưa làm. Màu trong sơ đồ: xanh là đã có, vàng là một phần, xám nét đứt là chưa làm.
+Tổng số **91 ca**: 60 đã có, 4 một phần, 27 chưa làm. Màu trong sơ đồ: xanh là đã có, vàng là một phần, xám nét đứt là chưa làm.
 
 ### Nhóm 1 · Nền: tổ chức, tài khoản, quyền
 
@@ -324,7 +325,6 @@ flowchart LR
         U107(["UC-107 Quản lý nhân viên"])
         U108(["UC-108 Phân công nhân viên"])
         U109(["UC-109 Quản lý vai trò"])
-        U110(["UC-110 Đặt mã PIN duyệt"])
         U111(["UC-111 Cài đặt vận hành"])
     end
     A --- U101
@@ -334,7 +334,6 @@ flowchart LR
     N --- U104
     Q --- U105
     Q --- U107
-    Q --- U110
     C --- U106
     C --- U109
     C --- U111
@@ -343,7 +342,7 @@ flowchart LR
     U107 -. "«gồm»" .-> U108
     classDef co fill:#dcfce7,stroke:#15803d,color:#14532d
     classDef tn fill:#e0e7ff,stroke:#4338ca,color:#312e81
-    class U101,U102,U103,U104,U105,U106,U107,U108,U109,U110,U111,U112 co
+    class U101,U102,U103,U104,U105,U106,U107,U108,U109,U111,U112 co
     class A,N,Q,C,T tn
 ```
 
@@ -358,7 +357,7 @@ flowchart LR
 | [UC-107](#uc-107) | Quản lý nhân viên | Quản lý, Chủ | Đã có | |
 | [UC-108](#uc-108) | Phân công nhân viên | Quản lý, Chủ | Đã có | |
 | [UC-109](#uc-109) | Quản lý vai trò và quyền | Chủ | Đã có | |
-| [UC-110](#uc-110) | Đặt mã PIN duyệt | Quản lý, Chủ | Đã có | |
+| [UC-110](#uc-110) | Đặt mã PIN duyệt | Quản lý, Chủ | Đã bỏ | |
 | [UC-111](#uc-111) | Cài đặt vận hành | Chủ | Đã có | |
 | [UC-112](#uc-112) | Xem và sửa thông tin của mình | Mọi tài khoản | Đã có | |
 
@@ -489,7 +488,7 @@ flowchart LR
         U404(["UC-404 Trả bằng nhiều cách"])
         U405(["UC-405 Trả bằng QR"])
         U406(["UC-406 Giảm giá"])
-        U407(["UC-407 Duyệt bằng PIN"])
+        U407(["UC-407 Báo quản lý xem lại"])
         U408(["UC-408 Hủy đơn đã thu tiền"])
         U409(["UC-409 Đổi, trả hàng"])
         U410(["UC-410 In hóa đơn, mở két"])
@@ -521,8 +520,8 @@ flowchart LR
     classDef chua fill:#f3f4f6,stroke:#6b7280,color:#374151,stroke-dasharray:4 3
     classDef tn fill:#e0e7ff,stroke:#4338ca,color:#312e81
     class U401,U402,U411 co
-    class U407,U412,U413 phan
-    class U403,U404,U405,U406,U408,U409,U410 chua
+    class U412,U413 phan
+    class U403,U404,U405,U406,U407,U408,U409,U410 chua
     class T,Q,P tn
 ```
 
@@ -534,8 +533,8 @@ flowchart LR
 | [UC-404](#uc-404) | Trả một đơn bằng nhiều cách | Thu ngân | Chưa làm | QUAY-09 |
 | [UC-405](#uc-405) | Trả bằng QR, tự nhận báo tiền | Thu ngân | Chưa làm | QUAY-15, QUAY-16 |
 | [UC-406](#uc-406) | Giảm giá trên đơn | Thu ngân | Chưa làm | QUAY-07 |
-| [UC-407](#uc-407) | Duyệt bằng PIN ngay tại máy | Quản lý | Một phần | QUAY-06 mục 2 |
-| [UC-408](#uc-408) | Hủy đơn đã thu tiền trong ca | Thu ngân, Quản lý | Chưa làm | QUAY-08 |
+| [UC-407](#uc-407) | Báo quản lý xem lại giảm giá, hủy đơn | Quản lý | Chưa làm | QUAY-07, QUAY-08 |
+| [UC-408](#uc-408) | Hủy đơn đã thu tiền trong ca | Thu ngân | Chưa làm | QUAY-08 |
 | [UC-409](#uc-409) | Đổi và trả hàng | Thu ngân | Chưa làm | QUAY-10 |
 | [UC-410](#uc-410) | In hóa đơn và mở két | Thu ngân | Chưa làm | QUAY-05 |
 | [UC-411](#uc-411) | Tra cứu hóa đơn và bảo hành | Thu ngân, Quản lý | Đã có | |
@@ -694,8 +693,7 @@ flowchart LR
     classDef phan fill:#fef3c7,stroke:#b45309,color:#78350f
     classDef chua fill:#f3f4f6,stroke:#6b7280,color:#374151,stroke-dasharray:4 3
     classDef tn fill:#e0e7ff,stroke:#4338ca,color:#312e81
-    class U701,U702,U703,U708 co
-    class U704,U705 phan
+    class U701,U702,U703,U704,U705,U708 co
     class U706,U707 chua
     class V,B,G tn
 ```
@@ -705,8 +703,8 @@ flowchart LR
 | [UC-701](#uc-701) | Soạn và đăng bài, trang tĩnh | Chủ, Người soạn nội dung | Đã có | |
 | [UC-702](#uc-702) | Quản lý chuyên mục | Chủ, Người soạn nội dung | Đã có | |
 | [UC-703](#uc-703) | Đọc tin tức | Khách | Đã có | |
-| [UC-704](#uc-704) | Gửi đánh giá sản phẩm | Khách | Một phần | ND-06 mục 1 |
-| [UC-705](#uc-705) | Duyệt và trả lời đánh giá | Chủ, Người soạn nội dung | Một phần | ND-06 mục 2 |
+| [UC-704](#uc-704) | Gửi đánh giá sản phẩm | Khách | Đã có | |
+| [UC-705](#uc-705) | Duyệt và trả lời đánh giá | Chủ, Người soạn nội dung | Đã có | |
 | [UC-706](#uc-706) | Bình luận dưới tin tức | Khách | Chưa làm | ND-07 |
 | [UC-707](#uc-707) | Đọc trang chính sách | Khách | Chưa làm | ND-04 |
 | [UC-708](#uc-708) | Lập chỉ mục trang web | Máy tìm kiếm | Đã có | |
@@ -815,7 +813,6 @@ Theo quyền của vai trò mẫu trong `RoleSeeder`. Chủ đổi được quy�
 | UC-106 Gắn cửa hàng vào tỉnh | | | | | ● |
 | UC-107, 108 Nhân viên, phân công | | | ○ | ● | ● |
 | UC-109 Vai trò | | | | | ● |
-| UC-110 Mã PIN duyệt | | | | ● | ● |
 | UC-111 Cài đặt | | | | | ● |
 | UC-201 đến 204 Nhóm hàng, sản phẩm, ảnh | | ○ sản phẩm | | ○ sản phẩm | G |
 | UC-205 In tem | | ● | | ● | ● |
@@ -831,7 +828,7 @@ Theo quyền của vai trò mẫu trong `RoleSeeder`. Chủ đổi được quy�
 | UC-314 Còn hàng ở đâu | ○ | ○ | ○ | ○ | ○ |
 | UC-401, 402, 412 Ca làm, giỏ quầy | CH | | | CH | CH |
 | UC-403 đến 406, 409, 410, 413 | *CH* | | | *CH* | *CH* |
-| UC-407 Duyệt PIN | | | | *●* | *●* |
+| UC-407 Nhận báo giảm giá, hủy đơn | | | | *●* | *●* |
 | UC-411 Tra hóa đơn | ○ | | | ○ | ○ |
 | UC-509 đến 513 Xử lý đơn trực tuyến | ● | | ○ | ● | ● |
 | UC-604 Hồ sơ khách | | | | ● | ●, xóa được |
@@ -1149,28 +1146,9 @@ Quản lý tỉnh chỉ sửa được cửa hàng gắn tỉnh mình, không th
 
 | | |
 |---|---|
-| **Trạng thái** | Đã có |
-| **Tác nhân** | Quản lý, Chủ (người có quyền duyệt) |
-| **Vào từ** | Phần "Mã PIN duyệt tại quầy" ở `/settings/profile` |
-| **Điều kiện trước** | Có quyền `Duyet:ChungTu` ở ít nhất một phân công |
-| **Kết quả** | Có mã PIN dùng cho [UC-407](#uc-407) |
-| **Khi thất bại** | Mã cũ giữ nguyên |
+| **Trạng thái** | Đã bỏ (chủ chốt 25/12/2026) |
 
-**Luồng chính**
-
-1. Người duyệt nhập mật khẩu hiện tại, mã PIN mới và nhập lại mã.
-2. Hệ thống kiểm mật khẩu và độ khó của mã.
-3. Hệ thống lưu mã ở dạng băm, báo “Đã lưu mã PIN.”
-
-**Luồng khác và lỗi**
-
-- **1a. Người không có quyền duyệt:** không thấy phần này; gọi thẳng thì nhận “Chỉ người có quyền duyệt mới đặt được mã PIN.”
-- **2a. Mật khẩu sai:** “Mật khẩu không đúng.”
-- **2b. Mã dễ đoán:** “Mã PIN gồm 6 chữ số, không dùng số quá dễ đoán như 111111 hay 123456.”
-- **2c. Hai lần nhập khác nhau:** “Hai lần nhập mã PIN không khớp.”
-- **Quên mã:** đặt lại bằng chính màn hình này, không ai xem được mã cũ.
-
-**Liên quan:** `MaPin::dat`. Kiểm thử: `MaPinTest`, `MaPinManHinhTest`.
+Mã PIN làm chậm việc bán hàng nên chủ bỏ. Giảm giá vượt ngưỡng và hủy đơn đã thu tiền không cần duyệt trước nữa, xem [UC-407](#uc-407).
 
 <a id="uc-111"></a>
 ### UC-111 · Cài đặt vận hành
@@ -1194,7 +1172,7 @@ Quản lý tỉnh chỉ sửa được cửa hàng gắn tỉnh mình, không th
 | Cài đặt | Mặc định | Dùng ở | Đang có tác dụng |
 |---|---|---|---|
 | Nhận đơn trên trang web | Tắt | [UC-504](#uc-504), [UC-505](#uc-505) | Có |
-| Thu ngân giảm giá vượt … phải duyệt | 10% | [UC-406](#uc-406) | Chưa, chờ QUAY-07 |
+| Thu ngân giảm giá vượt … phải ghi lý do và báo quản lý | 10% | [UC-406](#uc-406) | Chưa, chờ QUAY-07 |
 | Phiếu nhập vượt … phải duyệt | 20.000.000đ | [UC-305](#uc-305) | Có |
 | Số tiền mua được 1 điểm | 10.000đ | [UC-605](#uc-605) | Chưa, chờ KH-02 |
 | 1 điểm đổi được | 100đ | [UC-606](#uc-606) | Chưa, chờ KH-03 |
@@ -2048,10 +2026,10 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 | | |
 |---|---|
 | **Trạng thái** | Chưa làm (QUAY-07) |
-| **Tác nhân** | Thu ngân; Quản lý khi vượt ngưỡng |
+| **Tác nhân** | Thu ngân |
 | **Vào từ** | Hộp thu tiền |
 | **Điều kiện trước** | Giỏ hợp lệ |
-| **Kết quả** | Đơn ghi số tiền giảm và người duyệt nếu có |
+| **Kết quả** | Đơn ghi số tiền giảm, và lý do nếu vượt ngưỡng |
 | **Khi thất bại** | Đơn giữ giá gốc |
 
 **Luồng chính (dự kiến)**
@@ -2062,38 +2040,35 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 **Luồng khác và lỗi**
 
-- **3a. Vượt ngưỡng dù 1đ:** mở [UC-407](#uc-407) để quản lý nhập PIN.
+- **3a. Vượt ngưỡng dù 1đ:** bắt buộc ghi lý do rồi thu tiền tiếp; quản lý được báo ([UC-407](#uc-407)).
 - **1a. Giảm quá tổng đơn:** từ chối.
-- **3b. Quản lý không có ở cửa hàng:** không duyệt từ xa được; hạ mức giảm hoặc chờ.
+- **3b. Vượt ngưỡng mà không ghi lý do:** từ chối, giỏ còn nguyên.
 
 **Quy tắc:** giảm trên cả đơn, không giảm từng dòng, không có mã khuyến mãi.
 
 <a id="uc-407"></a>
-### UC-407 · Duyệt bằng PIN ngay tại máy
+### UC-407 · Báo quản lý xem lại giảm giá, hủy đơn
 
 | | |
 |---|---|
-| **Trạng thái** | Một phần. Kiểm PIN ở máy chủ đã có; hộp nhập PIN chưa có (QUAY-06 mục 2) |
-| **Tác nhân** | Quản lý, Chủ, trên máy đang đăng nhập của thu ngân |
-| **Vào từ** | [UC-406](#uc-406), [UC-408](#uc-408) |
-| **Điều kiện trước** | Người duyệt đã đặt PIN ([UC-110](#uc-110)) và duyệt được ở cửa hàng này |
-| **Kết quả** | Chứng từ ghi tên người duyệt; thu ngân vẫn đang đăng nhập |
-| **Khi thất bại** | Thao tác không được thực hiện, giỏ còn nguyên |
+| **Trạng thái** | Chưa làm (QUAY-07, QUAY-08) |
+| **Tác nhân** | Quản lý, Chủ |
+| **Vào từ** | [UC-406](#uc-406) khi vượt ngưỡng, [UC-408](#uc-408) |
+| **Điều kiện trước** | Đơn đã giảm hoặc đã hủy xong |
+| **Kết quả** | Quản lý có một chuông kèm lý do |
+| **Khi thất bại** | Đơn vẫn giữ kết quả đã làm; gửi chuông lỗi không hủy việc bán |
 
-**Luồng chính**
+**Luồng chính (dự kiến)**
 
-1. Hệ thống hiện danh sách người duyệt được việc này ở cửa hàng này.
-2. Quản lý chọn tên mình, nhập 6 số.
-3. Máy chủ kiểm PIN **cùng lúc** với thao tác cần duyệt, trong một giao dịch.
+1. Thu ngân giảm giá vượt ngưỡng hoặc hủy đơn, có ghi lý do. Việc đó có hiệu lực ngay.
+2. Hệ thống gửi chuông cho người có quyền duyệt ở cửa hàng đó, trừ chính người làm.
+3. Quản lý mở chuông, xem đơn, người làm và lý do.
 
 **Luồng khác và lỗi**
 
-- **1a. Thu ngân tự duyệt cho mình:** không có tên trong danh sách; gửi thẳng thì nhận “Người này không được duyệt việc này.”
-- **2a. Sai PIN:** “Mã PIN không đúng.” Người chưa đặt PIN cũng nhận đúng câu này, để không lộ ai chưa đặt.
-- **2b. Sai 5 lần:** “Nhập sai quá nhiều lần. Thử lại sau … phút.” Khóa 15 phút, tính riêng cho cặp thu ngân và người duyệt đó.
+- **2a. Không có ai có quyền duyệt:** báo chủ, như chuông phiếu kho.
 
-**Quy tắc:** trình duyệt không bao giờ nhận kết quả "PIN đúng" rồi mới gửi thao tác, vì kết quả đó giả được.
-**Liên quan:** `MaPin::nguoiDuyet`, `MaPin::kiem`. Kiểm thử: `MaPinTest`.
+**Quy tắc:** không dùng mã PIN và không duyệt trước (chủ chốt 25/12/2026). Đổi lại, giảm giá hoặc hủy đơn sai chỉ phát hiện được sau.
 
 <a id="uc-408"></a>
 ### UC-408 · Hủy đơn đã thu tiền trong ca
@@ -2101,7 +2076,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 | | |
 |---|---|
 | **Trạng thái** | Chưa làm (QUAY-08) |
-| **Tác nhân** | Thu ngân thao tác, Quản lý duyệt |
+| **Tác nhân** | Thu ngân |
 | **Vào từ** | Danh sách đơn của ca đang mở |
 | **Điều kiện trước** | Đơn bán trong **ca còn đang mở** (QĐ-11) |
 | **Kết quả** | Đơn `da_huy`, hàng về tồn, tiền ra khỏi ca |
@@ -2110,14 +2085,15 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 **Luồng chính (dự kiến)**
 
 1. Thu ngân chọn đơn, bấm "Hủy đơn", nhập lý do.
-2. Quản lý nhập PIN ([UC-407](#uc-407)).
-3. Hệ thống cộng lại tồn theo giá vốn đã xuất, ghi khoản tiền âm vào ca, đổi trạng thái, lưu người hủy, người duyệt, lý do.
+2. Hệ thống cộng lại tồn theo giá vốn đã xuất, ghi khoản tiền âm vào ca, đổi trạng thái, lưu người hủy và lý do.
+3. Hệ thống báo quản lý xem lại ([UC-407](#uc-407)).
 
 **Luồng khác và lỗi**
 
 - **1a. Ca đã đóng:** từ chối và chỉ sang [UC-409](#uc-409). Hủy lúc này sẽ làm sai số tiền đã chốt.
-- **3a. Hủy lần hai:** từ chối.
-- **3b. Đơn đã tích điểm:** điểm bị thu hồi ([UC-605](#uc-605)).
+- **1b. Không ghi lý do:** từ chối.
+- **2a. Hủy lần hai:** từ chối.
+- **2b. Đơn đã tích điểm:** điểm bị thu hồi ([UC-605](#uc-605)).
 
 **Quy tắc:** hủy cả đơn, không hủy một phần. Muốn bớt món thì trả hàng.
 
@@ -2991,9 +2967,9 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Một phần. Máy chủ đã có; biểu mẫu trên trang chưa có (ND-06 mục 1) |
+| **Trạng thái** | Đã có |
 | **Tác nhân** | Khách vãng lai hoặc có tài khoản |
-| **Vào từ** | *(Dự kiến)* cuối trang sản phẩm |
+| **Vào từ** | Trang sản phẩm, phần "Đánh giá", bấm "Viết đánh giá" |
 | **Điều kiện trước** | Sản phẩm đang hiện trên trang web |
 | **Kết quả** | Đánh giá ở trạng thái chờ duyệt, chưa hiện |
 | **Khi thất bại** | Không lưu gì |
@@ -3003,7 +2979,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 1. Khách chọn 1 đến 5 sao, viết nội dung tối đa 1000 ký tự.
 2. Khách vãng lai nhập thêm họ tên, email. Khách có tài khoản thì lấy từ tài khoản.
 3. Hệ thống kiểm và lưu ở trạng thái `cho_duyet`.
-4. *(Dự kiến)* Trang báo đã nhận và sẽ hiện sau khi duyệt.
+4. Trang báo “Đã nhận đánh giá, chờ duyệt.”
 
 **Luồng khác và lỗi**
 
@@ -3011,26 +2987,26 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 - **3a. Gửi quá nhiều:** “Bạn gửi quá nhiều lần. Thử lại sau … phút.” Mỗi giờ 20 lần theo địa chỉ mạng, 5 lần theo tài khoản hoặc email.
 - **3b. Khách có tài khoản đã đánh giá rồi:** “Bạn đã gửi đánh giá cho sản phẩm này rồi.”
 - **3c. Khách vãng lai dùng lại email đã đánh giá:** trả lời như đã nhận, để không lộ email nào từng gửi.
-- **3d. Sản phẩm vừa gỡ:** “Sản phẩm này không còn trên trang web.”
+- **3d. Sản phẩm vừa gỡ:** không lưu gì, trang báo không tìm thấy.
 
 **Quy tắc:** không kiểm khách đã mua hay chưa. Email không bao giờ hiện ra trang web.
-**Liên quan:** `GuiDanhGia`, `ChanGuiRac`. Kiểm thử: `DanhGiaTest`.
+**Liên quan:** `⚡san-pham.blade.php`, `GuiDanhGia`, `ChanGuiRac`. Kiểm thử: `DanhGiaTest`, `DanhGiaManHinhTest`.
 
 <a id="uc-705"></a>
 ### UC-705 · Duyệt và trả lời đánh giá
 
 | | |
 |---|---|
-| **Trạng thái** | Một phần. Máy chủ đã có; màn hình chưa có (ND-06 mục 2) |
+| **Trạng thái** | Đã có |
 | **Tác nhân** | Chủ, Người soạn nội dung, đang làm ở đơn vị gốc |
-| **Vào từ** | *(Dự kiến)* Nội dung › Đánh giá |
+| **Vào từ** | Nội dung › Đánh giá (`/admin/danh-gia`) |
 | **Điều kiện trước** | Có quyền đánh giá |
 | **Kết quả** | Đánh giá được duyệt hiện ở trang sản phẩm, điểm trung bình đổi |
 | **Khi thất bại** | Trạng thái đánh giá giữ nguyên |
 
 **Luồng chính**
 
-1. Người duyệt lọc đánh giá đang chờ.
+1. Người duyệt mở màn hình, thẻ "Chờ duyệt" mở sẵn.
 2. Người duyệt đọc, bấm "Duyệt" hoặc "Từ chối".
 3. Với đánh giá đã duyệt, người duyệt bấm "Trả lời", viết tối đa 1000 ký tự.
 
@@ -3042,7 +3018,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 - **3b. Trả lời khi chưa duyệt:** “Chỉ trả lời nội dung đã duyệt.”
 
 **Quy tắc:** nên duyệt cả đánh giá thấp sao, chỉ từ chối nội dung tục, sai sản phẩm hoặc quảng cáo.
-**Liên quan:** `KiemDuyetNoiDung`, `DanhGiaPolicy`. Kiểm thử: `DanhGiaTest`.
+**Liên quan:** `DanhGiaResource`, `KiemDuyetNoiDung`, `DanhGiaPolicy`. Kiểm thử: `DanhGiaTest`, `DanhGiaManHinhTest`.
 
 <a id="uc-706"></a>
 ### UC-706 · Bình luận dưới tin tức
@@ -3474,7 +3450,7 @@ stateDiagram-v2
 ```mermaid
 stateDiagram-v2
     [*] --> hoan_thanh : UC-403 thu tiền, trừ tồn
-    hoan_thanh --> da_huy : UC-408 trong ca, có PIN
+    hoan_thanh --> da_huy : UC-408 trong ca, có lý do
     hoan_thanh --> hoan_thanh : UC-409 thêm một đơn trả riêng
     da_huy --> [*]
 ```
@@ -3614,16 +3590,17 @@ sequenceDiagram
     K->>T: Đưa hàng
     T->>M: Quét mã, bấm Thu tiền
     T->>M: Giảm 15%
-    M-->>T: Vượt 10%, cần quản lý
-    Q->>M: Chọn tên, nhập PIN
-    M->>H: Gửi giỏ, giảm giá, người duyệt và PIN trong một lần
-    H->>H: Kiểm ca, giá, PIN, tồn
-    alt Sai PIN hoặc thiếu tồn
+    M-->>T: Vượt 10%, cần ghi lý do
+    T->>M: Ghi lý do
+    M->>H: Gửi giỏ, giảm giá và lý do trong một lần
+    H->>H: Kiểm ca, giá, lý do, tồn
+    alt Thiếu lý do hoặc thiếu tồn
         H-->>M: Từ chối, giỏ còn nguyên
     else Hợp lệ
         H->>H: Ghi đơn, trừ tồn, ghi tiền vào ca
         H-->>M: Mã đơn, tiền thối
         M-->>K: Hóa đơn
+        H-->>Q: Chuông báo giảm 15% kèm lý do
     end
 ```
 
@@ -3667,7 +3644,7 @@ Những điểm này lộ ra khi so luồng với mã. Tài liệu này **chưa 
 
 ### 10.5 Đã viết nhưng chưa nơi nào gọi
 
-Đây là phần làm trước cho thẻ sau, không phải mã thừa: `CaLamViec::caDeBan` (chờ QUAY-03), `MaPin::nguoiDuyet` và `MaPin::kiem` (chờ QUAY-07), `GuiDanhGia` và `KiemDuyetNoiDung` (chờ ND-06).
+Đây là phần làm trước cho thẻ sau, không phải mã thừa: `CaLamViec::caDeBan` (chờ QUAY-03).
 
 ## Cập nhật tài liệu này
 

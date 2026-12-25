@@ -60,7 +60,7 @@ class AdminPanelProvider extends PanelProvider
             ->databaseTransactions()
             // Chuong thong bao (don moi), tu lam moi moi 30 giay.
             ->databaseNotifications()
-            // Ho so (co ma PIN duyet) nam ngoai trang quan tri.
+            // Ho so nam ngoai trang quan tri.
             ->userMenuItems([
                 Action::make('hoSo')->label('Hồ sơ của tôi')->icon(Heroicon::OutlinedUserCircle)
                     ->url(fn (): string => route('profile.edit')),

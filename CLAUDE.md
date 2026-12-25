@@ -7,7 +7,7 @@
 - **a.** Cập nhật nhánh từ main. Chọn thẻ đầu tiên của mình chưa làm và không bị chặn. Mỗi lúc chỉ 1 thẻ.
 - **b.** Đọc toàn bộ mô tả, checklist, bình luận của thẻ, tài liệu và code liên quan.
 - **c.** Báo tôi: mục tiêu, việc sẽ làm, việc KHÔNG làm, file sẽ sửa, cách kiểm tra. Chờ tôi đồng ý, rồi kéo thẻ sang cột Đang làm.
-- **d.** Tạo change OpenSpec theo mã thẻ, ví dụ `quay-05-in-hoa-don`. Nếu đã có thì dùng tiếp.
+- **d.** Thẻ Trello là phiếu việc, không viết thêm tệp `.md` cho thẻ (chủ dặn 25/12/2026). Chỉ tạo change OpenSpec theo mã thẻ, ví dụ `quay-05-in-hoa-don`, khi thẻ đổi cơ sở dữ liệu, quyền hoặc cách tính tiền, tồn, điểm. Nếu đã có thì dùng tiếp.
 - **e.** Làm từng mục checklist: code, test, chạy thử, đạt rồi mới sang mục sau.
 - **f.** Tự soát: trường hợp lỗi, dữ liệu trống, sai quyền, màn hình điện thoại (nếu có giao diện), code thừa, tiêu chí hoàn thành chung.
 - **g.** Chạy toàn bộ test. Chỉ tick mục đã có bằng chứng chạy được.

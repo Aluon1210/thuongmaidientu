@@ -8,7 +8,7 @@
 | Con | Việc còn lại | Nhánh | Thư mục | Địa chỉ chạy thử |
 |---|---|---|---|---|
 | **Con 1** | 13 thẻ, 42 điểm | `admin-dashboards` | `C:\xampp\htdocs\khoinghiep-con1` | `http://khoinghiep-con1.test` |
-| **Con 2** | 15 thẻ, 50 điểm | `backend-security-scaling` | `C:\xampp\htdocs\khoinghiep-con2` | `http://khoinghiep-con2.test` |
+| **Con 2** | 14 thẻ, 47 điểm | `backend-security-scaling` | `C:\xampp\htdocs\khoinghiep-con2` | `http://khoinghiep-con2.test` |
 | **Con 3** | 11 thẻ, 31 điểm | `storefront-progressive-loading` | `C:\xampp\htdocs\khoinghiep-con3` | `http://khoinghiep-con3.test` |
 | **Chưa có người** | 11 thẻ, 35 điểm | – | – | – |
 
@@ -53,9 +53,9 @@ Cột cuối là thư mục trong [`app/Modules`](../app/Modules/README.md). Mô
 
 Lấy thẻ trên cùng của mình chưa làm và không còn gì ở hai cột "Chờ". Thẻ phải chờ thì bỏ qua, làm thẻ kế. Ô ghi "chỉ…" hoặc "gửi thật" nghĩa là viết mã ngay được, chỉ phần đó phải chờ. "Chờ thẻ" tính là xong khi mã đã vào `main`. Số trong ngoặc là điểm công.
 
-**Bắt đầu cùng lúc được ngay:** Con 1 làm BC-05, Con 2 làm QUAY-06 (mục 2), Con 3 làm ND-06.
+**Bắt đầu cùng lúc được ngay:** Con 1 làm BC-05, Con 2 làm NM-08, Con 3 làm ND-06.
 
-**Đang dời mã vào `app/Modules`:** một phiên riêng dời từng mô-đun. Mô-đun nào đang dời thì người giữ nó làm thẻ khác, dời xong mới quay lại.
+**Dời mã vào `app/Modules`:** mỗi con tự dời mô-đun mình giữ, xem [dieu-phoi.md](dieu-phoi.md).
 
 ### Con 1
 
@@ -81,21 +81,20 @@ NM-09 chạm hơn 30 tệp. Chọn lúc cả ba nhánh vừa gộp xong, làm m�
 
 | Thứ tự | Mã | Việc | Module | Chờ thẻ | Chờ chủ |
 |--:|---|---|---|---|---|
-| 1 | QUAY-06 | Làm hộp nhập mã PIN dùng chung (3) | ADMIN · Bán tại quầy | – | – |
-| 2 | NM-08 | Tách phần đơn hàng dùng chung khỏi xử lý đơn trực tuyến (3) | ADMIN · Đơn hàng | Dời xong mô-đun `KhachHang` | – |
-| 3 | QUAY-03 | Thu tiền mặt và lưu đơn tại quầy (5) | ADMIN · Bán tại quầy | NM-08 | – |
-| 4 | QUAY-04 | Tách quyền bán tại quầy khỏi quyền xử lý đơn trực tuyến (2) | ADMIN · Bán tại quầy | QUAY-03 | – |
-| 5 | QUAY-07 | Thêm giảm giá trên đơn (2) | ADMIN · Bán tại quầy | QUAY-03, QUAY-06 | – |
-| 6 | QUAY-08 | Cho hủy đơn đã thu tiền trong ca (3) | ADMIN · Bán tại quầy | QUAY-03, QUAY-06, NM-08 | – |
-| 7 | QUAY-09 | Cho trả một đơn bằng nhiều cách (3) | ADMIN · Bán tại quầy | QUAY-03 | – |
-| 8 | QUAY-15 | Tự sinh mã QR chuyển khoản theo đơn (3) | CHUNG · Thanh toán QR | QUAY-09 | QĐ-13, chỉ để chạy thật |
-| 9 | QUAY-16 | Tự viết phần xác nhận tiền đã về (5) | CHUNG · Thanh toán QR | QUAY-15 | QĐ-13, chỉ cho mức tự động |
-| 10 | QUAY-05 | In hóa đơn từ trình duyệt và mở két (5) | ADMIN · Bán tại quầy | QUAY-03 | QĐ-10, chỉ cho bước 4, 5 |
-| 11 | QUAY-10 | Làm đổi và trả hàng (5) | ADMIN · Bán tại quầy | QUAY-03, QUAY-07, NM-08 | – |
-| 12 | QUAY-12 | Đếm két khi đóng ca và quản lý xác nhận (3) | ADMIN · Bán tại quầy | QUAY-08, QUAY-10 | – |
-| 13 | QUAY-13 | Nhận tiền thu hộ chưa có ca vào ca (3) | ADMIN · Bán tại quầy | QUAY-12 | – |
-| 14 | WEB-06 | Gửi thư báo tình trạng đơn (3) | ADMIN · Đơn hàng | Gửi thật: VH-01 | – |
-| 15 | BC-03 | Cho quản lý đổi người bán của đơn đã xong (2) | ADMIN · Đơn hàng | BC-01 | – |
+| 1 | NM-08 | Tách phần đơn hàng dùng chung khỏi xử lý đơn trực tuyến (3) | ADMIN · Đơn hàng | Dời xong mô-đun `KhachHang` | – |
+| 2 | QUAY-03 | Thu tiền mặt và lưu đơn tại quầy (5) | ADMIN · Bán tại quầy | NM-08 | – |
+| 3 | QUAY-04 | Tách quyền bán tại quầy khỏi quyền xử lý đơn trực tuyến (2) | ADMIN · Bán tại quầy | QUAY-03 | – |
+| 4 | QUAY-07 | Thêm giảm giá trên đơn (2) | ADMIN · Bán tại quầy | QUAY-03 | – |
+| 5 | QUAY-08 | Cho hủy đơn đã thu tiền trong ca (3) | ADMIN · Bán tại quầy | QUAY-03, NM-08 | – |
+| 6 | QUAY-09 | Cho trả một đơn bằng nhiều cách (3) | ADMIN · Bán tại quầy | QUAY-03 | – |
+| 7 | QUAY-15 | Tự sinh mã QR chuyển khoản theo đơn (3) | CHUNG · Thanh toán QR | QUAY-09 | QĐ-13, chỉ để chạy thật |
+| 8 | QUAY-16 | Tự viết phần xác nhận tiền đã về (5) | CHUNG · Thanh toán QR | QUAY-15 | QĐ-13, chỉ cho mức tự động |
+| 9 | QUAY-05 | In hóa đơn từ trình duyệt và mở két (5) | ADMIN · Bán tại quầy | QUAY-03 | QĐ-10, chỉ cho bước 4, 5 |
+| 10 | QUAY-10 | Làm đổi và trả hàng (5) | ADMIN · Bán tại quầy | QUAY-03, QUAY-07, NM-08 | – |
+| 11 | QUAY-12 | Đếm két khi đóng ca và quản lý xác nhận (3) | ADMIN · Bán tại quầy | QUAY-08, QUAY-10 | – |
+| 12 | QUAY-13 | Nhận tiền thu hộ chưa có ca vào ca (3) | ADMIN · Bán tại quầy | QUAY-12 | – |
+| 13 | WEB-06 | Gửi thư báo tình trạng đơn (3) | ADMIN · Đơn hàng | Gửi thật: VH-01 | – |
+| 14 | BC-03 | Cho quản lý đổi người bán của đơn đã xong (2) | ADMIN · Đơn hàng | BC-01 | – |
 
 ### Con 3
 
@@ -158,7 +157,7 @@ Việc còn chờ chủ xem [phiếu việc mục 4](phieu-viec.md#4-việc-củ
   - **QĐ-07** (chủ chốt 24/12/2026): quản lý đặt mức tồn tối thiểu cho cửa hàng của mình.
   - **QĐ-08** (chủ chốt 24/12/2026): người tư vấn bán và người thu tiền có thể khác nhau; mặc định là người lập đơn.
   - **QĐ-09** (chủ chốt 24/12/2026): không cho bán tại quầy khi tồn về âm, giống đơn trực tuyến.
-  - **QĐ-11** (chủ chốt 24/12/2026): hủy đơn đã thu tiền thì quản lý nhập PIN tại máy, chỉ khi ca còn mở; ca đã đóng thì dùng trả hàng.
+  - **QĐ-11** (chủ chốt 24/12/2026): chỉ hủy đơn đã thu tiền khi ca còn mở; ca đã đóng thì dùng trả hàng. **Chủ đổi 25/12/2026:** bỏ mã PIN; giảm giá vượt ngưỡng và hủy đơn thì thu ngân làm luôn kèm lý do, quản lý được báo để xem lại. QUAY-06 bỏ.
   - **QĐ-12** (chủ chốt 24/12/2026): trả trong 7 ngày, tại cửa hàng đã bán, hoàn tiền từ ca đang mở.
   - **QĐ-18** (chủ chốt 24/12/2026): tạm giữ mốc hạng 5, 20, 50 triệu; xem lại sau ba tháng.
   - **QĐ-20** (chủ chốt 24/12/2026): khách chọn tỉnh, phường và bấm "dùng vị trí của tôi".

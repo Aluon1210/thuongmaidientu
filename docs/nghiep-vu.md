@@ -201,8 +201,9 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 ### 6.3 Giảm giá, hủy, đổi trả
 
 - Chỉ giảm giá **trên từng đơn**, không có chương trình khuyến mãi.
-- Thu ngân giảm trong ngưỡng (mặc định 10%). **Vượt ngưỡng thì quản lý nhập mã PIN ngay trên máy** để duyệt.
-- **Hủy đơn đã thu tiền:** quản lý nhập mã PIN ngay trên máy, chỉ khi ca còn mở. Ca đã đóng thì dùng trả hàng.
+- Thu ngân giảm trong ngưỡng (mặc định 10%). **Vượt ngưỡng thì thu ngân vẫn tự giảm được nhưng phải ghi lý do**, và quản lý nhận chuông để xem lại.
+- **Hủy đơn đã thu tiền:** thu ngân tự hủy, phải ghi lý do, chỉ khi ca còn mở; quản lý nhận chuông để xem lại. Ca đã đóng thì dùng trả hàng.
+- **Không dùng mã PIN duyệt tại máy** (chủ chốt 25/12/2026), để không làm chậm việc bán hàng. Đổi lại, giảm giá hoặc hủy đơn sai chỉ phát hiện được sau, qua chuông và lý do.
 - **Trả hàng:** trong 7 ngày, tại cửa hàng đã bán, hoàn tiền từ ca đang mở.
 
 ### 6.4 Ca làm và chốt két
@@ -260,19 +261,17 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 
 ## 9. Duyệt và cài đặt
 
-### 9.1 Năm việc cần duyệt
+### 9.1 Ba việc cần duyệt
 
 | Việc | Ai duyệt |
 |---|---|
-| Hủy đơn đã thu tiền | Người có quyền duyệt và có phạm vi bao trùm cửa hàng đó (thường là quản lý cấp ngay trên) |
-| Giảm giá vượt ngưỡng | như trên (duyệt bằng PIN tại máy) |
-| Chênh lệch kiểm kê | như trên |
+| Chênh lệch kiểm kê | Người có quyền duyệt và có phạm vi bao trùm đơn vị đó (thường là quản lý cấp ngay trên) |
 | Chuyển kho | như trên |
 | Nhập hàng vượt hạn mức | như trên |
 
-"Quyền duyệt" là một quyền chung cho cả năm việc, vai trò Quản lý có sẵn; quyền và phạm vi phải đến từ cùng một phân công. Người lập phiếu kho (nhập hàng, chuyển kho, kiểm kê) không tự duyệt phiếu của mình, trừ chủ. Phiếu nhập: người sửa cuối cũng không tự duyệt; so hạn mức với tổng tiền gồm thuế, bằng hạn mức thì không cần duyệt; từ chối phải có lý do và phiếu về bản nháp.
+"Quyền duyệt" là một quyền chung cho cả ba việc, vai trò Quản lý có sẵn; quyền và phạm vi phải đến từ cùng một phân công. Người lập phiếu kho (nhập hàng, chuyển kho, kiểm kê) không tự duyệt phiếu của mình, trừ chủ. Phiếu nhập: người sửa cuối cũng không tự duyệt; so hạn mức với tổng tiền gồm thuế, bằng hạn mức thì không cần duyệt; từ chối phải có lý do và phiếu về bản nháp.
 
-Mã PIN duyệt tại máy có 6 chữ số, mỗi người tự đặt sau khi nhập lại mật khẩu. Thu ngân chọn người duyệt rồi người đó nhập PIN; sai 5 lần trong 15 phút thì cặp thu ngân và người duyệt đó bị khóa tạm.
+Giảm giá vượt ngưỡng và hủy đơn đã thu tiền không cần duyệt trước: thu ngân ghi lý do, quản lý được báo để xem lại (mục 6.3).
 
 Người duyệt xem mọi phiếu kho đang chờ ở một danh sách, theo đơn vị đang làm việc; chỉ gồm phiếu mình duyệt được.
 
@@ -384,7 +383,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 | **1. Tổ chức** | Cây đơn vị có tọa độ, phân công nhiều nơi, chọn "đang làm ở", vai trò do chủ tự tạo, chống tự nâng quyền, trang Cài đặt | **Xong** |
 | **2. Sản phẩm** | Danh mục, biến thể, mã vạch, giá, bảo hành, thuế suất, cửa hàng chọn sản phẩm | Có màn hình quản trị, kho ảnh và tồn đầu kỳ (mục 13.7). Cửa hàng chọn sản phẩm ở trang "Chọn hàng cho cửa hàng" |
 | **3. Kho** | Nhà cung cấp và công nợ, phiếu nhập, chuyển kho, kiểm kê, giá vốn, cảnh báo, tra cứu "còn hàng ở đâu" | Đã có cơ sở dữ liệu, màn hình nhà cung cấp, công nợ, phiếu nhập, sổ kho (kèm cảnh báo tồn lệch), kiểm kê, chuyển kho và tra cứu còn hàng |
-| **4. Bán tại quầy** | Màn hình bán, thanh toán, in hóa đơn, ca và chốt két, duyệt bằng PIN, đổi trả, khách thân thiết, ghi nhận người bán, bảo hành và tra cứu hóa đơn | Đã có cơ sở dữ liệu, chưa có màn hình |
+| **4. Bán tại quầy** | Màn hình bán, thanh toán, in hóa đơn, ca và chốt két, đổi trả, khách thân thiết, ghi nhận người bán, bảo hành và tra cứu hóa đơn | Đã có cơ sở dữ liệu, chưa có màn hình |
 | **5. Trang web** | Trang sản phẩm, còn hàng ở đâu, đặt hàng, gán cửa hàng gần nhất, giao hàng, thanh toán trực tuyến | Khách đặt thu hộ và xem đơn được (mục 13.8); cửa hàng được báo và xử lý đơn (mục 13.9). Chưa có: QR, chuyển đơn sang cửa hàng khác |
 | **6. Báo cáo, chỉ tiêu, hóa đơn điện tử** | Bảng tổng quan, chỉ tiêu và hoa hồng, kết nối nhà cung cấp hóa đơn | Đã có bảng tổng quan và xếp hạng cửa hàng (mục 10). Chưa có: chỉ tiêu, hoa hồng, hóa đơn điện tử |
 
@@ -424,7 +423,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 
 ### 13.4 Cơ sở dữ liệu nội dung trang web (22/12/2026)
 
-- **8 bảng mới** (kho ảnh, album, bộ ảnh sản phẩm, bài viết, chuyên mục, bài viết – chuyên mục, bình luận, đánh giá) và **5 cột mới** (trạng thái đăng, thời điểm đăng, ảnh đại diện của sản phẩm; đường dẫn nhóm hàng; ảnh biến thể). Quy tắc ở mục 7.1. Kho ảnh, album, đăng sản phẩm và bài viết đã có màn hình; bình luận, đánh giá thì chưa.
+- **8 bảng mới** (kho ảnh, album, bộ ảnh sản phẩm, bài viết, chuyên mục, bài viết – chuyên mục, bình luận, đánh giá) và **5 cột mới** (trạng thái đăng, thời điểm đăng, ảnh đại diện của sản phẩm; đường dẫn nhóm hàng; ảnh biến thể). Quy tắc ở mục 7.1. Kho ảnh, album, đăng sản phẩm, bài viết và đánh giá đã có màn hình; bình luận thì chưa.
 - Cơ sở dữ liệu tự chặn đường dẫn trùng, chặn xóa ảnh đang dùng, chuyên mục còn bài, người viết bài; 11 kiểm thử tự động mới kiểm tra các ràng buộc này. Hồ sơ OpenSpec: `noi-dung-trang-web`.
 
 ### 13.5 Hồ sơ nhân viên (23/12/2026)
@@ -456,7 +455,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 ### 13.8 Giỏ hàng, đặt hàng và tài khoản khách (23/12/2026)
 
 - **Trang chủ `/`** (thay đổi `trang-chu`): phần mở đầu có sản phẩm còn ở cửa hàng nào, ô danh mục, tối đa 8 sản phẩm giao được đến khu vực đã chọn (cửa hàng gần trước), một giá, các bước đặt hàng, danh sách cửa hàng có liên kết chỉ đường. Địa chỉ, điện thoại cửa hàng nhập ở `/admin`. Tên trang web là "ghé" (`APP_NAME`; máy chủ thật cũng phải đặt). **Giỏ hàng** `/gio-hang` lưu trong phiên đăng nhập, mỗi món tối đa 10, giỏ tối đa 20 dòng; sản phẩm nhiều biến thể thì chọn biến thể khi thêm.
-- **Trang sản phẩm `/san-pham/{đường dẫn}`:** mở từ ảnh hoặc tên trên thẻ; chọn phiên bản theo từng thuộc tính, xem từng cửa hàng còn hay hết, "Mua ngay" (vào giỏ rồi mở giỏ hàng) hoặc thêm vào giỏ, thanh mua dính đáy, bảo hành, mô tả, điểm và 20 đánh giá đã duyệt mới nhất, tối đa 5 sản phẩm cùng nhóm. Chưa có: viết đánh giá, bảng thông số kỹ thuật.
+- **Trang sản phẩm `/san-pham/{đường dẫn}`:** mở từ ảnh hoặc tên trên thẻ; chọn phiên bản theo từng thuộc tính, xem từng cửa hàng còn hay hết, "Mua ngay" (vào giỏ rồi mở giỏ hàng) hoặc thêm vào giỏ, thanh mua dính đáy, bảo hành, mô tả, điểm và 20 đánh giá đã duyệt mới nhất, viết đánh giá (chờ duyệt mới hiện), tối đa 5 sản phẩm cùng nhóm. Chưa có: bảng thông số kỹ thuật.
 - **Đặt hàng** cần đăng nhập và email đã xác nhận, chỉ thu hộ. Một cửa hàng giao cả đơn: cửa hàng gần khu vực giao nhất có đủ mọi món, **trong bán kính 100 km**; không tách đơn, chưa trừ tồn kho. Đơn ở trạng thái *Chờ xác nhận*.
 - **Tài khoản** `/tai-khoan`: sửa họ tên, email; xác minh số điện thoại bằng mã 6 số (hạn 5 phút, sai 5 lần thì hủy, gửi tối đa 1 lần mỗi phút và 5 lần mỗi ngày); số nhận hàng và địa chỉ sửa được bất cứ lúc nào và điền sẵn vào giỏ hàng.
 - **Đơn hàng đã mua** `/tai-khoan/don-hang`: đơn tự đặt trên trang web, và khi đã xác minh số thì mọi đơn của số đó, kể cả tại quầy. Lọc theo tab trạng thái và khoảng ngày (mặc định 12 tháng); "Đã hủy" gồm cả giao không thành. Điểm tích lũy chỉ hiện khi đã có ghi nhận điểm.
