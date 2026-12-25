@@ -1,5 +1,7 @@
-{{-- Hop thu tien (QUAY-03). Di qua hang doi quet: ma dang cho xong roi moi thu; tong gui di la tong luc bam. --}}
+{{-- Hop thu tien (QUAY-03). Di qua hang doi quet: ma dang cho xong roi moi thu; tong gui di la tong luc bam.
+     Enter trong o nhap khong gui bieu mau: may quet bam Enter sau moi ma, chi nut "Thu tien" moi chot don. --}}
 <form x-on:submit.prevent="const tong = Number($el.dataset.tong); xep(() => $wire.thuTien(tong))" data-tong="{{ $gio['tong'] }}"
+    x-on:keydown.enter="if ($event.target.tagName !== 'BUTTON') $event.preventDefault()"
     style="display: flex; flex-direction: column; gap: .75rem; margin-top: 1rem" novalidate>
     @foreach ($gio['dong'] as $d)
         @if ($d['bao_hanh'] > 0)
