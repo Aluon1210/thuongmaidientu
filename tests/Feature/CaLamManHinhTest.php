@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Pages\CaLamCuaToi;
-use App\Models\CaLam;
+use App\Modules\BanTaiQuay\Filament\Pages\CaLamCuaToi;
+use App\Modules\BanTaiQuay\Models\CaLam;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\RoleSeeder;
 use Filament\Actions\Testing\TestAction;

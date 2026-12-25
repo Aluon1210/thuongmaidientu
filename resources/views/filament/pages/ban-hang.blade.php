@@ -60,7 +60,7 @@
                 @if (! $ca || $ca->don_vi_id !== $cuaHang->id)
                     <p role="status" style="font-weight: 600; color: var(--warning-600)">
                         {{ $ca ? 'Ca đang mở ở '.$ca->donVi->name.', không phải nơi bạn đang làm.' : 'Bạn chưa mở ca.' }}
-                        <x-filament::link :href="\App\Filament\Pages\CaLamCuaToi::getUrl()">Sang Ca làm</x-filament::link>
+                        <x-filament::link :href="\App\Modules\BanTaiQuay\Filament\Pages\CaLamCuaToi::getUrl()">Sang Ca làm</x-filament::link>
                     </p>
                 @endif
 

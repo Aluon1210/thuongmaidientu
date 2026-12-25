@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Pages\TraCuuBaoHanh;
+use App\Modules\BanTaiQuay\Filament\Pages\TraCuuBaoHanh;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;

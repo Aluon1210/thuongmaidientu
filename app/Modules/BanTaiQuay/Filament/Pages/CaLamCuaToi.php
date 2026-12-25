@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Filament\Pages;
+namespace App\Modules\BanTaiQuay\Filament\Pages;
 
-use App\Actions\CaLamViec;
 use App\Models\User;
+use App\Modules\BanTaiQuay\Actions\CaLamViec;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;

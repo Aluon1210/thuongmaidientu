@@ -402,7 +402,7 @@ Từ chối khi cặp đơn vị, biến thể đã có dòng **sổ kho** (trư
 
 **Trạng thái:** màn hình `CaLamCuaToi` (`/admin/ca-lam`) đã có, 24/12/2026, hồ sơ `quay-01-man-hinh-ca-lam`. Màn hình bán (QUAY-02) liên kết tới `CaLamCuaToi::getUrl()` để nhắc mở ca.
 
-- **Lớp:** `App\Actions\CaLamViec`, mô hình `App\Models\CaLam` (bảng `ca_lam`, `dong_luc` trống = đang mở).
+- **Lớp:** `App\Modules\BanTaiQuay\Actions\CaLamViec`, mô hình `App\Modules\BanTaiQuay\Models\CaLam` (bảng `ca_lam`, `dong_luc` trống = đang mở).
 - **Quyền:** `can(CaLamViec::QUYEN)`, hiện là `XuLy:DonHang` (vai trò mẫu Thu ngân, Quản lý), và đơn vị đang làm việc là **cửa hàng** đang hoạt động. Không thêm quyền, không cần chạy `RoleSeeder`. QUAY-04 sẽ đổi sang quyền bán tại quầy, nên trang dùng hằng `CaLamViec::QUYEN`, đừng viết tên quyền.
 - **`mo(User $nguoi, mixed $tienDauCa): CaLam`** — mở ca ở cửa hàng đang làm việc. Tiền là số nguyên 0–1.000.000.000 (nhận chuỗi số; ô trống không nhận). Lỗi: `AuthorizationException`; `ValidationException`, khóa `tien_dau_ca` hoặc `ca` (đang có ca mở, câu báo ghi cửa hàng và giờ mở). Không gọi trong giao dịch đã đọc dữ liệu; nút Filament đặt `databaseTransaction(false)`.
 - **`dong(User $nguoi, int $ca): CaLam`** — chỉ lưu giờ đóng, chỉ ca của chính mình; đang làm ở cửa hàng khác vẫn đóng được. Lỗi: `AuthorizationException` (ca người khác hoặc không có); khóa `ca` ("Ca này đã đóng.").
@@ -441,7 +441,7 @@ Gọi **sau khi** hàm nghiệp vụ trả về (giao dịch đã xong) và **ch
 
 **Màn hình:** `BanHang` (`/admin/ban-hang`). Giỏ nằm trong bộ đệm (`Cache`), khóa `gio_quay.{mã phiên}.{người}.{cửa hàng}` = `[bien_the_id => so_luong]`, giữ một ngày; QUAY-03 đọc giỏ này rồi gọi `HangTaiQuay::gio` trong giao dịch bán.
 
-`App\Support\HangTaiQuay`, chỉ đọc. Ba hàm đều lấy theo **cửa hàng đang làm việc** và đòi quyền `CaLamViec::QUYEN` (không đòi ca đang mở; nhắc mở ca bằng `CaLamViec::dangMo`, xem QUAY-01). Không được bán: `AuthorizationException`. Trang cũng thêm vào `pages.exclude` và `canAccess()` = `can(CaLamViec::QUYEN)`.
+`App\Modules\BanTaiQuay\Support\HangTaiQuay`, chỉ đọc. Ba hàm đều lấy theo **cửa hàng đang làm việc** và đòi quyền `CaLamViec::QUYEN` (không đòi ca đang mở; nhắc mở ca bằng `CaLamViec::dangMo`, xem QUAY-01). Không được bán: `AuthorizationException`. Trang cũng thêm vào `pages.exclude` và `canAccess()` = `can(CaLamViec::QUYEN)`.
 
 - **`quet(User $nguoi, string $ma): array{hang, loi}`** — mã vạch trước, rồi mã hàng (tự bỏ khoảng trắng, dấu xuống dòng của máy quét). Được thì `hang` = `bien_the_id, ten, ma_hang, ma_vach, gia, so_con`, `loi` = `null`; không thì `hang` = `null` và `loi` là câu hiện cho thu ngân (không tìm thấy, ngừng bán, cửa hàng chưa chọn bán, hết hàng). **Không ném lỗi**: giỏ giữ nguyên, báo `loi` rồi để ô quét sẵn sàng.
 - **`timTen(User $nguoi, string $tuKhoa): list<hang>`** — tối đa 20 mặt hàng bán được có tên chứa từ khóa; gồm cả món `so_con` 0 (hiện "hết hàng", không cho thêm). Từ khóa trống trả danh sách rỗng.

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Filament\Pages;
+namespace App\Modules\BanTaiQuay\Filament\Pages;
 
 use App\Models\User;
 use App\Support\TraCuuHoaDon;

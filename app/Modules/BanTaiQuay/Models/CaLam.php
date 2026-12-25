@@ -1,7 +1,9 @@
 <?php
 
-namespace App\Models;
+namespace App\Modules\BanTaiQuay\Models;
 
+use App\Models\OrgUnit;
+use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +12,7 @@ use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
 /**
- * Ca lam cua mot nguoi tai mot cua hang; dong_luc trong = dang mo. Mo, dong qua App\Actions\CaLamViec.
+ * Ca lam cua mot nguoi tai mot cua hang; dong_luc trong = dang mo. Mo, dong qua App\Modules\BanTaiQuay\Actions\CaLamViec.
  *
  * @property int $id
  * @property int $don_vi_id

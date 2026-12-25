@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Pages\BanHang;
-use App\Support\HangTaiQuay;
+use App\Modules\BanTaiQuay\Filament\Pages\BanHang;
+use App\Modules\BanTaiQuay\Support\HangTaiQuay;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;

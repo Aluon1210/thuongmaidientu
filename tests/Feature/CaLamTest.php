@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Actions\CaLamViec;
-use App\Models\CaLam;
 use App\Models\User;
+use App\Modules\BanTaiQuay\Actions\CaLamViec;
+use App\Modules\BanTaiQuay\Models\CaLam;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Auth\Access\AuthorizationException;

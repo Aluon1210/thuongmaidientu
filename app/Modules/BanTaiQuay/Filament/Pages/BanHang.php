@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Filament\Pages;
+namespace App\Modules\BanTaiQuay\Filament\Pages;
 
-use App\Actions\CaLamViec;
 use App\Models\User;
-use App\Support\HangTaiQuay;
+use App\Modules\BanTaiQuay\Actions\CaLamViec;
+use App\Modules\BanTaiQuay\Support\HangTaiQuay;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Pages\Page;

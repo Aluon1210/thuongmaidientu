@@ -1,9 +1,10 @@
 <?php
 
-namespace App\Support;
+namespace App\Modules\BanTaiQuay\Support;
 
-use App\Actions\CaLamViec;
 use App\Models\User;
+use App\Modules\BanTaiQuay\Actions\CaLamViec;
+use App\Support\DanhMucWeb;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;

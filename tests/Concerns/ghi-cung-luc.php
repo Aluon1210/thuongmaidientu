@@ -2,7 +2,6 @@
 
 // Mot "nguoi bam nut" chay o tien trinh rieng cho GhiKhoCungLucTest: xac-nhan <don> <nguoi> | khach-huy <don> <khach> | nhap-ton <don vi> <nguoi> <bien the> | duyet <phieu nhap> <nguoi> <bien the> | hoan-thanh <phieu nhap> <chu> | duyet-nhap, tu-choi-nhap <phieu nhap> <chu> | chi <nha cung cap> <nguoi> <so tien> | duyet-kiem-ke <phieu> <chu> | kiem-ke <don vi> <chu> | cong-dem <phieu> <chu> <bien the> | duyet-chuyen, nhan-chuyen <phieu> <chu> | dat-muc <don vi> <chu> <bien the> | mo-ca <don vi> <nguoi> | chuyen <don> <nguoi> <don vi moi> | gui-danh-gia <san pham> <khach> | tra-loi <danh gia> <chu>.
 
-use App\Actions\CaLamViec;
 use App\Actions\ChiNhaCungCap;
 use App\Actions\ChonSanPham;
 use App\Actions\ChuyenKho;
@@ -18,6 +17,7 @@ use App\Models\DanhGia;
 use App\Models\DonHang;
 use App\Models\OrgUnit;
 use App\Models\User;
+use App\Modules\BanTaiQuay\Actions\CaLamViec;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
