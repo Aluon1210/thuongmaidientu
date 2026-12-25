@@ -146,7 +146,7 @@ class XacMinhSoDienThoai
                 DB::table('khach_hang')->where('id', $khach->id)->update(['tai_khoan_id' => $user->id, 'updated_at' => now()]);
             } elseif (! app(KhachTheoSo::class)->tao($so, $user->name, [
                 'tai_khoan_id' => $user->id,
-                'email' => $user->email,
+                // Khong ghi email: duocGan() mien hoa don theo email nay, nen chi nhan vien duoc ghi.
                 'dia_chi' => $user->dia_chi,
             ])) {
                 // Nguoi khac vua tao khach voi so nay giua luc doc va ghi.

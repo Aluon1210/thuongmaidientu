@@ -214,6 +214,24 @@ class TaiKhoanKhachTest extends TestCase
         $trang->set('ma', $this->maDaGui())->call('xacNhan')->assertHasErrors('hoaDon');
     }
 
+    public function test_gan_truoc_roi_bo_so_thi_khong_quay_lai_xem_duoc_don_cua_chu_that(): void
+    {
+        $khach = User::factory()->create();
+        $lienKet = function (string $so) use ($khach): void {
+            $trang = Livewire::actingAs($khach)->test('pages::tai-khoan')->set('so', $so)->call('guiMa')->assertHasNoErrors();
+            $trang->set('ma', Notification::sent($khach, MaXacMinhSo::class)->last()->ma)->call('xacNhan')->assertHasNoErrors();
+            $this->travel(2)->minutes();
+        };
+        $lienKet(self::SO);
+        $lienKet('0987654321');
+
+        $chuThat = DB::table('khach_hang')->where('so_dien_thoai', self::SO)->sole();
+        $this->assertSame([null, null], [$chuThat->tai_khoan_id, $chuThat->email]);
+        $this->don(['kenh' => 'tai_quay', 'khach_hang_id' => $chuThat->id]);
+
+        $this->guiMa($khach, false)->assertHasErrors('hoaDon');
+    }
+
     public function test_gui_thu_hong_thi_bao_loi_va_khong_giu_ma(): void
     {
         Notification::swap(new ChannelManager($this->app));

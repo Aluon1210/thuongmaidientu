@@ -5,11 +5,12 @@ Mã gửi qua email chứng minh khách có hộp thư, không chứng minh số
 | Số khách nhập | Cần gì ngoài mã email |
 |---|---|
 | Chưa có hồ sơ khách | Không |
-| Hồ sơ ghi đúng email vừa nhận mã | Không |
+| Hồ sơ có email do nhân viên ghi, đúng email vừa nhận mã | Không |
 | Mọi đơn của số đó do chính tài khoản này đặt trên trang web | Không |
 | Còn lại | Mã một đơn tại quầy, đã hoàn thành, của đúng số đó |
 
 Không nhận mã đơn đặt trên trang web: ai cũng đặt được đơn bằng số của người khác.
+Trang web không ghi email của khách vào hồ sơ: nếu ghi thì người gắn trước rồi bỏ số có thể quay lại xem đơn của chủ thật.
 Khách mất hóa đơn thì cửa hàng ghi email vào hồ sơ khách, khách làm lại không cần hóa đơn.
 
 ## Chống dò
