@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Support;
+namespace App\Modules\BaoCao\Support;
 
 use App\Actions\QuyTacDuyet;
 use App\Models\OrgUnit;

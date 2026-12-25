@@ -75,7 +75,9 @@ class AdminPanelProvider extends PanelProvider
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             // Khai ro tung mo-dun: dung dau * thi Filament ghep sai ten lop tren Windows.
             ->discoverPages(in: app_path('Modules/BanTaiQuay/Filament/Pages'), for: 'App\Modules\BanTaiQuay\Filament\Pages')
+            ->discoverPages(in: app_path('Modules/BaoCao/Filament/Pages'), for: 'App\Modules\BaoCao\Filament\Pages')
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
+            ->discoverWidgets(in: app_path('Modules/BaoCao/Filament/Widgets'), for: 'App\Modules\BaoCao\Filament\Widgets')
             ->widgets([
                 AccountWidget::class,
             ])

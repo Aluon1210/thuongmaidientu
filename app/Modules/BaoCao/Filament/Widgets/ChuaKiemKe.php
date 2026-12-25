@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Filament\Widgets;
+namespace App\Modules\BaoCao\Filament\Widgets;
 
-use App\Filament\Widgets\Concerns\ThuocTongQuan;
 use App\Models\OrgUnit;
+use App\Modules\BaoCao\Filament\Widgets\Concerns\ThuocTongQuan;
 use App\Support\NhacKiemKe;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;

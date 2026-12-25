@@ -2,13 +2,13 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Pages\XepHangCuaHang;
 use App\Filament\Resources\OrgUnits\Pages\EditOrgUnit;
 use App\Filament\Resources\OrgUnits\Pages\ListOrgUnits;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Models\OrgUnit;
 use App\Models\Role;
 use App\Models\User;
+use App\Modules\BaoCao\Filament\Pages\XepHangCuaHang;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\RoleSeeder;
 use Filament\Facades\Filament;

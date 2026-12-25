@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Filament\Pages;
+namespace App\Modules\BaoCao\Filament\Pages;
 
 use App\Models\OrgUnit;
 use App\Models\User;
-use App\Support\BangTongQuan;
-use App\Support\BaoCaoBanHang;
+use App\Modules\BaoCao\Support\BangTongQuan;
+use App\Modules\BaoCao\Support\BaoCaoBanHang;
 use Filament\Forms\Components\Select;
 use Filament\Pages\Dashboard;
 use Filament\Pages\Dashboard\Concerns\HasFiltersForm;
@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Auth;
 
 /**
  * Trang dau /admin: bang tong quan theo pham vi nguoi xem (thiet ke: bang-tong-quan).
- * Ai vao duoc /admin cung mo duoc trang; khoi so lieu nao hien do App\Support\BangTongQuan quyet. Bo loc can "View:TongQuan".
+ * Ai vao duoc /admin cung mo duoc trang; khoi so lieu nao hien do App\Modules\BaoCao\Support\BangTongQuan quyet. Bo loc can "View:TongQuan".
  */
 class TongQuan extends Dashboard
 {

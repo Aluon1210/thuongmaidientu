@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Filament\Widgets;
+namespace App\Modules\BaoCao\Filament\Widgets;
 
 use App\Enums\OrgUnitType;
-use App\Filament\Widgets\Concerns\ThuocTongQuan;
 use App\Models\OrgUnit;
 use App\Models\User;
+use App\Modules\BaoCao\Filament\Widgets\Concerns\ThuocTongQuan;
+use App\Modules\BaoCao\Support\BaoCaoBanHang;
 use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
-use App\Support\BaoCaoBanHang;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;

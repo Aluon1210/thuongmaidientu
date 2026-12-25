@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Widgets\ChuaKiemKe;
 use App\Models\OrgUnit;
 use App\Models\User;
+use App\Modules\BaoCao\Filament\Widgets\ChuaKiemKe;
 use App\Support\NhacKiemKe;
 use BezhanSalleh\FilamentShield\Facades\FilamentShield;
 use Database\Seeders\DemoOrgSeeder;

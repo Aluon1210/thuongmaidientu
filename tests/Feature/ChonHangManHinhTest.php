@@ -3,9 +3,9 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\ChonHang;
-use App\Filament\Pages\XepHangCuaHang;
 use App\Models\BienThe;
 use App\Models\User;
+use App\Modules\BaoCao\Filament\Pages\XepHangCuaHang;
 use BezhanSalleh\FilamentShield\Facades\FilamentShield;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;

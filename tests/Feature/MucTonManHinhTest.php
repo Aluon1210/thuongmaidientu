@@ -3,10 +3,10 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\MucTonToiThieu;
-use App\Filament\Widgets\HangSapHet;
 use App\Models\BienThe;
 use App\Models\TonKho;
 use App\Models\User;
+use App\Modules\BaoCao\Filament\Widgets\HangSapHet;
 use BezhanSalleh\FilamentShield\Facades\FilamentShield;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;

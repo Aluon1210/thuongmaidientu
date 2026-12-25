@@ -17,17 +17,6 @@ Lớp mới đặt trong `App\Modules\BaoCao`. Cách dùng chung cho mọi mô-�
 - [UC-807](../../../docs/ca-su-dung.md#uc-807) Tính và xuất bảng hoa hồng (chưa làm)
 - [UC-808](../../../docs/ca-su-dung.md#uc-808) Xem hoa hồng tạm tính (chưa làm)
 
-## Mã đang chạy thuộc mô-đun này
+## Mã
 
-Còn nằm ở chỗ cũ, tính từ `app/`:
-
-- `Filament/Pages/TongQuan.php`
-- `Filament/Pages/XepHangCuaHang.php`
-- `Filament/Widgets/ChuaKiemKe.php`
-- `Filament/Widgets/Concerns/ThuocTongQuan.php`
-- `Filament/Widgets/DoanhThuTheoChuoi.php`
-- `Filament/Widgets/HangBanChay.php`
-- `Filament/Widgets/HangSapHet.php`
-- `Filament/Widgets/SoLieuTongQuan.php`
-- `Support/BangTongQuan.php`
-- `Support/BaoCaoBanHang.php`
+Đã dời hết vào đây ngày 25/12/2026, không đổi hành vi. `BangTongQuan` quyết định ai thấy khối nào, `BaoCaoBanHang` là nơi duy nhất tính doanh thu, khối hiển thị ở `Filament/Widgets`.
