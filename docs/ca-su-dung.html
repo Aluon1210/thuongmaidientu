@@ -755,7 +755,7 @@ flowchart LR
 | [UC-803](#uc-803) | Xem doanh số theo người bán | Nhân viên, Quản lý | Đã có | BC-01 |
 | [UC-804](#uc-804) | Đặt và theo dõi chỉ tiêu tháng | Quản lý | Đã có | BC-02 |
 | [UC-805](#uc-805) | Đổi người bán của đơn đã xong | Quản lý | Đã có | BC-03 |
-| [UC-806](#uc-806) | Đặt quy tắc hoa hồng | Chủ | Chưa làm | BC-07 |
+| [UC-806](#uc-806) | Đặt quy tắc hoa hồng | Chủ | Đã có | BC-07 |
 | [UC-807](#uc-807) | Tính và xuất bảng hoa hồng | Kế toán | Chưa làm | BC-08, BC-09 |
 | [UC-808](#uc-808) | Xem hoa hồng tạm tính | Nhân viên | Chưa làm | BC-10 |
 
@@ -3277,18 +3277,18 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (BC-07) |
+| **Trạng thái** | Đã có |
 | **Tác nhân** | Chủ |
-| **Vào từ** | Màn hình quy tắc hoa hồng (dự kiến) |
+| **Vào từ** | `/admin/dat-quy-tac-hoa-hong` (menu Báo cáo › Quy tắc hoa hồng) |
 | **Điều kiện trước** | Có nhóm hàng |
 | **Kết quả** | Đơn hoàn thành từ ngày áp dụng tính theo mức mới |
 | **Khi thất bại** | Quy tắc cũ giữ nguyên |
 
-**Luồng chính (dự kiến)**
+**Luồng chính**
 
 1. Chủ đặt phần trăm cho một nhóm hàng, chọn ngày áp dụng.
 2. Chủ đặt mức riêng cho sản phẩm cần đẩy: phần trăm hoặc số tiền mỗi cái.
-3. Chủ xem mức đang áp dụng cho một sản phẩm bất kỳ.
+3. Chủ xem mức đang áp dụng hôm nay và mức sắp tới cho từng nhóm hàng.
 
 **Quy tắc: chọn mức theo thứ tự** sản phẩm, rồi nhóm gần nhất, rồi nhóm cha; không có thì 0.
 

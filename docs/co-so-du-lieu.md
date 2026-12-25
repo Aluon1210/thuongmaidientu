@@ -298,6 +298,10 @@ Khi nâng cấp tạm dừng ghi bài trong lúc chạy tệp và bổ sung dữ
 
 Tệp `2026_12_25_130000_tao_bang_chi_tieu_thang` tạo `chi_tieu_thang`: `thang` (ngày đầu tháng, giờ Việt Nam), `don_vi_id` tới `org_units`, `nhan_vien_id` tới `users` (trống = chỉ tiêu của cả cửa hàng; có giá trị = phần chia riêng cho nhân viên đó tại cửa hàng này). Không trùng theo ba cột `thang`, `don_vi_id`, `nhan_vien_id`; vì MariaDB không chặn hai dòng `nhan_vien_id` trống trùng nhau trong chỉ mục không trùng, bảng thêm cột ảo `nhan_vien_id_khoa` (`coalesce(nhan_vien_id, 0)`) và đặt chỉ mục không trùng trên ba cột `thang`, `don_vi_id`, `nhan_vien_id_khoa`. Đặt và chia chỉ tiêu, cùng cách tính % đạt, nằm trong `BaoCaoBanHang` (BC-02).
 
+### 4.10 Quy tắc hoa hồng
+
+Tệp `2026_12_26_100000_tao_bang_quy_tac_hoa_hong` tạo `quy_tac_hoa_hong`: đúng một trong `nhom_hang_id` (tới `nhom_hang`) hoặc `san_pham_id` (tới `san_pham`) có giá trị, ràng buộc `CHECK` chặn cả hai cùng trống hoặc cùng có giá trị (SQLite viết `CREATE TABLE` kèm `CHECK` ngay từ đầu vì không `ALTER TABLE` thêm được; MariaDB thêm bằng `ALTER TABLE ... ADD CONSTRAINT`). `kieu` (`phan_tram` hoặc `so_tien`), `muc` (số nguyên không âm: `phan_tram` lưu theo phần vạn, `muc`/100 = %, 0-10000; `so_tien` lưu số đồng trên mỗi sản phẩm bán ra), `ap_dung_tu` (ngày, giờ Việt Nam), `nguoi_dat_id` tới `users`. Không trùng theo đối tượng và ngày áp dụng: hai cột ảo `nhom_hang_id_khoa`/`san_pham_id_khoa` (`coalesce(..., 0)`, cùng kiểu trốn hai `NULL` trùng nhau như `chi_tieu_thang`) cùng `ap_dung_tu` làm chỉ mục không trùng `quy_tac_hoa_hong_khong_trung`. Quy tắc đã tới ngày áp dụng không sửa, không xóa; đổi mức là thêm dòng mới từ ngày sau, để số đã tính không đổi. Đặt và tra mức theo sản phẩm (ưu tiên sản phẩm, rồi nhóm gần nhất, rồi nhóm cha dần lên, không có thì 0) nằm trong `QuyTacHoaHong` (BC-07); chỉ Chủ đặt được, kiểm ở máy chủ, không thêm quyền Spatie mới.
+
 ## 5. Tra cứu đơn để bảo hành và xuất hóa đơn
 
 | Nhân viên nhập | Đường tra | Chỉ mục |
