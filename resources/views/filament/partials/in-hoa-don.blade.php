@@ -1,6 +1,5 @@
 {{-- Nut in hoa don. Bien: $ma (ma don), $nhan (chu tren nut), $dua (tien mat khach dua, chi co ngay sau khi ban). --}}
 <div
-    wire:key="in-{{ $ma }}"
     data-dia-chi="{{ route('hoa-don.in', array_filter(['ma' => $ma, 'dua' => $dua ?? null], fn ($v) => $v !== null)) }}"
     x-data="{
         dang: false,
