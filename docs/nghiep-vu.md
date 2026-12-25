@@ -313,7 +313,7 @@ Người có quyền xem tổng quan lọc được theo kỳ và theo đơn v�
 - **Lãi gộp** = doanh thu đã tách thuế GTGT theo thuế suất từng dòng hàng lúc bán (mã `KCT`, `KKKNT` tính 0%; giảm giá và tiền trừ điểm của đơn chia theo tỷ lệ từng dòng), trừ giá vốn. Cùng cơ sở chưa thuế với giá vốn nên phản ánh đúng lãi thật (thẻ BC-06). Ô "Doanh thu" vẫn gồm thuế, trùng cách tính của xếp hạng cửa hàng.
 - **Sắp hết** là còn không quá mức tồn tối thiểu. Đặt mức ở trang "Mức tồn tối thiểu"; mức 0 thì chỉ báo khi đã hết.
 - **Chờ duyệt** (thẻ BC-05): số phiếu nhập, chuyển kho, kiểm kê đang chờ người xem duyệt, chỉ hiện với người có quyền duyệt chứng từ; bấm vào mở trang "Chờ duyệt". Theo nơi đang làm, không theo bộ lọc đơn vị và kỳ, để luôn bằng số dòng ở trang đó.
-- **Chưa có:** biểu đồ theo ngày, so với kỳ trước.
+- **Doanh thu theo ngày** (thẻ BC-04): biểu đồ đường, một cột mỗi ngày trong kỳ theo giờ Việt Nam, ngày chưa bán hiện 0đ; kèm đường kỳ liền trước cùng độ dài để so sánh theo số ngày kể từ đầu kỳ, không theo ngày lịch. Chỉ hiện với người thấy được ô "Doanh thu". Ô "Doanh thu" ghi thêm % so với kỳ liền trước cùng độ dài; kỳ trước bằng 0 thì không hiện %.
 
 ---
 

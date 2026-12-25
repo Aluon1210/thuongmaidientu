@@ -20,7 +20,7 @@ class HangBanChay extends TableWidget
 
     private const KHOI = 'ban_chay';
 
-    protected static ?int $sort = 3;
+    protected static ?int $sort = 4;
 
     public function getColumnSpan(): int|string|array
     {

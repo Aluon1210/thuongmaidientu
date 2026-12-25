@@ -11,6 +11,7 @@ use App\Modules\BanTaiQuay\Filament\Pages\TraCuuBaoHanh;
 use App\Modules\BaoCao\Filament\Pages\TongQuan;
 use App\Modules\BaoCao\Filament\Widgets\ChuaKiemKe;
 use App\Modules\BaoCao\Filament\Widgets\DoanhThuTheoChuoi;
+use App\Modules\BaoCao\Filament\Widgets\DoanhThuTheoNgay;
 use App\Modules\BaoCao\Filament\Widgets\HangBanChay;
 use App\Modules\BaoCao\Filament\Widgets\HangSapHet;
 use App\Modules\BaoCao\Filament\Widgets\SoLieuTongQuan;
@@ -288,6 +289,7 @@ return [
             AccountWidget::class,
             // Bang tong quan dung chung quyen View:TongQuan o muc custom_permissions.
             SoLieuTongQuan::class,
+            DoanhThuTheoNgay::class,
             DoanhThuTheoChuoi::class,
             HangBanChay::class,
             HangSapHet::class,

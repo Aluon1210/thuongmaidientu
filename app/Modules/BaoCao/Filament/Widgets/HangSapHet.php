@@ -18,7 +18,7 @@ class HangSapHet extends TableWidget
 
     private const KHOI = 'hang_sap_het';
 
-    protected static ?int $sort = 4;
+    protected static ?int $sort = 5;
 
     /** Quan ly: viec phai lam dung truoc "Ban chay". */
     public static function getSort(): int
