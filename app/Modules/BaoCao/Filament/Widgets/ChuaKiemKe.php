@@ -19,7 +19,7 @@ class ChuaKiemKe extends TableWidget
 
     private const KHOI = 'chua_kiem_ke';
 
-    protected static ?int $sort = 5;
+    protected static ?int $sort = 6;
 
     protected int|string|array $columnSpan = 'full';
 

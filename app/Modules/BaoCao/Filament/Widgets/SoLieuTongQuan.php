@@ -67,9 +67,17 @@ class SoLieuTongQuan extends StatsOverviewWidget
             ->selectRaw('coalesce(sum(chi_tiet_don_hang.so_luong * chi_tiet_don_hang.gia_von), 0) as gia_von')
             ->value('gia_von');
 
+        $moTaDoanhThu = 'Đơn hoàn thành trong kỳ, đã trừ hàng trả';
+        $kyTruoc = (int) BaoCaoBanHang::donHoanThanhKyTruoc($this->loc())->whereIn('don_hang.don_vi_id', $this->donViTinhSo())->sum('tong_tien');
+        // Ky truoc bang 0 (chua ban, hoac vua mo cua hang) thi khong co gi de so sanh %.
+        if ($kyTruoc !== 0) {
+            $phanTram = (int) round(($doanhThu - $kyTruoc) / abs($kyTruoc) * 100);
+            $moTaDoanhThu .= sprintf(' · %s%d%% so kỳ trước', $phanTram >= 0 ? '+' : '', $phanTram);
+        }
+
         return [
             Stat::make('Doanh thu', DonCuaKhach::tien($doanhThu))
-                ->description('Đơn hoàn thành trong kỳ, đã trừ hàng trả')
+                ->description($moTaDoanhThu)
                 ->url(XepHangCuaHang::canAccess() ? XepHangCuaHang::getUrl() : null),
             Stat::make('Lãi gộp', DonCuaKhach::tien($doanhThuTruocThue - $giaVon))
                 ->description('Doanh thu đã tách thuế GTGT, trừ giá vốn'),
