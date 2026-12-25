@@ -17,6 +17,8 @@ final class BaoCaoBanHang
 {
     public const QUYEN_TONG_QUAN = 'View:TongQuan';
 
+    public const QUYEN_DOANH_SO_THEO_NGUOI_BAN = 'View:DoanhSoTheoNguoiBan';
+
     public const KY = ['thang-nay' => 'Tháng này', 'thang-truoc' => 'Tháng trước', 'khac' => 'Khoảng ngày'];
 
     private const GIO = 'Asia/Ho_Chi_Minh';
@@ -52,10 +54,39 @@ final class BaoCaoBanHang
     {
         [$tu, $den] = self::khoangThoiGian($loc);
 
+        return self::donHoanThanhTrongKhoang($tu, $den);
+    }
+
+    /** Don hoan thanh trong [$tu, $den) gio UTC; dung khi da co san khoang thoi gian (vd mot ngay, mot thang), khong qua $loc. */
+    public static function donHoanThanhTrongKhoang(CarbonImmutable $tu, CarbonImmutable $den): Builder
+    {
         return DB::table('don_hang')
             ->where('don_hang.trang_thai', 'hoan_thanh')
             ->where('don_hang.hoan_thanh_luc', '>=', $tu)
             ->where('don_hang.hoan_thanh_luc', '<', $den);
+    }
+
+    /**
+     * Doanh so tung nguoi ban trong $nguoiBan: tien thuc thu (da tru giam gia, tru diem) cua don tai
+     * quay da hoan thanh. Don tra (co don_goc_id, tong_tien am) tru vao nguoi ban cua don GOC, khong
+     * phai nguoi xu ly tra hang, vao ky cua luc khach tra (chuc nang doi tra chua co, kiem thu bang du
+     * lieu dung tay cho den khi co).
+     *
+     * @param  Builder  $donHoanThanh  tu donHoanThanh()/donHoanThanhTrongKhoang(), chua loc kenh
+     * @param  EloquentBuilder<User>  $nguoiBan
+     * @return EloquentBuilder<User>
+     */
+    public static function theoNguoiBan(Builder $donHoanThanh, EloquentBuilder $nguoiBan): EloquentBuilder
+    {
+        $don = fn (): Builder => (clone $donHoanThanh)
+            ->where('don_hang.kenh', 'tai_quay')
+            ->leftJoin('don_hang as don_goc', 'don_goc.id', '=', 'don_hang.don_goc_id')
+            ->whereRaw('coalesce(don_goc.nguoi_ban_id, don_hang.nguoi_ban_id) = users.id');
+
+        return $nguoiBan->addSelect([
+            'so_don' => $don()->whereNull('don_hang.don_goc_id')->selectRaw('count(*)'),
+            'tien' => $don()->selectRaw('coalesce(sum(don_hang.tong_tien), 0)'),
+        ]);
     }
 
     /**

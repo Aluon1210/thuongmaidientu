@@ -29,7 +29,7 @@ class RoleSeeder extends Seeder
     ];
 
     private const KE_TOAN = [
-        'ViewAny:OrgUnit', 'View:OrgUnit', 'ViewAny:User', 'View:User', 'View:XepHangCuaHang', 'View:TongQuan', 'ViewAny:DonHang', 'View:DonHang',
+        'ViewAny:OrgUnit', 'View:OrgUnit', 'ViewAny:User', 'View:User', 'View:XepHangCuaHang', 'View:TongQuan', 'View:DoanhSoTheoNguoiBan', 'ViewAny:DonHang', 'View:DonHang',
         'ViewAny:NhaCungCap', 'View:NhaCungCap', 'Create:NhaCungCap', 'Update:NhaCungCap',
         'ViewAny:PhieuNhapHang', 'View:PhieuNhapHang',
         'ViewAny:PhieuChiNhaCungCap', 'View:PhieuChiNhaCungCap', 'Create:PhieuChiNhaCungCap',
@@ -49,7 +49,7 @@ class RoleSeeder extends Seeder
         'Quản lý' => [
             'ViewAny:OrgUnit', 'View:OrgUnit', 'Create:OrgUnit', 'Update:OrgUnit', 'Delete:OrgUnit',
             'ViewAny:User', 'View:User', 'Create:User', 'Update:User', 'Delete:User',
-            'View:XepHangCuaHang', 'View:TongQuan',
+            'View:XepHangCuaHang', 'View:TongQuan', 'View:DoanhSoTheoNguoiBan',
             'ViewAny:DonHang', 'View:DonHang', 'XuLy:DonHang', 'TraCuu:DonHang', 'BanTaiQuay:DonHang',
             'Duyet:ChungTu',
             'ChamCong:Sua',

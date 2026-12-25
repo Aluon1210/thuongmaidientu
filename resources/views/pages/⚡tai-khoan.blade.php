@@ -171,7 +171,6 @@ new #[Layout('layouts::cua-hang')] #[Title('Tài khoản')] class extends Compon
                         <div><dt>Tiền hôm nay</dt><dd class="so">{{ $tien($cv['hom_nay']['tien']) }}</dd></div>
                         <div><dt>Tiền tháng này ({{ $cv['thang_nay']['so_don'] }} đơn)</dt><dd class="so">{{ $tien($cv['thang_nay']['tien']) }}</dd></div>
                     </dl>
-                    <p class="phu">Tính đơn đã hoàn thành do bạn bán, chưa trừ hàng trả lại.</p>
 
                     <div class="tk-lien-ket">
                         @if ($duocBan)
