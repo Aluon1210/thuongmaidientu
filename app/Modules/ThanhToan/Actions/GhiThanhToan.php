@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 class GhiThanhToan
 {
     /** Hinh thuc thu ngan chon o quay; chuyen khoan, the, vi do thu ngan tu xac nhan. */
-    public const TAI_QUAY = ['tien_mat' => 'Tiền mặt', 'chuyen_khoan' => 'Chuyển khoản', 'the' => 'Thẻ', 'vi' => 'Ví điện tử'];
+    public const TAI_QUAY = ['tien_mat' => 'Tiền mặt', 'chuyen_khoan' => 'Chuyển khoản', 'the_ngan_hang' => 'Thẻ', 'vi_dien_tu' => 'Ví điện tử'];
 
     /** Hinh thuc lam doi tien trong ket cua ca. */
     public const TRONG_KET = ['tien_mat', 'thu_ho'];

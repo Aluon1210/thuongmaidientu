@@ -67,21 +67,21 @@ class TraNhieuCachTest extends TestCase
 
     public function test_tien_mat_va_the_thi_ket_chi_tang_phan_tien_mat_va_huy_hoan_dung_hinh_thuc(): void
     {
-        $don = $this->ban([['tien_mat', 200_000], ['the', 300_000]]);
+        $don = $this->ban([['tien_mat', 200_000], ['the_ngan_hang', 300_000]]);
 
-        $this->assertSame([['tien_mat', 200_000], ['the', 300_000]], $this->dong($don->id));
+        $this->assertSame([['tien_mat', 200_000], ['the_ngan_hang', 300_000]], $this->dong($don->id));
         $this->assertSame(200_000, $this->trongKet());
         Livewire::test(DonTrongCa::class)->assertSee('Tiền mặt 200.000đ · Thẻ 300.000đ');
 
         app(HuyDonTaiQuay::class)->huy($this->thuNgan, $don->id, 'Bấm nhầm');
 
-        $this->assertSame([['tien_mat', 200_000], ['the', 300_000], ['tien_mat', -200_000], ['the', -300_000]], $this->dong($don->id));
+        $this->assertSame([['tien_mat', 200_000], ['the_ngan_hang', 300_000], ['tien_mat', -200_000], ['the_ngan_hang', -300_000]], $this->dong($don->id));
         $this->assertSame(0, $this->trongKet());
     }
 
     public function test_tien_mat_du_thi_chi_ghi_phan_phai_tra(): void
     {
-        $this->assertSame([['tien_mat', 100_000], ['vi', 400_000]], $this->dong($this->ban([['tien_mat', '200.000'], ['vi', 400_000]])->id));
+        $this->assertSame([['tien_mat', 100_000], ['vi_dien_tu', 400_000]], $this->dong($this->ban([['tien_mat', '200.000'], ['vi_dien_tu', 400_000]])->id));
         $this->assertSame([['chuyen_khoan', 500_000]], $this->dong($this->ban([['tien_mat', ''], ['chuyen_khoan', 500_000]])->id));
         $this->assertSame(100_000, $this->trongKet());
     }
@@ -90,16 +90,16 @@ class TraNhieuCachTest extends TestCase
     {
         foreach ([
             'tien_khach_dua' => [
-                [['tien_mat', 199_999], ['the', 300_000]],
-                [['the', 499_999]],
-                [['tien_mat', 1], ['the', 500_000]],
+                [['tien_mat', 199_999], ['the_ngan_hang', 300_000]],
+                [['the_ngan_hang', 499_999]],
+                [['tien_mat', 1], ['the_ngan_hang', 500_000]],
                 [['tien_mat', 'abc']],
                 [],
             ],
             'khoan_tra' => [
-                [['the', 500_001]],
-                [['tien_mat', 500_000], ['the', 0]],
-                [['tien_mat', 200_000], ['the', -1]],
+                [['the_ngan_hang', 500_001]],
+                [['tien_mat', 500_000], ['the_ngan_hang', 0]],
+                [['tien_mat', 200_000], ['the_ngan_hang', -1]],
                 [['thu_ho', 500_000]],
             ],
         ] as $o => $truongHop) {
@@ -134,7 +134,7 @@ class TraNhieuCachTest extends TestCase
             ->assertCount('khoanKhac', 3)
             ->call('boKhoan', 2)->call('boKhoan', 1)
             ->assertCount('khoanKhac', 1)
-            ->set('khoanKhac.0.hinh_thuc', 'the')
+            ->set('khoanKhac.0.hinh_thuc', 'the_ngan_hang')
             ->set('khoanKhac.0.so_tien', '300.000')
             ->set('tienKhachDua', '100000')
             ->call('thuTien', 500_000)
@@ -144,6 +144,6 @@ class TraNhieuCachTest extends TestCase
             ->call('thuTien', 500_000);
 
         $man->assertHasNoErrors()->assertCount('khoanKhac', 0)->assertSee('Thẻ, ví, chuyển khoản 300.000đ')->assertSee('Tiền thối 50.000đ');
-        $this->assertSame([['tien_mat', 200_000], ['the', 300_000]], $this->dong((int) DB::table('don_hang')->max('id')));
+        $this->assertSame([['tien_mat', 200_000], ['the_ngan_hang', 300_000]], $this->dong((int) DB::table('don_hang')->max('id')));
     }
 }
