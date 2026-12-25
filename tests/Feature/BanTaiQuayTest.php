@@ -51,7 +51,7 @@ class BanTaiQuayTest extends TestCase
         return app(BanTaiQuay::class)->hoanThanh($this->thuNgan, $them + [
             'gio' => [$this->op => 2, $this->may => 1],
             'tong_da_xem' => 1_200_000,
-            'tien_khach_dua' => 1_500_000,
+            'khoan_tra' => [['hinh_thuc' => 'tien_mat', 'so_tien' => 1_500_000]],
             'nguoi_ban_id' => $this->thuNgan->id,
             'so_dien_thoai' => '+84 912 345 678',
             'ten_khach' => 'Khách Thử',
@@ -90,7 +90,7 @@ class BanTaiQuayTest extends TestCase
         $this->assertTuChoi('gio', fn () => $this->ban(['gio' => []]));
         $this->assertTuChoi('gio', fn () => $this->ban(['gio' => [$this->op => 999], 'tong_da_xem' => 99_900_000]));
         $this->assertTuChoi('gio', fn () => $this->ban(['tong_da_xem' => 1_000_000]));
-        $this->assertTuChoi('tien_khach_dua', fn () => $this->ban(['tien_khach_dua' => 1_199_999]));
+        $this->assertTuChoi('tien_khach_dua', fn () => $this->ban(['khoan_tra' => [['hinh_thuc' => 'tien_mat', 'so_tien' => 1_199_999]]]));
         $this->assertTuChoi('nguoi_ban_id', fn () => $this->ban(['nguoi_ban_id' => $this->nhanVien('ql.chuoib@example.com')->id]));
         $this->assertTuChoi("seri.{$this->may}.0", fn () => $this->ban(['seri' => []]));
         $this->assertTuChoi('so_dien_thoai', fn () => $this->ban(['so_dien_thoai' => '']));
@@ -154,7 +154,7 @@ class BanTaiQuayTest extends TestCase
         $this->actingAs($this->nhanVien('ql.chuoia@example.com'))->get($lienKet)->assertOk()->assertSee('Tra cứu');
         $this->actingAs($this->thuNgan = $this->lamViec('ql.a01@example.com', 'A02'));
 
-        $het = $this->ban(['giam_gia' => '100', 'kieu_giam' => 'phan_tram', 'tong_da_xem' => 0, 'tien_khach_dua' => 0, 'ly_do_giam_gia' => 'Tặng']);
+        $het = $this->ban(['giam_gia' => '100', 'kieu_giam' => 'phan_tram', 'tong_da_xem' => 0, 'khoan_tra' => [['hinh_thuc' => 'tien_mat', 'so_tien' => 0]], 'ly_do_giam_gia' => 'Tặng']);
         $this->assertSame(0, (int) $het->tong_tien);
 
         foreach (['-1', '1200001', '7,5x'] as $sai) {
@@ -187,7 +187,7 @@ class BanTaiQuayTest extends TestCase
     {
         app(CaLamViec::class)->mo($this->thuNgan, 0);
 
-        $don = $this->ban(['gio' => [$this->op => 1], 'tong_da_xem' => 100_000, 'tien_khach_dua' => '100000', 'so_dien_thoai' => '', 'seri' => []]);
+        $don = $this->ban(['gio' => [$this->op => 1], 'tong_da_xem' => 100_000, 'khoan_tra' => [['hinh_thuc' => 'tien_mat', 'so_tien' => '100000']], 'so_dien_thoai' => '', 'seri' => []]);
 
         $this->assertNull($don->khach_hang_id);
     }

@@ -50,7 +50,7 @@ class DungDiemTaiQuayTest extends TestCase
         return app(BanTaiQuay::class)->hoanThanh($this->thuNgan, $them + [
             'gio' => [$this->op => 2],
             'tong_da_xem' => 170_000,
-            'tien_khach_dua' => 200_000,
+            'khoan_tra' => [['hinh_thuc' => 'tien_mat', 'so_tien' => 200_000]],
             'nguoi_ban_id' => $this->thuNgan->id,
             'so_dien_thoai' => '0912345678',
             'so_diem' => '300',
@@ -87,7 +87,7 @@ class DungDiemTaiQuayTest extends TestCase
         foreach ([
             'so_diem' => [['so_diem' => '501'], ['so_diem' => '-1'], ['so_diem' => 'abc'], ['so_dien_thoai' => ''], ['so_dien_thoai' => '0987654321', 'ten_khach' => 'Khách Mới']],
             'gio' => [['tong_da_xem' => 200_000]],
-            'tien_khach_dua' => [['tien_khach_dua' => 169_999]],
+            'tien_khach_dua' => [['khoan_tra' => [['hinh_thuc' => 'tien_mat', 'so_tien' => 169_999]]]],
         ] as $o => $truongHop) {
             foreach ($truongHop as $them) {
                 $this->assertTuChoi($o, $them);

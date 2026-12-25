@@ -96,7 +96,7 @@ class GhiKhoCungLucTest extends TestCase
         $thuNgan = $this->lamViec('ql.a01@example.com', 'A02');
         app(CaLamViec::class)->mo($thuNgan, 0);
         $gia = (int) DB::table('bien_the')->where('id', $this->op)->value('gia_ban');
-        $don = app(BanTaiQuay::class)->hoanThanh($thuNgan, ['gio' => [$this->op => 2], 'tong_da_xem' => 2 * $gia, 'tien_khach_dua' => 2 * $gia, 'nguoi_ban_id' => $thuNgan->id])->id;
+        $don = app(BanTaiQuay::class)->hoanThanh($thuNgan, ['gio' => [$this->op => 2], 'tong_da_xem' => 2 * $gia, 'khoan_tra' => [['hinh_thuc' => 'tien_mat', 'so_tien' => 2 * $gia]], 'nguoi_ban_id' => $thuNgan->id])->id;
         $viec = array_fill(0, 2, ['huy-quay', $don, $thuNgan->id, $this->donVi('A02')]);
 
         $ketQua = $this->chayCungLuc('A02', $this->op, $viec);
@@ -304,7 +304,7 @@ class GhiKhoCungLucTest extends TestCase
         DB::table('bien_the')->where('id', $this->op)->update(['gia_ban' => 600_000]);
         $thuNgan = $this->lamViec('ql.a01@example.com', 'A02');
         app(CaLamViec::class)->mo($thuNgan, 0);
-        $don = app(BanTaiQuay::class)->hoanThanh($thuNgan, ['gio' => [$this->op => 1], 'tong_da_xem' => 600_000, 'tien_khach_dua' => 600_000, 'nguoi_ban_id' => $thuNgan->id, 'so_dien_thoai' => '0900000003', 'ten_khach' => 'Khách']);
+        $don = app(BanTaiQuay::class)->hoanThanh($thuNgan, ['gio' => [$this->op => 1], 'tong_da_xem' => 600_000, 'khoan_tra' => [['hinh_thuc' => 'tien_mat', 'so_tien' => 600_000]], 'nguoi_ban_id' => $thuNgan->id, 'so_dien_thoai' => '0900000003', 'ten_khach' => 'Khách']);
         $khach = (int) $don->khach_hang_id;
         $donKhac = DB::table('don_hang')->insertGetId(['kenh' => 'tai_quay', 'trang_thai' => 'hoan_thanh', 'don_vi_id' => $this->donVi('A02'), 'khach_hang_id' => $khach, 'tien_hang' => 100_000, 'tong_tien' => 100_000]);
 

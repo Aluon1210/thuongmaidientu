@@ -8,6 +8,7 @@ use App\Modules\KhachHang\Actions\DoiDiem;
 use App\Modules\KhachHang\Models\KhachHang;
 use App\Modules\Nen\Settings\BusinessSettings;
 use App\Modules\Nen\Support\SoDienThoai;
+use App\Modules\ThanhToan\Actions\GhiThanhToan;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
@@ -24,6 +25,9 @@ trait ThuTien
 
     public string $tienKhachDua = '';
 
+    /** @var array<int, array{hinh_thuc: string, so_tien: string}> cac khoan khong phai tien mat */
+    public array $khoanKhac = [];
+
     public string $giamGia = '';
 
     /** 'tien' hoac 'phan_tram' */
@@ -38,7 +42,7 @@ trait ThuTien
     /** @var array<int, array<int, string>> [bien_the_id => so se-ri tung may] */
     public array $seri = [];
 
-    /** @var array{ma: string, tong: int, dua: int}|null don vua ban, hien den khi them mon moi */
+    /** @var array{ma: string, tong: int, dua: int, khac: int}|null don vua ban, hien den khi them mon moi */
     #[Locked]
     public ?array $donVuaBan = null;
 
@@ -56,17 +60,10 @@ trait ThuTien
             if ($gio === []) {
                 return;
             }
-            $dua = preg_replace('/[\s.,đ]+/u', '', $this->tienKhachDua) ?? '';
-
-            // Giam 100% thi khong phai go so 0.
-            if ($dua === '' && $tongDaXem === 0) {
-                $dua = '0';
-            }
-
             $don = app(BanTaiQuay::class)->hoanThanh(self::nguoi(), [
                 'gio' => $gio,
                 'tong_da_xem' => $tongDaXem,
-                'tien_khach_dua' => $dua,
+                'khoan_tra' => [['hinh_thuc' => 'tien_mat', 'so_tien' => $this->tienKhachDua], ...array_values($this->khoanKhac)],
                 'nguoi_ban_id' => $this->nguoiBan,
                 'giam_gia' => $this->giamGia,
                 'kieu_giam' => $this->kieuGiam,
@@ -78,9 +75,14 @@ trait ThuTien
             ]);
 
             $this->luuGio([]);
-            $this->donVuaBan = ['ma' => $don->ma(), 'tong' => (int) $don->tong_tien, 'dua' => (int) $dua];
+            $this->donVuaBan = [
+                'ma' => $don->ma(),
+                'tong' => (int) $don->tong_tien,
+                'dua' => (int) BanTaiQuay::soTien($this->tienKhachDua),
+                'khac' => (int) array_sum(array_map(fn (array $k): int => (int) BanTaiQuay::soTien($k['so_tien']), $this->khoanKhac)),
+            ];
             $this->ketQua = null;
-            $this->reset('soDienThoai', 'tenKhach', 'tienKhachDua', 'nguoiBan', 'seri', 'giamGia', 'kieuGiam', 'lyDoGiam', 'soDiem');
+            $this->reset('soDienThoai', 'tenKhach', 'tienKhachDua', 'khoanKhac', 'nguoiBan', 'seri', 'giamGia', 'kieuGiam', 'lyDoGiam', 'soDiem');
         } catch (ValidationException $loi) {
             foreach ($loi->errors() as $o => $cau) {
                 $this->addError($o, $cau[0]);
@@ -91,6 +93,19 @@ trait ThuTien
         } finally {
             $khoa->release();
         }
+    }
+
+    public function themKhoan(): void
+    {
+        // Moi cach mot dong la du; chan bam them mai.
+        if (count($this->khoanKhac) < count(GhiThanhToan::TAI_QUAY) - 1) {
+            $this->khoanKhac[] = ['hinh_thuc' => 'chuyen_khoan', 'so_tien' => ''];
+        }
+    }
+
+    public function boKhoan(int $i): void
+    {
+        unset($this->khoanKhac[$i]);
     }
 
     /** Diem da go la cua khach truoc: doi so thi bo, khong tru nham. */
@@ -134,7 +149,7 @@ trait ThuTien
     protected function giamGiaHien(int $tienHang): array
     {
         if ($tienHang === 0) {
-            $this->reset('giamGia', 'kieuGiam', 'lyDoGiam', 'soDiem');
+            $this->reset('giamGia', 'kieuGiam', 'lyDoGiam', 'soDiem', 'khoanKhac');
         }
 
         $giam = BanTaiQuay::tienGiam($tienHang, $this->giamGia, $this->kieuGiam) ?? 0;

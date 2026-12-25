@@ -48,7 +48,7 @@ class HuyDonTaiQuayTest extends TestCase
         return app(BanTaiQuay::class)->hoanThanh($this->thuNgan, [
             'gio' => [$this->op => 2, $this->may => 1],
             'tong_da_xem' => 1_200_000 - $giam,
-            'tien_khach_dua' => 1_500_000,
+            'khoan_tra' => [['hinh_thuc' => 'tien_mat', 'so_tien' => 1_500_000]],
             'nguoi_ban_id' => $this->thuNgan->id,
             'giam_gia' => $giam,
             'ly_do_giam_gia' => 'Khách quen',
