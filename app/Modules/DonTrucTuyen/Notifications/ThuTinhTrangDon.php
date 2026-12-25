@@ -48,7 +48,8 @@ class ThuTinhTrangDon extends Notification implements ShouldQueue
             }
 
             User::query()
-                ->find(DonHang::query()->whereKey($donHangId)->where('kenh', 'truc_tuyen')->value('nguoi_tao_id'))
+                ->whereIn('id', DonHang::query()->whereKey($donHangId)->where('kenh', 'truc_tuyen')->select('nguoi_tao_id'))
+                ->first()
                 ?->notify(new self($donHangId, $trangThai));
         });
     }
