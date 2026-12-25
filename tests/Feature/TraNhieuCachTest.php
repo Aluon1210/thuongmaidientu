@@ -143,7 +143,7 @@ class TraNhieuCachTest extends TestCase
             ->set('tienKhachDua', '250000')
             ->call('thuTien', 500_000);
 
-        $man->assertHasNoErrors()->assertCount('khoanKhac', 0)->assertSee('Thẻ, ví, chuyển khoản 300.000đ')->assertSee('Tiền thối 50.000đ');
+        $man->assertHasNoErrors()->assertCount('khoanKhac', 0)->assertSee('Thẻ, ví, chuyển khoản 300.000đ')->assertSee('Tiền thối 50.000đ')->assertSee('In hóa đơn');
         $this->assertSame([['tien_mat', 200_000], ['the_ngan_hang', 300_000]], $this->dong((int) DB::table('don_hang')->max('id')));
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\BanTaiQuay\Http\Controllers\HoaDonController;
 use App\Modules\Nen\Http\Controllers\SwitchActiveOrgUnitController;
 use App\Modules\Nen\Http\Middleware\SetActiveOrgUnit;
 use App\Modules\NoiDung\Http\Controllers\MayTimKiemController;
@@ -45,6 +46,10 @@ Route::post('admin/active-unit/{orgUnit}', SwitchActiveOrgUnitController::class)
     ->whereNumber('orgUnit')
     ->middleware('auth')
     ->name('active-unit.switch');
+
+// Hoa don giay cua don tai quay (the QUAY-05); quyen va pham vi cua hang kiem theo tung don trong HoaDon.
+Route::get('admin/hoa-don/{ma}', HoaDonController::class)
+    ->where('ma', 'DH\d{6,18}')->middleware(['auth', SetActiveOrgUnit::class])->name('hoa-don.in');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');

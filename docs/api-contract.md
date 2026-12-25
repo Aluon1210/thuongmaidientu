@@ -488,6 +488,16 @@ Chủ bỏ ngày 25/12/2026. Lớp `MaPin` và khối đặt PIN trong trang H�
 - **Màn hình:** `/admin/tra-cuu-hoa-don` (`TraCuuBaoHanh`), nhóm "Bán hàng". Từ khóa không lên địa chỉ trang.
 - **Kiểm thử:** `TraCuuHoaDonTest`, `TraCuuHoaDonManHinhTest`.
 
+### QUAY-05 · In hóa đơn 80 mm (bước 1 đến 3)
+
+`GET /admin/hoa-don/{ma}?dua=` (tên `hoa-don.in`, `ma` dạng `DH000456`), trả trang HTML để in.
+
+- **Quyền:** `BanTaiQuay:DonHang` hoặc `TraCuu:DonHang`, và đơn thuộc phạm vi đơn vị đang làm; sai thì 403. Chưa đăng nhập thì chuyển hướng.
+- **Chỉ đơn tại quầy** `hoan_thanh` hoặc `da_huy`, không phải đơn trả; còn lại 404.
+- `dua` là tiền mặt khách đưa; thiếu, sai hoặc ít hơn khoản tiền mặt đã lưu thì bỏ hai dòng tiền đưa, tiền thối.
+- **Nút in:** `@include('filament.partials.in-hoa-don', ['ma' => ..., 'nhan' => 'In hóa đơn', 'dua' => ...])`; bỏ `dua` khi in lại.
+- **Kiểm thử:** `InHoaDonTest`.
+
 ### KH-01 · Khách hàng (mục 1, 4: máy chủ)
 
 **Trạng thái:** đã giao, 24/12/2026. Màn hình (mục 2, 3) ở `/admin/khach-hang` (`KhachHangResource`); kiểm thử `KhachHangManHinhTest`. Bốn quyền đã chuyển sang `resources.manage`.

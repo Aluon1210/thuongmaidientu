@@ -90,6 +90,8 @@
                     <p x-show="hang.length > 1" x-cloak x-text="'Đang chờ ' + hang.length + ' mã…'" style="font-weight: 400"></p>
                 </div>
 
+                @includeWhen($donVuaBan, 'filament.partials.in-hoa-don', ['ma' => $donVuaBan['ma'] ?? '', 'nhan' => 'In hóa đơn', 'dua' => $donVuaBan['dua'] ?? null])
+
                 <div>
                     <label for="o-ten">Tìm theo tên (khi mã vạch hỏng)</label>
                     <x-filament::input.wrapper style="margin-top: .5rem">
