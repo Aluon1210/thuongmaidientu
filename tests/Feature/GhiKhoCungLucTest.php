@@ -235,6 +235,24 @@ class GhiKhoCungLucTest extends TestCase
         $this->assertSame('xong', $ketQua[1]);
     }
 
+    public function test_hai_may_cung_doi_50_diem_cua_khach_co_60_thi_mot_may_duoc(): void
+    {
+        $nguoi = $this->nhanVien('ql.a01@example.com')->id;
+        // Don lap san: hai may cung cho khoa dong khach. Lap don trong giao dich: khoa ngoai giu dong khach truoc, de khoa cheo.
+        foreach (['lap san' => true, 'lap trong giao dich' => false] as $kieu => $lapSan) {
+            $khach = DB::table('khach_hang')->insertGetId(['so_dien_thoai' => $lapSan ? '0900000001' : '0900000002', 'ten' => 'Khách']);
+            DB::table('lich_su_diem')->insert(['khach_hang_id' => $khach, 'so_diem' => 60, 'ly_do' => 'dieu_chinh']);
+            $don = fn (): int => $lapSan ? DB::table('don_hang')->insertGetId(['kenh' => 'tai_quay', 'trang_thai' => 'hoan_thanh', 'don_vi_id' => $this->donVi('A02'), 'khach_hang_id' => $khach, 'tien_hang' => 100_000, 'tong_tien' => 100_000]) : 0;
+
+            $ketQua = $this->chayCungLuc('A02', $this->op, [['doi-diem', $khach, $nguoi, 50, $don()], ['doi-diem', $khach, $nguoi, 50, $don()]], ['khach_hang', ['id' => $khach]]);
+            sort($ketQua);
+
+            $this->assertSame(['tu-choi: Khách chỉ còn 10 điểm.', 'xong'], $ketQua, $kieu);
+            $this->assertSame(10, (int) DB::table('lich_su_diem')->where('khach_hang_id', $khach)->sum('so_diem'));
+            $this->assertSame($lapSan ? 2 : 1, DB::table('don_hang')->where('khach_hang_id', $khach)->count());
+        }
+    }
+
     private function themTon(string $ma): void
     {
         DB::table('ton_kho')->updateOrInsert(['don_vi_id' => $this->donVi($ma), 'bien_the_id' => $this->op], ['so_luong' => 5, 'gia_von_binh_quan' => 500]);

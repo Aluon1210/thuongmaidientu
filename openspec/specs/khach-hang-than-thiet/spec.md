@@ -99,3 +99,24 @@ Khi đơn quầy hoặc đơn trực tuyến có gắn khách hoàn thành, hệ
 
 - **WHEN** chạy lệnh cộng bù hai lần liên tiếp
 - **THEN** đơn cũ đã hoàn thành được cộng điểm ở lần đầu, lần sau không cộng thêm
+
+### Requirement: Đổi điểm thành tiền tại quầy
+
+Điểm MUST chỉ đổi được cho đơn tại quầy của chính khách đó, trong giao dịch bán, theo giá trị một điểm trong Cài đặt. Số điểm đổi MUST NOT vượt số điểm đang có, và số tiền trừ MUST NOT vượt số phải trả sau giảm giá. Mỗi đơn MUST chỉ đổi điểm một lần. Phần tiền lẻ dưới giá trị một điểm MUST NOT làm khách mất thêm điểm. Khi giá trị một điểm bằng 0 thì không đổi được điểm.
+
+#### Scenario: Đổi 50 điểm
+
+- **Trước đó** khách có 60 điểm, 1 điểm bằng 100đ
+- **WHEN** khách dùng 50 điểm cho đơn 200.000đ tại quầy
+- **THEN** đơn được trừ 5.000đ và khách còn 10 điểm
+
+#### Scenario: Hai máy cùng đổi
+
+- **Trước đó** khách có 60 điểm
+- **WHEN** hai máy cùng lúc đổi 50 điểm cho hai đơn của khách
+- **THEN** một máy đổi được, máy kia bị từ chối và không ghi gì
+
+#### Scenario: Số phải trả nhỏ hơn giá trị điểm
+
+- **WHEN** đơn còn phải trả 3.050đ và 1 điểm bằng 100đ
+- **THEN** khách dùng được tối đa 30 điểm, 50đ còn lại trả bằng tiền
