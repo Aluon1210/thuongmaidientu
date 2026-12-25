@@ -131,7 +131,7 @@ class TraHangTest extends TestCase
         $this->biTuChoi(fn () => $this->tra($don, 1), 'don');
     }
 
-    public function test_hoan_tien_mat_truoc_khong_qua_so_da_thu_va_khong_dung_vao_diem(): void
+    public function test_hoan_tien_mat_truoc_khong_qua_so_da_thu_va_tra_het_thi_diem_ve_nhu_cu(): void
     {
         $khach = DB::table('khach_hang')->insertGetId(['so_dien_thoai' => '0912345678', 'ten' => 'Khách Quen', 'created_at' => now(), 'updated_at' => now()]);
         DB::table('lich_su_diem')->insert(['khach_hang_id' => $khach, 'so_diem' => 300, 'ly_do' => 'dieu_chinh', 'created_at' => now(), 'updated_at' => now()]);
@@ -140,7 +140,6 @@ class TraHangTest extends TestCase
             'tong_da_xem' => 69_999, 'so_diem' => '300', 'so_dien_thoai' => '0912345678',
             'khoan_tra' => [['hinh_thuc' => 'tien_mat', 'so_tien' => 20_000], ['hinh_thuc' => 'the_ngan_hang', 'so_tien' => 49_999]],
         ]);
-        $diem = (int) DB::table('lich_su_diem')->sum('so_diem');
 
         $tra = $this->tra($don, 1);
 
@@ -152,7 +151,7 @@ class TraHangTest extends TestCase
         $this->tra($don, 2);
         $this->assertSame(0, (int) DB::table('thanh_toan')->sum('so_tien'));
         $this->assertSame(-30_000, (int) DB::table('don_hang')->whereNotNull('don_goc_id')->sum('tien_tru_diem'));
-        $this->assertSame($diem, (int) DB::table('lich_su_diem')->sum('so_diem'));
+        $this->assertSame(300, (int) DB::table('lich_su_diem')->sum('so_diem'));
     }
 
     public function test_may_bao_hanh_tra_theo_tung_so_se_ri(): void
