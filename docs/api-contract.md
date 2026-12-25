@@ -249,6 +249,7 @@ Từ chối khi cặp đơn vị, biến thể đã có dòng **sổ kho** (trư
 | `doanh_thu` (doanh thu, lãi gộp) | `SoLieuTongQuan` | có | có | có | | |
 | `don_ban` (số đơn bán) | `SoLieuTongQuan` | có | có | có | | |
 | `don_cho` (chờ xác nhận, đang giao) | `SoLieuTongQuan` | có | có | có | có | |
+| `cho_duyet` (theo `QuyTacDuyet::QUYEN`, không theo bộ lọc của trang) | `SoLieuTongQuan` | có | có | | | |
 | `gia_tri_ton` | `SoLieuTongQuan` | có | có | có | | |
 | `theo_chuoi` | `DoanhThuTheoChuoi` | có | | có | | |
 | `ban_chay` | `HangBanChay` | có | có | có | | |
@@ -418,7 +419,7 @@ Từ chối khi cặp đơn vị, biến thể đã có dòng **sổ kho** (trư
 **Trạng thái:** màn hình `PhieuChoDuyet` (`/admin/cho-duyet`) và chuông (`ChoDuyet::bao`) đã có, 24/12/2026, hồ sơ `kho-07-man-hinh-cho-duyet`. Duyệt ở trang phiếu. Chỗ mới nào chuyển phiếu sang chờ duyệt thì gọi `ChoDuyet::bao($phieu)`.
 
 - **`App\Support\ChoDuyet::trang(User $nguoi, int $moiTrang = 20, ?int $trang = null): LengthAwarePaginator`** — phiếu nhập hàng, chuyển kho, kiểm kê đang chờ, cũ nhất trước, tối đa 100 dòng mỗi trang. Khóa mảng là `khoa`; mỗi dòng: `khoa` (`phieu_nhap_hang-12`), `loai`, `ten_loai`, `id`, `noi` (chuyển kho: "nơi gửi → nơi nhận"), `nguoi_lap`, `cho_tu` (`CarbonImmutable` giờ UTC), `tong_tien` (chỉ phiếu nhập, còn lại `null`), `url` (trang một phiếu). Không có giá vốn.
-- **`ChoDuyet::dem(User $nguoi): int`** — số phiếu chờ, cho huy hiệu trên trình đơn (BC-05 dùng lại được).
+- **`ChoDuyet::dem(User $nguoi): int`** — số phiếu chờ, cho huy hiệu trên trình đơn và ô "Chờ duyệt" ở bảng tổng quan (BC-05).
 - **Gồm phiếu nào:** đúng những phiếu `duocDuyet` cho phép (kể cả không tự duyệt phiếu mình lập, sửa, đếm cuối; chủ thì được), trong phạm vi **đơn vị đang làm việc** và vai trò ở đó xem được loại phiếu đó, nên dòng nào cũng mở được. Người có nhiều phân công chuyển đơn vị để xem nơi khác.
 - **Duyệt tại chỗ:** mở `url`, các nút Duyệt, Từ chối đã có ở trang phiếu. Nếu làm nút ngay trên danh sách thì gọi `duyet`, `tuChoi` của lớp nghiệp vụ tương ứng, `databaseTransaction(false)`. Phiếu chuyển có nơi đã ngừng hoạt động vẫn hiện: duyệt báo lỗi, từ chối được.
 - **Bảng Filament:** `->records(fn (int $page, int $recordsPerPage) => ChoDuyet::trang($nguoi, $recordsPerPage, $page))`. Trang: `canAccess()` = `can(QuyTacDuyet::QUYEN)`, thêm vào `pages.exclude` của `config/filament-shield.php`.
