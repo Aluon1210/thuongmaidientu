@@ -148,6 +148,7 @@ class BanHang extends Page
             'ca' => app(CaLamViec::class)->dangMo(self::nguoi()),
             'gio' => $doc,
             'nguoiBanDuoc' => $this->nguoiBanDuoc($cuaHang->id),
+            ...$this->giamGiaHien($doc['tong']),
             'daBo' => $daBo,
             'timThay' => HangTaiQuay::timTen(self::nguoi(), $this->tuKhoa),
         ];

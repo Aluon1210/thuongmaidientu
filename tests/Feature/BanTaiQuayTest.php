@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Modules\BanTaiQuay\Actions\BanTaiQuay;
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
 use App\Modules\BanTaiQuay\Filament\Pages\BanHang;
+use App\Modules\BaoCao\Support\BaoCaoBanHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
@@ -15,8 +16,10 @@ use Database\Seeders\RoleSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
+use RuntimeException;
 use Tests\Concerns\TaoDonTrucTuyen;
 use Tests\TestCase;
 
@@ -39,7 +42,7 @@ class BanTaiQuayTest extends TestCase
         DB::table('san_pham')->whereIn('id', DB::table('bien_the')->where('id', $this->may)->select('san_pham_id'))->update(['so_thang_bao_hanh' => 12]);
         DB::table('san_pham')->whereIn('id', DB::table('bien_the')->where('id', $this->op)->select('san_pham_id'))->update(['so_thang_bao_hanh' => 0]);
         $this->thuNgan = $this->lamViec('ql.a01@example.com', 'A02');
-        $this->actingAs($this->thuNgan);
+        $this->actingAs($this->thuNgan = $this->lamViec('ql.a01@example.com', 'A02'));
     }
 
     /** @param array<string, mixed> $them */
@@ -124,6 +127,60 @@ class BanTaiQuayTest extends TestCase
         $this->actingAs($this->thuNgan = $tuVan->workAt(OrgUnit::query()->where('code', 'A02')->sole()));
         $this->expectException(AuthorizationException::class);
         $this->ban();
+    }
+
+    public function test_giam_gia_dung_nguong_va_vuot_nguong(): void
+    {
+        // Gio mau 1.200.000d, nguong 10% = 120.000d.
+        DB::table('ton_kho')->where('don_vi_id', $this->donVi('A02'))->update(['so_luong' => 100]);
+        $ca = app(CaLamViec::class)->mo($this->thuNgan, 0);
+        $tuVan = $this->nhanVien('thungan.a01@example.com');
+        $tuVan->assignments()->create(['org_unit_id' => $this->donVi('A02'), 'role_id' => Role::findByName('Thủ kho', 'web')->id]);
+        $chuong = fn (): int => DB::table('notifications')->count();
+
+        $don = $this->ban(['giam_gia' => '10', 'kieu_giam' => 'phan_tram', 'tong_da_xem' => 1_080_000]);
+        $this->assertSame([120_000, 1_080_000, null], [(int) $don->tien_giam_gia, (int) $don->tong_tien, $don->getAttribute('ly_do_giam_gia')]);
+        $this->assertSame(1_080_000, (int) DB::table('thanh_toan')->where(['don_hang_id' => $don->id, 'ca_lam_id' => $ca->id])->value('so_tien'));
+        $this->assertSame(0, $chuong());
+
+        $hon = ['giam_gia' => '120.001', 'tong_da_xem' => 1_079_999, 'nguoi_ban_id' => $tuVan->id];
+        $this->assertTuChoi('ly_do_giam_gia', fn () => $this->ban($hon));
+        $this->ban($hon + ['ly_do_giam_gia' => 'Khách quen']);
+        $nhan = DB::table('notifications')->pluck('notifiable_id');
+        $this->assertSame($nhan->unique()->count(), $chuong());
+        $this->assertContains($this->nhanVien('ql.chuoia@example.com')->id, $nhan->all());
+        $this->assertNotContains($tuVan->id, $nhan->all());
+        $lienKet = json_decode((string) DB::table('notifications')->value('data'), true)['actions'][0]['url'];
+        $this->actingAs($this->nhanVien('ql.chuoia@example.com'))->get($lienKet)->assertOk()->assertSee('Tra cứu');
+        $this->actingAs($this->thuNgan = $this->lamViec('ql.a01@example.com', 'A02'));
+
+        $het = $this->ban(['giam_gia' => '100', 'kieu_giam' => 'phan_tram', 'tong_da_xem' => 0, 'tien_khach_dua' => 0, 'ly_do_giam_gia' => 'Tặng']);
+        $this->assertSame(0, (int) $het->tong_tien);
+
+        foreach (['-1', '1200001', '7,5x'] as $sai) {
+            $this->assertTuChoi('giam_gia', fn () => $this->ban(['giam_gia' => $sai]));
+        }
+        $this->assertTuChoi('giam_gia', fn () => $this->ban(['giam_gia' => '7,5', 'kieu_giam' => 'phan_tram']));
+        $this->assertSame(3, DB::table('don_hang')->where('kenh', 'tai_quay')->count());
+    }
+
+    public function test_gui_chuong_loi_thi_don_van_luu(): void
+    {
+        app(CaLamViec::class)->mo($this->thuNgan, 0);
+        Notification::shouldReceive('sendNow')->once()->andThrow(new RuntimeException('hong'));
+
+        $this->ban(['giam_gia' => '600000', 'tong_da_xem' => 600_000, 'ly_do_giam_gia' => 'Hàng trưng bày']);
+
+        $this->assertSame(1, DB::table('don_hang')->where('kenh', 'tai_quay')->count());
+    }
+
+    public function test_lai_gop_chia_giam_gia_tren_don_tai_quay(): void
+    {
+        app(CaLamViec::class)->mo($this->thuNgan, 0);
+        DB::table('san_pham')->update(['thue_suat' => 'KCT']);
+        $this->ban(['giam_gia' => '120000', 'tong_da_xem' => 1_080_000]);
+
+        $this->assertSame(1_080_000, BaoCaoBanHang::doanhThuTruocThue(BaoCaoBanHang::donHoanThanh([])->where('don_hang.kenh', 'tai_quay')));
     }
 
     public function test_hang_khong_bao_hanh_thi_khong_can_khach(): void

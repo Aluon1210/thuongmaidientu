@@ -184,6 +184,7 @@ erDiagram
         string trang_thai
         bigint tien_hang
         bigint tien_giam_gia
+        string ly_do_giam_gia "bắt buộc khi giảm vượt ngưỡng"
         bigint tien_tru_diem
         bigint tong_tien
         timestamp hoan_thanh_luc

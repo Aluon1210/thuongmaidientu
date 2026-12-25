@@ -1,6 +1,6 @@
 {{-- Hop thu tien (QUAY-03). Di qua hang doi quet: ma dang cho xong roi moi thu; tong gui di la tong luc bam.
      Enter trong o nhap khong gui bieu mau: may quet bam Enter sau moi ma, chi nut "Thu tien" moi chot don. --}}
-<form x-on:submit.prevent="const tong = Number($el.dataset.tong); xep(() => $wire.thuTien(tong))" data-tong="{{ $gio['tong'] }}"
+<form x-on:submit.prevent="const tong = Number($el.dataset.tong); xep(() => $wire.thuTien(tong))" data-tong="{{ $phaiTra }}"
     x-on:keydown.enter="if ($event.target.tagName !== 'BUTTON') $event.preventDefault()"
     style="display: flex; flex-direction: column; gap: .75rem; margin-top: 1rem" novalidate>
     @foreach ($gio['dong'] as $d)
@@ -45,13 +45,47 @@
         @error('nguoi_ban_id') <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
     </div>
     <div>
+        <label for="giam-gia">Giảm giá (không bắt buộc)</label>
+        <div style="display: flex; gap: .5rem">
+            <x-filament::input.wrapper :valid="! $errors->has('giam_gia')" style="flex: 1; min-width: 0">
+                <x-filament::input id="giam-gia" inputmode="numeric" wire:model.live.debounce.400ms="giamGia" maxlength="20" autocomplete="off" />
+            </x-filament::input.wrapper>
+            <x-filament::input.wrapper style="width: 6rem">
+                <x-filament::input.select wire:model.live="kieuGiam" aria-label="Cách giảm">
+                    <option value="tien">đồng</option>
+                    <option value="phan_tram">%</option>
+                </x-filament::input.select>
+            </x-filament::input.wrapper>
+        </div>
+        @error('giam_gia') <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
+        @if ($tienGiam > 0)
+            <div role="status" style="margin-top: .5rem">
+                <p>Đã giảm {{ \App\Modules\DonTrucTuyen\Support\DonCuaKhach::tien($tienGiam) }}</p>
+                <p style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; font-size: 1.25rem; font-weight: 700">
+                    <span>Khách phải trả</span>
+                    <span>{{ \App\Modules\DonTrucTuyen\Support\DonCuaKhach::tien($phaiTra) }}</span>
+                </p>
+            </div>
+        @endif
+    </div>
+    @if ($canLyDo || $errors->has('ly_do_giam_gia'))
+        <div wire:key="ly-do-giam">
+            <label for="ly-do-giam">Lý do giảm (vượt mức, quản lý được báo)</label>
+            <x-filament::input.wrapper :valid="! $errors->has('ly_do_giam_gia')">
+                <x-filament::input id="ly-do-giam" wire:model="lyDoGiam" maxlength="255" autocomplete="off" />
+            </x-filament::input.wrapper>
+            @error('ly_do_giam_gia') <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
+        </div>
+    @endif
+    <div>
         <label for="tien-khach-dua">Tiền khách đưa (đồng)</label>
         <x-filament::input.wrapper :valid="! $errors->has('tien_khach_dua')">
             <x-filament::input id="tien-khach-dua" inputmode="numeric" wire:model="tienKhachDua" maxlength="20" autocomplete="off" style="font-size: 1.25rem" />
         </x-filament::input.wrapper>
         @error('tien_khach_dua') <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
         <p style="font-weight: 700; margin-top: .25rem">
-            <span x-text="(() => { const dua = Number(String($wire.tienKhachDua).replace(/\D/g, '')); return dua >= {{ $gio['tong'] }} ? 'Tiền thối: ' + (dua - {{ $gio['tong'] }}).toLocaleString('vi-VN') + 'đ' : '' })()"></span>
+            {{-- Tong doi thi dung the moi, de Alpine tinh lai. --}}
+            <span wire:key="thoi-{{ $phaiTra }}" x-text="(() => { const dua = Number(String($wire.tienKhachDua).replace(/\D/g, '')); return dua >= {{ $phaiTra }} ? 'Tiền thối: ' + (dua - {{ $phaiTra }}).toLocaleString('vi-VN') + 'đ' : '' })()"></span>
         </p>
     </div>
 

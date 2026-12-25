@@ -20,6 +20,13 @@ trait ThuTien
 
     public string $tienKhachDua = '';
 
+    public string $giamGia = '';
+
+    /** 'tien' hoac 'phan_tram' */
+    public string $kieuGiam = 'tien';
+
+    public string $lyDoGiam = '';
+
     public ?int $nguoiBan = null;
 
     /** @var array<int, array<int, string>> [bien_the_id => so se-ri tung may] */
@@ -45,11 +52,19 @@ trait ThuTien
             }
             $dua = preg_replace('/[\s.,đ]+/u', '', $this->tienKhachDua) ?? '';
 
+            // Giam 100% thi khong phai go so 0.
+            if ($dua === '' && $tongDaXem === 0) {
+                $dua = '0';
+            }
+
             $don = app(BanTaiQuay::class)->hoanThanh(self::nguoi(), [
                 'gio' => $gio,
                 'tong_da_xem' => $tongDaXem,
                 'tien_khach_dua' => $dua,
                 'nguoi_ban_id' => $this->nguoiBan,
+                'giam_gia' => $this->giamGia,
+                'kieu_giam' => $this->kieuGiam,
+                'ly_do_giam_gia' => $this->lyDoGiam,
                 'so_dien_thoai' => $this->soDienThoai,
                 'ten_khach' => $this->tenKhach,
                 'seri' => $this->seri,
@@ -58,7 +73,7 @@ trait ThuTien
             $this->luuGio([]);
             $this->donVuaBan = ['ma' => $don->ma(), 'tong' => (int) $don->tong_tien, 'dua' => (int) $dua];
             $this->ketQua = null;
-            $this->reset('soDienThoai', 'tenKhach', 'tienKhachDua', 'nguoiBan', 'seri');
+            $this->reset('soDienThoai', 'tenKhach', 'tienKhachDua', 'nguoiBan', 'seri', 'giamGia', 'kieuGiam', 'lyDoGiam');
         } catch (ValidationException $loi) {
             foreach ($loi->errors() as $o => $cau) {
                 $this->addError($o, $cau[0]);
@@ -69,6 +84,22 @@ trait ThuTien
         } finally {
             $khoa->release();
         }
+    }
+
+    /**
+     * Tong sau giam de hien tren man hinh; gio trong thi bo giam gia cua khach truoc.
+     *
+     * @return array{tienGiam: int, phaiTra: int, canLyDo: bool}
+     */
+    protected function giamGiaHien(int $tienHang): array
+    {
+        if ($tienHang === 0) {
+            $this->reset('giamGia', 'kieuGiam', 'lyDoGiam');
+        }
+
+        $giam = BanTaiQuay::tienGiam($tienHang, $this->giamGia, $this->kieuGiam) ?? 0;
+
+        return ['tienGiam' => $giam, 'phaiTra' => $tienHang - $giam, 'canLyDo' => BanTaiQuay::vuotNguong($tienHang, $giam)];
     }
 
     /**
