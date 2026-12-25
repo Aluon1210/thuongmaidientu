@@ -7,7 +7,7 @@
 ## 2. Kiểm chứng tích hợp
 
 - [x] 2.1 Chạy kiểm thử sản phẩm, bài viết, phạm vi đơn vị và bộ kiểm tra chung; ghi kết quả thực tế trong hồ sơ.
-- [ ] 2.2 Kiểm tra trên trình duyệt từ trang tạo/sửa bằng người có quyền ở đơn vị gốc: định dạng, chuyển khối, ảnh, lưu/mở lại; xem trang khách trên màn hình rộng/hẹp và ghi bằng chứng hoặc hạn chế thực tế.
+- [x] 2.2 Kiểm tra trên trình duyệt từ trang tạo/sửa bằng người có quyền ở đơn vị gốc: định dạng, chuyển khối, ảnh, lưu/mở lại; xem trang khách trên màn hình rộng/hẹp và ghi bằng chứng hoặc hạn chế thực tế.
 
 ## Sau triển khai
 

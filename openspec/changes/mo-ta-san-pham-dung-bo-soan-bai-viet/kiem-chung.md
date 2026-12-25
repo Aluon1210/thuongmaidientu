@@ -19,6 +19,9 @@
 
 ## Kiểm tra trình duyệt
 
-Đã mở `http://khoinghiep.test/admin/san-pham/create` bằng `ego-browser`. Trang chuyển tới đăng nhập, chưa có phiên quản trị. Đã bàn giao trình duyệt cho người dùng; không tự đăng nhập bằng thông tin phỏng đoán. Chưa kiểm chứng thao tác kéo thả, thay kích thước ảnh, lưu/mở lại qua trình duyệt hoặc bố cục rộng/hẹp.
+Chạy ngày 25/12/2026 trên máy chủ thử cục bộ với cơ sở dữ liệu tạm và tài khoản chủ mẫu, không dùng cơ sở dữ liệu `khoinghiep`.
 
-Chưa đánh dấu xong mục kiểm tra trình duyệt và chưa lưu trữ hồ sơ trong khi bước này còn chờ.
+- Trang sửa sản phẩm: tiêu đề, in đậm, canh giữa, nút chuyển khối lên, phím Alt + ↓, chèn ảnh từ kho (tự lấy mô tả ảnh), kéo góc ảnh thu nhỏ còn 326 điểm ảnh. Bấm Cập nhật rồi mở lại: đúng thứ tự, định dạng và cỡ ảnh.
+- Trang khách ở bề rộng 375, 777 và 1366 điểm ảnh: không tràn ngang, ảnh co theo khung và giữ tỷ lệ. Nút Xem thêm / Thu gọn thử ở bề rộng 375: chạy đúng.
+- Mô tả văn bản cũ giữ xuống dòng, mô tả rỗng không hiện gì (gọi trực tiếp `MoTaSanPham::hien`).
+- Chưa thử bằng chuột: kéo khối bằng tay nắm ⠿, màu chữ và tô nền; màu chữ và tô nền đã có trong kiểm thử tự động.
