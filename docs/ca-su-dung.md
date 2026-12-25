@@ -385,7 +385,7 @@ flowchart LR
 | [UC-406](#uc-406) | Giảm giá trên đơn | Thu ngân | Chưa làm | QUAY-07 |
 | [UC-407](#uc-407) | Báo quản lý xem lại giảm giá, hủy đơn | Quản lý | Chưa làm | QUAY-07, QUAY-08 |
 | [UC-408](#uc-408) | Hủy đơn đã thu tiền trong ca | Thu ngân | Chưa làm | QUAY-08 |
-| [UC-409](#uc-409) | Đổi và trả hàng | Thu ngân | Chưa làm | QUAY-10 |
+| [UC-409](#uc-409) | Đổi và trả hàng | Thu ngân | Đã có | |
 | [UC-410](#uc-410) | In hóa đơn và mở két | Thu ngân | Một phần | QUAY-05 |
 | [UC-411](#uc-411) | Tra cứu hóa đơn và bảo hành | Thu ngân, Quản lý | Đã có | |
 | [UC-412](#uc-412) | Đóng ca, đếm két, xác nhận ca | Thu ngân, Quản lý | Một phần | QUAY-12 |
@@ -1979,14 +1979,14 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (QUAY-10) |
+| **Trạng thái** | Đã có (QUAY-10) |
 | **Tác nhân** | Thu ngân |
-| **Vào từ** | Trang trả hàng (dự kiến) |
+| **Vào từ** | Trang "Đổi, trả hàng" |
 | **Điều kiện trước** | Đơn đã hoàn thành **tại cửa hàng này**, trong vòng **7 ngày**; thu ngân đang mở ca (QĐ-12) |
 | **Kết quả** | Có đơn trả nối về đơn gốc, hàng về tồn, tiền hoàn ra khỏi ca đang mở |
 | **Khi thất bại** | Đơn gốc và tồn giữ nguyên |
 
-**Luồng chính (dự kiến)**
+**Luồng chính**
 
 1. Thu ngân tìm đơn bằng mã trên hóa đơn hoặc số điện thoại.
 2. Hệ thống hiện từng món kèm số còn trả được (đã mua trừ đã trả).

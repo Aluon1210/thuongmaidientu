@@ -89,12 +89,16 @@ class DonTrongCa extends Page
             ->get();
 
         // Don co tra khac tien mat thi ghi ro tung khoan, de thu ngan biet hoan lai bang gi.
-        $cachTra = DB::table('thanh_toan')->whereIn('don_hang_id', $don->modelKeys())->where('so_tien', '>', 0)->orderBy('id')->get()
+        $cachTra = DB::table('thanh_toan')->whereIn('don_hang_id', $don->modelKeys())->where('so_tien', '!=', 0)->orderBy('id')->get()
             ->groupBy('don_hang_id')
+            // Don da huy co them dong am: chi giu khoan cung dau voi don.
+            ->map(fn ($khoan, $id) => $khoan->filter(fn ($k) => ($k->so_tien > 0) === ($don->find($id)?->tong_tien > 0)))
             ->filter(fn ($khoan) => $khoan->contains(fn ($k) => $k->hinh_thuc !== 'tien_mat'))
-            ->map(fn ($khoan) => $khoan->map(fn ($k) => (GhiThanhToan::TAI_QUAY[$k->hinh_thuc] ?? $k->hinh_thuc).' '.TienIch::tien((int) $k->so_tien))->implode(' · '));
+            ->map(fn ($khoan) => $khoan->map(fn ($k) => (GhiThanhToan::TAI_QUAY[$k->hinh_thuc] ?? $k->hinh_thuc).' '.TienIch::tien(abs((int) $k->so_tien)))->implode(' · '));
 
-        return ['cuaHang' => $cuaHang, 'don' => $don, 'cachTra' => $cachTra];
+        $daCoTra = DB::table('don_hang')->whereIn('don_goc_id', $don->modelKeys())->pluck('don_goc_id')->map(intval(...))->all();
+
+        return ['cuaHang' => $cuaHang, 'don' => $don, 'cachTra' => $cachTra, 'daCoTra' => $daCoTra];
     }
 
     private static function nguoi(): User

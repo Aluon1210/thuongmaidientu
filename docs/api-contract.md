@@ -642,3 +642,17 @@ Kiểm thử: `BaiVietWordpressTest`, `BaiVietCungLucTest`, cùng các nhóm bà
 - **Màn hình:** `DonTrongCa` (`/admin/don-trong-ca`).
 - **Sự kiện:** phát `App\Modules\DonTrucTuyen\Events\DonDaHuy` trong giao dịch, sau khi đơn đã lưu. `TichDiem::thuHoi` nghe để thu hồi điểm (KH-05, một dòng `huy_don`). Lớp nghe báo lỗi thì đơn không bị hủy.
 - **Thẻ sau:** QUAY-10 phải chặn hủy đơn đã trả hàng; QUAY-09 phải hoàn đúng từng hình thức thanh toán.
+
+### QUAY-10 · Đổi và trả hàng
+
+#### `TraHang::xem(User $thuNgan, int $donGoc, array $dong = []): array`
+
+Xem trước, không ghi gì. `$dong` là `[dong_goc_id => số lượng trả]`. Trả `don`, `dong` (mọi dòng của đơn gốc kèm `con` là số còn trả được), `hoan`, `khoan` (`[hình thức, số tiền]`).
+
+#### `TraHang::tra(User $thuNgan, int $donGoc, array $dong, string $lyDo): DonHang`
+
+- Cần ca đang mở tại đúng cửa hàng đã bán; đơn gốc tại quầy, đã hoàn thành, mua không quá 7 ngày (ngày mua cộng 7).
+- Đơn trả: `don_goc_id`, tiền và số lượng âm, `ghi_chu` là lý do, `nguoi_ban_id` của đơn gốc. Phát `DonHoanThanh`; `tien_tru_diem` âm là phần điểm phải trả lại (KH-05).
+- Hoàn tiền mặt trước, rồi khoản khác theo thứ tự đã thu; mỗi hình thức không quá số đã thu.
+- Lỗi theo khóa: `ly_do`, `dong`, `don`, `ca`. Không có quyền bán: `AuthorizationException`.
+- `HuyDonTaiQuay::huy` từ chối đơn trả và đơn đã có trả hàng.

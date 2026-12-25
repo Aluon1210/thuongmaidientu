@@ -43,11 +43,11 @@ class KhoCuaDon
         }
     }
 
-    /** Cong lai ton theo gia von da xuat. */
+    /** Cong lai ton theo gia von da xuat. Don huy co dong duong, don tra co dong am. */
     public function nhapLai(DonHang $don, User $nguoi): void
     {
         $dong = $this->soLuongCanDung($don)->map(fn (int $soLuong, int $bienThe): array => [
-            'so_luong' => $soLuong,
+            'so_luong' => abs($soLuong),
             'gia_von' => (int) $don->chiTiet->firstWhere('bien_the_id', $bienThe)?->gia_von,
         ])->all();
 

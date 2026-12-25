@@ -52,6 +52,13 @@ class HuyDonTaiQuay
             if ($don->trang_thai !== 'hoan_thanh') {
                 $this->tuChoi('don', $don->trang_thai === 'da_huy' ? 'Đơn này đã hủy.' : 'Đơn này không hủy được.');
             }
+            if ($don->getAttribute('don_goc_id') !== null) {
+                $this->tuChoi('don', 'Đơn trả hàng không hủy được.');
+            }
+            // Huy them don da tra thi ton, tien va diem bi hoan hai lan.
+            if (DonHang::query()->where('don_goc_id', $don->id)->lockForUpdate()->value('id') !== null) {
+                $this->tuChoi('don', 'Đơn này đã có trả hàng, không hủy được.');
+            }
             if ($ca === null || $ca->dong_luc !== null) {
                 $this->tuChoi('don', 'Ca của đơn này đã đóng, không hủy được. Hãy dùng Trả hàng.');
             }
