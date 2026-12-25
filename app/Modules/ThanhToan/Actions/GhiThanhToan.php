@@ -22,6 +22,22 @@ class GhiThanhToan
         ]);
     }
 
+    /** Tien mat thu tai quay, gan vao ca. So tien la tong don, khong phai tien khach dua. */
+    public function tienMat(int $don, int $soTien, int $caLam, int $nguoiThu): void
+    {
+        DB::table('thanh_toan')->insert([
+            'don_hang_id' => $don,
+            'ca_lam_id' => $caLam,
+            'hinh_thuc' => 'tien_mat',
+            'trang_thai' => 'da_thanh_toan',
+            'so_tien' => $soTien,
+            'nguoi_thu_id' => $nguoiThu,
+            'thanh_toan_luc' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
     public function daThuHo(int $don, ?int $nguoiThu, ?int $caLam): void
     {
         DB::table('thanh_toan')
