@@ -9,6 +9,7 @@ use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
 use App\Modules\ThanhToan\Actions\GhiThanhToan;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use LogicException;
@@ -21,7 +22,7 @@ class CaLamViec
 {
     public const QUYEN = 'BanTaiQuay:DonHang';
 
-    public function __construct(private QuyTacDuyet $quyTac) {}
+    public function __construct(private QuyTacDuyet $quyTac, private GhiThanhToan $thanhToan) {}
 
     /**
      * Mo ca tai cua hang dang lam viec. Khong goi trong giao dich da doc du lieu.
@@ -127,6 +128,43 @@ class CaLamViec
             $khoa->forceFill(['nguoi_xac_nhan_id' => $quanLy->id, 'xac_nhan_luc' => now()])->save();
 
             return $khoa;
+        }, 5);
+    }
+
+    /**
+     * Tien thu ho da thu nhung chua vao ca nao, cua cua hang dang lam viec (the QUAY-13).
+     *
+     * @return Collection<int, \stdClass> id, don_hang_id, so_tien, thanh_toan_luc, nguoi_giao
+     *
+     * @throws AuthorizationException
+     */
+    public function thuHoChuaVaoCa(User $nguoi): Collection
+    {
+        return DB::table('thanh_toan')
+            ->join('don_hang', 'don_hang.id', '=', 'thanh_toan.don_hang_id')
+            ->leftJoin('users', 'users.id', '=', 'thanh_toan.nguoi_thu_id')
+            ->where('don_hang.don_vi_id', $this->cuaHangDangLam($nguoi)->id)
+            ->where(['thanh_toan.hinh_thuc' => 'thu_ho', 'thanh_toan.trang_thai' => 'da_thanh_toan'])
+            ->whereNull('thanh_toan.ca_lam_id')
+            ->orderBy('thanh_toan.thanh_toan_luc')->orderBy('thanh_toan.id')
+            ->get(['thanh_toan.id', 'thanh_toan.don_hang_id', 'thanh_toan.so_tien', 'thanh_toan.thanh_toan_luc', 'users.name as nguoi_giao']);
+    }
+
+    /**
+     * Nhan mot khoan thu ho vao ca dang mo cua nguoi bam, chi mot lan.
+     *
+     * @throws AuthorizationException
+     * @throws ValidationException
+     */
+    public function nhanThuHo(User $nguoi, int $khoan): void
+    {
+        DB::transaction(function () use ($nguoi, $khoan): void {
+            // Khoa ca truoc, nhu ban va tra: dong ca phai cho khoan nay vao xong.
+            $ca = $this->caDeBan($nguoi);
+
+            if (! $this->thanhToan->nhanThuHo($khoan, $ca->don_vi_id, $ca->id)) {
+                throw ValidationException::withMessages(['thu_ho' => 'Không nhận được khoản này: đã có người nhận vào ca, hoặc không phải tiền thu hộ đã thu của cửa hàng này.']);
+            }
         }, 5);
     }
 

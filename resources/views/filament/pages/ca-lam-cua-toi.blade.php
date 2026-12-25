@@ -63,5 +63,26 @@
         @else
             <p role="status" style="font-weight: 600">{{ $lyDo }}</p>
         @endif
+
+        @if ($thuHo->isNotEmpty())
+            <x-filament::section heading="Tiền thu hộ chưa vào ca">
+                @if ($ca?->don_vi_id !== $cuaHang->id)
+                    <p role="status" style="margin-bottom: .75rem">Mở ca ở {{ $cuaHang->name }} rồi mới nhận được.</p>
+                @endif
+                <ul style="display: flex; flex-direction: column; gap: 1rem">
+                    @foreach ($thuHo as $k)
+                        <li wire:key="thu-ho-{{ $k->id }}" style="display: flex; flex-wrap: wrap; gap: .5rem 1rem; justify-content: space-between; align-items: center">
+                            <span>
+                                <strong>{{ \App\Modules\Nen\Support\TienIch::ma($k->don_hang_id) }} · {{ \App\Modules\Nen\Support\TienIch::tien($k->so_tien) }}</strong>
+                                <span style="display: block">{{ $k->nguoi_giao ?? 'Không rõ người giao' }} · {{ \Illuminate\Support\Carbon::parse($k->thanh_toan_luc)->timezone(\App\Filament\Resources\SanPham\Schemas\SanPhamForm::MUI_GIO)->format('H:i d/m') }}</span>
+                            </span>
+                            @if ($ca?->don_vi_id === $cuaHang->id)
+                                <x-filament::button wire:click="nhanThuHo({{ $k->id }})" wire:confirm="Đã cầm đủ tiền? Nhận vào ca rồi thì không trả ra được." wire:loading.attr="disabled" size="lg">Nhận vào ca</x-filament::button>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </x-filament::section>
+        @endif
     </div>
 </x-filament-panels::page>

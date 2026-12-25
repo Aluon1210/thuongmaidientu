@@ -59,6 +59,16 @@ class CaLamCuaToi extends Page
         Notification::make()->success()->title('Đã mở ca.')->send();
     }
 
+    public function nhanThuHo(int $khoan): void
+    {
+        try {
+            app(CaLamViec::class)->nhanThuHo(self::nguoi(), $khoan);
+            Notification::make()->success()->title('Đã nhận tiền vào ca.')->send();
+        } catch (ValidationException|AuthorizationException $loi) {
+            Notification::make()->danger()->title($loi->getMessage())->send();
+        }
+    }
+
     public function dongCaAction(): Action
     {
         return Action::make('dongCa')
@@ -97,7 +107,9 @@ class CaLamCuaToi extends Page
         $ca = app(CaLamViec::class)->dangMo(self::nguoi());
         $duKien = $ca === null ? null : app(CaLamViec::class)->duKien($ca);
 
-        return ['ca' => $ca, 'cuaHang' => $cuaHang, 'lyDo' => $lyDo ?? null, 'duKien' => $duKien, 'chenh' => $this->chenh($duKien)];
+        $thuHo = $cuaHang === null ? collect() : app(CaLamViec::class)->thuHoChuaVaoCa(self::nguoi());
+
+        return ['thuHo' => $thuHo, 'ca' => $ca, 'cuaHang' => $cuaHang, 'lyDo' => $lyDo ?? null, 'duKien' => $duKien, 'chenh' => $this->chenh($duKien)];
     }
 
     /** Thua thieu theo so dang go; null khi chua go hoac go sai. */

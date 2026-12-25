@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Modules\BanTaiQuay\Actions\BanTaiQuay;
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
+use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
 use App\Modules\Nen\Models\Role;
 use App\Modules\Nen\Models\User;
 use Database\Seeders\DemoOrgSeeder;
@@ -124,6 +125,45 @@ class GhiKhoCungLucTest extends TestCase
         $thu = (int) DB::table('thanh_toan')->where('ca_lam_id', $ca)->sum('so_tien');
         $this->assertSame($ketQua[0] === 'xong' ? $gia : 0, $thu);
         $this->assertSame(1000 + $thu, (int) DB::table('ca_lam')->where('id', $ca)->value('tien_mat_du_kien'));
+    }
+
+    public function test_ca_dang_dong_thi_tien_thu_ho_moi_khong_lot_khoi_so_du_kien(): void
+    {
+        $this->themTon('A02');
+        $thuNgan = $this->lamViec('ql.a01@example.com', 'A02');
+        $ca = app(CaLamViec::class)->mo($thuNgan, 1000)->id;
+        $don = $this->don('A02', [[$this->op, 1]]);
+        app(XuLyDonHang::class)->xacNhan($don, $thuNgan, $thuNgan->id);
+        $viec = [['dong-ca', $ca, $thuNgan->id, 0], ['giao-xong', $don->id, $thuNgan->id]];
+
+        $ketQua = $this->chayCungLuc('A02', $this->op, $viec, ['ca_lam', ['id' => $ca]]);
+
+        $this->assertSame(['xong', 'xong'], $ketQua, implode("\n", $ketQua));
+        // Giao xong truoc thi tien nam trong so du kien; dong truoc thi khoan khong duoc gan vao ca.
+        $thu = (int) DB::table('thanh_toan')->where('ca_lam_id', $ca)->sum('so_tien');
+        $this->assertSame(1000 + $thu, (int) DB::table('ca_lam')->where('id', $ca)->value('tien_mat_du_kien'));
+    }
+
+    public function test_hai_thu_ngan_cung_nhan_mot_khoan_thu_ho_chi_mot_nguoi_duoc(): void
+    {
+        $this->themTon('A02');
+        $this->nhanVien('thungan.a01@example.com')->assignments()->create(['org_unit_id' => $this->donVi('A02'), 'role_id' => Role::findByName('Thu ngân', 'web')->id]);
+        $nguoiGiao = $this->lamViec('ql.a01@example.com', 'A02');
+        $don = $this->don('A02', [[$this->op, 1]]);
+        app(XuLyDonHang::class)->xacNhan($don, $nguoiGiao, $nguoiGiao->id);
+        app(XuLyDonHang::class)->hoanThanh($don->refresh(), $nguoiGiao);
+        $khoan = (int) DB::table('thanh_toan')->where('don_hang_id', $don->id)->value('id');
+        $viec = [];
+        foreach (['ql.a01@example.com', 'thungan.a01@example.com'] as $email) {
+            app(CaLamViec::class)->mo($this->lamViec($email, 'A02'), 0);
+            $viec[] = ['nhan-thu-ho', $khoan, $this->nhanVien($email)->id, $this->donVi('A02')];
+        }
+
+        $ketQua = $this->chayCungLuc('A02', $this->op, $viec, ['thanh_toan', ['id' => $khoan]]);
+        sort($ketQua);
+
+        $this->assertStringStartsWith('tu-choi: Không nhận được khoản này', $ketQua[0], implode("\n", $ketQua));
+        $this->assertSame('xong', $ketQua[1]);
     }
 
     public function test_hai_quan_ly_cung_xac_nhan_mot_ca_chi_mot_nguoi_duoc(): void

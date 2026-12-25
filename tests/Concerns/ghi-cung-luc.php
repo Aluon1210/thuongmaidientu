@@ -1,6 +1,6 @@
 <?php
 
-// Mot "nguoi bam nut" chay o tien trinh rieng cho GhiKhoCungLucTest: xac-nhan <don> <nguoi> | khach-huy <don> <khach> | nhap-ton <don vi> <nguoi> <bien the> | duyet <phieu nhap> <nguoi> <bien the> | hoan-thanh <phieu nhap> <chu> | duyet-nhap, tu-choi-nhap <phieu nhap> <chu> | chi <nha cung cap> <nguoi> <so tien> | duyet-kiem-ke <phieu> <chu> | kiem-ke <don vi> <chu> | cong-dem <phieu> <chu> <bien the> | duyet-chuyen, nhan-chuyen <phieu> <chu> | dat-muc <don vi> <chu> <bien the> | mo-ca <don vi> <nguoi> | chuyen <don> <nguoi> <don vi moi> | gui-danh-gia <san pham> <khach> | tra-loi <danh gia> <chu> | doi-diem <khach> <thu ngan> <so diem> <don, 0 la lap don moi> | vao-lam <don vi> <nguoi> | tra-quay <don> <thu ngan> <don vi> <dong> <so> | dong-ca <ca> <thu ngan> <so dem> | xac-nhan-ca <ca> <quan ly>.
+// Mot "nguoi bam nut" chay o tien trinh rieng cho GhiKhoCungLucTest: xac-nhan <don> <nguoi> | khach-huy <don> <khach> | nhap-ton <don vi> <nguoi> <bien the> | duyet <phieu nhap> <nguoi> <bien the> | hoan-thanh <phieu nhap> <chu> | duyet-nhap, tu-choi-nhap <phieu nhap> <chu> | chi <nha cung cap> <nguoi> <so tien> | duyet-kiem-ke <phieu> <chu> | kiem-ke <don vi> <chu> | cong-dem <phieu> <chu> <bien the> | duyet-chuyen, nhan-chuyen <phieu> <chu> | dat-muc <don vi> <chu> <bien the> | mo-ca <don vi> <nguoi> | chuyen <don> <nguoi> <don vi moi> | gui-danh-gia <san pham> <khach> | tra-loi <danh gia> <chu> | doi-diem <khach> <thu ngan> <so diem> <don, 0 la lap don moi> | vao-lam <don vi> <nguoi> | tra-quay <don> <thu ngan> <don vi> <dong> <so> | dong-ca <ca> <thu ngan> <so dem> | xac-nhan-ca <ca> <quan ly> | giao-xong <don> <nguoi giao> | nhan-thu-ho <khoan> <thu ngan> <don vi>.
 
 use App\Actions\ChiNhaCungCap;
 use App\Actions\ChonSanPham;
@@ -86,6 +86,11 @@ try {
         app(HuyDonTaiQuay::class)->huy($nguoi->workAt(OrgUnit::query()->findOrFail((int) $argv[4])), $doiTuong, 'Bấm nhầm');
     } elseif ($viec === 'tra-quay') {
         app(TraHang::class)->tra($nguoi->workAt(OrgUnit::query()->findOrFail((int) $argv[4])), (int) $doiTuong, [(int) $argv[5] => (int) $argv[6]], 'Khách đổi ý');
+    } elseif ($viec === 'giao-xong') {
+        $don = DonHang::query()->findOrFail($doiTuong);
+        app(XuLyDonHang::class)->hoanThanh($don, $nguoi->workAt($don->donVi));
+    } elseif ($viec === 'nhan-thu-ho') {
+        app(CaLamViec::class)->nhanThuHo($nguoi->workAt(OrgUnit::query()->findOrFail((int) $argv[4])), (int) $doiTuong);
     } elseif ($viec === 'dong-ca') {
         app(CaLamViec::class)->dong($nguoi, (int) $doiTuong, $argv[4]);
     } elseif ($viec === 'xac-nhan-ca') {

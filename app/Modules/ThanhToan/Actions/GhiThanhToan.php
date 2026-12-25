@@ -51,6 +51,19 @@ class GhiThanhToan
             ->update(['trang_thai' => 'da_thanh_toan', 'nguoi_thu_id' => $nguoiThu, 'thanh_toan_luc' => now(), 'ca_lam_id' => $caLam, 'updated_at' => now()]);
     }
 
+    /**
+     * Dua khoan thu ho da thu ma chua co ca vao ca (the QUAY-13). Giu nguyen nguoi thu, luc thu.
+     * Dieu kien nam trong cau cap nhat: hai nguoi cung bam thi chi mot nguoi doi duoc dong.
+     */
+    public function nhanThuHo(int $khoan, int $donVi, int $caLam): bool
+    {
+        return DB::table('thanh_toan')
+            ->where(['id' => $khoan, 'hinh_thuc' => 'thu_ho', 'trang_thai' => 'da_thanh_toan'])
+            ->whereNull('ca_lam_id')
+            ->whereIn('don_hang_id', fn ($q) => $q->select('id')->from('don_hang')->where('don_vi_id', $donVi))
+            ->update(['ca_lam_id' => $caLam, 'updated_at' => now()]) === 1;
+    }
+
     /** Don bi huy hoac giao khong thanh: khoan con cho thu khong thu nua. */
     public function boChoThu(int $don): void
     {
