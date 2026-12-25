@@ -14,6 +14,7 @@ use App\Models\OrgUnit;
 use App\Models\User;
 use App\Modules\BanTaiQuay\Actions\BanTaiQuay;
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
+use App\Modules\BanTaiQuay\Actions\HuyDonTaiQuay;
 use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\NoiDung\Actions\GuiDanhGia;
@@ -65,6 +66,8 @@ try {
         app(ChuyenKho::class)->nhan($nguoi->workAt(OrgUnit::query()->whereNull('parent_id')->firstOrFail()), (int) $doiTuong);
     } elseif ($viec === 'ban-quay') {
         app(BanTaiQuay::class)->hoanThanh($nguoi->workAt(OrgUnit::query()->findOrFail($doiTuong)), ['gio' => [(int) $argv[4] => 1], 'tong_da_xem' => (int) $argv[5], 'tien_khach_dua' => $argv[5], 'nguoi_ban_id' => (int) $argv[6], 'so_dien_thoai' => '0912345678', 'ten_khach' => 'Khách', 'seri' => [(int) $argv[4] => ['SN']]]);
+    } elseif ($viec === 'huy-quay') {
+        app(HuyDonTaiQuay::class)->huy($nguoi->workAt(OrgUnit::query()->findOrFail((int) $argv[4])), $doiTuong, 'Bấm nhầm');
     } elseif ($viec === 'mo-ca') {
         app(CaLamViec::class)->mo($nguoi->workAt(OrgUnit::query()->findOrFail($doiTuong)), 100);
     } elseif ($viec === 'dat-muc') {
