@@ -45,12 +45,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(DuongTruyenHoaDon::class, function (Application $app): DuongTruyenHoaDon {
+        $this->app->singleton(DuongTruyenHoaDon::class, function (Application $app): DuongTruyenHoaDon {
             $driver = config('services.hoa_don_dien_tu.driver');
 
             return match ($driver) {
                 'gia_lap' => $app->make(DuongTruyenHoaDonGiaLap::class),
-                default => throw new RuntimeException("Chua co ban truyen hoa don dien tu cho driver \"{$driver}\". Cau hinh HOA_DON_DIEN_TU_DRIVER=gia_lap hoac them ban that."),
+                default => throw new RuntimeException("Chưa có bản truyền hóa đơn điện tử cho driver \"{$driver}\". Cấu hình HOA_DON_DIEN_TU_DRIVER=gia_lap hoặc thêm bản thật."),
             };
         });
     }

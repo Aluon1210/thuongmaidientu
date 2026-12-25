@@ -2,7 +2,7 @@
 
 namespace App\Modules\HoaDonVanHanh\Support;
 
-/** Ket qua tra ve tu ben truyen cho moi lan goi gui/tra/thaySo. */
+/** Ket qua tra ve tu ben truyen cho moi lan goi gui/tra/thayThe. */
 final readonly class KetQuaHoaDon
 {
     public function __construct(
@@ -17,8 +17,13 @@ final readonly class KetQuaHoaDon
         return new self(TrangThaiHoaDon::ThanhCong, $soHoaDon, $maTraCuu);
     }
 
-    public static function loi(string $thongBao): self
+    public static function loiMang(string $thongBao): self
     {
-        return new self(TrangThaiHoaDon::Loi, loi: $thongBao);
+        return new self(TrangThaiHoaDon::LoiMang, loi: $thongBao);
+    }
+
+    public static function biTuChoi(string $thongBao): self
+    {
+        return new self(TrangThaiHoaDon::BiTuChoi, loi: $thongBao);
     }
 }
