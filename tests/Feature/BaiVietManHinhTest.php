@@ -2,13 +2,13 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Resources\BaiViet\Pages\CreateBaiViet;
-use App\Filament\Resources\BaiViet\Pages\EditBaiViet;
-use App\Filament\Resources\BaiViet\Pages\ListBaiViet;
 use App\Models\Anh;
-use App\Models\BaiViet;
 use App\Models\OrgUnit;
 use App\Models\User;
+use App\Modules\NoiDung\Filament\Resources\BaiViet\Pages\CreateBaiViet;
+use App\Modules\NoiDung\Filament\Resources\BaiViet\Pages\EditBaiViet;
+use App\Modules\NoiDung\Filament\Resources\BaiViet\Pages\ListBaiViet;
+use App\Modules\NoiDung\Models\BaiViet;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\RoleSeeder;
 use Filament\Actions\Testing\TestAction;

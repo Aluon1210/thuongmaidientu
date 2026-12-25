@@ -34,5 +34,9 @@
             @endif
             <div class="bai__noi-dung">{{ $bai->noiDungHien() }}</div>
         </article>
+
+        @if ($bai->loai === 'bai_viet' && ! ($xemTruoc ?? false))
+            <livewire:binh-luan :bai-viet="$bai->id" />
+        @endif
     </main>
 </x-layouts::cua-hang>

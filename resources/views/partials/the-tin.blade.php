@@ -1,4 +1,4 @@
-{{-- Mot tin trong danh sach. $bai: BaiViet lay tu App\Support\TinTuc (anh da nap san). --}}
+{{-- Mot tin trong danh sach. $bai: BaiViet lay tu App\Modules\NoiDung\Support\TinTuc (anh da nap san). --}}
 <li class="tin">
     <a href="{{ route('tin-tuc.bai', $bai->duong_dan) }}">
         <div class="tin__anh">

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Modules\NoiDung\Support\TheSeo;
 use Illuminate\Support\Str;
 
 /**

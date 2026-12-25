@@ -2,12 +2,12 @@
 
 namespace Tests\Feature;
 
-use App\Actions\GuiDanhGia;
-use App\Actions\KiemDuyetNoiDung;
-use App\Models\DanhGia;
 use App\Models\OrgUnit;
 use App\Models\Role;
 use App\Models\User;
+use App\Modules\NoiDung\Actions\GuiDanhGia;
+use App\Modules\NoiDung\Actions\KiemDuyetNoiDung;
+use App\Modules\NoiDung\Models\DanhGia;
 use App\Support\DanhMucWeb;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;

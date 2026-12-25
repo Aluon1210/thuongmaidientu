@@ -1,9 +1,9 @@
 <?php
 
-use App\Actions\LuuBaiViet;
-use App\Models\BaiViet;
 use App\Models\OrgUnit;
 use App\Models\User;
+use App\Modules\NoiDung\Actions\LuuBaiViet;
+use App\Modules\NoiDung\Models\BaiViet;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
