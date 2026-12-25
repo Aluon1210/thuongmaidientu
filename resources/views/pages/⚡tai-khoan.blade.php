@@ -1,5 +1,7 @@
 <?php
 
+use App\Modules\BanTaiQuay\Actions\CaLamViec;
+use App\Modules\BanTaiQuay\Support\CongViecCuaToi;
 use App\Modules\KhachHang\Actions\XacMinhSoDienThoai;
 use App\Modules\Nen\Concerns\ProfileValidationRules;
 use App\Modules\Nen\Support\SoDienThoai;
@@ -53,6 +55,15 @@ new #[Layout('layouts::cua-hang')] #[Title('Tài khoản')] class extends Compon
         return DB::table('khach_hang')->where('tai_khoan_id', Auth::id())->first();
     }
 
+    /** Chi nhan vien dang lam (co phan cong) moi co khoi "Cong viec cua toi". */
+    #[Computed]
+    public function congViec(): ?array
+    {
+        $nguoi = Auth::user();
+
+        return $nguoi->is_active && $nguoi->assignments()->exists() ? CongViecCuaToi::cua($nguoi) : null;
+    }
+
     public function luu(): void
     {
         $this->email = Str::lower($this->email);
@@ -99,6 +110,45 @@ new #[Layout('layouts::cua-hang')] #[Title('Tài khoản')] class extends Compon
         <div class="tk-dau"><h1>Thông tin của tôi</h1></div>
 
         <p class="thong-bao" role="status">{{ $thongBao }}</p>
+
+            @if ($cv = $this->congViec)
+                @php
+                    $nguoi = auth()->user();
+                    $duocBan = $nguoi->can(CaLamViec::QUYEN);
+                    $tien = fn (int $so): string => number_format($so, 0, ',', '.').' đ';
+                @endphp
+                <section class="the" aria-labelledby="cong-viec">
+                    <h2 id="cong-viec">Công việc của tôi</h2>
+                    <p>Mã nhân viên: <b class="so">{{ $nguoi->ma_nhan_vien }}</b></p>
+                    <ul class="phu">
+                        @foreach ($nguoi->assignments()->with('orgUnit', 'role')->get() as $pc)
+                            <li>{{ $pc->orgUnit?->name }} · {{ $pc->role?->label() }}@if ($pc->org_unit_id === $nguoi->activeUnit()?->id) (đang làm) @endif</li>
+                        @endforeach
+                    </ul>
+
+                    @if ($cv['ca'])
+                        <p>Ca đang mở ở <b>{{ $cv['ca']['cua_hang'] }}</b> từ {{ $cv['ca']['mo_luc'] }}. Tiền đầu ca {{ $tien($cv['ca']['tien_dau_ca']) }}, đã thu trong ca <b class="so">{{ $tien($cv['ca']['da_thu']) }}</b>.</p>
+                    @elseif ($duocBan)
+                        <p class="phu">Bạn chưa mở ca. Mở ca trước khi bán hàng.</p>
+                    @endif
+
+                    <dl class="tk-cv">
+                        <div><dt>Đơn bán hôm nay</dt><dd class="so">{{ $cv['hom_nay']['so_don'] }}</dd></div>
+                        <div><dt>Tiền hôm nay</dt><dd class="so">{{ $tien($cv['hom_nay']['tien']) }}</dd></div>
+                        <div><dt>Tiền tháng này ({{ $cv['thang_nay']['so_don'] }} đơn)</dt><dd class="so">{{ $tien($cv['thang_nay']['tien']) }}</dd></div>
+                    </dl>
+                    <p class="phu">Tính đơn đã hoàn thành do bạn bán, chưa trừ hàng trả lại.</p>
+
+                    <div class="tk-lien-ket">
+                        @if ($duocBan)
+                            <a class="nut nut-chinh" href="{{ \App\Modules\BanTaiQuay\Filament\Pages\BanHang::getUrl(panel: 'admin') }}">Bán hàng</a>
+                            <a class="nut nut-vien" href="{{ \App\Modules\BanTaiQuay\Filament\Pages\CaLamCuaToi::getUrl(panel: 'admin') }}">Ca làm</a>
+                        @endif
+                        <a class="nut nut-vien" href="{{ \App\Filament\Pages\ConHang::getUrl(panel: 'admin') }}">Tra cứu còn hàng</a>
+                        <a class="nut nut-vien" href="{{ url('/admin') }}">Trang quản trị</a>
+                    </div>
+                </section>
+            @endif
 
             <form class="the bieu-mau" wire:submit="luu" novalidate>
                 <h2>Thông tin cá nhân</h2>
