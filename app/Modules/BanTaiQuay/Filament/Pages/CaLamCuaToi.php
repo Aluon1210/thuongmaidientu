@@ -3,7 +3,9 @@
 namespace App\Modules\BanTaiQuay\Filament\Pages;
 
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
+use App\Modules\BanTaiQuay\Models\CaLam;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\TienIch;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -13,6 +15,7 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Locked;
 use UnitEnum;
 
 /**
@@ -36,6 +39,13 @@ class CaLamCuaToi extends Page
 
     public string $tienDauCa = '';
 
+    public string $demDuoc = '';
+
+    public string $ghiChu = '';
+
+    #[Locked]
+    public string $ketQua = '';
+
     public static function canAccess(): bool
     {
         return Auth::user()?->can(CaLamViec::QUYEN) === true;
@@ -43,16 +53,9 @@ class CaLamCuaToi extends Page
 
     public function mo(): void
     {
-        $tien = trim($this->tienDauCa);
+        app(CaLamViec::class)->mo(self::nguoi(), self::so($this->tienDauCa));
 
-        // "500.000" la nam tram nghin. Chi bo dau khi nhom du ba chu so, con lai de may chu tu choi.
-        if (preg_match('/^\d{1,3}([.,]\d{3})+$/', $tien) === 1) {
-            $tien = str_replace(['.', ','], '', $tien);
-        }
-
-        app(CaLamViec::class)->mo(self::nguoi(), $tien);
-
-        $this->tienDauCa = '';
+        $this->reset('tienDauCa', 'ketQua');
         Notification::make()->success()->title('Đã mở ca.')->send();
     }
 
@@ -64,13 +67,16 @@ class CaLamCuaToi extends Page
             ->size(Size::ExtraLarge)
             ->requiresConfirmation()
             ->modalHeading('Đóng ca?')
-            ->modalDescription('Đóng rồi thì không bán được cho đến khi mở ca mới.')
+            ->modalDescription(fn (array $arguments): string => $this->tomTat((int) ($arguments['ca'] ?? 0)).' Đóng rồi thì không bán được cho đến khi mở ca mới, và không sửa được số đã đếm.')
             // CaLamViec tu mo giao dich.
             ->databaseTransaction(false)
             ->action(function (array $arguments): void {
                 try {
                     // Dung ca dang hien tren man hinh, khong phai "ca dang mo" luc bam.
-                    app(CaLamViec::class)->dong(self::nguoi(), (int) ($arguments['ca'] ?? 0));
+                    $ca = app(CaLamViec::class)->dong(self::nguoi(), (int) ($arguments['ca'] ?? 0), self::so($this->demDuoc), $this->ghiChu);
+                    $this->reset('demDuoc', 'ghiChu');
+                    // So luc chot co the khac so vua xem neu co khoan moi vao ca.
+                    $this->ketQua = 'Đã đóng ca. Dự kiến '.TienIch::tien((int) $ca->tien_mat_du_kien).', đếm được '.TienIch::tien((int) $ca->tien_mat_dem_duoc).'. '.CaLam::chenhLech($ca->tien_mat_du_kien, $ca->tien_mat_dem_duoc).'. Chờ quản lý xác nhận.';
                     Notification::make()->success()->title('Đã đóng ca.')->send();
                 } catch (ValidationException|AuthorizationException $loi) {
                     Notification::make()->danger()->title($loi->getMessage())->send();
@@ -88,7 +94,35 @@ class CaLamCuaToi extends Page
             $lyDo = $loi->getMessage();
         }
 
-        return ['ca' => app(CaLamViec::class)->dangMo(self::nguoi()), 'cuaHang' => $cuaHang, 'lyDo' => $lyDo ?? null];
+        $ca = app(CaLamViec::class)->dangMo(self::nguoi());
+        $duKien = $ca === null ? null : app(CaLamViec::class)->duKien($ca);
+
+        return ['ca' => $ca, 'cuaHang' => $cuaHang, 'lyDo' => $lyDo ?? null, 'duKien' => $duKien, 'chenh' => $this->chenh($duKien)];
+    }
+
+    /** Thua thieu theo so dang go; null khi chua go hoac go sai. */
+    private function chenh(?int $duKien): ?string
+    {
+        $dem = filter_var(self::so($this->demDuoc), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+
+        return $duKien === null || $dem === false ? null : CaLam::chenhLech($duKien, $dem);
+    }
+
+    private function tomTat(int $ca): string
+    {
+        $dangMo = app(CaLamViec::class)->dangMo(self::nguoi());
+        $duKien = $dangMo?->id === $ca ? app(CaLamViec::class)->duKien($dangMo) : null;
+        $chenh = $this->chenh($duKien);
+
+        return $chenh === null ? 'Chưa nhập số tiền đếm được.' : 'Dự kiến '.TienIch::tien((int) $duKien).'. '.$chenh.'.';
+    }
+
+    /** "500.000" la nam tram nghin. Chi bo dau khi nhom du ba chu so, con lai de may chu tu choi. */
+    private static function so(string $nhap): string
+    {
+        $nhap = trim($nhap);
+
+        return preg_match('/^\d{1,3}([.,]\d{3})+$/', $nhap) === 1 ? str_replace(['.', ','], '', $nhap) : $nhap;
     }
 
     private static function nguoi(): User

@@ -4,6 +4,10 @@
             <p role="alert" style="color: var(--danger-600); font-weight: 600">{{ $message }}</p>
         @enderror
 
+        @if ($ketQua !== '')
+            <p role="status" style="font-weight: 600">{{ $ketQua }}</p>
+        @endif
+
         @if ($ca)
             <x-filament::section heading="Đang trong ca">
                 <dl style="display: grid; grid-template-columns: auto 1fr; gap: .5rem 1rem; margin-bottom: 1.5rem">
@@ -21,7 +25,25 @@
                     </p>
                 @endif
 
-                {{ ($this->dongCa)(['ca' => $ca->id]) }}
+                <div style="display: flex; flex-direction: column; gap: 1rem">
+                    <p>Tiền phải có trong két: <strong>{{ \App\Modules\Nen\Support\TienIch::tien($duKien) }}</strong></p>
+                    <div>
+                        <label for="dem-duoc">Tiền đếm được (đồng)</label>
+                        <x-filament::input.wrapper style="margin-top: .5rem">
+                            <x-filament::input id="dem-duoc" type="text" inputmode="numeric" wire:model.live.debounce.400ms="demDuoc" autocomplete="off" style="font-size: 1.25rem" />
+                        </x-filament::input.wrapper>
+                        @if ($chenh !== null)
+                            <p role="status" style="margin-top: .5rem; font-weight: 600">{{ $chenh }}</p>
+                        @endif
+                    </div>
+                    <div>
+                        <label for="ghi-chu">Ghi chú (nếu thừa hay thiếu)</label>
+                        <x-filament::input.wrapper style="margin-top: .5rem">
+                            <x-filament::input id="ghi-chu" type="text" wire:model="ghiChu" maxlength="255" autocomplete="off" />
+                        </x-filament::input.wrapper>
+                    </div>
+                    <div>{{ ($this->dongCa)(['ca' => $ca->id]) }}</div>
+                </div>
             </x-filament::section>
         @elseif ($cuaHang)
             <x-filament::section :heading="'Mở ca ở '.$cuaHang->name">

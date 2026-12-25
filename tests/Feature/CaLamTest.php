@@ -43,8 +43,8 @@ class CaLamTest extends TestCase
         // Dong duoc khi dang lam o cua hang khac, roi mo ca moi o do.
         $this->travel(8)->hours();
         $sangA02 = $this->lamViec('ql.a01@example.com', 'A02');
-        $this->assertNotNull($this->ca()->dong($sangA02, $ca->id)->dong_luc);
-        $this->assertLoi('ca', fn () => $this->ca()->dong($sangA02, $ca->id));
+        $this->assertNotNull($this->ca()->dong($sangA02, $ca->id, 0)->dong_luc);
+        $this->assertLoi('ca', fn () => $this->ca()->dong($sangA02, $ca->id, 0));
         $this->assertNull($this->ca()->dangMo($sangA02));
         $this->assertSame($this->donVi('A02'), $this->ca()->mo($sangA02, 0)->don_vi_id);
     }
@@ -82,7 +82,7 @@ class CaLamTest extends TestCase
 
         $ca = $this->ca()->mo($nguoi, 0);
         $this->expectException(AuthorizationException::class);
-        $this->ca()->dong($this->lamViec('ql.a01@example.com', 'A01'), $ca->id);
+        $this->ca()->dong($this->lamViec('ql.a01@example.com', 'A01'), $ca->id, 0);
     }
 
     public function test_chua_mo_ca_hoac_ca_o_cua_hang_khac_thi_khong_ban_duoc(): void
@@ -97,7 +97,7 @@ class CaLamTest extends TestCase
         $this->assertLoi('ca', fn () => $ban($this->lamViec('ql.a01@example.com', 'A02')));
 
         $nguoi = $this->lamViec('ql.a01@example.com', 'A01');
-        $this->ca()->dong($nguoi, $ca->id);
+        $this->ca()->dong($nguoi, $ca->id, 0);
         $this->assertLoi('ca', fn () => $ban($nguoi));
     }
 

@@ -58,7 +58,7 @@ class CaLamManHinhTest extends TestCase
         $ca = CaLam::query()->sole();
         $this->assertSame(500000, $ca->tien_dau_ca);
 
-        $trang->mountAction($this->dongCa($ca->id))->assertMountedActionModalSee('Đóng ca?');
+        $trang->set('demDuoc', '500.000')->mountAction($this->dongCa($ca->id))->assertMountedActionModalSee('Đóng ca?');
         $this->assertNull($ca->refresh()->dong_luc);
         $trang->callMountedAction()->assertNotified('Đã đóng ca.')->assertSee('Mở ca ở Cửa hàng A01');
         $this->assertNotNull($ca->refresh()->dong_luc);
@@ -91,6 +91,7 @@ class CaLamManHinhTest extends TestCase
         $this->trang('thungan.a01@example.com', 'A02')
             ->assertSee(['Ca này mở ở Cửa hàng A01', 'không phải nơi bạn đang làm'])
             ->assertDontSeeHtml('wire:submit="mo"')
+            ->set('demDuoc', '1000')
             ->callAction($this->dongCa($ca->id))
             ->assertSee('Mở ca ở Cửa hàng A02');
         $this->assertNotNull($ca->refresh()->dong_luc);

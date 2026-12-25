@@ -120,7 +120,7 @@ class HuyDonTaiQuayTest extends TestCase
         $this->assertTuChoi('don', 'Không tìm thấy', fn () => $this->huy($don->id));
 
         $this->actingAs($this->thuNgan = $this->lamViec('ql.a01@example.com', 'A02'));
-        app(CaLamViec::class)->dong($this->thuNgan, $ca->id);
+        app(CaLamViec::class)->dong($this->thuNgan, $ca->id, 0);
         $this->assertTuChoi('don', 'Trả hàng', fn () => $this->huy($don->id));
 
         $this->assertSame([$sau, 'hoan_thanh'], [$this->so(), $don->refresh()->trang_thai]);

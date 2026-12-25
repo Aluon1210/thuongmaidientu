@@ -1,0 +1,93 @@
+<?php
+
+namespace App\Modules\BanTaiQuay\Filament\Pages;
+
+use App\Filament\Resources\SanPham\Schemas\SanPhamForm;
+use App\Modules\BanTaiQuay\Actions\CaLamViec;
+use App\Modules\BanTaiQuay\Models\CaLam;
+use App\Modules\Nen\Actions\QuyTacDuyet;
+use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\TienIch;
+use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Concerns\InteractsWithTable;
+use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Table;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
+use UnitEnum;
+
+/**
+ * Ca da dong cho quan ly xac nhan (the QUAY-12). Pham vi va luat theo QuyTacDuyet.
+ */
+class CaChoXacNhan extends Page implements HasTable
+{
+    use InteractsWithTable;
+
+    protected static ?string $slug = 'ca-cho-xac-nhan';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentCheck;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Bán hàng';
+
+    protected static ?string $navigationLabel = 'Ca chờ xác nhận';
+
+    protected static ?string $title = 'Ca chờ xác nhận';
+
+    protected string $view = 'filament.pages.ca-cho-xac-nhan';
+
+    public static function canAccess(): bool
+    {
+        return Auth::user()?->can(QuyTacDuyet::QUYEN) === true;
+    }
+
+    public function table(Table $table): Table
+    {
+        return $table
+            ->query(fn () => app(QuyTacDuyet::class)->locDuyetDuoc(
+                CaLam::query()->with(['donVi', 'thuNgan'])->whereNotNull('dong_luc')->whereNull('xac_nhan_luc'),
+                self::nguoi(), 'don_vi_id', ['thu_ngan_id'],
+            ))
+            ->defaultSort('dong_luc', 'desc')
+            ->stackedOnMobile()
+            ->emptyStateHeading('Không có ca nào chờ xác nhận')
+            ->columns([
+                TextColumn::make('donVi.name')->label('Cửa hàng')->wrap(),
+                TextColumn::make('thuNgan.name')->label('Thu ngân'),
+                TextColumn::make('dong_luc')->label('Đóng lúc')->dateTime('d/m/Y H:i', SanPhamForm::MUI_GIO),
+                TextColumn::make('tien_mat_du_kien')->label('Dự kiến')->alignEnd()->placeholder('Chưa đếm')->formatStateUsing(fn (int $state): string => TienIch::tien($state)),
+                TextColumn::make('tien_mat_dem_duoc')->label('Đếm được')->alignEnd()->placeholder('Chưa đếm')->formatStateUsing(fn (int $state): string => TienIch::tien($state)),
+                TextColumn::make('chenh_lech')->label('Chênh lệch')->state(fn (CaLam $record): string => CaLam::chenhLech($record->tien_mat_du_kien, $record->tien_mat_dem_duoc)),
+                TextColumn::make('ghi_chu')->label('Ghi chú')->wrap()->placeholder('—'),
+            ])
+            ->recordActions([
+                Action::make('xacNhan')->label('Xác nhận')->button()
+                    ->requiresConfirmation()
+                    ->modalHeading('Xác nhận ca?')
+                    ->modalDescription(fn (CaLam $record): string => CaLam::chenhLech($record->tien_mat_du_kien, $record->tien_mat_dem_duoc).'. Xác nhận rồi thì không sửa được.')
+                    // CaLamViec tu mo giao dich.
+                    ->databaseTransaction(false)
+                    ->action(function (CaLam $record): void {
+                        try {
+                            app(CaLamViec::class)->xacNhan(self::nguoi(), $record->id);
+                            Notification::make()->success()->title('Đã xác nhận ca.')->send();
+                        } catch (ValidationException|AuthorizationException $loi) {
+                            Notification::make()->danger()->title($loi->getMessage())->send();
+                        }
+                    }),
+            ]);
+    }
+
+    private static function nguoi(): User
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        return $user;
+    }
+}

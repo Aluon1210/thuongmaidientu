@@ -109,6 +109,36 @@ class GhiKhoCungLucTest extends TestCase
         $this->assertTonKhopSoKho('A02', $this->op, 5);
     }
 
+    public function test_dong_ca_cung_luc_voi_ban_thi_don_nam_trong_so_du_kien_hoac_bi_tu_choi(): void
+    {
+        $this->themTon('A02');
+        $thuNgan = $this->lamViec('ql.a01@example.com', 'A02');
+        $ca = app(CaLamViec::class)->mo($thuNgan, 1000)->id;
+        $gia = (int) DB::table('bien_the')->where('id', $this->op)->value('gia_ban');
+        $viec = [['ban-quay', $this->donVi('A02'), $thuNgan->id, $this->op, $gia, $thuNgan->id], ['dong-ca', $ca, $thuNgan->id, 0]];
+
+        $ketQua = $this->chayCungLuc('A02', $this->op, $viec, ['ca_lam', ['id' => $ca]]);
+
+        $this->assertSame('xong', $ketQua[1], implode("\n", $ketQua));
+        // Don vao truoc thi phai nam trong so du kien; dong truoc thi don bi tu choi.
+        $thu = (int) DB::table('thanh_toan')->where('ca_lam_id', $ca)->sum('so_tien');
+        $this->assertSame($ketQua[0] === 'xong' ? $gia : 0, $thu);
+        $this->assertSame(1000 + $thu, (int) DB::table('ca_lam')->where('id', $ca)->value('tien_mat_du_kien'));
+    }
+
+    public function test_hai_quan_ly_cung_xac_nhan_mot_ca_chi_mot_nguoi_duoc(): void
+    {
+        $thuNgan = $this->lamViec('thungan.a01@example.com', 'A01');
+        $ca = app(CaLamViec::class)->mo($thuNgan, 0)->id;
+        app(CaLamViec::class)->dong($thuNgan, $ca, 0);
+        $viec = array_map(fn (string $email): array => ['xac-nhan-ca', $ca, $this->nhanVien($email)->id], ['ql.a01@example.com', 'ql.mienbac@example.com']);
+
+        $ketQua = $this->chayCungLuc('A01', $this->op, $viec, ['ca_lam', ['id' => $ca]]);
+        sort($ketQua);
+
+        $this->assertSame(['tu-choi: Ca này đã được xác nhận.', 'xong'], $ketQua, implode("\n", $ketQua));
+    }
+
     public function test_hai_thu_ngan_cung_tra_mot_don_thi_khong_tra_qua_so_da_mua(): void
     {
         $this->themTon('A02');
@@ -337,6 +367,26 @@ class GhiKhoCungLucTest extends TestCase
         // Doi truoc thi am 50; huy truoc thi khong con diem de doi.
         $this->assertContains($ketQua[1], ['xong', 'tu-choi: Khách chỉ còn 0 điểm.']);
         $this->assertSame($ketQua[1] === 'xong' ? -50 : 0, (int) DB::table('lich_su_diem')->where('khach_hang_id', $khach)->sum('so_diem'));
+    }
+
+    public function test_tra_hang_cung_luc_khach_doi_diem_o_may_khac_thi_diem_van_dung(): void
+    {
+        // Ban hai mon 300.000d duoc 60 diem; tra mot mon (tru 30) trong luc may khac doi 50 diem cho don khac.
+        DB::table('bien_the')->where('id', $this->op)->update(['gia_ban' => 300_000]);
+        $thuNgan = $this->lamViec('ql.a01@example.com', 'A02');
+        app(CaLamViec::class)->mo($thuNgan, 0);
+        $don = app(BanTaiQuay::class)->hoanThanh($thuNgan, ['gio' => [$this->op => 2], 'tong_da_xem' => 600_000, 'khoan_tra' => [['hinh_thuc' => 'tien_mat', 'so_tien' => 600_000]], 'nguoi_ban_id' => $thuNgan->id, 'so_dien_thoai' => '0900000004', 'ten_khach' => 'Khách']);
+        $khach = (int) $don->khach_hang_id;
+        $donKhac = DB::table('don_hang')->insertGetId(['kenh' => 'tai_quay', 'trang_thai' => 'hoan_thanh', 'don_vi_id' => $this->donVi('A02'), 'khach_hang_id' => $khach, 'tien_hang' => 100_000, 'tong_tien' => 100_000]);
+        $dong = (int) $don->chiTiet()->value('id');
+
+        $ketQua = $this->chayCungLuc('A02', $this->op, [['tra-quay', $don->id, $thuNgan->id, $this->donVi('A02'), $dong, 1], ['doi-diem', $khach, $thuNgan->id, 50, $donKhac]], ['khach_hang', ['id' => $khach]]);
+
+        $this->assertSame('xong', $ketQua[0], implode(' | ', $ketQua));
+        // Doi truoc thi con -20; tra truoc thi khong du 50 diem de doi.
+        $this->assertContains($ketQua[1], ['xong', 'tu-choi: Khách chỉ còn 30 điểm.']);
+        $this->assertSame($ketQua[1] === 'xong' ? -20 : 30, (int) DB::table('lich_su_diem')->where('khach_hang_id', $khach)->sum('so_diem'));
+        $this->assertSame(-30, (int) DB::table('lich_su_diem')->where(['khach_hang_id' => $khach, 'ly_do' => 'tra_hang'])->sole()->so_diem);
     }
 
     public function test_hai_may_cung_bam_vao_lam_chi_co_mot_luot_va_nhieu_nguoi_cung_vao_deu_duoc(): void
