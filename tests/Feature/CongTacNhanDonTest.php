@@ -2,12 +2,12 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Pages\ManageBusinessSettings;
 use App\Models\OrgUnit;
 use App\Models\User;
 use App\Modules\DonTrucTuyen\Support\GioHang;
 use App\Modules\DonTrucTuyen\Support\NoiGiao;
-use App\Settings\BusinessSettings;
+use App\Modules\Nen\Filament\Pages\ManageBusinessSettings;
+use App\Modules\Nen\Settings\BusinessSettings;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;

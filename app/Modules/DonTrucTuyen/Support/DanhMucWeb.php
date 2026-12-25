@@ -2,9 +2,9 @@
 
 namespace App\Modules\DonTrucTuyen\Support;
 
-use App\Enums\OrgUnitType;
 use App\Models\Anh;
 use App\Models\SanPham;
+use App\Modules\Nen\Enums\OrgUnitType;
 use App\Support\MoTaSanPham;
 use Closure;
 use DateTimeInterface;

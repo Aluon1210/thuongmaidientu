@@ -2,9 +2,9 @@
 
 namespace App\Actions;
 
-use App\Enums\OrgUnitType;
 use App\Models\OrgUnit;
 use App\Models\User;
+use App\Modules\Nen\Enums\OrgUnitType;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 

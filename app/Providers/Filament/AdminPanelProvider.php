@@ -2,9 +2,9 @@
 
 namespace App\Providers\Filament;
 
-use App\Http\Middleware\SetActiveOrgUnit;
 use App\Models\StaffAssignment;
 use App\Models\User;
+use App\Modules\Nen\Http\Middleware\SetActiveOrgUnit;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -72,10 +72,12 @@ class AdminPanelProvider extends PanelProvider
             ->discoverResources(in: app_path('Modules/KhachHang/Filament/Resources'), for: 'App\Modules\KhachHang\Filament\Resources')
             ->discoverResources(in: app_path('Modules/NoiDung/Filament/Resources'), for: 'App\Modules\NoiDung\Filament\Resources')
             ->discoverResources(in: app_path('Modules/DonTrucTuyen/Filament/Resources'), for: 'App\Modules\DonTrucTuyen\Filament\Resources')
+            ->discoverResources(in: app_path('Modules/Nen/Filament/Resources'), for: 'App\Modules\Nen\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             // Khai ro tung mo-dun: dung dau * thi Filament ghep sai ten lop tren Windows.
             ->discoverPages(in: app_path('Modules/BanTaiQuay/Filament/Pages'), for: 'App\Modules\BanTaiQuay\Filament\Pages')
             ->discoverPages(in: app_path('Modules/BaoCao/Filament/Pages'), for: 'App\Modules\BaoCao\Filament\Pages')
+            ->discoverPages(in: app_path('Modules/Nen/Filament/Pages'), for: 'App\Modules\Nen\Filament\Pages')
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->discoverWidgets(in: app_path('Modules/BaoCao/Filament/Widgets'), for: 'App\Modules\BaoCao\Filament\Widgets')
             ->widgets([

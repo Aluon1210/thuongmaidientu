@@ -153,7 +153,7 @@ return [
     // Bat: moi lan gan vai tro la mot "phan cong" gan voi mot don vi (org_unit_id),
     // nen mot nguoi co the la Quan ly o cua hang A va Thu ngan o cua hang B.
     // Ban than vai tro thi dung chung toan he thong (roles.org_unit_id luon NULL, xem App\Models\Role).
-    // Don vi dang lam viec duoc dat moi request boi App\Http\Middleware\SetActiveOrgUnit.
+    // Don vi dang lam viec duoc dat moi request boi App\Modules\Nen\Http\Middleware\SetActiveOrgUnit.
     'teams' => true,
 
     /*

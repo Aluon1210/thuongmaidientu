@@ -1,8 +1,8 @@
 <?php
 
 use App\Modules\KhachHang\Actions\XacMinhSoDienThoai;
-use App\Concerns\ProfileValidationRules;
-use App\Support\SoDienThoai;
+use App\Modules\Nen\Concerns\ProfileValidationRules;
+use App\Modules\Nen\Support\SoDienThoai;
 use App\Modules\KhachHang\Support\TinNhan;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;

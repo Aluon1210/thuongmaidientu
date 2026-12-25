@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
-use App\Enums\OrgUnitType;
 use App\Models\Anh;
 use App\Models\OrgUnit;
+use App\Modules\Nen\Enums\OrgUnitType;
 use DateTimeImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;

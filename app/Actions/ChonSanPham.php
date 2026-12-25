@@ -2,11 +2,11 @@
 
 namespace App\Actions;
 
-use App\Enums\OrgUnitType;
 use App\Models\BienThe;
 use App\Models\OrgUnit;
 use App\Models\SanPham;
 use App\Models\User;
+use App\Modules\Nen\Enums\OrgUnitType;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;

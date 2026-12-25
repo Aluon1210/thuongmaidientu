@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Enums\OrgUnitType;
+use App\Modules\Nen\Enums\OrgUnitType;
 use Database\Factories\OrgUnitFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;

@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Actions\QuyTacDuyet;
 use App\Models\OrgUnit;
+use App\Modules\Nen\Actions\QuyTacDuyet;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Auth\Access\AuthorizationException;

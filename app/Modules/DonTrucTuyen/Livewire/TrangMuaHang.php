@@ -5,7 +5,7 @@ namespace App\Modules\DonTrucTuyen\Livewire;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\DonTrucTuyen\Support\GioHang;
 use App\Modules\DonTrucTuyen\Support\NoiGiao;
-use App\Settings\BusinessSettings;
+use App\Modules\Nen\Settings\BusinessSettings;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;

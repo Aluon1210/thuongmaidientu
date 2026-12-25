@@ -2,17 +2,17 @@
 
 namespace Tests\Feature;
 
-use App\Enums\OrgUnitType;
-use App\Filament\Pages\ManageBusinessSettings;
-use App\Filament\Resources\OrgUnits\OrgUnitResource;
-use App\Filament\Resources\OrgUnits\Pages\ListOrgUnits;
-use App\Filament\Resources\Users\Pages\CreateUser;
-use App\Filament\Resources\Users\Pages\ListUsers;
-use App\Filament\Resources\Users\UserResource;
-use App\Http\Middleware\SetActiveOrgUnit;
 use App\Models\OrgUnit;
 use App\Models\Role;
 use App\Models\User;
+use App\Modules\Nen\Enums\OrgUnitType;
+use App\Modules\Nen\Filament\Pages\ManageBusinessSettings;
+use App\Modules\Nen\Filament\Resources\OrgUnits\OrgUnitResource;
+use App\Modules\Nen\Filament\Resources\OrgUnits\Pages\ListOrgUnits;
+use App\Modules\Nen\Filament\Resources\Users\Pages\CreateUser;
+use App\Modules\Nen\Filament\Resources\Users\Pages\ListUsers;
+use App\Modules\Nen\Filament\Resources\Users\UserResource;
+use App\Modules\Nen\Http\Middleware\SetActiveOrgUnit;
 use BezhanSalleh\FilamentShield\Resources\Roles\Pages\EditRole;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\RoleSeeder;

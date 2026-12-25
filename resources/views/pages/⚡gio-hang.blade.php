@@ -1,10 +1,10 @@
 <?php
 
 use App\Modules\DonTrucTuyen\Actions\DatHang;
-use App\Settings\BusinessSettings;
+use App\Modules\Nen\Settings\BusinessSettings;
 use App\Modules\DonTrucTuyen\Support\GioHang;
 use App\Modules\DonTrucTuyen\Support\NoiGiao;
-use App\Support\SoDienThoai;
+use App\Modules\Nen\Support\SoDienThoai;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;

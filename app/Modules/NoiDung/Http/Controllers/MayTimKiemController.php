@@ -2,8 +2,8 @@
 
 namespace App\Modules\NoiDung\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
+use App\Modules\Nen\Http\Controllers\Controller;
 use App\Modules\NoiDung\Support\TheSeo;
 use App\Modules\NoiDung\Support\TinTuc;
 use Illuminate\Http\Request;

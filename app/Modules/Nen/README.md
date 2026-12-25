@@ -23,28 +23,10 @@ Lớp mới đặt trong `App\Modules\Nen`. Cách dùng chung cho mọi mô-đun
 
 ## Mã đang chạy thuộc mô-đun này
 
-Còn nằm ở chỗ cũ, tính từ `app/`:
+Đã dời vào đây ngày 25/12/2026 (thẻ NM-09, đợt 1), không đổi hành vi.
 
-- `Actions/QuyTacDuyet.php`
-- `Concerns/ProfileValidationRules.php`
-- `Enums/OrgUnitType.php`
-- `Filament/Pages/ManageBusinessSettings.php`
-- `Filament/Resources/OrgUnits/OrgUnitResource.php`
-- `Filament/Resources/OrgUnits/Pages/CreateOrgUnit.php`
-- `Filament/Resources/OrgUnits/Pages/EditOrgUnit.php`
-- `Filament/Resources/OrgUnits/Pages/ListOrgUnits.php`
-- `Filament/Resources/OrgUnits/Schemas/OrgUnitForm.php`
-- `Filament/Resources/OrgUnits/Tables/OrgUnitsTable.php`
-- `Filament/Resources/Users/Pages/CreateUser.php`
-- `Filament/Resources/Users/Pages/EditUser.php`
-- `Filament/Resources/Users/Pages/ListUsers.php`
-- `Filament/Resources/Users/Schemas/UserForm.php`
-- `Filament/Resources/Users/Tables/UsersTable.php`
-- `Filament/Resources/Users/UserResource.php`
-- `Http/Controllers/Controller.php`
-- `Http/Controllers/SwitchActiveOrgUnitController.php`
-- `Http/Middleware/SecurityHeaders.php`
-- `Http/Middleware/SetActiveOrgUnit.php`
+Còn nằm ở chỗ cũ, tính từ `app/` (đợt 2, chờ xử lý tên bảng cũ trong `model_has_roles`, `notifications`, `activity_log`):
+
 - `Models/OrgUnit.php`
 - `Models/Role.php`
 - `Models/StaffAssignment.php`
@@ -53,7 +35,5 @@ Còn nằm ở chỗ cũ, tính từ `app/`:
 - `Policies/RolePolicy.php`
 - `Policies/UserPolicy.php`
 - `Providers/AppServiceProvider.php`
-- `Providers/Filament/AdminPanelProvider.php`
-- `Providers/FortifyServiceProvider.php`
-- `Settings/BusinessSettings.php`
-- `Support/SoDienThoai.php`
+- `Providers/Filament/AdminPanelProvider.php`: Laravel nạp nhà cung cấp dịch vụ từ `app/Providers`, ở lại.
+- `Providers/FortifyServiceProvider.php`: lý do như trên.

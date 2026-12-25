@@ -12,7 +12,7 @@
             <a href="{{ route('tin-tuc') }}" aria-label="Tin tức" @if (request()->routeIs('tin-tuc*')) aria-current="page" @endif>
                 <svg class="bt" aria-hidden="true"><use href="#i-tin"/></svg><span>Tin tức</span>
             </a>
-            @if (\App\Settings\BusinessSettings::dangNhanDon())
+            @if (\App\Modules\Nen\Settings\BusinessSettings::dangNhanDon())
                 <a href="{{ route('gio-hang') }}" class="gio" aria-label="Giỏ hàng, {{ $soMon }} món">
                     <svg class="bt" aria-hidden="true"><use href="#i-tui"/></svg><span>Giỏ hàng</span>
                     <b class="gio__so so">{{ $soMon }}</b>

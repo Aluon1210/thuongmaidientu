@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Modules\Nen\Settings;
+
+use Spatie\LaravelSettings\Settings;
+
+/**
+ * Cai dat van hanh, chu doanh nghiep chinh trong /admin (trang "Cài đặt").
+ * Cac giai doan sau doc gia tri o day: app(BusinessSettings::class)->discount_approval_percent.
+ * Tien tinh bang dong (VND), khong co phan le.
+ */
+class BusinessSettings extends Settings
+{
+    public const TAM_NGUNG = 'Trang web đang tạm ngừng nhận đơn trực tuyến.';
+
+    /** Mac dinh tat: may chu that chi nhan don khi chu bat. */
+    public bool $nhan_don_truc_tuyen = false;
+
+    /** Thu ngan giam gia vuot muc nay (%) thi can quan ly duyet. */
+    public int $discount_approval_percent;
+
+    /** Phieu nhap hang co tong tien vuot muc nay thi can duyet. */
+    public int $purchase_approval_amount;
+
+    /** Khach mua bao nhieu tien thi duoc 1 diem. */
+    public int $loyalty_amount_per_point;
+
+    /** 1 diem doi duoc bao nhieu tien khi thanh toan. */
+    public int $loyalty_point_value;
+
+    /** Tong chi tieu 12 thang gan nhat de dat hang Bac / Vang / Kim cuong. */
+    public int $tier_silver_spend;
+
+    public int $tier_gold_spend;
+
+    public int $tier_diamond_spend;
+
+    public static function dangNhanDon(): bool
+    {
+        return app(self::class)->nhan_don_truc_tuyen;
+    }
+
+    public static function group(): string
+    {
+        return 'business';
+    }
+}
