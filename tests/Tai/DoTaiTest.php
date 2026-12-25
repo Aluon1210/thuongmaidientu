@@ -4,9 +4,7 @@ namespace Tests\Tai;
 
 use App\Filament\Resources\SanPham\Pages\EditSanPham;
 use App\Models\Anh;
-use App\Models\OrgUnit;
 use App\Models\SanPham;
-use App\Models\User;
 use App\Modules\BaoCao\Filament\Pages\TongQuan;
 use App\Modules\BaoCao\Filament\Pages\XepHangCuaHang;
 use App\Modules\BaoCao\Filament\Widgets\DoanhThuTheoChuoi;
@@ -16,6 +14,8 @@ use App\Modules\BaoCao\Filament\Widgets\SoLieuTongQuan;
 use App\Modules\DonTrucTuyen\Support\TraCuuHoaDon;
 use App\Modules\KhachHang\Models\KhachHang;
 use App\Modules\KhachHang\Support\LichSuMua;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\User;
 use Closure;
 use Filament\Facades\Filament;
 use Illuminate\Database\Events\QueryExecuted;

@@ -2,8 +2,8 @@
 
 namespace App\Actions;
 
-use App\Models\User;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
+use App\Modules\Nen\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;

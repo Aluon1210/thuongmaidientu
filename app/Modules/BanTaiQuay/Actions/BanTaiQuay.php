@@ -3,7 +3,6 @@
 namespace App\Modules\BanTaiQuay\Actions;
 
 use App\Actions\GhiKho;
-use App\Models\User;
 use App\Modules\BanTaiQuay\Support\ChuongQuay;
 use App\Modules\BanTaiQuay\Support\HangTaiQuay;
 use App\Modules\DonTrucTuyen\Actions\KhoCuaDon;
@@ -11,10 +10,11 @@ use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
 use App\Modules\DonTrucTuyen\Events\DonHoanThanh;
 use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
-use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use App\Modules\KhachHang\Actions\KhachTheoSo;
+use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Settings\BusinessSettings;
 use App\Modules\Nen\Support\SoDienThoai;
+use App\Modules\Nen\Support\TienIch;
 use App\Modules\ThanhToan\Actions\GhiThanhToan;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
@@ -135,7 +135,7 @@ class BanTaiQuay
         }, 5);
 
         if (self::vuotNguong((int) $don->tien_hang, (int) $don->tien_giam_gia)) {
-            ChuongQuay::bao($don, 'Giảm giá vượt mức', 'giảm '.DonCuaKhach::tien((int) $don->tien_giam_gia).' trên '.DonCuaKhach::tien((int) $don->tien_hang).' · '.$don->getAttribute('ly_do_giam_gia'), (int) $don->nguoi_ban_id);
+            ChuongQuay::bao($don, 'Giảm giá vượt mức', 'giảm '.TienIch::tien((int) $don->tien_giam_gia).' trên '.TienIch::tien((int) $don->tien_hang).' · '.$don->getAttribute('ly_do_giam_gia'), (int) $don->nguoi_ban_id);
         }
 
         return $don;

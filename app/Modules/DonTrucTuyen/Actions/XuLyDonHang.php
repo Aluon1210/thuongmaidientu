@@ -3,17 +3,17 @@
 namespace App\Modules\DonTrucTuyen\Actions;
 
 use App\Actions\GhiKho;
-use App\Models\OrgUnit;
-use App\Models\Role;
-use App\Models\User;
 use App\Modules\DonTrucTuyen\Events\DonHoanThanh;
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\DonHangResource;
 use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Notifications\ThuTinhTrangDon;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
-use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use App\Modules\Nen\Enums\OrgUnitType;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\Role;
+use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\TienIch;
 use App\Modules\ThanhToan\Actions\GhiThanhToan;
 use Closure;
 use Filament\Actions\Action;
@@ -176,7 +176,7 @@ class XuLyDonHang
 
         NotificationFacade::sendNow($nguoi, Notification::make()
             ->title($viec.' '.$don->ma())
-            ->body($don->donVi->name.' · '.DonCuaKhach::tien($don->tong_tien))
+            ->body($don->donVi->name.' · '.TienIch::tien($don->tong_tien))
             ->actions([Action::make('xem')->label('Xem đơn')->url(DonHangResource::getUrl('view', ['record' => $don->id], panel: 'admin'))->markAsRead()])
             ->toDatabase());
     }
@@ -290,7 +290,7 @@ class XuLyDonHang
             ->whereKey($du)
             ->toBase()
             ->get(['id', 'name', 'latitude', 'longitude'])
-            ->map(fn (\stdClass $c): array => ['id' => (int) $c->id, 'ten' => (string) $c->name, 'km' => DanhMucWeb::kmGiua((float) $viDo, (float) $kinhDo, $c)])
+            ->map(fn (\stdClass $c): array => ['id' => (int) $c->id, 'ten' => (string) $c->name, 'km' => TienIch::kmGiua((float) $viDo, (float) $kinhDo, $c)])
             ->filter(fn (array $c): bool => $c['km'] !== null && $c['km'] < DanhMucWeb::BAN_KINH_GIAO)
             ->sortBy('km')
             ->all());

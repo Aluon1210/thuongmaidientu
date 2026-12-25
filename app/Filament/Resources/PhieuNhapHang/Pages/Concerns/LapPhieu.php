@@ -6,7 +6,7 @@ use App\Actions\NhapHang;
 use App\Filament\Resources\PhieuNhapHang\PhieuNhapHangResource;
 use App\Models\BienThe;
 use App\Models\PhieuNhapHang;
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use Filament\Notifications\Notification;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;

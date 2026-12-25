@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Models\Role;
-use App\Models\User;
 use App\Modules\BanTaiQuay\Actions\BanTaiQuay;
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
+use App\Modules\Nen\Models\Role;
+use App\Modules\Nen\Models\User;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;

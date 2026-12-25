@@ -191,7 +191,7 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
     $idAnh = isset($ct['anh'][$chon['anhId']]) ? $chon['anhId'] : $ct['anhDaiDienId'];
     $viTriAnh = (int) array_search($idAnh, array_keys($ct['anh']), true);
     $cuaHang = collect($this->danhMuc['cuaHang'])
-        ->map(fn ($c) => ['c' => $c, 'km' => \App\Modules\DonTrucTuyen\Support\DanhMucWeb::kmGiua($this->noiGiao['vi_do'], $this->noiGiao['kinh_do'], $c), 'con' => in_array($c->id, $chon['kho'], true)])
+        ->map(fn ($c) => ['c' => $c, 'km' => \App\Modules\Nen\Support\TienIch::kmGiua($this->noiGiao['vi_do'], $this->noiGiao['kinh_do'], $c), 'con' => in_array($c->id, $chon['kho'], true)])
         ->sortBy(fn (array $d) => $d['km'] ?? INF)
         ->values();
     $gia = number_format($chon['gia'], 0, ',', '.').'đ';
@@ -416,7 +416,7 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
                                     @if ($d->noi_dung)
                                         <p class="ct-mo-ta">{{ $d->noi_dung }}</p>
                                     @endif
-                                    <span class="phu">{{ \App\Modules\DonTrucTuyen\Support\DonCuaKhach::ngay($d->created_at) }}</span>
+                                    <span class="phu">{{ \App\Modules\Nen\Support\TienIch::ngay($d->created_at) }}</span>
                                     @if ($d->tra_loi)
                                         <p class="ct-tra-loi"><b>Cửa hàng trả lời:</b> {{ $d->tra_loi }}</p>
                                     @endif

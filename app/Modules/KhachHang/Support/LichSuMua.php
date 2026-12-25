@@ -2,11 +2,12 @@
 
 namespace App\Modules\KhachHang\Support;
 
-use App\Models\OrgUnit;
-use App\Models\User;
 use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use App\Modules\DonTrucTuyen\Support\TraCuuHoaDon;
 use App\Modules\KhachHang\Models\KhachHang;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\TienIch;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -54,8 +55,8 @@ class LichSuMua
                 $xong = $d->trang_thai === 'hoan_thanh';
 
                 return [
-                    'ma' => DonCuaKhach::ma((int) $d->id),
-                    'ngay' => DonCuaKhach::ngay($d->hoan_thanh_luc ?? $d->created_at),
+                    'ma' => TienIch::ma((int) $d->id),
+                    'ngay' => TienIch::ngay($d->hoan_thanh_luc ?? $d->created_at),
                     'cua_hang' => (string) $d->cua_hang,
                     'trong_pham_vi' => $duoc,
                     'trang_thai' => $duoc ? (DonCuaKhach::TRANG_THAI[$d->trang_thai] ?? $d->trang_thai) : null,

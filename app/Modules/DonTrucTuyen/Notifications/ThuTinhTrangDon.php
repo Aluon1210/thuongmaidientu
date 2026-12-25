@@ -2,9 +2,9 @@
 
 namespace App\Modules\DonTrucTuyen\Notifications;
 
-use App\Models\User;
 use App\Modules\DonTrucTuyen\Models\DonHang;
-use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
+use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\TienIch;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -76,7 +76,7 @@ class ThuTinhTrangDon extends Notification implements ShouldQueue
         }
 
         return $thu
-            ->line('Tổng tiền: '.DonCuaKhach::tien($don->tong_tien))
+            ->line('Tổng tiền: '.TienIch::tien($don->tong_tien))
             ->action('Xem đơn '.$don->ma(), route('don-hang.xem', $don->id));
     }
 

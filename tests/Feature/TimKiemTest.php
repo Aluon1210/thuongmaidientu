@@ -3,8 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Anh;
-use App\Models\User;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
+use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Settings\BusinessSettings;
 use App\Modules\NoiDung\Models\BaiViet;
 use App\Modules\NoiDung\Models\ChuyenMuc;

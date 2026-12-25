@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Policies;
+namespace App\Modules\Nen\Policies;
 
-use App\Models\StaffAssignment;
-use App\Models\User;
+use App\Modules\Nen\Models\StaffAssignment;
+use App\Modules\Nen\Models\User;
 
 /**
  * Quan ly tai khoan nhan vien. Viet tay, KHONG de Shield sinh lai:

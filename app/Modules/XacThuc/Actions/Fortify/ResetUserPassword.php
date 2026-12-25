@@ -2,7 +2,7 @@
 
 namespace App\Modules\XacThuc\Actions\Fortify;
 
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use App\Modules\XacThuc\Concerns\PasswordValidationRules;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\ResetsUserPasswords;

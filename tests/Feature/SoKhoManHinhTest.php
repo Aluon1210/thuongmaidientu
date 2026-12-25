@@ -9,10 +9,10 @@ use App\Filament\Resources\SoKho\SoKhoResource;
 use App\Filament\Resources\SoKho\Widgets\TonLechSoKho;
 use App\Models\BienDongKho;
 use App\Models\NhaCungCap;
-use App\Models\Role;
-use App\Models\User;
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\DonHangResource;
-use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
+use App\Modules\Nen\Models\Role;
+use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\TienIch;
 use App\Support\DoiSoatKho;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
@@ -93,7 +93,7 @@ class SoKhoManHinhTest extends TestCase
         $this->vao('ql.a01@example.com', 'A01');
         Livewire::test(ListSoKho::class)
             ->assertSeeHtml($duongDon)->assertSeeHtml($duongPhieu)
-            ->assertTableColumnStateSet('chung_tu', 'Đơn '.DonCuaKhach::ma($don->id), $cuaDon)
+            ->assertTableColumnStateSet('chung_tu', 'Đơn '.TienIch::ma($don->id), $cuaDon)
             ->assertTableColumnStateSet('chung_tu', 'Phiếu kiểm kê #'.$phieu, $kiemKe);
         // Dong kiem ke trung so chung tu khong duoc dan toi phieu nhap.
         $this->assertSame(1, substr_count(Livewire::test(ListSoKho::class)->html(), $duongPhieu));

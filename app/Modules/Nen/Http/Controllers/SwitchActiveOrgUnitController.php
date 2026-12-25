@@ -2,8 +2,8 @@
 
 namespace App\Modules\Nen\Http\Controllers;
 
-use App\Models\User;
 use App\Modules\Nen\Http\Middleware\SetActiveOrgUnit;
+use App\Modules\Nen\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 

@@ -3,7 +3,7 @@
 namespace App\Modules\DonTrucTuyen\Support;
 
 use App\Models\Anh;
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -100,20 +100,5 @@ final class DonCuaKhach
                 'khac' => $d->unique('bien_the_id')->count() - 1,
             ];
         })->all();
-    }
-
-    public static function ma(int $id): string
-    {
-        return 'DH'.str_pad((string) $id, 6, '0', STR_PAD_LEFT);
-    }
-
-    public static function ngay(?string $luc): string
-    {
-        return $luc === null ? '' : Carbon::parse($luc, 'UTC')->setTimezone(self::GIO)->format('d/m/Y H:i');
-    }
-
-    public static function tien(int|string $dong): string
-    {
-        return number_format((int) $dong, 0, ',', '.').'đ';
     }
 }

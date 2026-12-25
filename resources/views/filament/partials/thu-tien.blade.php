@@ -60,10 +60,10 @@
         @error('giam_gia') <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
         @if ($tienGiam > 0)
             <div role="status" style="margin-top: .5rem">
-                <p>Đã giảm {{ \App\Modules\DonTrucTuyen\Support\DonCuaKhach::tien($tienGiam) }}</p>
+                <p>Đã giảm {{ \App\Modules\Nen\Support\TienIch::tien($tienGiam) }}</p>
                 <p style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; font-size: 1.25rem; font-weight: 700">
                     <span>Khách phải trả</span>
-                    <span>{{ \App\Modules\DonTrucTuyen\Support\DonCuaKhach::tien($phaiTra) }}</span>
+                    <span>{{ \App\Modules\Nen\Support\TienIch::tien($phaiTra) }}</span>
                 </p>
             </div>
         @endif

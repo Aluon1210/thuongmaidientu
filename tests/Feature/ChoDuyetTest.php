@@ -8,7 +8,7 @@ use App\Actions\NhapHang;
 use App\Models\PhieuChuyenKho;
 use App\Models\PhieuKiemKe;
 use App\Models\PhieuNhapHang;
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use App\Support\ChoDuyet;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\RoleSeeder;

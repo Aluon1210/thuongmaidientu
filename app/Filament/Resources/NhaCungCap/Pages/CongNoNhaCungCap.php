@@ -6,8 +6,8 @@ use App\Actions\ChiNhaCungCap;
 use App\Filament\Resources\NhaCungCap\NhaCungCapResource;
 use App\Models\NhaCungCap;
 use App\Models\PhieuChiNhaCungCap;
-use App\Models\User;
-use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
+use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\TienIch;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -55,11 +55,11 @@ class CongNoNhaCungCap extends ViewRecord
         return $schema->columns(1)->components([
             Section::make()->columns(['default' => 1, 'md' => 3])->schema([
                 TextEntry::make('da_nhap')->label('Đã nhập (gồm thuế)')
-                    ->state(fn (): string => DonCuaKhach::tien((int) $this->ncc()->phieuNhap()->where('trang_thai', 'hoan_thanh')->sum('tong_tien'))),
+                    ->state(fn (): string => TienIch::tien((int) $this->ncc()->phieuNhap()->where('trang_thai', 'hoan_thanh')->sum('tong_tien'))),
                 TextEntry::make('da_tra')->label('Đã trả')
-                    ->state(fn (): string => DonCuaKhach::tien((int) $this->ncc()->phieuChi()->sum('so_tien'))),
+                    ->state(fn (): string => TienIch::tien((int) $this->ncc()->phieuChi()->sum('so_tien'))),
                 TextEntry::make('no')->label('Còn nợ')->weight('bold')
-                    ->state(fn (): string => DonCuaKhach::tien($this->conNo())),
+                    ->state(fn (): string => TienIch::tien($this->conNo())),
             ]),
         ]);
     }
@@ -73,7 +73,7 @@ class CongNoNhaCungCap extends ViewRecord
                 ->visible(fn (): bool => Gate::allows('create', PhieuChiNhaCungCap::class))
                 // ChiNhaCungCap tu mo giao dich; nam trong giao dich cua Filament thi khong thu lai duoc.
                 ->databaseTransaction(false)
-                ->modalDescription(fn (): string => 'Còn nợ '.DonCuaKhach::tien($this->conNo()).'. Không lấy tiền từ két.')
+                ->modalDescription(fn (): string => 'Còn nợ '.TienIch::tien($this->conNo()).'. Không lấy tiền từ két.')
                 ->modalSubmitActionLabel('Ghi phiếu chi')
                 ->schema([
                     TextInput::make('so_tien')->label('Số tiền')->integer()->minValue(1)->maxValue(1_000_000_000_000)->suffix('đ')->required(),

@@ -2,9 +2,9 @@
 
 namespace App\Providers\Filament;
 
-use App\Models\StaffAssignment;
-use App\Models\User;
 use App\Modules\Nen\Http\Middleware\SetActiveOrgUnit;
+use App\Modules\Nen\Models\StaffAssignment;
+use App\Modules\Nen\Models\User;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;

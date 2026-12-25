@@ -3,11 +3,11 @@
 namespace App\Modules\BanTaiQuay\Actions;
 
 use App\Actions\GhiKho;
-use App\Models\User;
 use App\Modules\BanTaiQuay\Models\CaLam;
 use App\Modules\BanTaiQuay\Support\ChuongQuay;
 use App\Modules\DonTrucTuyen\Actions\KhoCuaDon;
 use App\Modules\DonTrucTuyen\Models\DonHang;
+use App\Modules\Nen\Models\User;
 use App\Modules\ThanhToan\Actions\GhiThanhToan;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;

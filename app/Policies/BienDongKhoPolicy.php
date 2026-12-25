@@ -3,7 +3,7 @@
 namespace App\Policies;
 
 use App\Models\BienDongKho;
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 
 /**
  * So kho: xem theo quyen VA pham vi don vi; khong tao, sua, xoa tay.

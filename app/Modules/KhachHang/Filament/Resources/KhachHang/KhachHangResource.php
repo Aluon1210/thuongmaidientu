@@ -2,12 +2,12 @@
 
 namespace App\Modules\KhachHang\Filament\Resources\KhachHang;
 
-use App\Models\User;
 use App\Modules\KhachHang\Filament\Resources\KhachHang\Pages\EditKhachHang;
 use App\Modules\KhachHang\Filament\Resources\KhachHang\Pages\ListKhachHang;
 use App\Modules\KhachHang\Filament\Resources\KhachHang\Pages\ViewKhachHang;
 use App\Modules\KhachHang\Models\KhachHang;
 use App\Modules\KhachHang\Support\LichSuMua;
+use App\Modules\Nen\Models\User;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;

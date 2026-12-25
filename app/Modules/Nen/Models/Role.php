@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Modules\Nen\Models;
 
 use Spatie\Permission\Models\Role as SpatieRole;
 

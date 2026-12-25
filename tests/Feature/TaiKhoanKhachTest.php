@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
-use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use App\Modules\KhachHang\Notifications\MaXacMinhSo;
+use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\TienIch;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -130,7 +130,7 @@ class TaiKhoanKhachTest extends TestCase
         $don = $this->don(['kenh' => 'tai_quay', 'khach_hang_id' => $khachHang]);
 
         // Co ca hoa don cua so do van khong lay duoc so cua tai khoan khac.
-        $this->guiMa(User::factory()->create(), true, DonCuaKhach::ma($don))
+        $this->guiMa(User::factory()->create(), true, TienIch::ma($don))
             ->set('ma', $this->maDaGui())->call('xacNhan')
             ->assertHasErrors('so');
 
@@ -155,8 +155,8 @@ class TaiKhoanKhachTest extends TestCase
         $sai = [
             '',
             (string) $dung,
-            DonCuaKhach::ma($this->don(['kenh' => 'truc_tuyen', 'khach_hang_id' => $an, 'nguoi_tao_id' => $khach->id])),
-            DonCuaKhach::ma($this->don(['kenh' => 'tai_quay', 'khach_hang_id' => $binh])),
+            TienIch::ma($this->don(['kenh' => 'truc_tuyen', 'khach_hang_id' => $an, 'nguoi_tao_id' => $khach->id])),
+            TienIch::ma($this->don(['kenh' => 'tai_quay', 'khach_hang_id' => $binh])),
         ];
 
         foreach ($sai as $ma) {
@@ -164,7 +164,7 @@ class TaiKhoanKhachTest extends TestCase
         }
         Notification::assertNothingSent();
 
-        $this->guiMa($khach, true, strtolower(DonCuaKhach::ma($dung)))
+        $this->guiMa($khach, true, strtolower(TienIch::ma($dung)))
             ->set('ma', $this->maDaGui())->call('xacNhan')->assertHasNoErrors();
         $this->assertSame($khach->id, (int) DB::table('khach_hang')->where('id', $an)->value('tai_khoan_id'));
     }
@@ -178,7 +178,7 @@ class TaiKhoanKhachTest extends TestCase
         for ($i = 0; $i < 5; $i++) {
             $this->guiMa(User::factory()->create(), false, 'DH999999')->assertHasErrors('hoaDon');
         }
-        $this->guiMa(User::factory()->create(), false, DonCuaKhach::ma($don))->assertHasErrors('so');
+        $this->guiMa(User::factory()->create(), false, TienIch::ma($don))->assertHasErrors('so');
         Notification::assertNothingSent();
     }
 

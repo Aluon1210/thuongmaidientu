@@ -5,7 +5,7 @@ namespace App\Modules\BaoCao\Filament\Widgets;
 use App\Models\BienThe;
 use App\Modules\BaoCao\Filament\Widgets\Concerns\ThuocTongQuan;
 use App\Modules\BaoCao\Support\BaoCaoBanHang;
-use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
+use App\Modules\Nen\Support\TienIch;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
@@ -39,7 +39,7 @@ class HangBanChay extends TableWidget
             ->columns([
                 TextColumn::make('sanPham.ten')->label('Hàng')->description(fn (BienThe $record): string => $record->nhan())->wrap(),
                 TextColumn::make('da_ban')->label('Đã bán')->alignEnd(),
-                TextColumn::make('tien_hang')->label('Tiền hàng')->alignEnd()->formatStateUsing(fn (int|string $state): string => DonCuaKhach::tien($state)),
+                TextColumn::make('tien_hang')->label('Tiền hàng')->alignEnd()->formatStateUsing(fn (int|string $state): string => TienIch::tien($state)),
             ]);
     }
 

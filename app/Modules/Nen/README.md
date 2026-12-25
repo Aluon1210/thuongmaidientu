@@ -4,7 +4,7 @@ Cây đơn vị, tài khoản, vai trò, phân công, quy tắc duyệt, cài đ
 
 Lớp mới đặt trong `App\Modules\Nen`. Cách dùng chung cho mọi mô-đun: [README](../README.md).
 
-**Bảng được ghi:** `org_units`, `users`, `roles`, `permissions`, `model_has_roles`, `settings`, `notifications`, `activity_log`, `cham_cong`.
+**Bảng được ghi:** `org_units`, `users`, `roles`, `permissions`, `model_has_roles`, `settings`, `notifications`, `activity_log`, `cham_cong`, `don_hang` (chỉ `User::booted()` gỡ `nguoi_tao_id` của đơn web khi xóa tài khoản; lẫn ranh giới có sẵn, lộ ra khi dời `User` vào đây — NM-09 đợt 2, chưa sửa nghiệp vụ, đã báo CON TỔNG).
 
 ## Ca sử dụng
 
@@ -24,17 +24,10 @@ Lớp mới đặt trong `App\Modules\Nen`. Cách dùng chung cho mọi mô-đun
 
 ## Mã đang chạy thuộc mô-đun này
 
-Đã dời vào đây ngày 25/12/2026 (thẻ NM-09, đợt 1), không đổi hành vi.
+Đã dời hết vào đây ngày 25/12/2026 (thẻ NM-09), không đổi hành vi. Cơ sở dữ liệu vẫn lưu tên lớp cũ `App\Models\User`, `App\Models\OrgUnit`; `Relation::morphMap` ở `AppServiceProvider` trỏ sang lớp mới, đừng đổi hai khóa đó.
 
-Còn nằm ở chỗ cũ, tính từ `app/` (đợt 2, chờ xử lý tên bảng cũ trong `model_has_roles`, `notifications`, `activity_log`):
+Ở lại `app/Providers` vì Laravel nạp nhà cung cấp dịch vụ từ đó:
 
-- `Models/OrgUnit.php`
-- `Models/Role.php`
-- `Models/StaffAssignment.php`
-- `Models/User.php`
-- `Policies/OrgUnitPolicy.php`
-- `Policies/RolePolicy.php`
-- `Policies/UserPolicy.php`
 - `Providers/AppServiceProvider.php`
 - `Providers/Filament/AdminPanelProvider.php`: Laravel nạp nhà cung cấp dịch vụ từ `app/Providers`, ở lại.
 - `Providers/FortifyServiceProvider.php`: lý do như trên.

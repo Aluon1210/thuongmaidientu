@@ -2,13 +2,13 @@
 
 namespace App\Modules\Nen\Filament\Resources\OrgUnits;
 
-use App\Models\OrgUnit;
-use App\Models\User;
 use App\Modules\Nen\Filament\Resources\OrgUnits\Pages\CreateOrgUnit;
 use App\Modules\Nen\Filament\Resources\OrgUnits\Pages\EditOrgUnit;
 use App\Modules\Nen\Filament\Resources\OrgUnits\Pages\ListOrgUnits;
 use App\Modules\Nen\Filament\Resources\OrgUnits\Schemas\OrgUnitForm;
 use App\Modules\Nen\Filament\Resources\OrgUnits\Tables\OrgUnitsTable;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\User;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;

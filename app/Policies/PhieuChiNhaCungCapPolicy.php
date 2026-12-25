@@ -3,7 +3,7 @@
 namespace App\Policies;
 
 use App\Models\PhieuChiNhaCungCap;
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 
 /**
  * Cong no toan cong ty: xem va ghi can quyen VA dang lam o don vi goc; khong sua; xoa chi chu (vuot qua quy tac).

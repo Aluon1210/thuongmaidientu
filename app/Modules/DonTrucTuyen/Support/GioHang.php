@@ -2,6 +2,8 @@
 
 namespace App\Modules\DonTrucTuyen\Support;
 
+use App\Modules\Nen\Support\TienIch;
+
 /**
  * Gio hang luu trong phien: [bien_the_id => so_luong] (thiet ke: mua-hang-va-tai-khoan-khach).
  */
@@ -81,7 +83,7 @@ final class GioHang
 
                 continue;
             }
-            $dong[] = ['id' => $id, 'ten' => DanhMucWeb::tenBienThe($b), 'gia' => (int) $b->gia_ban, 'so_luong' => $soLuong];
+            $dong[] = ['id' => $id, 'ten' => TienIch::tenBienThe($b), 'gia' => (int) $b->gia_ban, 'so_luong' => $soLuong];
         }
 
         return [

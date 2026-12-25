@@ -5,7 +5,7 @@ namespace App\Filament\Resources\PhieuChuyenKho\Pages;
 use App\Actions\ChuyenKho;
 use App\Filament\Resources\PhieuChuyenKho\PhieuChuyenKhoResource;
 use App\Models\PhieuChuyenKho;
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use App\Support\ChoDuyet;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;

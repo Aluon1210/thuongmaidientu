@@ -2,12 +2,12 @@
 
 namespace App\Modules\Nen\Filament\Resources\Users;
 
-use App\Models\User;
 use App\Modules\Nen\Filament\Resources\Users\Pages\CreateUser;
 use App\Modules\Nen\Filament\Resources\Users\Pages\EditUser;
 use App\Modules\Nen\Filament\Resources\Users\Pages\ListUsers;
 use App\Modules\Nen\Filament\Resources\Users\Schemas\UserForm;
 use App\Modules\Nen\Filament\Resources\Users\Tables\UsersTable;
+use App\Modules\Nen\Models\User;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;

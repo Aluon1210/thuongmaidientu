@@ -2,7 +2,7 @@
 
 namespace App\Modules\NoiDung\Filament\Resources\BaiViet\Pages\Concerns;
 
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use App\Modules\NoiDung\Actions\LuuBaiViet;
 use App\Modules\NoiDung\Models\BaiViet;
 use Illuminate\Support\Facades\Auth;

@@ -101,7 +101,7 @@ Mọi phân hệ đều được gọi NEN nên không vẽ mũi tên. Đường
 | Lo việc | Trang chủ, danh mục, chi tiết sản phẩm, giỏ, đặt hàng, đơn đã mua, cửa hàng xử lý đơn trực tuyến |
 | Bảng | Không có bảng riêng; ghi đơn qua DON |
 | Cửa vào | `XuLyDonHang`, `DatHang` |
-| Lớp khác | `DanhMucWeb`, `LocSanPham`, `GioHang`, `DonCuaKhach`, `TheSeo`, `TrangMuaHang`, `MayTimKiemController` |
+| Lớp khác | `DanhMucWeb`, `LocSanPham`, `GioHang`, `DonCuaKhach`, `TheSeo`, `TrangMuaHang`, `MayTimKiemController`. Định dạng tiền, ngày, mã đơn, tên biến thể, bỏ dấu, khoảng cách ở `App\Modules\Nen\Support\TienIch` (dùng chung, NM-09) |
 | Màn hình | `pages/trang-chu`, `cua-hang`, `san-pham`, `gio-hang`, `don-hang`, `chi-tiet-don`; trong quản trị: `DonHang` |
 | Kiểm thử | `StorefrontTest`, `TrangSanPhamTest`, `DatHangTest`, `XuLyDonHangTest`, `ChuyenDonTest`, `KhachHuyDonTest`, `DanhMucDemTest`, `TimKiemTest` |
 
@@ -151,9 +151,9 @@ Không có mã nghiệp vụ. Gồm máy chủ, sao lưu, lịch chạy (`routes
 
 | Chỗ lẫn | Số liệu | Hậu quả | Xử lý |
 |---|---|---|---|
-| `DonCuaKhach` là lớp của trang "đơn đã mua" nhưng kho, nhà cung cấp, báo cáo, quầy đều gọi để in số tiền, ngày, mã đơn | Gọi từ 27 tệp | Sửa trang đơn của khách có thể làm hỏng phiếu nhập | NM-09 |
-| `DanhMucWeb` là lớp của trang cửa hàng nhưng kho, quầy, đánh giá gọi để lấy tên biến thể, bỏ dấu, tính khoảng cách | Gọi từ 22 tệp, 489 dòng | Sửa bộ lọc trang web ảnh hưởng quầy và kho | NM-09 |
 | Nghiệp vụ gọi ngược giao diện Filament để lấy địa chỉ trang cho chuông báo | `XuLyDonHang`, `ChoDuyet`, `NhacKiemKe` | Đổi màn hình có thể làm hỏng nghiệp vụ | Chấp nhận ba chỗ này, không thêm chỗ mới. NM-09 có kiểm thử chặn |
+
+Đã xử lý 25/12/2026 (NM-09 đợt 2): hàm in số tiền, ngày, mã đơn của `DonCuaKhach` và tên biến thể, bỏ dấu, khoảng cách của `DanhMucWeb` dời sang `App\Modules\Nen\Support\TienIch`, không còn lớp trang khách bị 27+22 tệp của phân hệ khác gọi vào.
 
 ## 5. Tệp nhiều người cùng chạm
 

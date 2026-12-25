@@ -2,8 +2,9 @@
 
 namespace App\Modules\DonTrucTuyen\Support;
 
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\SoDienThoai;
+use App\Modules\Nen\Support\TienIch;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
@@ -51,8 +52,8 @@ class TraCuuHoaDon
 
         return [
             'don' => array_values($don->map(fn (\stdClass $d): array => [
-                'ma' => DonCuaKhach::ma((int) $d->id),
-                'ngay_mua' => DonCuaKhach::ngay($d->hoan_thanh_luc),
+                'ma' => TienIch::ma((int) $d->id),
+                'ngay_mua' => TienIch::ngay($d->hoan_thanh_luc),
                 'cua_hang' => (string) $d->cua_hang,
                 'mon' => $mon[$d->id] ?? [],
             ])->all()),
@@ -73,7 +74,7 @@ class TraCuuHoaDon
             $id = $id->merge(DB::table('don_hang')->whereIn('khach_hang_id', DB::table('khach_hang')->where('so_dien_thoai', $so)->select('id'))->pluck('id'));
         }
         // Ma don phai dung dang tren hoa don: go thieu so thi khong ra don khac.
-        if (preg_match('/^DH(\d{6,18})\z/i', $tuKhoa, $khop) && strcasecmp(DonCuaKhach::ma((int) $khop[1]), $tuKhoa) === 0) {
+        if (preg_match('/^DH(\d{6,18})\z/i', $tuKhoa, $khop) && strcasecmp(TienIch::ma((int) $khop[1]), $tuKhoa) === 0) {
             $id->push((int) $khop[1]);
         }
 

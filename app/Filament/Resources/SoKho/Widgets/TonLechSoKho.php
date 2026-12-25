@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\SoKho\Widgets;
 
 use App\Models\TonKho;
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use App\Support\DoiSoatKho;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;

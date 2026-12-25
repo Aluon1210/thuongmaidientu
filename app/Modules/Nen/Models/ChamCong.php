@@ -2,8 +2,6 @@
 
 namespace App\Modules\Nen\Models;
 
-use App\Models\OrgUnit;
-use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;

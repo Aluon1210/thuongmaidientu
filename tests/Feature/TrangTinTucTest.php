@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use App\Modules\NoiDung\Models\BaiViet;
 use App\Modules\NoiDung\Models\ChuyenMuc;
 use Illuminate\Foundation\Testing\RefreshDatabase;

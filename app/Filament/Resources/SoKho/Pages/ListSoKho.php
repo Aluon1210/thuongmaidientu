@@ -4,7 +4,7 @@ namespace App\Filament\Resources\SoKho\Pages;
 
 use App\Filament\Resources\SoKho\SoKhoResource;
 use App\Filament\Resources\SoKho\Widgets\TonLechSoKho;
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use App\Support\DoiSoatKho;
 use Filament\Resources\Pages\ListRecords;
 use Illuminate\Support\Facades\Auth;

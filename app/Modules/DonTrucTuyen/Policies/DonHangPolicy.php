@@ -2,9 +2,9 @@
 
 namespace App\Modules\DonTrucTuyen\Policies;
 
-use App\Models\User;
 use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
+use App\Modules\Nen\Models\User;
 
 /**
  * Don truc tuyen: xem va xu ly theo quyen VA pham vi don vi; khong tao, sua, xoa tay.

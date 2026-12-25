@@ -3,7 +3,7 @@
 namespace App\Policies;
 
 use App\Models\PhieuChuyenKho;
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 
 /**
  * Phieu chuyen kho: xem khi co noi gui hoac noi nhan trong pham vi; sua khi con ban nhap, la nguoi lap; khong xoa.

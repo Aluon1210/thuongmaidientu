@@ -7,8 +7,8 @@ use App\Filament\Resources\PhieuNhapHang\Pages\Concerns\LapPhieu;
 use App\Filament\Resources\PhieuNhapHang\PhieuNhapHangResource;
 use App\Models\ChiTietPhieuNhapHang;
 use App\Models\PhieuNhapHang;
-use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use App\Modules\Nen\Settings\BusinessSettings;
+use App\Modules\Nen\Support\TienIch;
 use App\Support\ChoDuyet;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -62,7 +62,7 @@ class EditPhieuNhapHang extends EditRecord
                     $hanMuc = app(BusinessSettings::class)->purchase_approval_amount;
 
                     return array_sum(PhieuNhapHangResource::tamTinh($this->data['dong'] ?? [])) > $hanMuc
-                        ? 'Tổng tiền vượt hạn mức '.DonCuaKhach::tien($hanMuc).': phiếu được lưu và chuyển chờ duyệt, hàng chưa vào kho, không sửa được cho tới khi bị từ chối.'
+                        ? 'Tổng tiền vượt hạn mức '.TienIch::tien($hanMuc).': phiếu được lưu và chuyển chờ duyệt, hàng chưa vào kho, không sửa được cho tới khi bị từ chối.'
                         : 'Phiếu được lưu theo màn hình hiện tại, hàng cộng vào kho và phiếu không sửa được nữa.';
                 })
                 // NhapHang tu mo giao dich; nam trong giao dich cua Filament thi khong thu lai duoc.

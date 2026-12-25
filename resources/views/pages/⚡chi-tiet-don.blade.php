@@ -12,6 +12,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use App\Modules\Nen\Support\TienIch;
 
 new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Component {
     #[Locked]
@@ -72,16 +73,16 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Compone
         <nav class="duong-dan" aria-label="Vị trí trang">
             <ol>
                 <li><a href="{{ route('don-hang') }}">Đơn hàng đã mua</a></li>
-                <li aria-current="page">{{ DonCuaKhach::ma($don->id) }}</li>
+                <li aria-current="page">{{ TienIch::ma($don->id) }}</li>
             </ol>
         </nav>
         <div class="dau-nhom">
-            <h1>Đơn {{ DonCuaKhach::ma($don->id) }}</h1>
+            <h1>Đơn {{ TienIch::ma($don->id) }}</h1>
             <span class="dau-nhom__so">{{ $don->don_goc_id ? 'Trả hàng' : DonCuaKhach::TRANG_THAI[$don->trang_thai] ?? $don->trang_thai }}</span>
         </div>
 
             @if (session('da_dat'))
-                <p class="hop-bao" role="status">Đã đặt hàng. {{ $don->cua_hang }} sẽ giao đơn này; bạn trả {{ DonCuaKhach::tien($don->tong_tien) }} khi nhận.</p>
+                <p class="hop-bao" role="status">Đã đặt hàng. {{ $don->cua_hang }} sẽ giao đơn này; bạn trả {{ TienIch::tien($don->tong_tien) }} khi nhận.</p>
             @endif
 
             @if ($vuaHuy)
@@ -90,7 +91,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Compone
             @error('huy') <p class="hop-bao" role="alert" x-data x-init="$el.scrollIntoView({ block: 'center' })">{{ $message }}</p> @enderror
 
             <section class="the" aria-label="Món hàng">
-                <p class="phu">{{ DonCuaKhach::ngay($don->created_at) }} · {{ DonCuaKhach::KENH[$don->kenh] ?? $don->kenh }} · {{ $don->cua_hang }}</p>
+                <p class="phu">{{ TienIch::ngay($don->created_at) }} · {{ DonCuaKhach::KENH[$don->kenh] ?? $don->kenh }} · {{ $don->cua_hang }}</p>
                 <ul class="ds-dong">
                     @foreach ($this->dong as $d)
                         <li wire:key="dong-{{ $d->id }}">
@@ -99,18 +100,18 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Compone
                                 @if ($d->so_seri) <span class="phu">Số sê-ri: {{ $d->so_seri }}</span> @endif
                                 @if ($d->bao_hanh_den) <span class="phu">Bảo hành đến {{ Carbon::parse($d->bao_hanh_den)->format('d/m/Y') }}</span> @endif
                             </div>
-                            <span class="so">{{ $d->so_luong }} × {{ DonCuaKhach::tien($d->don_gia) }}</span>
-                            <b class="so thanh-tien">{{ DonCuaKhach::tien($d->so_luong * $d->don_gia) }}</b>
+                            <span class="so">{{ $d->so_luong }} × {{ TienIch::tien($d->don_gia) }}</span>
+                            <b class="so thanh-tien">{{ TienIch::tien($d->so_luong * $d->don_gia) }}</b>
                         </li>
                     @endforeach
                 </ul>
                 @if ($don->tien_giam_gia)
-                    <p class="tong"><span>Giảm giá</span><span class="so">-{{ DonCuaKhach::tien($don->tien_giam_gia) }}</span></p>
+                    <p class="tong"><span>Giảm giá</span><span class="so">-{{ TienIch::tien($don->tien_giam_gia) }}</span></p>
                 @endif
                 @if ($don->tien_tru_diem)
-                    <p class="tong"><span>Trừ bằng điểm</span><span class="so">-{{ DonCuaKhach::tien($don->tien_tru_diem) }}</span></p>
+                    <p class="tong"><span>Trừ bằng điểm</span><span class="so">-{{ TienIch::tien($don->tien_tru_diem) }}</span></p>
                 @endif
-                <p class="tong"><span>Tổng tiền</span><b class="so">{{ DonCuaKhach::tien($don->tong_tien) }}</b></p>
+                <p class="tong"><span>Tổng tiền</span><b class="so">{{ TienIch::tien($don->tong_tien) }}</b></p>
             </section>
 
             @if ($don->kenh === 'truc_tuyen' && (int) $don->nguoi_tao_id === auth()->id())

@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Models\OrgUnit;
-use App\Models\Role;
-use App\Models\User;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\Role;
+use App\Modules\Nen\Models\User;
 use App\Modules\NoiDung\Actions\GuiDanhGia;
 use App\Modules\NoiDung\Actions\KiemDuyetNoiDung;
 use App\Modules\NoiDung\Models\DanhGia;

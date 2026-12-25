@@ -3,10 +3,10 @@
 namespace App\Actions;
 
 use App\Models\NhaCungCap;
-use App\Models\OrgUnit;
 use App\Models\PhieuChiNhaCungCap;
-use App\Models\User;
-use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\TienIch;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -73,7 +73,7 @@ class ChiNhaCungCap
             - (int) $ncc->phieuChi()->lockForUpdate()->sum('so_tien');
 
         if ((int) $duLieu['so_tien'] > $no) {
-            throw ValidationException::withMessages(['so_tien' => 'Chi quá số còn nợ ('.DonCuaKhach::tien(max($no, 0)).').']);
+            throw ValidationException::withMessages(['so_tien' => 'Chi quá số còn nợ ('.TienIch::tien(max($no, 0)).').']);
         }
 
         $phieu = new PhieuChiNhaCungCap;

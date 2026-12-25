@@ -2,6 +2,7 @@
 
 namespace App\Modules\DonTrucTuyen\Support;
 
+use App\Modules\Nen\Support\TienIch;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
@@ -292,7 +293,7 @@ final class LocSanPham
     {
         $km = [];
         foreach ($this->cuaHang as $id => $cuaHang) {
-            $k = DanhMucWeb::kmGiua($this->viDo, $this->kinhDo, $cuaHang);
+            $k = TienIch::kmGiua($this->viDo, $this->kinhDo, $cuaHang);
             if ($k !== null) {
                 $km[$id] = $k;
             }

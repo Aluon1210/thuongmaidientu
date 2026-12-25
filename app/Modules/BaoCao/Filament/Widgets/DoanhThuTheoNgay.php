@@ -2,9 +2,9 @@
 
 namespace App\Modules\BaoCao\Filament\Widgets;
 
-use App\Models\OrgUnit;
 use App\Modules\BaoCao\Filament\Widgets\Concerns\ThuocTongQuan;
 use App\Modules\BaoCao\Support\BaoCaoBanHang;
+use App\Modules\Nen\Models\OrgUnit;
 use Filament\Support\RawJs;
 use Filament\Widgets\ChartWidget;
 use Illuminate\Database\Eloquent\Builder;

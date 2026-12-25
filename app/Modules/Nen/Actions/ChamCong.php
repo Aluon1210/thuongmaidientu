@@ -2,8 +2,8 @@
 
 namespace App\Modules\Nen\Actions;
 
-use App\Models\User;
 use App\Modules\Nen\Models\ChamCong as Luot;
+use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\BangCong;
 use Carbon\CarbonInterface;
 use Illuminate\Auth\Access\AuthorizationException;

@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\OrgUnit;
-use App\Models\Role;
-use App\Models\User;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\Role;
+use App\Modules\Nen\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;

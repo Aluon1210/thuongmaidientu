@@ -2,7 +2,7 @@
 
 namespace App\Modules\NoiDung\Actions;
 
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use App\Modules\NoiDung\Models\BaiViet;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
