@@ -67,10 +67,15 @@ final class BaoCaoBanHang
     }
 
     /**
-     * Doanh so tung nguoi ban trong $nguoiBan: tien thuc thu (da tru giam gia, tru diem) cua don tai
-     * quay da hoan thanh. Don tra (co don_goc_id, tong_tien am) tru vao nguoi ban cua don GOC, khong
-     * phai nguoi xu ly tra hang, vao ky cua luc khach tra (chuc nang doi tra chua co, kiem thu bang du
-     * lieu dung tay cho den khi co).
+     * Doanh so tung nguoi ban: tien thuc thu (da tru giam gia, tru diem) cua don tai quay da hoan
+     * thanh trong $donHoanThanh (da loc pham vi don vi neu can, vd whereIn don_vi_id). Don tra (co
+     * don_goc_id, tong_tien am) tru vao nguoi ban cua don GOC, khong phai nguoi xu ly tra hang, vao ky
+     * cua luc khach tra (chuc nang doi tra chua co, kiem thu bang du lieu dung tay cho den khi co).
+     *
+     * Danh sach tra ve dung bang $nguoiBan duoc dua vao, chi noi trai so lieu gom duoc vao dung
+     * nhung nguoi do (khong tu them ai). Muon gom ca nguoi da nghi hoac chuyen noi khac co don trong
+     * ky, noi goi tu mo rong $nguoiBan truoc khi truyen vao day (xem DoanhSoNhanVien::truyVan).
+     * Gom mot lan (group by) roi noi trai vao users, khong tinh lai cho tung dong.
      *
      * @param  Builder  $donHoanThanh  tu donHoanThanh()/donHoanThanhTrongKhoang(), chua loc kenh
      * @param  EloquentBuilder<User>  $nguoiBan
@@ -78,15 +83,23 @@ final class BaoCaoBanHang
      */
     public static function theoNguoiBan(Builder $donHoanThanh, EloquentBuilder $nguoiBan): EloquentBuilder
     {
-        $don = fn (): Builder => (clone $donHoanThanh)
+        // "nguoi_ban_id" la ten cot that o ca hai ve cua tu-join nen danh dong: group/chon lai bang
+        // bieu thuc day du, khong dung lai ten cot tran de MariaDB khoi bao "ambiguous column".
+        $coalesce = 'coalesce(don_goc.nguoi_ban_id, don_hang.nguoi_ban_id)';
+        $gom = (clone $donHoanThanh)
             ->where('don_hang.kenh', 'tai_quay')
             ->leftJoin('don_hang as don_goc', 'don_goc.id', '=', 'don_hang.don_goc_id')
-            ->whereRaw('coalesce(don_goc.nguoi_ban_id, don_hang.nguoi_ban_id) = users.id');
+            ->whereRaw("{$coalesce} is not null")
+            ->selectRaw("{$coalesce} as nguoi_ban_id")
+            ->selectRaw('sum(case when don_hang.don_goc_id is null then 1 else 0 end) as so_don')
+            ->selectRaw('coalesce(sum(don_hang.tong_tien), 0) as tien')
+            ->groupBy(DB::raw($coalesce));
 
-        return $nguoiBan->addSelect([
-            'so_don' => $don()->whereNull('don_hang.don_goc_id')->selectRaw('count(*)'),
-            'tien' => $don()->selectRaw('coalesce(sum(don_hang.tong_tien), 0)'),
-        ]);
+        return $nguoiBan
+            ->leftJoinSub($gom, 'gom', 'gom.nguoi_ban_id', '=', 'users.id')
+            ->select('users.*')
+            ->selectRaw('coalesce(gom.so_don, 0) as so_don')
+            ->selectRaw('coalesce(gom.tien, 0) as tien');
     }
 
     /**

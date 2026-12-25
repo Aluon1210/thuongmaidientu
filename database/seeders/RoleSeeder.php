@@ -29,7 +29,7 @@ class RoleSeeder extends Seeder
     ];
 
     private const KE_TOAN = [
-        'ViewAny:OrgUnit', 'View:OrgUnit', 'ViewAny:User', 'View:User', 'View:XepHangCuaHang', 'View:TongQuan', 'View:DoanhSoTheoNguoiBan', 'ViewAny:DonHang', 'View:DonHang',
+        'ViewAny:OrgUnit', 'View:OrgUnit', 'ViewAny:User', 'View:User', 'View:XepHangCuaHang', 'View:TongQuan', 'ViewAny:DonHang', 'View:DonHang',
         'ViewAny:NhaCungCap', 'View:NhaCungCap', 'Create:NhaCungCap', 'Update:NhaCungCap',
         'ViewAny:PhieuNhapHang', 'View:PhieuNhapHang',
         'ViewAny:PhieuChiNhaCungCap', 'View:PhieuChiNhaCungCap', 'Create:PhieuChiNhaCungCap',
