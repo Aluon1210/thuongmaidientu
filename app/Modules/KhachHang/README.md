@@ -18,4 +18,4 @@ Lớp mới đặt trong `App\Modules\KhachHang`. Cách dùng chung cho mọi m�
 
 ## Mã
 
-Đã dời hết vào đây ngày 25/12/2026. `LichSuMua` gọi `TraCuuHoaDon` và `DonCuaKhach` của [`DonTrucTuyen`](../DonTrucTuyen/README.md). `TichDiem` nghe sự kiện `DonHoanThanh` của mô-đun đó; đơn cũ thì chạy `php artisan diem:cong-bu`.
+Đã dời hết vào đây ngày 25/12/2026. `LichSuMua` gọi `TraCuuHoaDon` và `DonCuaKhach` của [`DonTrucTuyen`](../DonTrucTuyen/README.md). `TichDiem` nghe sự kiện `DonHoanThanh` và `DonDaHuy` của mô-đun đó; đơn cũ thì chạy `php artisan diem:cong-bu`.

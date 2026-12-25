@@ -606,7 +606,7 @@ Kiểm thử: `BaiVietWordpressTest`, `BaiVietCungLucTest`, cùng các nhóm bà
 - **Lớp:** `App\Modules\KhachHang\Actions\DoiDiem`.
   - `tru(int $khach, int $soDiem, int $don): int`: ghi dòng âm `doi_diem`, trả số tiền trừ. Gọi ngoài giao dịch thì `LogicException`.
   - `toiDa(int $phaiTra, int $diemCo): int`: số điểm nhiều nhất dùng được, cho màn hình; `tru` cũng kiểm bằng hàm này.
-- **Đọc điểm:** `KhachHang::diem()`. Màn hình bán chỉ hiện số điểm theo số điện thoại, không mở hồ sơ khách.
+- **Đọc điểm:** `KhachHang::diem()`, có thể âm (KH-05). Màn hình bán chỉ hiện số điểm theo số điện thoại, không mở hồ sơ khách.
 - **Thứ tự trong giao dịch bán:** khóa `ton_kho` → ghi `don_hang` có `khach_hang_id`, `tien_hang`, `tien_giam_gia` → `tru()` (khóa `khach_hang`, rồi `lich_su_diem`) → ghi `tien_tru_diem`, `tong_tien` → ghi thanh toán → `DonHoanThanh`. Không khóa tồn sau khi đã gọi `tru()`.
 - **Giao dịch phải cho thử lại** (`DB::transaction(..., 5)`): MariaDB báo lỗi cho người đến sau, chạy lại mới thấy số điểm mới.
 - **So số tiền trả về với số đang hiện cho thu ngân;** khác nhau (chủ vừa đổi mức) thì từ chối như `tong_da_xem`.
@@ -629,4 +629,5 @@ Kiểm thử: `BaiVietWordpressTest`, `BaiVietCungLucTest`, cùng các nhóm bà
 - **Từ chối:** `ValidationException` ở `ly_do` hoặc `don`; `AuthorizationException` khi không được bán ở cửa hàng. Không ghi gì.
 - **Ghi:** sổ kho cộng lại theo giá vốn đã xuất, xóa `bao_hanh_den`, `thanh_toan` âm bằng số đã thu, `don_hang` sang `da_huy`. Sau giao dịch gửi chuông qua `ChuongQuay::bao` (dùng chung với giảm giá).
 - **Màn hình:** `DonTrongCa` (`/admin/don-trong-ca`).
-- **Thẻ sau:** KH-05 trừ lại điểm khi hủy; QUAY-10 phải chặn hủy đơn đã trả hàng; QUAY-09 phải hoàn đúng từng hình thức thanh toán.
+- **Sự kiện:** phát `App\Modules\DonTrucTuyen\Events\DonDaHuy` trong giao dịch, sau khi đơn đã lưu. `TichDiem::thuHoi` nghe để thu hồi điểm (KH-05, một dòng `huy_don`). Lớp nghe báo lỗi thì đơn không bị hủy.
+- **Thẻ sau:** QUAY-10 phải chặn hủy đơn đã trả hàng; QUAY-09 phải hoàn đúng từng hình thức thanh toán.

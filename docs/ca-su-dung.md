@@ -2687,7 +2687,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Một phần. Tích điểm đã có (KH-02); thu hồi điểm khi trả hàng, hủy đơn chưa làm (KH-05) |
+| **Trạng thái** | Một phần. Đã có tích điểm (KH-02) và thu hồi khi hủy đơn (KH-05); thu hồi khi trả hàng chờ QUAY-10 |
 | **Tác nhân** | Hệ thống |
 | **Vào từ** | Tự chạy khi đơn hoàn thành, bị trả hoặc bị hủy |
 | **Điều kiện trước** | Đơn có gắn khách |
@@ -2705,8 +2705,8 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 - **1a. Đơn không có khách:** bỏ qua.
 - **2a. Đơn xử lý hai lần:** chỉ cộng một lần.
 - **A. Khách trả hàng:** trừ phần điểm đã tích của hàng trả, trả lại phần điểm khách đã dùng cho hàng đó.
-- **B. Hủy đơn đã thu tiền:** điểm về đúng như trước khi mua.
-- **C. Điểm về âm:** được phép và hiện rõ, vì khách đã tiêu điểm của hàng nay đem trả.
+- **B. Hủy đơn đã thu tiền:** điểm về đúng như trước khi mua, theo số đã ghi trong sổ điểm, bằng một dòng `huy_don`. Đơn trực tuyến chỉ hủy được trước khi hoàn thành nên không có điểm để thu.
+- **C. Điểm về âm:** được phép và hiện rõ, vì khách đã tiêu điểm của hàng nay đem trả hoặc đơn đã hủy. Đang âm thì không đổi điểm được.
 - **D. Đơn cũ trước khi có tính năng:** chạy `php artisan diem:cong-bu`, tính theo mức đang đặt; chạy lại không cộng thêm.
 - **E. Đơn chưa đủ 1 điểm:** không ghi dòng nào.
 

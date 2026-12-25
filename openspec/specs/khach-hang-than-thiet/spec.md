@@ -120,3 +120,24 @@ Khi đơn quầy hoặc đơn trực tuyến có gắn khách hoàn thành, hệ
 
 - **WHEN** đơn còn phải trả 3.050đ và 1 điểm bằng 100đ
 - **THEN** khách dùng được tối đa 30 điểm, 50đ còn lại trả bằng tiền
+
+### Requirement: Thu hồi điểm khi hủy đơn đã thu tiền
+
+Khi đơn đã thu tiền bị hủy, hệ thống MUST trừ số điểm đã tích và trả lại số điểm đã đổi của chính đơn đó, theo số đã ghi trong sổ điểm, trong cùng giao dịch hủy. Mỗi đơn MUST chỉ được thu hồi một lần. Số điểm của khách được phép âm; khi âm, nơi hiện điểm MUST nêu lý do và khách MUST NOT đổi điểm được.
+
+#### Scenario: Hủy đơn sau khi chủ đổi mức điểm
+
+- **Trước đó** khách có 7 điểm, mua đơn được cộng 50 điểm và dùng 20 điểm
+- **WHEN** chủ đổi mức tích điểm rồi đơn bị hủy
+- **THEN** khách còn đúng 7 điểm
+
+#### Scenario: Khách đã tiêu điểm vừa tích
+
+- **Trước đó** khách được cộng 50 điểm từ một đơn và đã dùng hết
+- **WHEN** đơn đó bị hủy
+- **THEN** khách có -50 điểm, thấy lý do, và bị từ chối khi đổi điểm
+
+#### Scenario: Thu hồi bị lỗi
+
+- **WHEN** thu hồi điểm báo lỗi giữa chừng
+- **THEN** đơn vẫn ở trạng thái hoàn thành và điểm không đổi

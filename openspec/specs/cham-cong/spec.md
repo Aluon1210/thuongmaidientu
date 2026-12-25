@@ -1,4 +1,10 @@
-## ADDED Requirements
+# Chấm công
+
+## Purpose
+
+Ghi giờ vào làm và tan làm của nhân viên, xem bảng công tháng, quản lý sửa giờ có lý do.
+
+## Requirements
 
 ### Requirement: Vào làm và tan làm
 Nhân viên còn hoạt động và có phân công ở cửa hàng đang làm MUST bấm được "Vào làm" để ghi giờ vào, và "Tan làm" để ghi giờ về cho lượt của chính mình. Giờ MUST lấy theo máy chủ. Mỗi người MUST chỉ có một lượt vào làm chưa tan, kể cả khi bấm từ hai máy cùng lúc.
