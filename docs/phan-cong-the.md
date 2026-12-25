@@ -103,7 +103,7 @@ NM-09 chạm hơn 30 tệp. Chọn lúc cả ba nhánh vừa gộp xong, làm m�
 | 1 | ND-06 | Làm biểu mẫu gửi và màn hình duyệt đánh giá (5) | ADMIN · Bài viết và bình luận | – | – |
 | 2 | ND-07 | Cho bình luận dưới tin tức (2) | ADMIN · Bài viết và bình luận | ND-06 | – |
 | 3 | WEB-08 | Lấy vị trí giao hàng thật thay bốn khu vực cố định (3) | WEB · Mua hàng | – | – |
-| 4 | WEB-07 | Tự viết xác minh số điện thoại, không mua dịch vụ tin nhắn (3) | WEB · Tài khoản khách | Dời xong mô-đun `KhachHang` | QĐ-19, chỉ để chạy thật |
+| 4 | WEB-07 | Tự viết xác minh số điện thoại, không mua dịch vụ tin nhắn (3) | WEB · Tài khoản khách | Dời xong mô-đun `KhachHang` | Không |
 | 5 | KH-02 | Tích điểm khi đơn hoàn thành (3) | ADMIN · Khách hàng và điểm | QUAY-03 | – |
 | 6 | KH-04 | Hiện hạng thành viên (2) | ADMIN · Khách hàng và điểm | KH-02 | – |
 | 7 | KH-03 | Đổi điểm thành tiền tại quầy (3) | ADMIN · Khách hàng và điểm | KH-02 | – |

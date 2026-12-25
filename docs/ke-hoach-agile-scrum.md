@@ -289,7 +289,7 @@ Cột "Gợi ý" là đề xuất của kế hoạch, chưa phải quyết đị
 | **QĐ-16** | Thông tin công ty và danh sách chuỗi, vùng, cửa hàng, kho? | Chủ | Trước đợt 8 | Gửi một bảng: mã, tên, loại, thuộc đơn vị, điện thoại, địa chỉ, tọa độ | VH-03 |
 | **QĐ-17** | Máy chủ, tên miền, nơi sao lưu bên ngoài? | Chủ | Trước đợt 8 | Máy chủ và nơi sao lưu ở hai nhà cung cấp khác nhau | VH-01, VH-02 |
 | **QĐ-18** | Mốc chi tiêu cho hạng Bạc, Vàng, Kim cương? | Chủ | Trước đợt 9 | Tạm giữ 5, 20, 50 triệu; xem lại sau ba tháng | KH-04 |
-| **QĐ-19** | Số điện thoại nào của công ty nhận tin xác minh của khách? | Chủ | Trong đợt 9 | Tự viết, không mua dịch vụ tin nhắn (chủ chốt 24/12/2026); khách nhắn mã tới số này | WEB-07 (chạy thật) |
+| **QĐ-19** | Số điện thoại nào của công ty nhận tin xác minh của khách? | Chủ | Trong đợt 9 | Không cần nữa: mã gửi qua email (chủ chốt 25/12/2026) | Không |
 | **QĐ-20** | Lấy vị trí khách bằng cách nào? | Chủ | Trước đợt 11 | Cho khách chọn tỉnh, phường và bấm "dùng vị trí của tôi" | WEB-08 |
 | **QĐ-21** | Đơn QR trực tuyến chưa trả thì giữ bao lâu? Đã trả mà hủy thì hoàn thế nào? | Chủ | Trước đợt 11 | Hết hạn sau 15 phút, không giữ hàng; hoàn tay, có người duyệt | WEB-03 |
 | **QĐ-22** | Mười câu còn lại về chỉ tiêu và hoa hồng ([mục 11.4](nghiep-vu.md#114-câu-hỏi-cần-chốt-kèm-gợi-ý)) | Chủ | Trước đợt 12 | Theo gợi ý trong mục đó | BC-01, BC-02, BC-03, BC-07 đến BC-10 |
@@ -505,7 +505,7 @@ Mùng 1 là 06/02/2027. Không xếp việc. Việc nên khởi động trước
 ### Đợt 9 · Khách thân thiết và sửa theo cửa hàng (15/03 – 21/03/2027) · 18 điểm công
 
 **Mục tiêu:** khách được tích điểm; lỗi từ tuần chạy thật được sửa ngay.
-**Cần chốt trước:** QĐ-18. **Chốt trong đợt:** QĐ-19. **Hồ sơ dự kiến:** `khach-hang-than-thiet`.
+**Cần chốt trước:** QĐ-18. **Hồ sơ dự kiến:** `khach-hang-than-thiet`.
 
 - [ ] **KH-01 · Màn hình khách hàng** (3 điểm công)
   - Tìm theo số điện thoại, xem lịch sử mua và điểm. Khách đã có đơn thì không xóa được.
@@ -552,7 +552,7 @@ Mùng 1 là 06/02/2027. Không xếp việc. Việc nên khởi động trước
 ### Đợt 11 · Mở bán trực tuyến (29/03 – 04/04/2027) · 19 điểm công · Mốc D
 
 **Mục tiêu:** khách thật đặt, trả tiền và được báo ở mỗi bước.
-**Cần chốt trước:** QĐ-19, QĐ-20, QĐ-21. **Hồ sơ dự kiến:** `qr-truc-tuyen`, `chuyen-don`, `bao-khach-hang`.
+**Cần chốt trước:** QĐ-20, QĐ-21. **Hồ sơ dự kiến:** `qr-truc-tuyen`, `chuyen-don`, `bao-khach-hang`.
 
 - [ ] **WEB-03 · Trả bằng QR trên trang web** (5 điểm công; cần QUAY-16)
   - Trả xong đơn mới tới cửa hàng. Quá hạn thì hết hiệu lực; tiền về muộn thì báo văn phòng.
@@ -563,8 +563,8 @@ Mùng 1 là 06/02/2027. Không xếp việc. Việc nên khởi động trước
   - Chỉ khi cửa hàng chưa xác nhận. Hai bên bấm cùng lúc thì một bên được.
 - [ ] **WEB-06 · Báo qua thư** (3 điểm công; cần VH-01)
   - Khách: đã đặt, đang giao, đã giao, đã hủy. Cửa hàng: có đơn mới, và nhắc lại khi đơn chờ quá lâu.
-- [ ] **WEB-07 · Tin nhắn thật** (3 điểm công)
-  - Nối nhà cung cấp vào `TinNhan`; giữ giới hạn 1 lần mỗi phút, 5 lần mỗi ngày.
+- [ ] **WEB-07 · Xác minh số điện thoại qua email** (3 điểm công)
+  - Mã tự sinh gửi qua email; số đã có hồ sơ thì thêm mã hóa đơn tại quầy; giữ giới hạn 1 lần mỗi phút, 5 lần mỗi ngày.
 - [ ] **WEB-08 · Vị trí giao hàng thật** (3 điểm công)
   - Thay bốn khu vực cố định. Cửa hàng gán cho đơn theo vị trí khách, vẫn trong bán kính 100 km.
 
