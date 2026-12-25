@@ -600,3 +600,11 @@ Kiểm thử: `BaiVietWordpressTest`, `BaiVietCungLucTest`, cùng các nhóm bà
 - **Ghi:** `don_hang` (`tai_quay`, `hoan_thanh`), dòng đơn, sổ kho, `thanh_toan` (`tien_mat`, gắn `ca_lam_id`) qua `App\Modules\ThanhToan\Actions\GhiThanhToan`.
 - **Nơi gọi phải tự chặn bấm lặp.** Màn hình `BanHang` (trait `ThuTien`, giao diện `filament/partials/thu-tien`) khóa theo giỏ và xóa giỏ sau khi bán. QUAY-07, 09, 15 và KH-03 gắn thêm vào hai tệp này.
 - **Kiểm thử:** `BanTaiQuayTest`, `BanHangManHinhTest`, `GhiKhoCungLucTest`.
+
+### QUAY-08 · Hủy đơn tại quầy trong ca
+
+- **Lớp:** `App\Modules\BanTaiQuay\Actions\HuyDonTaiQuay::huy(User $thuNgan, int $don, string $lyDo): void`. Chỉ người mở ca hủy đơn của ca đó, khi ca còn mở.
+- **Từ chối:** `ValidationException` ở `ly_do` hoặc `don`; `AuthorizationException` khi không được bán ở cửa hàng. Không ghi gì.
+- **Ghi:** sổ kho cộng lại theo giá vốn đã xuất, xóa `bao_hanh_den`, `thanh_toan` âm bằng số đã thu, `don_hang` sang `da_huy`. Sau giao dịch gửi chuông qua `ChuongQuay::bao` (dùng chung với giảm giá).
+- **Màn hình:** `DonTrongCa` (`/admin/don-trong-ca`).
+- **Thẻ sau:** KH-05 trừ lại điểm khi hủy; QUAY-10 phải chặn hủy đơn đã trả hàng; QUAY-09 phải hoàn đúng từng hình thức thanh toán.
