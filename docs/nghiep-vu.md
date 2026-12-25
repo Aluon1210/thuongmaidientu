@@ -282,6 +282,7 @@ Người duyệt xem mọi phiếu kho đang chờ ở một danh sách, theo đ
 | Nhận đơn trên trang web (tắt thì khách vẫn xem hàng, không đặt được) | Tắt |
 | Thu ngân giảm giá vượt (%) thì cần duyệt | 10 |
 | Phiếu nhập có tổng tiền vượt thì cần duyệt | 20.000.000đ |
+| Nhắc cửa hàng khi đơn chờ xác nhận quá | 60 phút |
 | Mua bao nhiêu tiền được 1 điểm | 10.000đ |
 | 1 điểm đổi được | 100đ |
 | Hạng Bạc từ | 5.000.000đ *(tạm giữ, xem lại sau ba tháng)* |
@@ -460,7 +461,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 - **Tài khoản** `/tai-khoan`: sửa họ tên, email; xác minh số điện thoại bằng mã 6 số (hạn 5 phút, sai 5 lần thì hủy, gửi tối đa 1 lần mỗi phút và 5 lần mỗi ngày); số nhận hàng và địa chỉ sửa được bất cứ lúc nào và điền sẵn vào giỏ hàng.
 - **Đơn hàng đã mua** `/tai-khoan/don-hang`: đơn tự đặt trên trang web, và khi đã xác minh số thì mọi đơn của số đó, kể cả tại quầy. Lọc theo tab trạng thái và khoảng ngày (mặc định 12 tháng); "Đã hủy" gồm cả giao không thành. Điểm tích lũy chỉ hiện khi đã có ghi nhận điểm.
 - **Đăng nhập, đăng ký** bằng tiếng Việt, xong thì về `/`. Đăng ký **bắt buộc số điện thoại và địa chỉ**; đây là thông tin tự khai, muốn xem đơn tại quầy vẫn phải xác minh số.
-- **Chưa dùng cho khách thật được:** cửa hàng chỉ được báo trong `/admin` (mục 13.9), chưa có thư; máy chủ thật cần đặt `APP_LOCALE=vi` và cấu hình gửi thư.
+- **Chưa dùng cho khách thật được:** cửa hàng chỉ được báo trong `/admin` (mục 13.9); máy chủ thật cần đặt `APP_LOCALE=vi`, cấu hình gửi thư, chạy tiến trình hàng đợi (`queue:work`) và lịch (`schedule:run`) thì khách mới nhận được thư báo tình trạng đơn.
 - Hồ sơ OpenSpec: `mua-hang-va-tai-khoan-khach`; kiểm thử: `tests/Feature/DatHangTest.php`, `tests/Feature/TaiKhoanKhachTest.php`.
 
 ### 13.9 Cửa hàng xử lý đơn trực tuyến (23/12/2026)

@@ -37,6 +37,21 @@ class ManageBusinessSettings extends SettingsPage
         return Auth::user()?->can('View:ManageBusinessSettings') ?? false;
     }
 
+    /**
+     * Muc moi co gia tri mac dinh nhung co so du lieu chua co dong: tao dong truoc, khong thi thu vien tu choi luu ca trang.
+     */
+    protected function beforeSave(): void
+    {
+        $caiDat = app(BusinessSettings::class)->refresh();
+        $thieu = $caiDat->settingsConfig()->getDefaultValueLoadedProperties();
+        foreach ($thieu as $ten) {
+            $caiDat->getRepository()->createProperty(BusinessSettings::group(), $ten, $caiDat->{$ten});
+        }
+        if ($thieu !== []) {
+            $caiDat->refresh();
+        }
+    }
+
     public function form(Schema $schema): Schema
     {
         return $schema
@@ -47,6 +62,15 @@ class ManageBusinessSettings extends SettingsPage
                         Toggle::make('nhan_don_truc_tuyen')
                             ->label('Nhận đơn trên trang web')
                             ->helperText('Tắt thì khách vẫn xem được hàng nhưng không bỏ giỏ và đặt hàng được.'),
+                        TextInput::make('phut_nhac_don_cho')
+                            ->label('Nhắc cửa hàng khi đơn chờ xác nhận quá')
+                            ->helperText('Mỗi đơn được nhắc nhiều nhất một lần trong 24 giờ.')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(1)
+                            ->maxValue(10_080)
+                            ->suffix('phút')
+                            ->required(),
                     ]),
 
                 Section::make('Ngưỡng cần duyệt')

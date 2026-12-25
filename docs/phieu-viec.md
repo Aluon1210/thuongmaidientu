@@ -291,7 +291,7 @@ Chủ bỏ mã PIN ngày 25/12/2026 vì làm chậm việc bán hàng. Mục 1, 
 2. **Xử lý một đơn** · Đã có. Xác nhận, chọn người giao, trừ tồn, đã giao và đã thu tiền, giao không thành, hủy.
 3. **Chuyển đơn sang cửa hàng khác** · Đã có. Thẻ: WEB-04
 4. **Lõi đơn hàng dùng chung** · Cần làm trước phần thu tiền ở quầy. Trừ tồn, cộng lại tồn, ghi bảo hành, tạo khách nằm ở một chỗ cho cả quầy và trang web. Thẻ: NM-08
-5. **Thư báo đơn cho khách và cửa hàng** · Cần làm. Thư khi đã đặt, đang giao, đã giao, đã hủy; nhắc cửa hàng khi đơn chờ lâu. Thẻ: WEB-06
+5. **Thư báo đơn cho khách và cửa hàng** · Đã có. Thư khi đã đặt, đang giao, đã giao, đã hủy; nhắc cửa hàng khi đơn chờ lâu. Thẻ: WEB-06
 6. **Đổi người bán của đơn** · Cần làm. Chỉ quản lý đổi được, có ghi lại ai đổi. Thẻ: BC-03
 
 **Không thuộc module này:** bước khách đặt hàng (WEB · Mua hàng), bán tại quầy (ADMIN · Bán tại quầy).

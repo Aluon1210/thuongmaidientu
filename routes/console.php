@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\DonTrucTuyen\Actions\NhacDonCho;
 use App\Modules\KhachHang\Actions\TichDiem;
 use App\Support\NhacKiemKe;
 use Illuminate\Foundation\Inspiring;
@@ -17,6 +18,12 @@ Artisan::command('kiem-ke:nhac', function () {
 Artisan::command('diem:cong-bu', function (TichDiem $tichDiem) {
     $this->info($tichDiem->congBu().' don duoc cong diem.');
 })->purpose('Cong diem cho don da hoan thanh truoc khi co tich diem; chay lai khong cong them');
+
+Artisan::command('don-hang:nhac-cho', function (NhacDonCho $nhac) {
+    $this->info($nhac->gui().' don duoc nhac.');
+})->purpose('Nhac cua hang xac nhan don truc tuyen cho qua lau');
+
+Schedule::command('don-hang:nhac-cho')->everyFiveMinutes();
 
 // Ngay cuoi cua hai ky kiem ke (KHO-12).
 Schedule::command('kiem-ke:nhac')->monthlyOn(15, '08:00')->timezone(NhacKiemKe::GIO);

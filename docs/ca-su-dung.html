@@ -611,7 +611,7 @@ flowchart LR
 | [UC-511](#uc-511) | Ghi giao không thành | Thu ngân, Quản lý | Đã có | |
 | [UC-512](#uc-512) | Cửa hàng hủy đơn | Thu ngân, Quản lý | Đã có | |
 | [UC-513](#uc-513) | Chuyển đơn sang cửa hàng khác | Thu ngân, Quản lý | Đã có | |
-| [UC-514](#uc-514) | Gửi thư báo tình trạng đơn | Hệ thống | Chưa làm | WEB-06 |
+| [UC-514](#uc-514) | Gửi thư báo tình trạng đơn | Hệ thống | Đã có | WEB-06 |
 | [UC-515](#uc-515) | Chọn vị trí giao hàng thật | Khách | Đã có | |
 | [UC-516](#uc-516) | Hoàn tiền đơn đã trả trước | Kế toán, Quản lý | Chưa làm | WEB-03 mục 3 |
 
@@ -1172,6 +1172,7 @@ Mã PIN làm chậm việc bán hàng nên chủ bỏ. Giảm giá vượt ngư�
 | Cài đặt | Mặc định | Dùng ở | Đang có tác dụng |
 |---|---|---|---|
 | Nhận đơn trên trang web | Tắt | [UC-504](#uc-504), [UC-505](#uc-505) | Có |
+| Nhắc cửa hàng khi đơn chờ xác nhận quá | 60 phút | [UC-514](#uc-514) | Có |
 | Thu ngân giảm giá vượt … phải ghi lý do và báo quản lý | 10% | [UC-406](#uc-406) | Chưa, chờ QUAY-07 |
 | Phiếu nhập vượt … phải duyệt | 20.000.000đ | [UC-305](#uc-305) | Có |
 | Số tiền mua được 1 điểm | 10.000đ | [UC-605](#uc-605) | Có |
@@ -2617,23 +2618,26 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (WEB-06), chờ máy chủ thật (VH-01) |
+| **Trạng thái** | Đã có (WEB-06). Gửi ra ngoài chờ máy chủ thật (VH-01) |
 | **Tác nhân** | Hệ thống; phụ: Dịch vụ thư |
 | **Vào từ** | Tự chạy sau mỗi lần đổi trạng thái đơn |
 | **Điều kiện trước** | Gửi được thư thật, tiến trình hàng đợi đang chạy |
 | **Kết quả** | Khách nhận thư: đã đặt, đang giao, đã giao, đã hủy |
 | **Khi thất bại** | Đơn vẫn xử lý bình thường, thư được gửi lại sau |
 
-**Luồng chính (dự kiến)**
+**Luồng chính**
 
-1. Đơn đổi trạng thái và giao dịch đã lưu xong.
+1. Đơn trực tuyến do tài khoản khách đặt đổi trạng thái và giao dịch đã lưu xong.
 2. Hệ thống đưa một thư vào hàng đợi.
 3. Tiến trình hàng đợi gửi thư.
 
 **Luồng khác và lỗi**
 
-- **3a. Máy chủ thư hỏng:** thử lại, không chặn cửa hàng làm việc.
-- **A. Đơn chờ xác nhận quá lâu:** lệnh theo lịch nhắc cửa hàng, thời gian đặt ở Cài đặt.
+- **1a. Giao không thành, chuyển cửa hàng, đơn tại quầy:** không gửi.
+- **1b. Khách tự hủy:** gửi cùng thư "Đã hủy đơn". Thư không nêu lý do hủy cửa hàng ghi.
+- **2a. Hàng đợi hỏng:** ghi nhật ký, đơn vẫn xử lý; thư đó không gửi lại.
+- **3a. Máy chủ thư hỏng:** thử lại tối đa 5 lần, không chặn cửa hàng làm việc.
+- **A. Đơn chờ xác nhận quá lâu:** `don-hang:nhac-cho` chạy mỗi 5 phút, báo chuông cho cửa hàng. Mức đặt ở Cài đặt (mặc định 60 phút); mỗi đơn nhắc nhiều nhất một lần trong 24 giờ.
 
 **Quy tắc:** mỗi lần đổi trạng thái đúng một thư. Không gửi thư quảng cáo.
 
