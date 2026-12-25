@@ -12,6 +12,7 @@
                         <strong>{{ \App\Modules\Nen\Support\TienIch::tien($d->tong_tien) }}</strong>
                     </div>
                     <p style="margin-top: .5rem">{{ $d->chiTiet->map(fn ($m) => $m->so_luong.' × '.$m->ten_hang)->implode(', ') }}</p>
+                    @isset($cachTra[$d->id]) <p style="margin-top: .25rem">Đã thu: {{ $cachTra[$d->id] }}</p> @endisset
                     <div style="margin-top: .75rem">
                         @if ($d->trang_thai === 'hoan_thanh')
                             {{ ($this->huyDon)(['don' => $d->id]) }}

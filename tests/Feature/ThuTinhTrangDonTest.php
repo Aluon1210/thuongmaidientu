@@ -93,7 +93,7 @@ class ThuTinhTrangDonTest extends TestCase
         DB::table('bien_the')->where('id', $this->op)->update(['gia_ban' => 100_000]);
 
         $don = app(BanTaiQuay::class)->hoanThanh($this->nguoi, [
-            'gio' => [$this->op => 1], 'tong_da_xem' => 100_000, 'tien_khach_dua' => 100_000,
+            'gio' => [$this->op => 1], 'tong_da_xem' => 100_000, 'khoan_tra' => [['hinh_thuc' => 'tien_mat', 'so_tien' => 100_000]],
             'nguoi_ban_id' => $this->nguoi->id, 'so_dien_thoai' => '0912345678', 'ten_khach' => 'An',
         ]);
         ThuTinhTrangDon::gui($don->id, 'hoan_thanh');

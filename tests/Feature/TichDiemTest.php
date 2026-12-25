@@ -138,7 +138,7 @@ class TichDiemTest extends TestCase
     private function banTaiQuay(string $so): DonHang
     {
         return app(BanTaiQuay::class)->hoanThanh($this->nguoi, [
-            'gio' => [$this->op => 1], 'tong_da_xem' => 105_000, 'tien_khach_dua' => 105_000,
+            'gio' => [$this->op => 1], 'tong_da_xem' => 105_000, 'khoan_tra' => [['hinh_thuc' => 'tien_mat', 'so_tien' => 105_000]],
             'nguoi_ban_id' => $this->nguoi->id, 'so_dien_thoai' => $so, 'ten_khach' => 'Khách Thử',
         ]);
     }
