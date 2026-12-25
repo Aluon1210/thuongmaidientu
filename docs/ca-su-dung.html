@@ -319,6 +319,7 @@ flowchart LR
         U102(["UC-102 Đặt lại mật khẩu"])
         U103(["UC-103 Bảo mật tài khoản"])
         U112(["UC-112 Sửa thông tin của mình"])
+        U113(["UC-113 Chấm công"])
         U104(["UC-104 Chọn nơi đang làm"])
         U105(["UC-105 Quản lý cây đơn vị"])
         U106(["UC-106 Gắn cửa hàng vào tỉnh"])
@@ -360,6 +361,7 @@ flowchart LR
 | [UC-110](#uc-110) | Đặt mã PIN duyệt | Quản lý, Chủ | Đã bỏ | |
 | [UC-111](#uc-111) | Cài đặt vận hành | Chủ | Đã có | |
 | [UC-112](#uc-112) | Xem và sửa thông tin của mình | Mọi tài khoản | Đã có | |
+| [UC-113](#uc-113) | Chấm công | Nhân viên, quản lý | Đã có | |
 
 ### Nhóm 2 · Sản phẩm
 
@@ -1205,6 +1207,32 @@ Mã PIN làm chậm việc bán hàng nên chủ bỏ. Giảm giá vượt ngư�
 - **1b. Email đã có người dùng:** báo tại ô.
 
 **Liên quan:** khách sửa số điện thoại, địa chỉ ở [UC-601](#uc-601). Kiểm thử: `ProfileUpdateTest`, `EmailVerificationTest`.
+
+<a id="uc-113"></a>
+### UC-113 · Chấm công
+
+| | |
+|---|---|
+| **Trạng thái** | Đã có |
+| **Tác nhân** | Mọi nhân viên có phân công; quản lý sửa giờ |
+| **Vào từ** | `/tai-khoan`, `/tai-khoan/cham-cong`, `/admin/bang-cong` |
+| **Điều kiện trước** | Tài khoản còn hoạt động, có phân công ở nơi đang làm |
+| **Kết quả** | Một lượt có giờ vào, giờ về, nơi làm |
+| **Khi thất bại** | Không ghi lượt nào, giờ cũ giữ nguyên |
+
+**Luồng chính**
+
+1. Nhân viên bấm "Vào làm" ở khối "Công việc của tôi". Hệ thống ghi giờ máy chủ, nơi đang làm và địa chỉ mạng.
+2. Hết giờ, nhân viên bấm "Tan làm" và thấy số giờ của lượt.
+3. Nhân viên xem bảng công tháng của mình.
+
+**Luồng khác và lỗi**
+
+- **1a. Đang có lượt chưa tan, kể cả bấm từ máy khác:** từ chối, nêu nơi và giờ của lượt đó.
+- **2a. Quên tan làm:** quản lý mở `/admin/bang-cong`, bấm "Sửa giờ", nhập giờ và lý do. Giờ về phải sau giờ vào, không ở tương lai, không chồng lượt khác.
+- **2b. Quản lý sửa giờ của mình hoặc của người ngoài phạm vi:** từ chối.
+
+**Liên quan:** `ChamCong`, `BangCong`, quyền `ChamCong:Sua`, bảng `cham_cong`. Kiểm thử: `ChamCongTest`, `GhiKhoCungLucTest`.
 
 <a id="nhom-2"></a>
 ## Nhóm 2 · Sản phẩm

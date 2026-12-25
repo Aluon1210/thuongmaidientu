@@ -16,6 +16,7 @@ use App\Modules\BaoCao\Filament\Widgets\HangBanChay;
 use App\Modules\BaoCao\Filament\Widgets\HangSapHet;
 use App\Modules\BaoCao\Filament\Widgets\SoLieuTongQuan;
 use App\Modules\KhachHang\Filament\Resources\KhachHang\KhachHangResource;
+use App\Modules\Nen\Filament\Pages\BangCongNhanVien;
 use App\Modules\NoiDung\Filament\Resources\BinhLuan\BinhLuanResource;
 use App\Modules\NoiDung\Filament\Resources\DanhGia\DanhGiaResource;
 use BezhanSalleh\FilamentShield\Resources\Roles\RoleResource;
@@ -254,6 +255,8 @@ return [
         'prefix' => 'view',
         'exclude' => [
             TongQuan::class,
+            // Dung ChamCong::QUYEN o muc custom_permissions.
+            BangCongNhanVien::class,
             // Dung quyen ChonHang:SanPham o muc custom_permissions.
             ChonHang::class,
             MucTonToiThieu::class,
@@ -317,6 +320,7 @@ return [
         'BanTaiQuay:DonHang' => 'Bán hàng tại quầy (mở ca, thu tiền)',
         'TraCuu:DonHang' => 'Tra cứu hóa đơn và bảo hành (mọi cửa hàng)',
         'Duyet:ChungTu' => 'Duyệt phiếu kho, giảm giá, hủy đơn',
+        'ChamCong:Sua' => 'Xem bảng công và sửa giờ chấm công của nhân viên',
         'View:TongQuan' => 'Xem bảng tổng quan (gồm lãi gộp)',
         // shortcut: chua co tai nguyen Filament nen khai o day, khong thi luu vai tro la mat quyen; go khi co tai nguyen.
         'ViewAny:PhieuChiNhaCungCap' => 'Xem danh sách phiếu chi và công nợ',

@@ -612,3 +612,13 @@ Kiểm thử: `BaiVietWordpressTest`, `BaiVietCungLucTest`, cùng các nhóm bà
 - **So số tiền trả về với số đang hiện cho thu ngân;** khác nhau (chủ vừa đổi mức) thì từ chối như `tong_da_xem`.
 - **Từ chối:** `ValidationException` ở khóa `so_diem`: không dương, quá số điểm có, quá số phải trả, đổi điểm đang tắt, khách không còn, không phải đơn quầy của khách đó, đơn đã đổi điểm.
 - **Kiểm thử:** `DoiDiemTest`, `GhiKhoCungLucTest` (hai máy cùng đổi).
+
+### Chấm công
+
+- **Lớp:** `App\Modules\Nen\Actions\ChamCong`, mô hình `App\Modules\Nen\Models\ChamCong`.
+  - `vao(User $nguoi, ?string $ip)`, `ra(User $nguoi, ?string $ip)`: từ chối bằng `ValidationException` ở khóa `cham_cong`.
+  - `dangMo(User $nguoi)`: lượt chưa tan, hoặc rỗng.
+  - `sua(User $quanLy, int $luot, CarbonInterface $vao, ?CarbonInterface $ra, string $lyDo)`: giờ quốc tế. Từ chối ở khóa `vao_luc`, `ra_luc`, `ly_do`; ngoài phạm vi hoặc giờ của chính mình thì `AuthorizationException`.
+- **Đọc:** `App\Modules\Nen\Support\BangCong::thang(int $nhanVien, string $thang)` trả `luot`, `so_ngay`, `so_phut`; không tự kiểm quyền. Danh sách của quản lý lọc bằng `ChamCong::query()->trongPhamVi($nguoi)`.
+- **Quyền:** `ChamCong:Sua` (Quản lý) để xem và sửa công người khác. Chấm công của mình không cần quyền.
+- **Kiểm thử:** `ChamCongTest`, `GhiKhoCungLucTest` (hai máy cùng bấm).
