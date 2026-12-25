@@ -15,7 +15,7 @@
         @if ($so) <p class="so">{{ $so }}</p> @endif
         @if ($diem?->so_lan)
             <p class="tk-diem">Tổng điểm tích lũy: <b class="so">{{ number_format((int) $diem->tong, 0, ',', '.') }}</b> điểm</p>
-            @if ($diem->tong < 0) <small class="loi">Điểm đang âm vì bạn đã dùng điểm của đơn bị hủy. Điểm tích sau sẽ bù vào.</small> @endif
+            @if ($diem->tong < 0) <small class="loi">Điểm đang âm vì bạn đã dùng điểm của đơn bị hủy hoặc hàng trả lại. Điểm tích sau sẽ bù vào.</small> @endif
         @endif
     </div>
     <nav aria-label="Tài khoản">

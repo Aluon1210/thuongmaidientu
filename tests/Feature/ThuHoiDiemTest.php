@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Modules\BanTaiQuay\Actions\BanTaiQuay;
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
 use App\Modules\BanTaiQuay\Actions\HuyDonTaiQuay;
+use App\Modules\BanTaiQuay\Actions\TraHang;
+use App\Modules\BanTaiQuay\Filament\Pages\BanHang;
 use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
 use App\Modules\DonTrucTuyen\Events\DonDaHuy;
 use App\Modules\DonTrucTuyen\Events\DonHoanThanh;
@@ -21,12 +23,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
 use RuntimeException;
 use Tests\Concerns\TaoDonTrucTuyen;
 use Tests\TestCase;
 
 /**
- * Thu hoi diem khi huy don da thu tien (the KH-05). Huy cung luc doi diem: xem GhiKhoCungLucTest.
+ * Thu hoi diem khi huy don da thu tien hoac tra hang (the KH-05). Huy cung luc doi diem: xem GhiKhoCungLucTest.
  */
 class ThuHoiDiemTest extends TestCase
 {
@@ -133,6 +136,134 @@ class ThuHoiDiemTest extends TestCase
         } catch (ValidationException) {
         }
         $this->assertSame(['hoan_thanh', 1], [$dangGiao->refresh()->trang_thai, DB::table('lich_su_diem')->count()]);
+    }
+
+    public function test_vi_du_cua_the_tich_50_dung_20_o_don_sau_tra_mot_phan_thi_con_20(): void
+    {
+        [$don, $khach] = $this->muaLe(5);
+        DB::transaction(fn () => app(DoiDiem::class)->tru($khach->id, 20, $this->donVoiKhach($khach->id)));
+
+        $tra = $this->tra($don, 1);
+
+        $this->assertSame([50, -20, -10], $this->soDiem());
+        $this->assertSame(20, $khach->diem());
+        $dong = DB::table('lich_su_diem')->where('ly_do', 'tra_hang')->sole();
+        $this->assertSame([$tra->id, $khach->id, $this->thuNgan->id], [(int) $dong->don_hang_id, (int) $dong->khach_hang_id, (int) $dong->nguoi_tao_id]);
+    }
+
+    public function test_vua_dung_vua_tich_tra_tung_mon_doi_muc_giua_chung_thi_diem_ve_nhu_truoc_khi_mua(): void
+    {
+        [$don, $khach] = $this->muaLe(3, 100);
+        $this->assertSame([107, -100, 29], $this->soDiem());
+
+        // Luy ke: 9/33, 19/66, 29/100.
+        $lan = [$this->tra($don, 1)];
+        app(BusinessSettings::class)->fill(['loyalty_amount_per_point' => 1_000, 'loyalty_point_value' => 5])->save();
+        $lan[] = $this->tra($don, 1);
+        $this->assertSame([107, -100, 29, 24, 23], $this->soDiem());
+        $lan[] = $this->tra($don, 1);
+
+        $this->assertSame([107, -100, 29, 24, 23, 24], $this->soDiem());
+        $this->assertSame(107, $khach->diem());
+
+        // Phat lai moi su kien, cong bu lai: khong doi gi.
+        foreach ([$don, ...$lan] as $d) {
+            DonHoanThanh::dispatch($d->id);
+        }
+        $this->artisan('diem:cong-bu')->assertSuccessful();
+        $this->assertSame([107, -100, 29, 24, 23, 24], $this->soDiem());
+    }
+
+    public function test_tra_mot_lan_ca_don_va_tra_mot_phan_roi_tra_het(): void
+    {
+        [$don, $khach] = $this->muaLe(3);
+        $this->tra($don, 3);
+        $this->assertSame([30, -30], $this->soDiem());
+
+        [$don2] = $this->muaLe(3);
+        $this->tra($don2, 2);
+        $this->assertSame(10, $khach->diem());
+        $this->tra($don2, 1);
+        $this->assertSame(0, $khach->diem());
+    }
+
+    public function test_tra_hang_cua_don_khong_khach_hoac_chua_co_diem_thi_khong_ghi_dong_nao(): void
+    {
+        $this->tra($this->ban(''), 1);
+        app(BusinessSettings::class)->fill(['loyalty_amount_per_point' => 0])->save();
+        $don = $this->ban();
+        app(BusinessSettings::class)->fill(['loyalty_amount_per_point' => 10_000])->save();
+        $this->tra($don, 1);
+
+        $this->assertSame([], $this->soDiem());
+    }
+
+    public function test_tra_hang_da_tieu_het_diem_thi_am_hien_ro_va_o_dung_diem_khong_cho_dung(): void
+    {
+        [$don, $khach] = $this->muaLe(5);
+        DB::transaction(fn () => app(DoiDiem::class)->tru($khach->id, 50, $this->donVoiKhach($khach->id)));
+        $this->tra($don, 5);
+        $this->assertSame(-50, $khach->diem());
+
+        $man = Livewire::test(BanHang::class)->call('tang', $this->op)->set('soDienThoai', '0912345678')
+            ->assertSee('khách có -50 điểm, đơn này dùng tối đa 0')
+            ->set('soDiem', '1')->assertSee('Đơn này chỉ dùng được tối đa 0 điểm.');
+        $this->assertSame(0, $man->viewData('truDiem'));
+        $man->set('tienKhachDua', '100000')->call('thuTien', 100_000)->assertHasErrors('so_diem');
+
+        $taiKhoan = User::factory()->create();
+        $khach->forceFill(['tai_khoan_id' => $taiKhoan->id])->save();
+        $this->actingAs($this->nhanVien('chu@example.com'))->get(KhachHangResource::getUrl('view', ['record' => $khach]))->assertOk()->assertSeeInOrder(['Điểm', '-50', 'hàng trả lại']);
+        $this->flushSession();
+        $this->actingAs($taiKhoan)->get(route('tai-khoan'))->assertOk()->assertSeeInOrder(['Tổng điểm tích lũy', '-50', 'hàng trả lại']);
+    }
+
+    public function test_ghi_diem_loi_thi_khong_co_don_tra(): void
+    {
+        [$don] = $this->muaLe(2);
+        Event::listen(DonHoanThanh::class, fn () => throw new RuntimeException('hong'));
+
+        try {
+            $this->tra($don, 1);
+            $this->fail('Phải báo lỗi.');
+        } catch (RuntimeException) {
+        }
+
+        $this->assertSame([20], $this->soDiem());
+        $this->assertSame(0, DB::table('don_hang')->whereNotNull('don_goc_id')->count());
+    }
+
+    /**
+     * Mua $so mon gia 100.000d; dung diem thi khach co san 107 diem.
+     *
+     * @return array{DonHang, KhachHang}
+     */
+    private function muaLe(int $so, int $diem = 0): array
+    {
+        DB::table('bien_the')->where('id', $this->op)->update(['gia_ban' => 100_000]);
+        DB::table('san_pham')->update(['so_thang_bao_hanh' => 0]);
+        if ($diem > 0) {
+            $khach = DB::table('khach_hang')->insertGetId(['so_dien_thoai' => '0912345678', 'ten' => 'Khách Thử']);
+            DB::table('lich_su_diem')->insert(['khach_hang_id' => $khach, 'so_diem' => 107, 'ly_do' => 'dieu_chinh']);
+        }
+        $tien = $so * 100_000 - $diem * 100;
+        $don = app(BanTaiQuay::class)->hoanThanh($this->thuNgan, [
+            'gio' => [$this->op => $so], 'tong_da_xem' => $tien, 'khoan_tra' => [['hinh_thuc' => 'tien_mat', 'so_tien' => $tien]],
+            'nguoi_ban_id' => $this->thuNgan->id, 'so_dien_thoai' => '0912345678', 'ten_khach' => 'Khách Thử', 'so_diem' => $diem ?: '',
+        ]);
+
+        return [$don, KhachHang::query()->findOrFail($don->khach_hang_id)];
+    }
+
+    private function tra(DonHang $don, int $so): DonHang
+    {
+        return app(TraHang::class)->tra($this->thuNgan, $don->id, [$don->chiTiet()->value('id') => $so], 'Khách đổi ý');
+    }
+
+    /** @return list<int> */
+    private function soDiem(): array
+    {
+        return DB::table('lich_su_diem')->orderBy('id')->pluck('so_diem')->map(intval(...))->values()->all();
     }
 
     private function ban(string $so = '0912345678'): DonHang

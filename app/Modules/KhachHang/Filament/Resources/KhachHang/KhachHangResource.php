@@ -106,7 +106,7 @@ class KhachHangResource extends Resource
                 TextEntry::make('email')->label('Email')->placeholder('—'),
                 TextEntry::make('diem')->label('Điểm')->state(fn (KhachHang $record): int => $record->diem())->numeric(thousandsSeparator: '.')->weight('bold')
                     ->color(fn (int $state): ?string => $state < 0 ? 'danger' : null)
-                    ->helperText(fn (KhachHang $record): ?string => $record->diem() < 0 ? 'Âm vì khách đã tiêu điểm của đơn bị hủy. Điểm tích sau sẽ bù vào.' : null),
+                    ->helperText(fn (KhachHang $record): ?string => $record->diem() < 0 ? 'Âm vì khách đã tiêu điểm của đơn bị hủy hoặc hàng trả lại. Điểm tích sau sẽ bù vào.' : null),
                 TextEntry::make('dia_chi')->label('Địa chỉ')->placeholder('—'),
                 TextEntry::make('ghi_chu')->label('Ghi chú')->placeholder('—'),
                 TextEntry::make('tai_khoan')->label('Tài khoản trang web')->state(fn (KhachHang $record): string => $record->tai_khoan_id === null ? 'Chưa có' : 'Đã có'),
