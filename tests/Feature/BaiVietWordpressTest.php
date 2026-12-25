@@ -2,15 +2,15 @@
 
 namespace Tests\Feature;
 
-use App\Actions\LuuBaiViet;
-use App\Filament\Resources\BaiViet\Pages\CreateBaiViet;
-use App\Filament\Resources\BaiViet\Pages\EditBaiViet;
-use App\Filament\Resources\BaiViet\Pages\ListBaiViet;
 use App\Http\Middleware\SetActiveOrgUnit;
-use App\Models\BaiViet;
-use App\Models\ChuyenMuc;
 use App\Models\OrgUnit;
 use App\Models\User;
+use App\Modules\NoiDung\Actions\LuuBaiViet;
+use App\Modules\NoiDung\Filament\Resources\BaiViet\Pages\CreateBaiViet;
+use App\Modules\NoiDung\Filament\Resources\BaiViet\Pages\EditBaiViet;
+use App\Modules\NoiDung\Filament\Resources\BaiViet\Pages\ListBaiViet;
+use App\Modules\NoiDung\Models\BaiViet;
+use App\Modules\NoiDung\Models\ChuyenMuc;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\RoleSeeder;
 use Filament\Facades\Filament;

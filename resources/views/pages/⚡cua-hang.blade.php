@@ -3,7 +3,7 @@
 use App\Modules\DonTrucTuyen\Livewire\TrangMuaHang;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\DonTrucTuyen\Support\LocSanPham;
-use App\Support\TheSeo;
+use App\Modules\NoiDung\Support\TheSeo;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;

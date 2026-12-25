@@ -31,7 +31,7 @@ Tin công khai có đúng một tiêu đề trang, mô tả, địa chỉ chuẩ
 
 Nội dung tiếp tục lưu dạng HTML trong `bai_viet.noi_dung`; bài cũ không cần đổi định dạng. HTML và kiểu dáng được lọc khi hiển thị: giữ định dạng chữ, căn lề và kích thước ảnh an toàn; loại mã chạy và kiểu dáng có thể che giao diện hoặc tải dữ liệu ngoài.
 
-Hai trang tạo/sửa cùng gọi `App\Actions\LuuBaiViet`: bài, chuyên mục, SEO và sổ địa chỉ được ghi trong một giao dịch. Luồng nhập bài bổ sung cần dùng chung nghiệp vụ này. Không sửa mã thư viện trong `vendor`; phần kéo thả nằm trong `resources/js/filament/keo-tha-khoi.js` qua `KeoThaKhoi` và dùng chung ProseMirror của Filament.
+Hai trang tạo/sửa cùng gọi `App\Modules\NoiDung\Actions\LuuBaiViet`: bài, chuyên mục, SEO và sổ địa chỉ được ghi trong một giao dịch. Luồng nhập bài bổ sung cần dùng chung nghiệp vụ này. Không sửa mã thư viện trong `vendor`; phần kéo thả nằm trong `resources/js/filament/keo-tha-khoi.js` qua `KeoThaKhoi` và dùng chung ProseMirror của Filament.
 
 Sau khi sửa tài nguyên bộ soạn chạy `npm run build`. Trước khi đưa bản nâng cấp lên máy chủ, tạm dừng ghi bài, chạy `php artisan migrate`, kiểm tra sổ địa chỉ rồi mới phục vụ bằng mã mới. Khi quay lui mã, giữ bảng `duong_dan_bai_viet` để bảo toàn lịch sử; mã cũ không phục vụ chuyển hướng. Sao lưu sổ địa chỉ trước khi quay lui tệp thay đổi cơ sở dữ liệu vì thao tác này xóa bảng lịch sử.
 

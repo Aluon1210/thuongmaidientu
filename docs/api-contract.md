@@ -362,7 +362,7 @@ Từ chối khi cặp đơn vị, biến thể đã có dòng **sổ kho** (trư
 
 **Trạng thái:** màn hình `BaiVietResource` (`/admin/bai-viet`) đã có, 24/12/2026, thiết kế ở hồ sơ `nd-01-man-hinh-bai-viet`. Quyền đi theo tài nguyên, không còn khai tạm.
 
-- **Mô hình:** `App\Models\BaiViet` (bảng `bai_viet`). Ô trên biểu mẫu: `loai` (`BaiViet::LOAI`: `bai_viet`, `trang`), `tieu_de`, `duong_dan`, `noi_dung`, `anh_dai_dien_id`, `trang_thai` (`BaiViet::TRANG_THAI`), `dang_luc`. `nguoi_viet_id` máy chủ tự ghi, đừng đưa vào biểu mẫu. Lưu bằng Filament bình thường, không có lớp nghiệp vụ riêng.
+- **Mô hình:** `App\Modules\NoiDung\Models\BaiViet` (bảng `bai_viet`). Ô trên biểu mẫu: `loai` (`BaiViet::LOAI`: `bai_viet`, `trang`), `tieu_de`, `duong_dan`, `noi_dung`, `anh_dai_dien_id`, `trang_thai` (`BaiViet::TRANG_THAI`), `dang_luc`. `nguoi_viet_id` máy chủ tự ghi, đừng đưa vào biểu mẫu. Lưu bằng Filament bình thường, không có lớp nghiệp vụ riêng.
 - **Đường dẫn, đăng, ảnh đại diện:** làm y như `SanPhamForm` (tự tạo bằng `Str::slug` khi rời ô tiêu đề, `regex`, `unique(ignoreRecord: true)` tính cả bài trong thùng rác, `DateTimePicker` theo giờ Việt Nam, `chonAnh`). `tieu_de`, `duong_dan` tối đa 255.
 - **Trạng thái:** `da_dang` mà để trống `dang_luc` thì máy chủ lấy giờ hiện tại; giờ tương lai là hẹn giờ. Ai sửa được thì đăng được.
 - **Quyền** (`BaiVietPolicy`): `ViewAny`, `View` để xem; `Create`, `Update`, `Delete`, `Restore` cần thêm việc đang làm ở đơn vị gốc. Không có xóa hẳn: **không** thêm `ForceDeleteAction`, `ForceDeleteBulkAction`, `RestoreBulkAction`, `DeleteBulkAction`.
@@ -454,7 +454,7 @@ Gọi **sau khi** hàm nghiệp vụ trả về (giao dịch đã xong) và **ch
 
 ### ND-03 · Tin tức trên trang web (mục 4: truy vấn)
 
-`App\Support\TinTuc`, chỉ đọc, chỉ trả bài **tin tức đã đăng, đã đến giờ, không trong thùng rác**. Trang tĩnh không lọt vào.
+`App\Modules\NoiDung\Support\TinTuc`, chỉ đọc, chỉ trả bài **tin tức đã đăng, đã đến giờ, không trong thùng rác**. Trang tĩnh không lọt vào.
 
 | Hàm | Trả về |
 |---|---|
@@ -555,7 +555,7 @@ Chủ bỏ ngày 25/12/2026. Lớp `MaPin` và khối đặt PIN trong trang H�
 
 **Trạng thái:** đã giao, 24/12/2026; biểu mẫu gửi và màn hình duyệt xong 25/12/2026 (CON 3).
 
-#### Gửi: `App\Actions\GuiDanhGia::handle(?User $khach, int $sanPham, array $duLieu, string $diaChiMang, string $bay = ''): void`
+#### Gửi: `App\Modules\NoiDung\Actions\GuiDanhGia::handle(?User $khach, int $sanPham, array $duLieu, string $diaChiMang, string $bay = ''): void`
 
 - `$khach`: `auth()->user()`; `$diaChiMang`: `request()->ip()`; `$bay`: giá trị ô bẫy ẩn (người thật để trống, đặt `tabindex="-1"`, `autocomplete="off"`, ẩn khỏi trình đọc màn hình).
 - `$duLieu`: `so_sao` (1–5, bắt buộc), `noi_dung` (chữ thường, ≤1000); khách vãng lai thêm `ho_ten` (≤100), `email` (bắt buộc). Có tài khoản thì tên, email lấy từ tài khoản, gửi kèm cũng bị bỏ qua.
@@ -565,7 +565,7 @@ Chủ bỏ ngày 25/12/2026. Lớp `MaPin` và khối đặt PIN trong trang H�
 - Một tài khoản hoặc một email vãng lai chỉ có một đánh giá đang chờ hoặc đã duyệt cho một sản phẩm; bị từ chối thì gửi lại được.
 - Hiện lại bằng `{{ }}` (thoát HTML); không bao giờ dùng `{!! !!}`.
 
-#### Duyệt: `App\Actions\KiemDuyetNoiDung`, mô hình `App\Models\DanhGia`
+#### Duyệt: `App\Modules\NoiDung\Actions\KiemDuyetNoiDung`, mô hình `App\Modules\NoiDung\Models\DanhGia`
 
 - `duyet($nguoi, $danhGia)`, `tuChoi($nguoi, $danhGia)` (cũng là bỏ duyệt, dòng giữ lại), `traLoi($nguoi, $danhGia, string $traLoi)` (chỉ đánh giá đã duyệt, một lần, ≤1000 ký tự). Xóa hẳn: `$danhGia->delete()`.
 - **Lỗi:** `ValidationException` khóa `trang_thai` (đã được xử lý) hoặc `tra_loi` (trống, quá dài, đã trả lời, chưa duyệt); `AuthorizationException`. Trên biểu mẫu Filament phải ném lại theo khóa của ô.
@@ -576,11 +576,13 @@ Chủ bỏ ngày 25/12/2026. Lớp `MaPin` và khối đặt PIN trong trang H�
 
 **Màn hình:** `/admin/danh-gia`. Nút trong bảng của Filament bị bỏ qua mà không báo gì khi dòng vừa đổi trạng thái ở máy khác; màn hình khác dùng `KiemDuyetNoiDung` (ND-07) làm theo `DanhGiaResource::thaoTac` và `excludeQueryWhenResolvingRecord()` ở `ListDanhGia`.
 
-**Kiểm thử:** `DanhGiaTest`, `DanhGiaManHinhTest`, `GhiKhoCungLucTest` (MariaDB). Bình luận tin tức (ND-07) dùng lại `KiemDuyetNoiDung` và `App\Support\ChanGuiRac`.
+**Kiểm thử:** `DanhGiaTest`, `DanhGiaManHinhTest`, `GhiKhoCungLucTest` (MariaDB). 
+
+**Bình luận tin tức (ND-07, 25/12/2026):** cùng cách gửi, duyệt, trả lời như trên. Khác: `GuiBinhLuan::handle(?User, int $baiViet, …)`, không có `so_sao`, `noi_dung` bắt buộc, gửi được nhiều lần, khóa lỗi chung là `binh_luan` (gửi quá nhiều, hoặc không phải tin tức đang hiện). Bốn quyền riêng `*:BinhLuan`; màn hình `/admin/binh-luan` là thẻ thứ hai của màn hình đánh giá. Kiểm thử: `BinhLuanTest`.
 
 ### Bài viết trực quan và SEO
 
-`App\Actions\LuuBaiViet::handle(?BaiViet $bai, array $data, User $nguoi): BaiViet` là nghiệp vụ chung cho tạo/sửa qua Filament. Đầu vào gồm `tieu_de`, `duong_dan`, `loai`, `noi_dung`, `trang_thai`, `dang_luc` (đã đổi từ giờ biểu mẫu về giờ lưu), `anh_dai_dien_id`, `chuyenMuc` và `seo` (`title`, `description`). Hệ thống kiểm quyền tạo/sửa ở máy chủ theo ngữ cảnh đơn vị hiện hành. Chuyên mục chỉ áp dụng cho tin; người viết mới lấy người thao tác và không được sửa bằng dữ liệu gửi lên.
+`App\Modules\NoiDung\Actions\LuuBaiViet::handle(?BaiViet $bai, array $data, User $nguoi): BaiViet` là nghiệp vụ chung cho tạo/sửa qua Filament. Đầu vào gồm `tieu_de`, `duong_dan`, `loai`, `noi_dung`, `trang_thai`, `dang_luc` (đã đổi từ giờ biểu mẫu về giờ lưu), `anh_dai_dien_id`, `chuyenMuc` và `seo` (`title`, `description`). Hệ thống kiểm quyền tạo/sửa ở máy chủ theo ngữ cảnh đơn vị hiện hành. Chuyên mục chỉ áp dụng cho tin; người viết mới lấy người thao tác và không được sửa bằng dữ liệu gửi lên.
 
 Thành công trả bài đã lưu và ghi bài/chuyên mục/SEO/địa chỉ trong một giao dịch. Lỗi quyền là `AuthorizationException`; lỗi dữ liệu hoặc địa chỉ xung đột là `ValidationException` với khóa trường. Hai trang Filament ánh xạ lỗi thành `data.<tên trường>`. Nút nháp/chờ duyệt/đăng/cập nhật chỉ đặt trạng thái rồi gọi chung thao tác lưu, lỗi trả lại trạng thái biểu mẫu trước đó.
 

@@ -3,10 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\Anh;
-use App\Models\BaiViet;
-use App\Models\ChuyenMuc;
 use App\Models\User;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
+use App\Modules\NoiDung\Models\BaiViet;
+use App\Modules\NoiDung\Models\ChuyenMuc;
 use App\Settings\BusinessSettings;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;

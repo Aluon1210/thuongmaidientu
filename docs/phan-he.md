@@ -122,8 +122,8 @@ Mọi phân hệ đều được gọi NEN nên không vẽ mũi tên. Đường
 |---|---|
 | Lo việc | Soạn bài, chuyên mục, trang tin, đánh giá sản phẩm, bình luận |
 | Bảng | `bai_viet`, `chuyen_muc`, `bai_viet_chuyen_muc`, `danh_gia`, `binh_luan` |
-| Cửa vào | `TinTuc`, `GuiDanhGia`, `KiemDuyetNoiDung`, `ChanGuiRac` |
-| Lớp khác | Mô hình `BaiViet`, `ChuyenMuc`, `DanhGia`; `BaiVietPolicy`, `ChuyenMucPolicy`, `DanhGiaPolicy`; `TinTucController` |
+| Cửa vào | `TinTuc`, `GuiDanhGia`, `GuiBinhLuan`, `KiemDuyetNoiDung`, `ChanGuiRac` |
+| Lớp khác | Mô hình `BaiViet`, `ChuyenMuc`, `DanhGia`, `BinhLuan`; `BaiVietPolicy`, `ChuyenMucPolicy`, `DanhGiaPolicy`, `BinhLuanPolicy`; `TinTucController` |
 | Màn hình | `BaiViet`, `ChuyenMuc`, `DanhGia`; `resources/views/tin-tuc`; phần "Đánh giá" của `pages/san-pham` |
 | Kiểm thử | `BaiVietTest`, `ChuyenMucTest`, `TinTucTest`, `TrangTinTucTest`, `DanhGiaTest`, `DanhGiaManHinhTest` |
 
