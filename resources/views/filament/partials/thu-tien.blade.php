@@ -1,0 +1,57 @@
+{{-- Hop thu tien (QUAY-03). Di qua hang doi quet: ma dang cho xong roi moi thu; tong gui di la tong luc bam. --}}
+<form x-on:submit.prevent="const tong = Number($el.dataset.tong); xep(() => $wire.thuTien(tong))" data-tong="{{ $gio['tong'] }}"
+    style="display: flex; flex-direction: column; gap: .75rem; margin-top: 1rem" novalidate>
+    @foreach ($gio['dong'] as $d)
+        @if ($d['bao_hanh'] > 0)
+            @for ($i = 0; $i < $d['so_luong']; $i++)
+                <div wire:key="seri-{{ $d['bien_the_id'] }}-{{ $i }}">
+                    <label for="seri-{{ $d['bien_the_id'] }}-{{ $i }}">Số sê-ri · {{ $d['ten'] }}{{ $d['so_luong'] > 1 ? ' (máy '.($i + 1).')' : '' }}</label>
+                    <x-filament::input.wrapper :valid="! $errors->has('seri.'.$d['bien_the_id'].'.'.$i)">
+                        <x-filament::input id="seri-{{ $d['bien_the_id'] }}-{{ $i }}" wire:model="seri.{{ $d['bien_the_id'] }}.{{ $i }}" maxlength="100" autocomplete="off" />
+                    </x-filament::input.wrapper>
+                    @error('seri.'.$d['bien_the_id'].'.'.$i) <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
+                </div>
+            @endfor
+        @endif
+    @endforeach
+
+    @php($canKhach = array_sum(array_column($gio['dong'], 'bao_hanh')) > 0)
+    <div>
+        <label for="so-dien-thoai">Số điện thoại khách{{ $canKhach ? '' : ' (không bắt buộc)' }}</label>
+        <x-filament::input.wrapper :valid="! $errors->has('so_dien_thoai')">
+            <x-filament::input id="so-dien-thoai" type="tel" inputmode="tel" wire:model="soDienThoai" maxlength="20" autocomplete="off" />
+        </x-filament::input.wrapper>
+        @error('so_dien_thoai') <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
+    </div>
+    <div>
+        <label for="ten-khach">Tên khách (khi khách mới)</label>
+        <x-filament::input.wrapper :valid="! $errors->has('ten_khach')">
+            <x-filament::input id="ten-khach" wire:model="tenKhach" maxlength="255" autocomplete="off" />
+        </x-filament::input.wrapper>
+        @error('ten_khach') <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
+    </div>
+    <div>
+        <label for="nguoi-ban">Người bán</label>
+        <x-filament::input.wrapper :valid="! $errors->has('nguoi_ban_id')">
+            <x-filament::input.select id="nguoi-ban" wire:model="nguoiBan">
+                @if ($nguoiBan === null) <option value="">Chọn người bán</option> @endif
+                @foreach ($nguoiBanDuoc as $id => $ten)
+                    <option value="{{ $id }}">{{ $ten }}</option>
+                @endforeach
+            </x-filament::input.select>
+        </x-filament::input.wrapper>
+        @error('nguoi_ban_id') <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
+    </div>
+    <div>
+        <label for="tien-khach-dua">Tiền khách đưa (đồng)</label>
+        <x-filament::input.wrapper :valid="! $errors->has('tien_khach_dua')">
+            <x-filament::input id="tien-khach-dua" inputmode="numeric" wire:model="tienKhachDua" maxlength="20" autocomplete="off" style="font-size: 1.25rem" />
+        </x-filament::input.wrapper>
+        @error('tien_khach_dua') <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
+        <p style="font-weight: 700; margin-top: .25rem">
+            <span x-text="(() => { const dua = Number(String($wire.tienKhachDua).replace(/\D/g, '')); return dua >= {{ $gio['tong'] }} ? 'Tiền thối: ' + (dua - {{ $gio['tong'] }}).toLocaleString('vi-VN') + 'đ' : '' })()"></span>
+        </p>
+    </div>
+
+    <x-filament::button type="submit" size="xl" x-bind:disabled="dang" :disabled="! $gio['hop_le']">Thu tiền</x-filament::button>
+</form>
