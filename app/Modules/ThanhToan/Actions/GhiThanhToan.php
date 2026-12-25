@@ -9,6 +9,12 @@ use Illuminate\Support\Facades\DB;
  */
 class GhiThanhToan
 {
+    /** Hinh thuc thu ngan chon o quay; chuyen khoan, the, vi do thu ngan tu xac nhan. */
+    public const TAI_QUAY = ['tien_mat' => 'Tiền mặt', 'chuyen_khoan' => 'Chuyển khoản', 'the_ngan_hang' => 'Thẻ', 'vi_dien_tu' => 'Ví điện tử'];
+
+    /** Hinh thuc lam doi tien trong ket cua ca. */
+    public const TRONG_KET = ['tien_mat', 'thu_ho'];
+
     /** Khoan thu ho cho giao hang cua don truc tuyen. */
     public function choThuHo(int $don, int $soTien): void
     {
@@ -22,13 +28,13 @@ class GhiThanhToan
         ]);
     }
 
-    /** Tien mat thu tai quay, gan vao ca. So tien la tong don, khong phai tien khach dua. */
-    public function tienMat(int $don, int $soTien, int $caLam, int $nguoiThu): void
+    /** Khoan thu tai quay, gan vao ca; so am la hoan. So tien la phan tra cho don, khong phai tien khach dua. */
+    public function taiQuay(int $don, string $hinhThuc, int $soTien, int $caLam, int $nguoiThu): void
     {
         DB::table('thanh_toan')->insert([
             'don_hang_id' => $don,
             'ca_lam_id' => $caLam,
-            'hinh_thuc' => 'tien_mat',
+            'hinh_thuc' => $hinhThuc,
             'trang_thai' => 'da_thanh_toan',
             'so_tien' => $soTien,
             'nguoi_thu_id' => $nguoiThu,

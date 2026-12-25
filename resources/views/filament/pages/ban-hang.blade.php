@@ -77,8 +77,9 @@
                     @if ($donVuaBan)
                         <p x-show="! loiMang" style="color: var(--success-600)">
                             ✓ Đã bán {{ $donVuaBan['ma'] }} · Thu {{ \App\Modules\Nen\Support\TienIch::tien($donVuaBan['tong']) }}
+                            @if ($donVuaBan['khac'] > 0) · Thẻ, ví, chuyển khoản {{ \App\Modules\Nen\Support\TienIch::tien($donVuaBan['khac']) }} @endif
                             · Khách đưa {{ \App\Modules\Nen\Support\TienIch::tien($donVuaBan['dua']) }}
-                            · Tiền thối {{ \App\Modules\Nen\Support\TienIch::tien($donVuaBan['dua'] - $donVuaBan['tong']) }}
+                            · Tiền thối {{ \App\Modules\Nen\Support\TienIch::tien($donVuaBan['dua'] + $donVuaBan['khac'] - $donVuaBan['tong']) }}
                         </p>
                     @endif
                     @if ($ketQua)

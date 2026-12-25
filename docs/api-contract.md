@@ -595,8 +595,8 @@ Kiểm thử: `BaiVietWordpressTest`, `BaiVietCungLucTest`, cùng các nhóm bà
 ### QUAY-03 · Thu tiền mặt và lưu đơn tại quầy
 
 - **Lớp:** `App\Modules\BanTaiQuay\Actions\BanTaiQuay::hoanThanh(User $thuNgan, array $duLieu): DonHang`, một giao dịch. Cần ca đang mở (`CaLamViec::caDeBan`).
-- **Đầu vào:** `gio` (`[bien_the_id => so_luong]`), `tong_da_xem`, `tien_khach_dua`, `nguoi_ban_id`, `so_dien_thoai`, `ten_khach` (bắt buộc khi khách mới), `seri` (`[bien_the_id => [so, ...]]`, mỗi máy bảo hành một số).
-- **Từ chối:** `ValidationException` ở khóa `ca`, `gio`, `tien_khach_dua`, `nguoi_ban_id`, `so_dien_thoai`, `ten_khach`, `seri.{bien_the_id}.{thứ tự}`; `AuthorizationException` khi không được bán ở cửa hàng. Không ghi gì.
+- **Đầu vào:** `gio` (`[bien_the_id => so_luong]`), `tong_da_xem`, `khoan_tra` (`[[hinh_thuc, so_tien], ...]`: `tien_mat` là số khách đưa; `chuyen_khoan`, `the_ngan_hang`, `vi_dien_tu` phải khít; QUAY-09), `nguoi_ban_id`, `so_dien_thoai`, `ten_khach` (bắt buộc khi khách mới), `seri` (`[bien_the_id => [so, ...]]`, mỗi máy bảo hành một số).
+- **Từ chối:** `ValidationException` ở khóa `ca`, `gio`, `tien_khach_dua`, `khoan_tra`, `nguoi_ban_id`, `so_dien_thoai`, `ten_khach`, `seri.{bien_the_id}.{thứ tự}`; `AuthorizationException` khi không được bán ở cửa hàng. Không ghi gì.
 - **Ghi:** `don_hang` (`tai_quay`, `hoan_thanh`), dòng đơn, sổ kho, `thanh_toan` (`tien_mat`, gắn `ca_lam_id`) qua `App\Modules\ThanhToan\Actions\GhiThanhToan`.
 - **Nơi gọi phải tự chặn bấm lặp.** Màn hình `BanHang` (trait `ThuTien`, giao diện `filament/partials/thu-tien`) khóa theo giỏ và xóa giỏ sau khi bán. QUAY-07, 09, 15 và KH-03 gắn thêm vào hai tệp này.
 - **Kiểm thử:** `BanTaiQuayTest`, `BanHangManHinhTest`, `GhiKhoCungLucTest`.
@@ -628,7 +628,7 @@ Kiểm thử: `BaiVietWordpressTest`, `BaiVietCungLucTest`, cùng các nhóm bà
 
 - **Lớp:** `App\Modules\BanTaiQuay\Actions\HuyDonTaiQuay::huy(User $thuNgan, int $don, string $lyDo): void`. Chỉ người mở ca hủy đơn của ca đó, khi ca còn mở.
 - **Từ chối:** `ValidationException` ở `ly_do` hoặc `don`; `AuthorizationException` khi không được bán ở cửa hàng. Không ghi gì.
-- **Ghi:** sổ kho cộng lại theo giá vốn đã xuất, xóa `bao_hanh_den`, `thanh_toan` âm bằng số đã thu, `don_hang` sang `da_huy`. Sau giao dịch gửi chuông qua `ChuongQuay::bao` (dùng chung với giảm giá).
+- **Ghi:** sổ kho cộng lại theo giá vốn đã xuất, xóa `bao_hanh_den`, mỗi khoản đã thu một dòng `thanh_toan` âm cùng hình thức (ghi qua `GhiThanhToan::taiQuay`; tiền trong két chỉ tính `GhiThanhToan::TRONG_KET`), `don_hang` sang `da_huy`. Sau giao dịch gửi chuông qua `ChuongQuay::bao` (dùng chung với giảm giá).
 - **Màn hình:** `DonTrongCa` (`/admin/don-trong-ca`).
 - **Sự kiện:** phát `App\Modules\DonTrucTuyen\Events\DonDaHuy` trong giao dịch, sau khi đơn đã lưu. `TichDiem::thuHoi` nghe để thu hồi điểm (KH-05, một dòng `huy_don`). Lớp nghe báo lỗi thì đơn không bị hủy.
 - **Thẻ sau:** QUAY-10 phải chặn hủy đơn đã trả hàng; QUAY-09 phải hoàn đúng từng hình thức thanh toán.
