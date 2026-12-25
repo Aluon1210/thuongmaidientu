@@ -1,15 +1,15 @@
 <?php
 
-namespace App\Filament\Widgets;
+namespace App\Modules\BaoCao\Filament\Widgets;
 
 use App\Filament\Pages\PhieuChoDuyet;
-use App\Filament\Pages\XepHangCuaHang;
 use App\Filament\Resources\DonHang\DonHangResource;
-use App\Filament\Widgets\Concerns\ThuocTongQuan;
 use App\Models\DonHang;
 use App\Models\TonKho;
 use App\Models\User;
-use App\Support\BaoCaoBanHang;
+use App\Modules\BaoCao\Filament\Pages\XepHangCuaHang;
+use App\Modules\BaoCao\Filament\Widgets\Concerns\ThuocTongQuan;
+use App\Modules\BaoCao\Support\BaoCaoBanHang;
 use App\Support\ChoDuyet;
 use App\Support\DonCuaKhach;
 use Filament\Widgets\StatsOverviewWidget;

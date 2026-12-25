@@ -3,17 +3,17 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\PhieuChoDuyet;
-use App\Filament\Pages\TongQuan;
-use App\Filament\Pages\XepHangCuaHang;
-use App\Filament\Widgets\DoanhThuTheoChuoi;
-use App\Filament\Widgets\HangBanChay;
-use App\Filament\Widgets\HangSapHet;
-use App\Filament\Widgets\SoLieuTongQuan;
 use App\Models\BienThe;
 use App\Models\OrgUnit;
 use App\Models\Role;
 use App\Models\TonKho;
 use App\Models\User;
+use App\Modules\BaoCao\Filament\Pages\TongQuan;
+use App\Modules\BaoCao\Filament\Pages\XepHangCuaHang;
+use App\Modules\BaoCao\Filament\Widgets\DoanhThuTheoChuoi;
+use App\Modules\BaoCao\Filament\Widgets\HangBanChay;
+use App\Modules\BaoCao\Filament\Widgets\HangSapHet;
+use App\Modules\BaoCao\Filament\Widgets\SoLieuTongQuan;
 use BezhanSalleh\FilamentShield\Facades\FilamentShield;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\RoleSeeder;

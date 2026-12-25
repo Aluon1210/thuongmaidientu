@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Support;
+namespace App\Modules\BaoCao\Support;
 
 use App\Models\OrgUnit;
 use App\Models\User;

@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Filament\Widgets;
+namespace App\Modules\BaoCao\Filament\Widgets;
 
-use App\Filament\Widgets\Concerns\ThuocTongQuan;
 use App\Models\BienThe;
-use App\Support\BaoCaoBanHang;
+use App\Modules\BaoCao\Filament\Widgets\Concerns\ThuocTongQuan;
+use App\Modules\BaoCao\Support\BaoCaoBanHang;
 use App\Support\DonCuaKhach;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
