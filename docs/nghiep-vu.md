@@ -302,9 +302,9 @@ Mặc định chỉ chủ vào được trang Cài đặt. Các giai đoạn sau
 
 | Người xem | Điều kiện quyền | Thấy gì |
 |---|---|---|
-| Chủ | chủ doanh nghiệp | đủ: doanh thu, lãi gộp, số đơn bán, đơn trực tuyến chờ xác nhận và đang giao, giá trị tồn kho, doanh thu theo chuỗi, 10 hàng bán chạy, hàng hết và sắp hết |
+| Chủ | chủ doanh nghiệp | đủ: doanh thu, lãi gộp, số đơn bán, đơn trực tuyến chờ xác nhận và đang giao, phiếu chờ duyệt, giá trị tồn kho, doanh thu theo chuỗi, 10 hàng bán chạy, hàng hết và sắp hết |
 | Quản lý | "Xem bảng tổng quan" và "Xử lý đơn trực tuyến" | như chủ, trừ doanh thu theo chuỗi |
-| Kế toán | "Xem bảng tổng quan", không xử lý đơn | đủ như chủ |
+| Kế toán | "Xem bảng tổng quan", không xử lý đơn | như chủ, trừ ô phiếu chờ duyệt |
 | Thu ngân | không xem tổng quan, được xem đơn hàng | đơn chờ xác nhận và đang giao |
 | Thủ kho | không xem tổng quan, được xem sổ kho | hàng hết và sắp hết, chỉ có số lượng; cửa hàng chưa kiểm kê |
 
@@ -312,7 +312,8 @@ Người có quyền xem tổng quan lọc được theo kỳ và theo đơn v�
 
 - **Lãi gộp** = doanh thu trừ giá vốn, **chưa tách thuế GTGT** nên cao hơn lãi thật: doanh thu gồm thuế còn giá vốn là giá chưa thuế. Tách thuế là việc của thẻ BC-06, theo QĐ-03.
 - **Sắp hết** là còn không quá mức tồn tối thiểu. Đặt mức ở trang "Mức tồn tối thiểu"; mức 0 thì chỉ báo khi đã hết.
-- **Chưa có:** biểu đồ theo ngày, so với kỳ trước, hàng chờ duyệt.
+- **Chờ duyệt** (thẻ BC-05): số phiếu nhập, chuyển kho, kiểm kê đang chờ người xem duyệt, chỉ hiện với người có quyền duyệt chứng từ; bấm vào mở trang "Chờ duyệt". Theo nơi đang làm, không theo bộ lọc đơn vị và kỳ, để luôn bằng số dòng ở trang đó.
+- **Chưa có:** biểu đồ theo ngày, so với kỳ trước.
 
 ---
 

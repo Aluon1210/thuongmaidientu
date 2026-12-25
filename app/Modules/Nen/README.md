@@ -8,9 +8,9 @@ Lớp mới đặt trong `App\Modules\Nen`. Cách dùng chung cho mọi mô-đun
 
 ## Ca sử dụng
 
-- [UC-101](../../../docs/ca-su-dung.md#uc-101) Đăng nhập, đăng xuất
-- [UC-102](../../../docs/ca-su-dung.md#uc-102) Đặt lại mật khẩu
-- [UC-103](../../../docs/ca-su-dung.md#uc-103) Bảo mật tài khoản
+Đăng nhập, đăng ký, mật khẩu (UC-101 đến UC-103, UC-503) thuộc [`XacThuc`](../XacThuc/README.md).
+
+
 - [UC-104](../../../docs/ca-su-dung.md#uc-104) Chọn nơi đang làm
 - [UC-105](../../../docs/ca-su-dung.md#uc-105) Quản lý cây đơn vị
 - [UC-106](../../../docs/ca-su-dung.md#uc-106) Gắn cửa hàng vào tỉnh
@@ -25,10 +25,7 @@ Lớp mới đặt trong `App\Modules\Nen`. Cách dùng chung cho mọi mô-đun
 
 Còn nằm ở chỗ cũ, tính từ `app/`:
 
-- `Actions/Fortify/CreateNewUser.php`
-- `Actions/Fortify/ResetUserPassword.php`
 - `Actions/QuyTacDuyet.php`
-- `Concerns/PasswordValidationRules.php`
 - `Concerns/ProfileValidationRules.php`
 - `Enums/OrgUnitType.php`
 - `Filament/Pages/ManageBusinessSettings.php`
@@ -48,7 +45,6 @@ Còn nằm ở chỗ cũ, tính từ `app/`:
 - `Http/Controllers/SwitchActiveOrgUnitController.php`
 - `Http/Middleware/SecurityHeaders.php`
 - `Http/Middleware/SetActiveOrgUnit.php`
-- `Livewire/Actions/Logout.php`
 - `Models/OrgUnit.php`
 - `Models/Role.php`
 - `Models/StaffAssignment.php`
