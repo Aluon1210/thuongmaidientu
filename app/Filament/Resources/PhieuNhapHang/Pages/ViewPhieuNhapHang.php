@@ -5,7 +5,7 @@ namespace App\Filament\Resources\PhieuNhapHang\Pages;
 use App\Actions\NhapHang;
 use App\Filament\Resources\PhieuNhapHang\PhieuNhapHangResource;
 use App\Models\PhieuNhapHang;
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;

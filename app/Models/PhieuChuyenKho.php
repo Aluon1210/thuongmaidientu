@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\User;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;

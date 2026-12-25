@@ -2,12 +2,12 @@
 
 namespace App\Modules\DonTrucTuyen\Filament\Resources\DonHang;
 
-use App\Models\User;
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\Pages\ListDonHang;
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\Pages\ViewDonHang;
 use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
+use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\SoDienThoai;
 use App\Modules\Nen\Support\TienIch;
 use BackedEnum;

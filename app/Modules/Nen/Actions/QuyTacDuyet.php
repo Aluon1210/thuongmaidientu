@@ -2,10 +2,10 @@
 
 namespace App\Modules\Nen\Actions;
 
-use App\Models\OrgUnit;
-use App\Models\Role;
-use App\Models\StaffAssignment;
-use App\Models\User;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\Role;
+use App\Modules\Nen\Models\StaffAssignment;
+use App\Modules\Nen\Models\User;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;

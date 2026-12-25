@@ -2,9 +2,9 @@
 
 namespace App\Modules\Nen\Filament\Resources\OrgUnits\Tables;
 
-use App\Models\OrgUnit;
-use App\Models\User;
 use App\Modules\Nen\Enums\OrgUnitType;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\User;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;

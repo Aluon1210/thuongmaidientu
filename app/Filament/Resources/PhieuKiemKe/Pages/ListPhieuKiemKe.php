@@ -5,7 +5,7 @@ namespace App\Filament\Resources\PhieuKiemKe\Pages;
 use App\Actions\KiemKe;
 use App\Filament\Resources\PhieuKiemKe\PhieuKiemKeResource;
 use App\Filament\Resources\PhieuNhapHang\PhieuNhapHangResource;
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;

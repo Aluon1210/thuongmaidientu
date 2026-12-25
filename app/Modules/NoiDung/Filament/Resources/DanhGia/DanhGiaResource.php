@@ -3,7 +3,7 @@
 namespace App\Modules\NoiDung\Filament\Resources\DanhGia;
 
 use App\Filament\Resources\SanPham\Schemas\SanPhamForm;
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use App\Modules\NoiDung\Actions\KiemDuyetNoiDung;
 use App\Modules\NoiDung\Filament\Resources\BinhLuan\BinhLuanResource;
 use App\Modules\NoiDung\Filament\Resources\DanhGia\Pages\ListDanhGia;

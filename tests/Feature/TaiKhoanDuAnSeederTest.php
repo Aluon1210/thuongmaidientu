@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\OrgUnit;
-use App\Models\User;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\User;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\TaiKhoanDuAnSeeder;

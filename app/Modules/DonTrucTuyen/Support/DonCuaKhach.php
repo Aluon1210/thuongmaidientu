@@ -3,7 +3,7 @@
 namespace App\Modules\DonTrucTuyen\Support;
 
 use App\Models\Anh;
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;

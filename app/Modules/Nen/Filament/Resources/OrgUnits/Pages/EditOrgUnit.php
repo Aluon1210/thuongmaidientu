@@ -2,8 +2,8 @@
 
 namespace App\Modules\Nen\Filament\Resources\OrgUnits\Pages;
 
-use App\Models\OrgUnit;
 use App\Modules\Nen\Filament\Resources\OrgUnits\OrgUnitResource;
+use App\Modules\Nen\Models\OrgUnit;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 

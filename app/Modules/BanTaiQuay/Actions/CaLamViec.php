@@ -2,10 +2,10 @@
 
 namespace App\Modules\BanTaiQuay\Actions;
 
-use App\Models\OrgUnit;
-use App\Models\User;
 use App\Modules\BanTaiQuay\Models\CaLam;
 use App\Modules\Nen\Enums\OrgUnitType;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;

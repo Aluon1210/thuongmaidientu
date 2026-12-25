@@ -2,10 +2,10 @@
 
 namespace App\Modules\Nen\Filament\Resources\Users\Tables;
 
-use App\Models\OrgUnit;
-use App\Models\Role;
-use App\Models\StaffAssignment;
-use App\Models\User;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\Role;
+use App\Modules\Nen\Models\StaffAssignment;
+use App\Modules\Nen\Models\User;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;

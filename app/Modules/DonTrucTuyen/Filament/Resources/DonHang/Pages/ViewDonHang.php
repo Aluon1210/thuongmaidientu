@@ -2,11 +2,11 @@
 
 namespace App\Modules\DonTrucTuyen\Filament\Resources\DonHang\Pages;
 
-use App\Models\User;
 use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\DonHangResource;
 use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
+use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\TienIch;
 use Closure;
 use Filament\Actions\Action;

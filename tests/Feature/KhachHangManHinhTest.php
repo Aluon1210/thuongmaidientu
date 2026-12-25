@@ -2,12 +2,12 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
 use App\Modules\KhachHang\Filament\Resources\KhachHang\KhachHangResource;
 use App\Modules\KhachHang\Filament\Resources\KhachHang\Pages\EditKhachHang;
 use App\Modules\KhachHang\Filament\Resources\KhachHang\Pages\ListKhachHang;
 use App\Modules\KhachHang\Filament\Resources\KhachHang\Pages\ViewKhachHang;
 use App\Modules\KhachHang\Models\KhachHang;
+use App\Modules\Nen\Models\User;
 use BezhanSalleh\FilamentShield\Facades\FilamentShield;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;

@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\OrgUnit;
-use App\Models\User;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;

@@ -3,7 +3,7 @@
 namespace App\Modules\NoiDung\Models;
 
 use App\Models\Anh;
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use App\Modules\NoiDung\Concerns\DangLenWeb;
 use App\Modules\NoiDung\Support\NoiDungBaiViet;
 use Carbon\CarbonInterface;

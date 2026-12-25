@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Policies;
+namespace App\Modules\Nen\Policies;
 
-use App\Models\OrgUnit;
-use App\Models\User;
 use App\Modules\Nen\Enums\OrgUnitType;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\User;
 
 /**
  * Viet tay, KHONG de Shield sinh lai: ngoai quyen con kiem tra pham vi don vi.

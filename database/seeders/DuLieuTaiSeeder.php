@@ -3,8 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\Anh;
-use App\Models\OrgUnit;
 use App\Modules\Nen\Enums\OrgUnitType;
+use App\Modules\Nen\Models\OrgUnit;
 use DateTimeImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;

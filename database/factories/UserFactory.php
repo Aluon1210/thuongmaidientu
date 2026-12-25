@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -12,6 +12,9 @@ use Illuminate\Support\Str;
  */
 class UserFactory extends Factory
 {
+    /** Mac dinh Laravel doan model tu ten factory ra App\User (sai), vi model o App\Modules\...; */
+    protected $model = User::class;
+
     /**
      * The current password being used by the factory.
      */

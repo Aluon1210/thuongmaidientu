@@ -2,7 +2,7 @@
 
 namespace App\Modules\NoiDung\Support;
 
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;

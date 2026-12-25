@@ -2,7 +2,7 @@
 
 namespace App\Modules\Nen\Concerns;
 
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\SoDienThoai;
 use App\Modules\XacThuc\Concerns\PasswordValidationRules;
 use Illuminate\Contracts\Validation\ValidationRule;

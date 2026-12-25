@@ -2,10 +2,10 @@
 
 namespace App\Modules\BaoCao\Filament\Widgets\Concerns;
 
-use App\Models\OrgUnit;
-use App\Models\User;
 use App\Modules\BaoCao\Support\BangTongQuan;
 use App\Modules\BaoCao\Support\BaoCaoBanHang;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\User;
 use Filament\Widgets\Concerns\InteractsWithPageFilters;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;

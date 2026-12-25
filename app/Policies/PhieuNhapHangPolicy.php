@@ -3,7 +3,7 @@
 namespace App\Policies;
 
 use App\Models\PhieuNhapHang;
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 
 /**
  * Phieu nhap hang: quyen VA pham vi don vi; chi sua khi con ban nhap; khong xoa.

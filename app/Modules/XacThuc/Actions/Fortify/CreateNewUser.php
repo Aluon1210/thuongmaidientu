@@ -2,8 +2,8 @@
 
 namespace App\Modules\XacThuc\Actions\Fortify;
 
-use App\Models\User;
 use App\Modules\Nen\Concerns\ProfileValidationRules;
+use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\SoDienThoai;
 use App\Modules\XacThuc\Concerns\PasswordValidationRules;
 use Illuminate\Support\Facades\Validator;

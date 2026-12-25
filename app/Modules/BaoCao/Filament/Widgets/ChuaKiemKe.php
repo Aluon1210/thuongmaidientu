@@ -2,8 +2,8 @@
 
 namespace App\Modules\BaoCao\Filament\Widgets;
 
-use App\Models\OrgUnit;
 use App\Modules\BaoCao\Filament\Widgets\Concerns\ThuocTongQuan;
+use App\Modules\Nen\Models\OrgUnit;
 use App\Support\NhacKiemKe;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;

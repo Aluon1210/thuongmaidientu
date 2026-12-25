@@ -2,7 +2,7 @@
 
 namespace App\Modules\NoiDung\Policies;
 
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use App\Policies\DanhMucPolicy;
 use Illuminate\Database\Eloquent\Model;
 

@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Policies;
+namespace App\Modules\Nen\Policies;
 
-use App\Models\Role;
-use App\Models\User;
+use App\Modules\Nen\Models\Role;
+use App\Modules\Nen\Models\User;
 
 /**
  * Chi chu doanh nghiep quan ly vai tro. Chu vuot qua policy (super_admin cua Shield),

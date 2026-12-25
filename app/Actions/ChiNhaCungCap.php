@@ -3,9 +3,9 @@
 namespace App\Actions;
 
 use App\Models\NhaCungCap;
-use App\Models\OrgUnit;
 use App\Models\PhieuChiNhaCungCap;
-use App\Models\User;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\TienIch;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;

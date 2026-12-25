@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\OrgUnit;
-use App\Models\User;
 use App\Modules\Nen\Http\Middleware\SetActiveOrgUnit;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\User;
 use App\Modules\NoiDung\Actions\LuuBaiViet;
 use App\Modules\NoiDung\Filament\Resources\BaiViet\Pages\CreateBaiViet;
 use App\Modules\NoiDung\Filament\Resources\BaiViet\Pages\EditBaiViet;

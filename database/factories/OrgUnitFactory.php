@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\OrgUnit;
 use App\Modules\Nen\Enums\OrgUnitType;
+use App\Modules\Nen\Models\OrgUnit;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -14,6 +14,9 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class OrgUnitFactory extends Factory
 {
+    /** Mac dinh Laravel doan model tu ten factory ra App\OrgUnit (sai), vi model o App\Modules\...; */
+    protected $model = OrgUnit::class;
+
     /**
      * @return array<string, mixed>
      */

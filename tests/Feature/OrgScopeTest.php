@@ -2,9 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\OrgUnit;
-use App\Models\Role;
-use App\Models\User;
 use App\Modules\Nen\Enums\OrgUnitType;
 use App\Modules\Nen\Filament\Pages\ManageBusinessSettings;
 use App\Modules\Nen\Filament\Resources\OrgUnits\OrgUnitResource;
@@ -13,6 +10,9 @@ use App\Modules\Nen\Filament\Resources\Users\Pages\CreateUser;
 use App\Modules\Nen\Filament\Resources\Users\Pages\ListUsers;
 use App\Modules\Nen\Filament\Resources\Users\UserResource;
 use App\Modules\Nen\Http\Middleware\SetActiveOrgUnit;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\Role;
+use App\Modules\Nen\Models\User;
 use BezhanSalleh\FilamentShield\Resources\Roles\Pages\EditRole;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\RoleSeeder;
@@ -22,6 +22,7 @@ use Filament\Forms\Components\Repeater;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use LogicException;
 use Spatie\Permission\Models\Permission;
@@ -338,6 +339,35 @@ class OrgScopeTest extends TestCase
 
         // Chu van vao duoc: xem SecurityTest::test_super_admin_can_open_roles_page.
         $this->actingAs($this->staff('ql.chuoia@example.com'))->get('/admin/shield/roles')->assertForbidden();
+    }
+
+    /**
+     * NM-09 dot 2: User, OrgUnit doi mo-dun nhung model_has_roles, notifications, activity_log dang
+     * luu san ten lop cu "App\Models\User". Relation::morphMap phai giu ten cu lam khoa de nguoi da
+     * duoc phan cong truoc khi dori khong mat vai tro, va phan cong moi cung luu dung ten cu (dong bo
+     * voi du lieu cu, khong phai chuyen doi mot lan).
+     */
+    public function test_phan_cong_giu_ten_lop_cu_cua_user_sau_khi_doi_mo_hinh(): void
+    {
+        $donVi = $this->unit('A01');
+        $vaiTro = $this->role('Thu ngân');
+        $nhanVien = User::factory()->create();
+
+        DB::table('model_has_roles')->insert([
+            'role_id' => $vaiTro->id,
+            'model_type' => 'App\\Models\\User',
+            'model_id' => $nhanVien->id,
+            'org_unit_id' => $donVi->id,
+        ]);
+
+        $nhanVien->workAt($donVi);
+        $this->assertTrue($nhanVien->hasRole($vaiTro));
+
+        $moi = User::factory()->create();
+        $moi->workAt($donVi);
+        $moi->assignRole($vaiTro);
+
+        $this->assertDatabaseHas('model_has_roles', ['model_id' => $moi->id, 'model_type' => 'App\\Models\\User']);
     }
 
     private function actAs(string $email, string $unitCode): User

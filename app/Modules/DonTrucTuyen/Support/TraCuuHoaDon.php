@@ -2,7 +2,7 @@
 
 namespace App\Modules\DonTrucTuyen\Support;
 
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\SoDienThoai;
 use App\Modules\Nen\Support\TienIch;
 use Illuminate\Auth\Access\AuthorizationException;

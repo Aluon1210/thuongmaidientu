@@ -6,7 +6,7 @@ use App\Actions\ChiNhaCungCap;
 use App\Filament\Resources\NhaCungCap\NhaCungCapResource;
 use App\Models\NhaCungCap;
 use App\Models\PhieuChiNhaCungCap;
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\TienIch;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;

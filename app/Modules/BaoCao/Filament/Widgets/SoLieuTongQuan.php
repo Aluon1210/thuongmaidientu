@@ -4,12 +4,12 @@ namespace App\Modules\BaoCao\Filament\Widgets;
 
 use App\Filament\Pages\PhieuChoDuyet;
 use App\Models\TonKho;
-use App\Models\User;
 use App\Modules\BaoCao\Filament\Pages\XepHangCuaHang;
 use App\Modules\BaoCao\Filament\Widgets\Concerns\ThuocTongQuan;
 use App\Modules\BaoCao\Support\BaoCaoBanHang;
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\DonHangResource;
 use App\Modules\DonTrucTuyen\Models\DonHang;
+use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\TienIch;
 use App\Support\ChoDuyet;
 use Filament\Widgets\StatsOverviewWidget;

@@ -8,7 +8,7 @@ use App\Filament\Resources\PhieuNhapHang\PhieuNhapHangResource;
 use App\Models\BienThe;
 use App\Models\ChiTietPhieuKiemKe;
 use App\Models\PhieuKiemKe;
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use App\Support\ChoDuyet;
 use Closure;
 use Filament\Actions\Action;

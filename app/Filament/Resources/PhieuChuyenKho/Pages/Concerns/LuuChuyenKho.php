@@ -4,7 +4,7 @@ namespace App\Filament\Resources\PhieuChuyenKho\Pages\Concerns;
 
 use App\Actions\ChuyenKho;
 use App\Models\PhieuChuyenKho;
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use Filament\Notifications\Notification;
 use Filament\Support\Exceptions\Halt;
 use Illuminate\Auth\Access\AuthorizationException;

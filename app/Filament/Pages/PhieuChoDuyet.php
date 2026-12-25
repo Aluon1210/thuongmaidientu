@@ -3,8 +3,8 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Resources\SanPham\Schemas\SanPhamForm;
-use App\Models\User;
 use App\Modules\Nen\Actions\QuyTacDuyet;
+use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\TienIch;
 use App\Support\ChoDuyet;
 use BackedEnum;

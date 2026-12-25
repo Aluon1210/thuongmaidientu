@@ -2,11 +2,11 @@
 
 namespace App\Modules\BaoCao\Filament\Widgets;
 
-use App\Models\OrgUnit;
-use App\Models\User;
 use App\Modules\BaoCao\Filament\Widgets\Concerns\ThuocTongQuan;
 use App\Modules\BaoCao\Support\BaoCaoBanHang;
 use App\Modules\Nen\Enums\OrgUnitType;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\TienIch;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;

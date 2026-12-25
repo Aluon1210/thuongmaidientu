@@ -2,8 +2,8 @@
 
 namespace App\Modules\DonTrucTuyen\Models;
 
-use App\Models\OrgUnit;
-use App\Models\User;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\TienIch;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;

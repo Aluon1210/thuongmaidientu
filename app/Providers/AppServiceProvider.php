@@ -5,7 +5,6 @@ namespace App\Providers;
 use App\Models\Anh;
 use App\Models\BienThe;
 use App\Models\NhomHang;
-use App\Models\OrgUnit;
 use App\Models\PhieuChuyenKho;
 use App\Models\PhieuKiemKe;
 use App\Models\PhieuNhapHang;
@@ -14,6 +13,8 @@ use App\Modules\BanTaiQuay\Models\CaLam;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\KhachHang\Models\KhachHang;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\User;
 use App\Modules\NoiDung\Models\BaiViet;
 use App\Modules\NoiDung\Models\BinhLuan;
 use App\Modules\NoiDung\Models\ChuyenMuc;
@@ -47,8 +48,17 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
 
-        // Ten ngan cho quan he da hinh cua danh muc. Khong dung enforceMorphMap: bang phan cong dang luu ten lop User.
-        Relation::morphMap(['anh' => Anh::class, 'san_pham' => SanPham::class, 'bien_the' => BienThe::class, 'nhom_hang' => NhomHang::class, 'don_hang' => DonHang::class, 'phieu_nhap_hang' => PhieuNhapHang::class, 'phieu_kiem_ke' => PhieuKiemKe::class, 'phieu_chuyen_kho' => PhieuChuyenKho::class, 'bai_viet' => BaiViet::class, 'chuyen_muc' => ChuyenMuc::class, 'ca_lam' => CaLam::class, 'khach_hang' => KhachHang::class, 'danh_gia' => DanhGia::class, 'binh_luan' => BinhLuan::class]);
+        // Ten ngan cho quan he da hinh cua danh muc. User, OrgUnit giu nguyen ten lop cu lam khoa
+        // (NM-09 dot 2): model_has_roles, notifications, activity_log dang luu "App\Models\User"/
+        // "App\Models\OrgUnit", doi khoa se lam moi nguoi mat vai tro da gan. Khong dung enforceMorphMap:
+        // cac bang khac van con luu ten lop that o noi chua kiem het.
+        Relation::morphMap([
+            'anh' => Anh::class, 'san_pham' => SanPham::class, 'bien_the' => BienThe::class, 'nhom_hang' => NhomHang::class,
+            'don_hang' => DonHang::class, 'phieu_nhap_hang' => PhieuNhapHang::class, 'phieu_kiem_ke' => PhieuKiemKe::class,
+            'phieu_chuyen_kho' => PhieuChuyenKho::class, 'bai_viet' => BaiViet::class, 'chuyen_muc' => ChuyenMuc::class,
+            'ca_lam' => CaLam::class, 'khach_hang' => KhachHang::class, 'danh_gia' => DanhGia::class, 'binh_luan' => BinhLuan::class,
+            'App\Models\User' => User::class, 'App\Models\OrgUnit' => OrgUnit::class,
+        ]);
 
         // Danh muc trang khach dang dem thi dem lai khi san pham, gia, nhom hang hay cua hang doi (ton: xem GhiKho).
         foreach ([SanPham::class, BienThe::class, NhomHang::class, OrgUnit::class] as $lop) {

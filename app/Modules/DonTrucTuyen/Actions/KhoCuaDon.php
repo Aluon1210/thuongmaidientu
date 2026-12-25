@@ -3,9 +3,9 @@
 namespace App\Modules\DonTrucTuyen\Actions;
 
 use App\Actions\GhiKho;
-use App\Models\User;
 use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
+use App\Modules\Nen\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 

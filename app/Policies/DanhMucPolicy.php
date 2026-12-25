@@ -2,7 +2,7 @@
 
 namespace App\Policies;
 
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
 /**

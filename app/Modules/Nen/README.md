@@ -4,7 +4,7 @@ Cây đơn vị, tài khoản, vai trò, phân công, quy tắc duyệt, cài đ
 
 Lớp mới đặt trong `App\Modules\Nen`. Cách dùng chung cho mọi mô-đun: [README](../README.md).
 
-**Bảng được ghi:** `org_units`, `users`, `roles`, `permissions`, `model_has_roles`, `settings`, `notifications`, `activity_log`.
+**Bảng được ghi:** `org_units`, `users`, `roles`, `permissions`, `model_has_roles`, `settings`, `notifications`, `activity_log`, `don_hang` (chỉ `User::booted()` gỡ `nguoi_tao_id` của đơn web khi xóa tài khoản; lẫn ranh giới có sẵn, lộ ra khi dời `User` vào đây — NM-09 đợt 2, chưa sửa nghiệp vụ, đã báo CON TỔNG).
 
 ## Ca sử dụng
 

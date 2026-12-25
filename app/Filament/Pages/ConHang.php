@@ -2,7 +2,7 @@
 
 namespace App\Filament\Pages;
 
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use App\Support\TraCuuConHang;
 use BackedEnum;
 use Filament\Pages\Page;

@@ -4,10 +4,10 @@ namespace Tests\Feature;
 
 use App\Actions\KiemKe;
 use App\Models\ChiTietPhieuKiemKe;
-use App\Models\OrgUnit;
 use App\Models\PhieuKiemKe;
-use App\Models\User;
 use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\User;
 use App\Support\DoiSoatKho;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;

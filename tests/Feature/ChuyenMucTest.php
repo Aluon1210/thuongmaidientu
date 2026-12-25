@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\OrgUnit;
-use App\Models\User;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\User;
 use App\Modules\NoiDung\Filament\Resources\BaiViet\Pages\CreateBaiViet;
 use App\Modules\NoiDung\Filament\Resources\BaiViet\Pages\EditBaiViet;
 use App\Modules\NoiDung\Filament\Resources\ChuyenMuc\Pages\ManageChuyenMuc;

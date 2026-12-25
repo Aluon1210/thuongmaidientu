@@ -3,7 +3,7 @@
 namespace App\Policies;
 
 use App\Models\PhieuKiemKe;
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 
 /**
  * Phieu kiem ke: quyen VA pham vi don vi; chi sua khi con ban nhap; khong xoa.

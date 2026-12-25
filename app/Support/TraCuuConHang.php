@@ -2,8 +2,8 @@
 
 namespace App\Support;
 
-use App\Models\User;
 use App\Modules\Nen\Enums\OrgUnitType;
+use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\TienIch;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Query\Builder;

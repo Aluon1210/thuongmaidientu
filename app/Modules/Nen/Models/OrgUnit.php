@@ -1,12 +1,13 @@
 <?php
 
-namespace App\Models;
+namespace App\Modules\Nen\Models;
 
 use App\Modules\Nen\Enums\OrgUnitType;
 use Database\Factories\OrgUnitFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -43,6 +44,16 @@ class OrgUnit extends Model
 {
     /** @use HasFactory<OrgUnitFactory> */
     use HasFactory, LogsActivity, NodeTrait;
+
+    /**
+     * Mac dinh Laravel doan ten factory tu namespace model (App\Modules\...), sai duong dan.
+     *
+     * @return Factory<OrgUnit>
+     */
+    protected static function newFactory(): Factory
+    {
+        return OrgUnitFactory::new();
+    }
 
     /** @var array<string, mixed> */
     protected $attributes = [

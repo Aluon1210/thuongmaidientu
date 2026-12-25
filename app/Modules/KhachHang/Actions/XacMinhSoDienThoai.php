@@ -2,8 +2,8 @@
 
 namespace App\Modules\KhachHang\Actions;
 
-use App\Models\User;
 use App\Modules\KhachHang\Notifications\MaXacMinhSo;
+use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\SoDienThoai;
 use App\Modules\Nen\Support\TienIch;
 use Illuminate\Support\Facades\Cache;

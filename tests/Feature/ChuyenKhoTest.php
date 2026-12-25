@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Actions\ChuyenKho;
 use App\Actions\KiemKe;
 use App\Models\PhieuChuyenKho;
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use App\Support\DoiSoatKho;
 use App\Support\TraCuuConHang;
 use Database\Seeders\DemoOrgSeeder;

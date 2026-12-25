@@ -4,8 +4,8 @@ namespace Tests\Feature;
 
 use App\Actions\GhiKho;
 use App\Models\BienDongKho;
-use App\Models\Role;
 use App\Models\TonKho;
+use App\Modules\Nen\Models\Role;
 use App\Support\DoiSoatKho;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;

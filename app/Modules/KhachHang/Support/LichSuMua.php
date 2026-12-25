@@ -2,11 +2,11 @@
 
 namespace App\Modules\KhachHang\Support;
 
-use App\Models\OrgUnit;
-use App\Models\User;
 use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use App\Modules\DonTrucTuyen\Support\TraCuuHoaDon;
 use App\Modules\KhachHang\Models\KhachHang;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\TienIch;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Query\Builder;

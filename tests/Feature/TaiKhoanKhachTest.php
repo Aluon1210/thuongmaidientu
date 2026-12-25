@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
 use App\Modules\KhachHang\Notifications\MaXacMinhSo;
+use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\TienIch;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\RoleSeeder;

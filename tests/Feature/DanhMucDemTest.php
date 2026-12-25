@@ -4,9 +4,9 @@ namespace Tests\Feature;
 
 use App\Actions\GhiKho;
 use App\Models\BienThe;
-use App\Models\OrgUnit;
 use App\Models\SanPham;
-use App\Models\User;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\User;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;

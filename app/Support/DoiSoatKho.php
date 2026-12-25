@@ -3,9 +3,9 @@
 namespace App\Support;
 
 use App\Models\BienDongKho;
-use App\Models\OrgUnit;
 use App\Models\TonKho;
-use App\Models\User;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;

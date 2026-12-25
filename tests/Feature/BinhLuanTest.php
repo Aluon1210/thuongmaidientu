@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\OrgUnit;
-use App\Models\Role;
-use App\Models\User;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\Role;
+use App\Modules\Nen\Models\User;
 use App\Modules\NoiDung\Actions\GuiBinhLuan;
 use App\Modules\NoiDung\Actions\KiemDuyetNoiDung;
 use App\Modules\NoiDung\Filament\Resources\BinhLuan\BinhLuanResource;

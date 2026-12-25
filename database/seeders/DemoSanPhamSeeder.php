@@ -3,8 +3,8 @@
 namespace Database\Seeders;
 
 use App\Actions\NhapTonDauKy;
-use App\Models\OrgUnit;
-use App\Models\User;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;

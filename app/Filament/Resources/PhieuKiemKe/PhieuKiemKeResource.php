@@ -6,7 +6,7 @@ use App\Filament\Resources\PhieuKiemKe\Pages\ListPhieuKiemKe;
 use App\Filament\Resources\PhieuKiemKe\Pages\XemPhieuKiemKe;
 use App\Filament\Resources\PhieuNhapHang\PhieuNhapHangResource;
 use App\Models\PhieuKiemKe;
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Resource;

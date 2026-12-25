@@ -2,7 +2,7 @@
 
 namespace App\Modules\Nen\Http\Middleware;
 
-use App\Models\User;
+use App\Modules\Nen\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;

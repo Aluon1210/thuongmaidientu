@@ -2,13 +2,13 @@
 
 namespace Tests\Feature;
 
-use App\Models\OrgUnit;
-use App\Models\User;
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\DonHangResource;
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\Pages\ListDonHang;
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\Pages\ViewDonHang;
 use App\Modules\Nen\Filament\Resources\OrgUnits\Pages\EditOrgUnit;
 use App\Modules\Nen\Filament\Resources\Users\Pages\EditUser;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\TienIch;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;

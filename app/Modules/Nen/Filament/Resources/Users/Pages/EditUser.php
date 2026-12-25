@@ -2,9 +2,9 @@
 
 namespace App\Modules\Nen\Filament\Resources\Users\Pages;
 
-use App\Models\StaffAssignment;
-use App\Models\User;
 use App\Modules\Nen\Filament\Resources\Users\UserResource;
+use App\Modules\Nen\Models\StaffAssignment;
+use App\Modules\Nen\Models\User;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Support\Facades\Auth;

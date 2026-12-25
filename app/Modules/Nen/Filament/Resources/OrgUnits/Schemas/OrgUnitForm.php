@@ -2,9 +2,9 @@
 
 namespace App\Modules\Nen\Filament\Resources\OrgUnits\Schemas;
 
-use App\Models\OrgUnit;
-use App\Models\User;
 use App\Modules\Nen\Enums\OrgUnitType;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Models\User;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
