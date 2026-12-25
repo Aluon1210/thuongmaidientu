@@ -2,12 +2,21 @@
 
 namespace App\Modules\BaoCao\Filament\Pages;
 
+use App\Modules\BanTaiQuay\Actions\DoiNguoiBan;
 use App\Modules\BaoCao\Support\BaoCaoBanHang;
+use App\Modules\Nen\Actions\QuyTacDuyet;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\TienIch;
 use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedTable;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\Summarizers\Sum;
@@ -16,8 +25,11 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use UnitEnum;
 
 /**
@@ -47,6 +59,121 @@ class DoanhSoNhanVien extends Page implements HasTable
     public function content(Schema $schema): Schema
     {
         return $schema->components([EmbeddedTable::make()]);
+    }
+
+    /**
+     * Sua don ghi nham nguoi ban (the BC-03): go ma don, xem thong tin trong pham vi dang xem, chon
+     * nguoi ban moi dang phan cong tai dung cua hang do, xac nhan. Quyen va cac dieu kien that su
+     * nam ca trong DoiNguoiBan, nut o day chi la hang rao dau: an voi ai khong co quyen Duyet:ChungTu.
+     *
+     * @return array<int, Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        return [
+            Action::make('doiNguoiBan')
+                ->label('Đổi người bán của đơn')
+                ->color('gray')
+                ->icon(Heroicon::OutlinedArrowPath)
+                ->visible(fn (): bool => $user->can(QuyTacDuyet::QUYEN))
+                ->modalSubmitActionLabel('Đổi người bán')
+                ->schema([
+                    TextInput::make('ma_don')->label('Mã đơn')->placeholder('DH000123')->required()->live(onBlur: true),
+                    Placeholder::make('thong_tin')
+                        ->label('Thông tin đơn')
+                        ->content(function (Get $get) use ($user): string {
+                            $don = $this->donTheoMa($user, (string) $get('ma_don'));
+
+                            return $don === null
+                                ? 'Không tìm thấy đơn.'
+                                : "{$don['cua_hang']} · {$don['ngay']} · ".TienIch::tien($don['tong_tien']).". Người bán hiện tại: {$don['nguoi_ban']}";
+                        })
+                        ->visible(fn (Get $get): bool => filled($get('ma_don'))),
+                    Select::make('nguoi_ban_moi_id')
+                        ->label('Người bán mới')
+                        ->options(function (Get $get) use ($user): array {
+                            $don = $this->donTheoMa($user, (string) $get('ma_don'));
+
+                            return $don === null ? [] : User::query()->where('is_active', true)
+                                ->whereHas('assignments', fn (Builder $q) => $q->where('org_unit_id', $don['don_vi_id']))
+                                ->orderBy('name')->pluck('name', 'id')->all();
+                        })
+                        ->visible(fn (Get $get): bool => filled($get('ma_don'))),
+                ])
+                ->action(function (array $data) use ($user): void {
+                    $don = $this->donTheoMa($user, (string) ($data['ma_don'] ?? ''));
+
+                    if ($don === null) {
+                        Notification::make()->danger()->title('Không tìm thấy đơn.')->send();
+
+                        return;
+                    }
+
+                    $idMoi = $data['nguoi_ban_moi_id'] ?? null;
+                    $nguoiMoi = is_numeric($idMoi) ? User::query()->find((int) $idMoi) : null;
+
+                    if ($nguoiMoi === null) {
+                        Notification::make()->danger()->title('Chọn người bán mới.')->send();
+
+                        return;
+                    }
+
+                    try {
+                        app(DoiNguoiBan::class)->doi($user, $don['id'], $nguoiMoi);
+                    } catch (ValidationException $loi) {
+                        Notification::make()->danger()->title((string) collect($loi->errors())->flatten()->first())->persistent()->send();
+
+                        return;
+                    } catch (AuthorizationException $loi) {
+                        Notification::make()->danger()->title($loi->getMessage())->persistent()->send();
+
+                        return;
+                    }
+
+                    Notification::make()->success()->title('Đã đổi người bán.')->send();
+                }),
+        ];
+    }
+
+    /**
+     * Don theo ma, chi trong pham vi dang lam viec cua nguoi xem; ngoai pham vi hoac khong co deu tra
+     * null, khong de lo don co ton tai.
+     *
+     * @return array{id: int, don_vi_id: int, cua_hang: string, ngay: string, tong_tien: int, nguoi_ban: string}|null
+     */
+    private function donTheoMa(User $user, string $ma): ?array
+    {
+        $ma = trim($ma);
+
+        if (! preg_match('/^DH(\d{6,18})\z/i', $ma, $khop) || strcasecmp(TienIch::ma((int) $khop[1]), $ma) !== 0) {
+            return null;
+        }
+
+        $don = DB::table('don_hang')
+            ->join('org_units', 'org_units.id', '=', 'don_hang.don_vi_id')
+            ->leftJoin('users', 'users.id', '=', 'don_hang.nguoi_ban_id')
+            ->where('don_hang.id', (int) $khop[1])
+            ->whereIn('don_hang.don_vi_id', OrgUnit::queryVisibleTo($user)->select('id'))
+            ->first([
+                'don_hang.id', 'don_hang.don_vi_id', 'don_hang.hoan_thanh_luc', 'don_hang.tong_tien',
+                'org_units.name as cua_hang', 'users.name as nguoi_ban',
+            ]);
+
+        if ($don === null) {
+            return null;
+        }
+
+        return [
+            'id' => (int) $don->id,
+            'don_vi_id' => (int) $don->don_vi_id,
+            'cua_hang' => (string) $don->cua_hang,
+            'ngay' => $don->hoan_thanh_luc === null ? '—' : TienIch::ngay($don->hoan_thanh_luc),
+            'tong_tien' => (int) $don->tong_tien,
+            'nguoi_ban' => $don->nguoi_ban ?? '—',
+        ];
     }
 
     public function table(Table $table): Table

@@ -20,6 +20,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $trang_thai cho_xac_nhan, dang_giao, hoan_thanh, giao_that_bai, da_huy
  * @property int $don_vi_id
  * @property int|null $khach_hang_id
+ * @property int|null $don_goc_id
+ * @property int|null $nguoi_ban_id
  * @property int $tong_tien
  * @property int|null $nguoi_giao_id
  * @property CarbonInterface|null $created_at

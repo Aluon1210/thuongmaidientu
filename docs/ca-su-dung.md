@@ -3098,23 +3098,25 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (BC-03) |
+| **Trạng thái** | Đã có |
 | **Tác nhân** | Quản lý |
-| **Vào từ** | Chi tiết đơn (dự kiến) |
-| **Điều kiện trước** | Đơn hoàn thành, ghi nhầm người bán |
-| **Kết quả** | Doanh số và hoa hồng chuyển sang người đúng, có dấu vết |
+| **Vào từ** | Trang "Doanh số nhân viên", nút "Đổi người bán của đơn" |
+| **Điều kiện trước** | Đơn tại quầy đã hoàn thành (không phải đơn trả), ghi nhầm người bán |
+| **Kết quả** | Doanh số và hoa hồng chuyển sang người đúng ngay, có dấu vết |
 | **Khi thất bại** | Người bán cũ giữ nguyên |
 
-**Luồng chính (dự kiến)**
+**Luồng chính**
 
-1. Quản lý mở đơn, chọn người bán đúng.
-2. Hệ thống kiểm người mới có phân công ở cửa hàng của đơn.
-3. Hệ thống đổi và ghi nhật ký: ai đổi, lúc nào, từ ai sang ai.
+1. Quản lý gõ mã đơn, hệ thống hiện cửa hàng, ngày, tổng tiền, người bán hiện tại (trong phạm vi quản lý mới hiện).
+2. Quản lý chọn người bán mới trong số nhân viên đang có phân công ở cửa hàng của đơn.
+3. Hệ thống kiểm quyền (`Duyet:ChungTu` theo `QuyTacDuyet`, cùng quy tắc với duyệt chứng từ kho), đổi và ghi nhật ký: ai đổi, lúc nào, từ ai sang ai.
 
 **Luồng khác và lỗi**
 
-- **1a. Thu ngân tự đổi:** từ chối.
-- **2a. Người mới không thuộc cửa hàng:** từ chối.
+- **1a. Đơn ngoài phạm vi hoặc không có:** báo "Không tìm thấy đơn.", không phân biệt hai trường hợp.
+- **2a. Thu ngân gọi thẳng hàm, không qua trang:** từ chối, vì thiếu quyền `Duyet:ChungTu`.
+- **2b. Người mới không có phân công ở cửa hàng của đơn, đã nghỉ, trùng người cũ, hoặc trùng người đang đổi (quản lý không tự chuyển về mình):** từ chối, nêu lý do.
+- **2c. Đơn chưa hoàn thành, đã hủy, là đơn trực tuyến hoặc là đơn trả:** từ chối; đổi ở đơn gốc mới có hiệu lực, vì doanh số đơn trả luôn tính theo người bán của đơn gốc.
 
 <a id="uc-806"></a>
 ### UC-806 · Đặt quy tắc hoa hồng
