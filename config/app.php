@@ -123,4 +123,10 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    // Tai khoan that cua nhom tren may phat trien, chi TaiKhoanDuAnSeeder dung.
+    'tai_khoan_du_an' => [
+        'email' => (string) env('TAI_KHOAN_DU_AN_EMAIL', ''),
+        'mat_khau' => (string) env('TAI_KHOAN_DU_AN_MAT_KHAU', ''),
+    ],
+
 ];

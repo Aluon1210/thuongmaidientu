@@ -34,6 +34,22 @@ Tài khoản mẫu chỉ được tạo khi `APP_ENV=local`, ví dụ `chu@examp
 
 ## 3. Mỗi lần làm việc
 
+Sáu tài khoản của nhóm dự án được tạo bởi `TaiKhoanDuAnSeeder` sau `DemoOrgSeeder` khi chạy dữ liệu mẫu trên máy phát triển. Email và mật khẩu chung **chỉ nằm trong `.env`**, không ghi vào mã hay tài liệu vì kho mã công khai:
+
+- `TAI_KHOAN_DU_AN_EMAIL`: sáu email cách nhau dấu phẩy, đúng thứ tự trong bảng.
+- `TAI_KHOAN_DU_AN_MAT_KHAU`: mật khẩu chung.
+
+Để trống một trong hai thì không tạo tài khoản nào.
+
+| Thứ tự | Vai trò và phạm vi |
+|---|---|
+| 1 | Chủ doanh nghiệp, toàn hệ thống |
+| 2 | Quản lý khu vực Miền Trung, mã B-MT |
+| 3 | Quản lý cửa hàng B01 – Đà Nẵng |
+| 4, 5, 6 | Thu ngân tại B01 |
+
+Khi đã có đơn vị và vai trò, chạy `php artisan db:seed --class=TaiKhoanDuAnSeeder` để tạo hoặc cập nhật riêng sáu tài khoản. Lệnh này đặt lại mật khẩu chung, tên, trạng thái hoạt động và bổ sung phân công, giữ các phân công đã có. Không chạy bộ dữ liệu này trên môi trường triển khai thật.
+
 1. Mở Docker Desktop, rồi bật các dịch vụ:
 
    ```powershell
@@ -64,6 +80,8 @@ docker compose stop
 
 ## 5. Kiểm tra trước khi lưu phiên bản
 
+Chức năng **Nội dung → Bài viết** có bộ soạn kéo thả và SEO; cách sử dụng, kiểm thử và nâng cấp cơ sở dữ liệu tại [Soạn bài viết và SEO](bai-viet.md). Phần JavaScript/CSS của bộ soạn được dựng cùng `npm run build`, không cần sửa hoặc xuất bản lại tệp trong `vendor`.
+
 Bộ kiểm tra chung gồm Pint, PHPStan/Larastan và PHPUnit:
 
 ```powershell
@@ -77,8 +95,6 @@ composer lint
 ```
 
 Đổi tài nguyên giao diện hoặc cấu hình Vite thì dựng lại:
-Chức năng **Nội dung → Bài viết** có bộ soạn kéo thả và SEO; cách sử dụng, kiểm thử và nâng cấp cơ sở dữ liệu tại [Soạn bài viết và SEO](bai-viet.md). Phần JavaScript/CSS của bộ soạn được dựng cùng `npm run build`, không cần sửa hoặc xuất bản lại tệp trong `vendor`.
-
 
 ```powershell
 npm run build
