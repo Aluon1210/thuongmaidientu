@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Concerns\DangLenWeb;
+use App\Modules\NoiDung\Concerns\DangLenWeb;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;

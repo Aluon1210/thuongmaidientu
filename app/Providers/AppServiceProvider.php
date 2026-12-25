@@ -3,10 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Anh;
-use App\Models\BaiViet;
 use App\Models\BienThe;
-use App\Models\ChuyenMuc;
-use App\Models\DanhGia;
 use App\Models\DonHang;
 use App\Models\NhomHang;
 use App\Models\OrgUnit;
@@ -16,6 +13,9 @@ use App\Models\PhieuNhapHang;
 use App\Models\SanPham;
 use App\Modules\BanTaiQuay\Models\CaLam;
 use App\Modules\KhachHang\Models\KhachHang;
+use App\Modules\NoiDung\Models\BaiViet;
+use App\Modules\NoiDung\Models\ChuyenMuc;
+use App\Modules\NoiDung\Models\DanhGia;
 use App\Support\DanhMucWeb;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\EloquentUserProvider;

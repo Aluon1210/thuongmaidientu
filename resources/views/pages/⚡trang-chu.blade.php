@@ -3,8 +3,8 @@
 use App\Livewire\TrangMuaHang;
 use App\Support\DanhMucWeb;
 use App\Support\LocSanPham;
-use App\Support\TheSeo;
-use App\Support\TinTuc;
+use App\Modules\NoiDung\Support\TheSeo;
+use App\Modules\NoiDung\Support\TinTuc;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;

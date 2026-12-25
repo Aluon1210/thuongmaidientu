@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Models\BaiViet;
-use App\Models\ChuyenMuc;
 use App\Models\User;
-use App\Support\TinTuc;
+use App\Modules\NoiDung\Models\BaiViet;
+use App\Modules\NoiDung\Models\ChuyenMuc;
+use App\Modules\NoiDung\Support\TinTuc;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

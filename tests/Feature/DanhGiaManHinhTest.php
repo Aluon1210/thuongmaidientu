@@ -2,14 +2,14 @@
 
 namespace Tests\Feature;
 
-use App\Actions\KiemDuyetNoiDung;
-use App\Filament\Resources\DanhGia\DanhGiaResource;
-use App\Filament\Resources\DanhGia\Pages\ListDanhGia;
 use App\Livewire\TrangMuaHang;
-use App\Models\DanhGia;
 use App\Models\OrgUnit;
 use App\Models\Role;
 use App\Models\User;
+use App\Modules\NoiDung\Actions\KiemDuyetNoiDung;
+use App\Modules\NoiDung\Filament\Resources\DanhGia\DanhGiaResource;
+use App\Modules\NoiDung\Filament\Resources\DanhGia\Pages\ListDanhGia;
+use App\Modules\NoiDung\Models\DanhGia;
 use BezhanSalleh\FilamentShield\Facades\FilamentShield;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;

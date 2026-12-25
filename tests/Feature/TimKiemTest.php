@@ -3,9 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Anh;
-use App\Models\BaiViet;
-use App\Models\ChuyenMuc;
 use App\Models\User;
+use App\Modules\NoiDung\Models\BaiViet;
+use App\Modules\NoiDung\Models\ChuyenMuc;
 use App\Settings\BusinessSettings;
 use App\Support\DanhMucWeb;
 use Database\Seeders\DemoOrgSeeder;

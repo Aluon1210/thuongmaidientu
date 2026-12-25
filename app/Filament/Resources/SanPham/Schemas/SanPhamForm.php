@@ -2,13 +2,13 @@
 
 namespace App\Filament\Resources\SanPham\Schemas;
 
-use App\Filament\Forms\KhungSoan;
 use App\Filament\Resources\Anh\AnhResource;
 use App\Filament\Resources\SanPham\Pages\CreateSanPham;
 use App\Filament\Resources\SanPham\Pages\EditSanPham;
 use App\Models\Anh;
 use App\Models\NhomHang;
 use App\Models\SanPham;
+use App\Modules\NoiDung\Filament\Forms\KhungSoan;
 use App\Support\ToHopBienThe;
 use Closure;
 use Filament\Actions\Action;

@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Actions\LuuBaiViet;
-use App\Models\BaiViet;
 use App\Models\OrgUnit;
 use App\Models\User;
+use App\Modules\NoiDung\Actions\LuuBaiViet;
+use App\Modules\NoiDung\Models\BaiViet;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\DatabaseMigrations;

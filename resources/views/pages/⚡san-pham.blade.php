@@ -1,11 +1,11 @@
 <?php
 
-use App\Actions\GuiDanhGia;
+use App\Modules\NoiDung\Actions\GuiDanhGia;
 use App\Livewire\TrangMuaHang;
 use App\Support\DanhMucWeb;
 use App\Support\GioHang;
 use App\Support\LocSanPham;
-use App\Support\TheSeo;
+use App\Modules\NoiDung\Support\TheSeo;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
