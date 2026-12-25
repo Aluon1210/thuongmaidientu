@@ -1,0 +1,3 @@
+- [ ] 1.1 Máy chủ: mô hình, gửi, quyền, kèm kiểm thử
+- [ ] 1.2 Giao diện: dưới bài và màn hình duyệt, kèm kiểm thử
+- [ ] 1.3 Thử trang thật ở 1440 và 375, chạy toàn bộ kiểm tra

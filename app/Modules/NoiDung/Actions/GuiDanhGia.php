@@ -4,11 +4,9 @@ namespace App\Modules\NoiDung\Actions;
 
 use App\Models\User;
 use App\Modules\NoiDung\Models\DanhGia;
-use App\Modules\NoiDung\Support\ChanGuiRac;
+use App\Modules\NoiDung\Support\NguoiGui;
 use App\Support\DanhMucWeb;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -30,30 +28,10 @@ class GuiDanhGia
             return;
         }
 
-        if ($khach !== null) {
-            $duLieu = ['ho_ten' => mb_substr($khach->name, 0, 100), 'email' => $khach->email] + $duLieu;
-        }
-        foreach (['ho_ten', 'email', 'noi_dung'] as $o) {
-            if (is_string($duLieu[$o] ?? null)) {
-                $duLieu[$o] = trim($duLieu[$o]);
-            }
-        }
-        if (is_string($duLieu['email'] ?? null)) {
-            $duLieu['email'] = Str::lower($duLieu['email']);
-        }
-
-        $hopLe = Validator::make($duLieu, [
+        $hopLe = NguoiGui::kiem($khach, $duLieu, [
             'so_sao' => ['required', 'integer', 'between:1,5'],
             'noi_dung' => ['nullable', 'string', 'max:1000'],
-            'ho_ten' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'string', 'email', 'max:255'],
-        ], [], ['so_sao' => 'số sao', 'noi_dung' => 'nội dung', 'ho_ten' => 'họ tên', 'email' => 'email'])->validate();
-
-        // Nhieu nguoi chung mot dia chi mang (wifi cua hang, mang di dong) nen gioi han theo dia chi rong hon.
-        ChanGuiRac::dem([
-            'danh-gia:ip:'.$diaChiMang => 20,
-            $khach !== null ? 'danh-gia:tk:'.$khach->id : 'danh-gia:email:'.sha1($hopLe['email']) => 5,
-        ], 'danh_gia');
+        ], ['so_sao' => 'số sao', 'noi_dung' => 'nội dung'], 'danh_gia', $diaChiMang);
 
         DB::transaction(function () use ($khach, $sanPham, $hopLe): void {
             // Khoa dong san pham truoc khi kiem trung: bang khong co rang buoc khong trung.

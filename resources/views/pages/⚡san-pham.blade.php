@@ -406,22 +406,7 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
                                     <textarea wire:model="noi_dung" rows="4" maxlength="1000" @error('noi_dung') aria-invalid="true" aria-describedby="loi-noi_dung" @enderror></textarea>
                                     @error('noi_dung') <small class="loi" id="loi-noi_dung">{{ $message }}</small> @enderror
                                 </label>
-                                @auth
-                                    <p>Gửi với tên <b>{{ auth()->user()->name }}</b></p>
-                                @else
-                                    @foreach ([['ho_ten', 'Họ tên', 'name', 'text', 100], ['email', 'Email', 'email', 'email', 255]] as [$o, $nhan, $tuDien, $loai, $toiDa])
-                                        <label class="o">
-                                            <span>{{ $nhan }}</span>
-                                            <input type="{{ $loai }}" wire:model="{{ $o }}" autocomplete="{{ $tuDien }}" maxlength="{{ $toiDa }}" @error($o) aria-invalid="true" aria-describedby="loi-{{ $o }}" @enderror>
-                                            @error($o) <small class="loi" id="loi-{{ $o }}">{{ $message }}</small> @enderror
-                                        </label>
-                                    @endforeach
-                                @endauth
-                                <p class="phu">Tên của bạn sẽ hiện trên trang web, email thì không.</p>
-                                {{-- O bay cho may gui rac. --}}
-                                <div class="an-chu" aria-hidden="true">
-                                    <input type="text" name="trang_web" wire:model="trang_web" tabindex="-1" autocomplete="off">
-                                </div>
+                                @include('partials.nguoi-gui')
 
                                 @error('danh_gia') <p class="loi" role="alert">{{ $message }}</p> @enderror
 
