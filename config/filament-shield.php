@@ -314,6 +314,7 @@ return [
         'NhapTonDauKy:SanPham' => 'Nhập tồn đầu kỳ',
         'ChonHang:SanPham' => 'Chọn hàng và đặt mức tồn tối thiểu cho cửa hàng',
         'XuLy:DonHang' => 'Xử lý đơn trực tuyến',
+        'BanTaiQuay:DonHang' => 'Bán hàng tại quầy (mở ca, thu tiền)',
         'TraCuu:DonHang' => 'Tra cứu hóa đơn và bảo hành (mọi cửa hàng)',
         'Duyet:ChungTu' => 'Duyệt phiếu kho, giảm giá, hủy đơn',
         'View:TongQuan' => 'Xem bảng tổng quan (gồm lãi gộp)',
