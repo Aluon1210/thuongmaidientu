@@ -460,7 +460,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 - **Tài khoản** `/tai-khoan`: sửa họ tên, email; xác minh số điện thoại bằng mã 6 số (hạn 5 phút, sai 5 lần thì hủy, gửi tối đa 1 lần mỗi phút và 5 lần mỗi ngày); số nhận hàng và địa chỉ sửa được bất cứ lúc nào và điền sẵn vào giỏ hàng.
 - **Đơn hàng đã mua** `/tai-khoan/don-hang`: đơn tự đặt trên trang web, và khi đã xác minh số thì mọi đơn của số đó, kể cả tại quầy. Lọc theo tab trạng thái và khoảng ngày (mặc định 12 tháng); "Đã hủy" gồm cả giao không thành. Điểm tích lũy chỉ hiện khi đã có ghi nhận điểm.
 - **Đăng nhập, đăng ký** bằng tiếng Việt, xong thì về `/`. Đăng ký **bắt buộc số điện thoại và địa chỉ**; đây là thông tin tự khai, muốn xem đơn tại quầy vẫn phải xác minh số.
-- **Chưa dùng cho khách thật được:** cửa hàng chỉ được báo trong `/admin` (mục 13.9), chưa có thư hay tin nhắn; chưa chọn nhà cung cấp tin nhắn (máy phát triển ghi mã vào `storage/logs`, máy chủ thật báo chưa mở); máy chủ thật cần đặt `APP_LOCALE=vi` và cấu hình gửi thư.
+- **Chưa dùng cho khách thật được:** cửa hàng chỉ được báo trong `/admin` (mục 13.9), chưa có thư; máy chủ thật cần đặt `APP_LOCALE=vi` và cấu hình gửi thư.
 - Hồ sơ OpenSpec: `mua-hang-va-tai-khoan-khach`; kiểm thử: `tests/Feature/DatHangTest.php`, `tests/Feature/TaiKhoanKhachTest.php`.
 
 ### 13.9 Cửa hàng xử lý đơn trực tuyến (23/12/2026)

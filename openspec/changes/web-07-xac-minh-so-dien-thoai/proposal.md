@@ -1,21 +1,20 @@
 ## Why
 
-Khách cần chứng minh số điện thoại là của mình mới xem được đơn mua tại quầy. Máy chủ thật đang khóa việc này vì chưa có dịch vụ tin nhắn, và chủ đã chốt tự viết, không mua dịch vụ.
+Khách cần gắn số điện thoại vào tài khoản để xem đơn mua tại quầy. Máy chủ thật đang khóa việc này vì chưa có dịch vụ tin nhắn.
 
 ## What Changes
 
-- Đảo chiều tin nhắn: trang web hiện mã, khách nhắn mã từ chính số đó tới số của công ty, nhân viên đối chiếu rồi xác nhận.
-- **Bảng mới** `yeu_cau_xac_minh_so`. **Cài đặt mới** "Số điện thoại nhận tin xác minh". **Quyền mới** `XacMinhSo:KhachHang`.
-- Bỏ lớp `TinNhan` và việc khách nhập mã trên trang.
-- **Không làm:** xác minh bằng mã đơn đã mua, đọc tin nhắn tự động, chuông báo cho nhân viên.
-- **Nghiệm thu:** chưa xác nhận thì không thấy lịch sử của số đó; mã quá 24 giờ bị từ chối; không có quyền thì không xác nhận được.
+- Hệ thống tự sinh mã 6 số và gửi qua email của tài khoản. Không ai phải duyệt (chủ chốt 25/12/2026).
+- Khách gõ tay số điện thoại. Số đã có hồ sơ thì quét hoặc nhập thêm mã trên hóa đơn mua tại quầy.
+- Bỏ lớp `TinNhan`. Không có bảng, quyền hay cài đặt mới.
+- **Không làm:** gửi tin nhắn, nhân viên xác nhận, tự gỡ số khỏi tài khoản khác.
 
 ## Capabilities
 
 ### Modified Capabilities
 
-- `tai-khoan-khach`: đổi cách xác minh số điện thoại, thêm phần việc của nhân viên.
+- `tai-khoan-khach`: đổi cách xác minh số điện thoại.
 
 ## Impact
 
-`XacMinhSoDienThoai`, `pages/tai-khoan`, một trang mới trong `KhachHangResource`, `BusinessSettings` và trang Cài đặt, `config/filament-shield.php`, `TaiKhoanKhachTest`; xóa `TinNhan`.
+`XacMinhSoDienThoai`, `MaXacMinhSo` (mới), `pages/tai-khoan`, `TaiKhoanKhachTest`; xóa `TinNhan`.
