@@ -51,7 +51,7 @@ class ManageBusinessSettings extends SettingsPage
 
                 Section::make('Ngưỡng cần duyệt')
                     ->columnSpanFull()
-                    ->description('Vượt ngưỡng thì phải có quản lý duyệt.')
+                    ->description('Phiếu nhập vượt ngưỡng thì phải có quản lý duyệt. Giảm giá vượt ngưỡng thì thu ngân ghi lý do và quản lý được báo.')
                     ->columns(2)
                     ->schema([
                         TextInput::make('discount_approval_percent')

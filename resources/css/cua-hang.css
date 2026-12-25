@@ -26,7 +26,7 @@ html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; font-family: var(--chu); font-size: 15px; line-height: 1.55; color: var(--muc); background: var(--giay); -webkit-font-smoothing: antialiased; }
 img, svg { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
-button, input, select { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 h1, h2, h3 { margin: 0; font-weight: 600; line-height: 1.15; }
 p { margin: 0; }
@@ -279,12 +279,13 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .so-luong button:disabled { opacity: .35; cursor: not-allowed; }
 .thanh-tien { text-align: right; white-space: nowrap; }
 .bieu-mau .o { display: grid; gap: 4px; font-size: 14px; font-weight: 500; }
-.bieu-mau input, .bieu-mau select { width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--vien-dam); border-radius: 12px; background: var(--mat); font-weight: 400; }
-.bieu-mau input:focus, .bieu-mau select:focus { border-color: var(--muc); }
-.bieu-mau input[aria-invalid="true"] { border-color: var(--do); }
+.bieu-mau input, .bieu-mau select, .bieu-mau textarea { width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--vien-dam); border-radius: 12px; background: var(--mat); font-weight: 400; }
+.bieu-mau textarea { height: auto; padding-block: 10px; resize: vertical; }
+.bieu-mau input:focus, .bieu-mau select:focus, .bieu-mau textarea:focus { border-color: var(--muc); }
+.bieu-mau :is(input, textarea)[aria-invalid="true"] { border-color: var(--do); }
 .bieu-mau .nut { width: 100%; }
 .huy-don summary { cursor: pointer; font-weight: 600; }
-.huy-don form { display: grid; gap: 14px; margin-top: 14px; }
+.huy-don form, .ct-gui form { display: grid; gap: 14px; margin-top: 14px; }
 .nut:disabled { opacity: .5; cursor: default; }
 .loi { color: var(--do); font-size: 13px; font-weight: 500; }
 .tong { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 15px; }
@@ -426,6 +427,12 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .ct-tong-sao progress::-moz-progress-bar { background: var(--vang); }
 .ct-sao { color: var(--vang); }
 .ct-danh-gia li { padding: 12px 0; border-top: 1px solid var(--vien); }
+.ct-cham { display: flex; }
+.ct-cham label { position: relative; display: grid; place-items: center; width: 44px; height: 44px; font-size: 30px; line-height: 1; color: var(--vang); }
+.ct-cham label::before { content: "☆" / ""; }
+.ct-cham label:has(:checked)::before, .ct-cham label:has(~ label :checked)::before { content: "★" / ""; }
+.ct-cham label:has(:focus-visible) { outline: 2px solid var(--cam); border-radius: 6px; }
+.ct-cham input { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: pointer; }
 .ct-tra-loi { margin-top: 8px; padding: 10px 14px; border-radius: 12px; background: var(--giay); }
 .ct-cung-nhom { margin-top: 32px; }
 .ct-cung-nhom h2 { font-size: 20px; }

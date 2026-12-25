@@ -14,7 +14,7 @@ Lớp mới đặt trong `App\Modules\BanTaiQuay`. Cách dùng chung cho mọi m
 - [UC-404](../../../docs/ca-su-dung.md#uc-404) Trả một đơn bằng nhiều cách (chưa làm)
 - [UC-405](../../../docs/ca-su-dung.md#uc-405) Trả bằng QR, tự nhận báo tiền (chưa làm)
 - [UC-406](../../../docs/ca-su-dung.md#uc-406) Giảm giá trên đơn (chưa làm)
-- [UC-407](../../../docs/ca-su-dung.md#uc-407) Duyệt bằng PIN ngay tại máy (một phần)
+- [UC-407](../../../docs/ca-su-dung.md#uc-407) Báo quản lý xem lại giảm giá, hủy đơn (chưa làm)
 - [UC-408](../../../docs/ca-su-dung.md#uc-408) Hủy đơn đã thu tiền trong ca (chưa làm)
 - [UC-409](../../../docs/ca-su-dung.md#uc-409) Đổi và trả hàng (chưa làm)
 - [UC-410](../../../docs/ca-su-dung.md#uc-410) In hóa đơn và mở két (chưa làm)

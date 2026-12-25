@@ -1,6 +1,6 @@
 # Mô-đun 1: Nền: tổ chức, tài khoản, quyền
 
-Cây đơn vị, tài khoản, vai trò, phân công, quy tắc duyệt, mã PIN, cài đặt và hàm dùng chung.
+Cây đơn vị, tài khoản, vai trò, phân công, quy tắc duyệt, cài đặt và hàm dùng chung.
 
 Lớp mới đặt trong `App\Modules\Nen`. Cách dùng chung cho mọi mô-đun: [README](../README.md).
 
@@ -17,7 +17,7 @@ Lớp mới đặt trong `App\Modules\Nen`. Cách dùng chung cho mọi mô-đun
 - [UC-107](../../../docs/ca-su-dung.md#uc-107) Quản lý nhân viên
 - [UC-108](../../../docs/ca-su-dung.md#uc-108) Phân công nhân viên
 - [UC-109](../../../docs/ca-su-dung.md#uc-109) Quản lý vai trò và quyền
-- [UC-110](../../../docs/ca-su-dung.md#uc-110) Đặt mã PIN duyệt
+- [UC-110](../../../docs/ca-su-dung.md#uc-110) Đặt mã PIN duyệt (đã bỏ)
 - [UC-111](../../../docs/ca-su-dung.md#uc-111) Cài đặt vận hành
 - [UC-112](../../../docs/ca-su-dung.md#uc-112) Xem và sửa thông tin của mình
 
@@ -27,7 +27,6 @@ Còn nằm ở chỗ cũ, tính từ `app/`:
 
 - `Actions/Fortify/CreateNewUser.php`
 - `Actions/Fortify/ResetUserPassword.php`
-- `Actions/MaPin.php`
 - `Actions/QuyTacDuyet.php`
 - `Concerns/PasswordValidationRules.php`
 - `Concerns/ProfileValidationRules.php`

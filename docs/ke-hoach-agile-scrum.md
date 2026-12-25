@@ -83,7 +83,7 @@ BC-11 và WEB-11 (10 điểm công) thêm sau ngày lập kế hoạch, nên t�
 | **1. Tổ chức** | Cây đơn vị, tỉnh xuyên chuỗi, phân công nhiều nơi, vai trò, chống tự nâng quyền, hồ sơ nhân viên, Cài đặt | Vài việc tồn đọng | 0 |
 | **2. Sản phẩm** | Nhóm hàng, sản phẩm, biến thể, kho ảnh, đăng web và hẹn giờ, tồn đầu kỳ | Cửa hàng chọn sản phẩm, nhập từ Excel, in tem mã vạch | 2–3 |
 | **3. Kho** | Chỉ có bảng dữ liệu | Mọi màn hình: nhà cung cấp, nhập, chuyển, kiểm kê, công nợ, tra cứu | 1–3 |
-| **4. Bán tại quầy** | Chỉ có bảng dữ liệu | Ca, bán, in, giảm giá, PIN, hủy, đổi trả, QR, tra cứu bảo hành, khách thân thiết | 4–7, 9 |
+| **4. Bán tại quầy** | Chỉ có bảng dữ liệu | Ca, bán, in, giảm giá, hủy, đổi trả, QR, tra cứu bảo hành, khách thân thiết | 4–7, 9 |
 | **5a. Bán trên trang web** | Trang chủ, danh mục, chi tiết sản phẩm, giỏ, đặt thu hộ, tài khoản, đơn đã mua, cửa hàng xử lý đơn | QR, chuyển đơn, báo khách, tin nhắn thật, vị trí khách | 11 |
 | **5b. Bài viết, tin tức** | Chỉ có bảng dữ liệu | Màn hình soạn bài, chuyên mục, trang tin tức, trang chính sách, bình luận, gửi đánh giá | 10, 13 |
 | **6. Báo cáo** | Bảng tổng quan, xếp hạng cửa hàng | Chỉ tiêu, hoa hồng, biểu đồ, hóa đơn điện tử | 7, 12–13 |
@@ -281,7 +281,7 @@ Cột "Gợi ý" là đề xuất của kế hoạch, chưa phải quyết đị
 | **QĐ-08** | Người tư vấn bán và người thu tiền có thể khác nhau? | Chủ | Trước đợt 4 | Có; mặc định là người lập đơn | QUAY-03 |
 | **QĐ-09** | Có cho bán tại quầy khi tồn về âm không? | Chủ | Trước đợt 4 | Không, giống đơn trực tuyến | QUAY-03 |
 | **QĐ-10** | Mua thử mẫu máy in nào? | Chủ | Trước đợt 4, để có máy sau Tết | Một máy in mạng LAN, dòng Epson ePOS hoặc Star WebPRNT | QUAY-05 |
-| **QĐ-11** | Hủy đơn đã thu tiền: duyệt tại máy hay duyệt sau, được hủy tới khi nào? | Chủ | Trước đợt 5 | PIN tại máy, chỉ khi ca còn mở; sau đó dùng trả hàng | QUAY-08 |
+| **QĐ-11** | Hủy đơn đã thu tiền: duyệt tại máy hay duyệt sau, được hủy tới khi nào? | Chủ | Trước đợt 5 | Chủ đổi 25/12/2026: không dùng PIN, thu ngân tự hủy kèm lý do, quản lý được báo; chỉ khi ca còn mở, sau đó dùng trả hàng | QUAY-08 |
 | **QĐ-12** | Trả hàng trong bao nhiêu ngày, ở cửa hàng nào, hoàn bằng gì? | Chủ | Trước đợt 6 | Tại cửa hàng đã bán, hoàn từ ca đang mở; số ngày do chủ đặt | QUAY-10 |
 | **QĐ-13** | Tiền QR vào tài khoản công ty nào, ngân hàng báo tiền vào bằng cách nào? | Chủ | Trong đợt 5 | Mã QR tự viết, không thuê dịch vụ (chủ chốt 24/12/2026). Cần tài khoản để chạy thật; viết mã trước được | QUAY-15 (chạy thật), QUAY-16 (mức tự động) |
 | **QĐ-14** | Được nối thẳng cơ quan thuế không, hay phải ký với bên truyền? | Chủ, kế toán | Trong đợt 5 | Tự viết phần lập, lưu, gửi lại; đường gửi theo khoản 3 Điều 16 Nghị định 254/2026/NĐ-CP | HD-01 (phần nối thật) |
@@ -333,7 +333,7 @@ Dưới mỗi việc là tiêu chí nghiệm thu. "Cần" là việc phải xong
   - Kiểm thử cũ của hai phần đó đạt mà không sửa.
 - [ ] **NM-07 · Quy tắc duyệt dùng chung** (3 điểm công)
   - Người duyệt có quyền duyệt và phạm vi bao trùm đơn vị của phiếu.
-  - Dùng cho cả năm việc cần duyệt; không có công cụ thiết kế luồng duyệt.
+  - Dùng cho cả ba việc kho cần duyệt; không có công cụ thiết kế luồng duyệt.
 - [ ] **KHO-01 · Nhà cung cấp** (2 điểm công)
   - Thêm, sửa, tìm, tắt. Đã có chứng từ thì không xóa được và báo lý do.
 - [ ] **KHO-02 · Phiếu nhập hàng** (5 điểm công; cần NM-06, KHO-01)
@@ -417,23 +417,21 @@ Mùng 1 là 06/02/2027. Không xếp việc. Việc nên khởi động trước
 
 ### Đợt 5 · In hóa đơn, giảm giá, hủy đơn (15/02 – 21/02/2027) · 16 điểm công
 
-**Mục tiêu:** quầy làm được các tình huống hằng ngày, việc rủi ro về tiền có quản lý duyệt.
+**Mục tiêu:** quầy làm được các tình huống hằng ngày, việc rủi ro về tiền có lý do và báo quản lý.
 **Cần chốt trước:** QĐ-11. **Chốt trong đợt:** QĐ-13, QĐ-14. **Hồ sơ dự kiến:** `in-hoa-don`, `duyet-tai-quay`.
 
 - [ ] **QUAY-05 · In hóa đơn và mở két** (5 điểm công; cần QUAY-03)
   - In được từ cả iPad và Android; hóa đơn có mã vạch mã đơn, quét lại ra đúng đơn.
   - Máy in lỗi thì đơn vẫn lưu và in lại được.
-- [ ] **QUAY-06 · Mã PIN duyệt tại máy** (3 điểm công; cần NM-07)
-  - Quản lý tự đặt PIN; chỉ lưu dạng băm. Sai nhiều lần thì khóa tạm.
-  - Người nhập PIN phải có quyền duyệt tại chính cửa hàng đó.
-- [ ] **QUAY-07 · Giảm giá trên đơn** (2 điểm công; cần QUAY-06)
-  - Đến 10% thì thu ngân tự giảm; vượt thì cần PIN và đơn lưu người duyệt. Ngưỡng đọc từ Cài đặt.
-- [ ] **QUAY-08 · Hủy đơn đã thu tiền** (3 điểm công; cần QUAY-06)
-  - Cần PIN và lý do; cộng lại tồn, ghi hoàn tiền âm vào ca.
+- **QUAY-06 · Mã PIN duyệt tại máy** (3 điểm công): **bỏ**, chủ chốt 25/12/2026.
+- [ ] **QUAY-07 · Giảm giá trên đơn** (2 điểm công; cần QUAY-03)
+  - Đến 10% thì thu ngân tự giảm; vượt thì phải ghi lý do và quản lý được báo. Ngưỡng đọc từ Cài đặt.
+- [ ] **QUAY-08 · Hủy đơn đã thu tiền** (3 điểm công; cần QUAY-03)
+  - Cần lý do, quản lý được báo; cộng lại tồn, ghi hoàn tiền âm vào ca.
 - [ ] **QUAY-09 · Trả bằng nhiều cách** (3 điểm công; cần QUAY-03)
   - Tiền mặt, thẻ, ví, chuyển khoản trên cùng một đơn; tổng phải khớp. Chỉ tiền mặt vào két.
 
-**Trình diễn:** giảm 15% có PIN, trả nửa tiền mặt nửa thẻ, in hóa đơn, rồi hủy đơn đó.
+**Trình diễn:** giảm 15% có lý do và chuông báo quản lý, trả nửa tiền mặt nửa thẻ, in hóa đơn, rồi hủy đơn đó.
 
 ### Đợt 6 · Đổi trả, chốt két, tra cứu (22/02 – 28/02/2027) · 16 điểm công
 
@@ -707,7 +705,7 @@ Dùng để kiểm tra không sót yêu cầu nào.
 | 7.1 Đánh giá, bình luận | ND-06, ND-07 | Chỉ có bảng dữ liệu |
 | 7.1 Kho ảnh, đăng sản phẩm | Không còn việc | Đã có |
 | 8. Khách hàng thân thiết | KH-01 đến KH-05 | Chưa có |
-| 9. Năm việc cần duyệt | NM-07, KHO-03, KHO-06, KHO-11, QUAY-07, QUAY-08 | Chưa có |
+| 9. Ba việc cần duyệt | NM-07, KHO-03, KHO-06, KHO-11 | Chưa có |
 | 10. Báo cáo | QUAY-14, BC-04, BC-05, BC-06 | Tổng quan và xếp hạng đã có |
 | 11. Chỉ tiêu và hoa hồng | QUAY-03 (ghi người bán), BC-01 đến BC-03, BC-07 đến BC-10 | Đã chốt cách tính, chưa làm |
 | 12. Hóa đơn điện tử | HD-01 đến HD-03 | Chờ QĐ-01 |
