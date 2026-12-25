@@ -36,7 +36,7 @@ class TichDiem
         // Cung thu tu khoa voi DoiDiem::tru: khach roi moi den so diem.
         DB::table('khach_hang')->where('id', $don->khach_hang_id)->lockForUpdate()->value('id');
         $diem = (int) DB::table('lich_su_diem')->where('don_hang_id', $don->id)->whereIn('ly_do', ['tich_diem', 'doi_diem'])
-            ->lockForUpdate()->get(['so_diem'])->sum('so_diem');
+            ->lockForUpdate()->sum('so_diem');
         if ($diem === 0) {
             return;
         }
