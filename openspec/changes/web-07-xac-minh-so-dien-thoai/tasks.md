@@ -1,0 +1,5 @@
+- [ ] 1.1 Chủ duyệt thiết kế và chọn hai mục ở `design.md`
+- [ ] 1.2 Máy chủ: bảng, cài đặt, quyền, xin mã, xác nhận, từ chối; bỏ `TinNhan`; kèm kiểm thử
+- [ ] 1.3 Trang tài khoản: mã, nút mở tin nhắn, trạng thái chờ; kèm kiểm thử
+- [ ] 1.4 Quản trị: danh sách số chờ xác minh, ô số công ty ở Cài đặt; kèm kiểm thử
+- [ ] 1.5 Thử trang thật ở 1440 và 375, chạy toàn bộ kiểm tra
