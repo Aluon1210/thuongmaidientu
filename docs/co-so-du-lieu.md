@@ -281,6 +281,14 @@ erDiagram
 - **Thùng rác** chỉ có ở bài viết. Sản phẩm vẫn "ngừng bán thì tắt, không xóa".
 - SEO của sản phẩm, nhóm hàng, bài viết, chuyên mục dùng bảng `seo` có sẵn; lịch sử sửa dùng `activity_log`.
 
+### 4.7 Địa chỉ bài viết
+
+Tệp `2026_12_24_230000_tao_bang_duong_dan_bai_viet` tạo `duong_dan_bai_viet`: khóa chính `id`, khóa ngoại có chỉ mục `bai_viet_id` tới `bai_viet.id` (xóa hẳn thì xóa theo), `duong_dan` dài 255 không trùng toàn bảng và hai mốc thời gian Laravel. Bảng giữ cả địa chỉ hiện hành lẫn địa chỉ đã dùng, kể cả bài trong thùng rác và trang tĩnh. Địa chỉ đích được lấy từ mã bài, không nối các chuyển hướng thành chuỗi.
+
+Tệp bổ sung địa chỉ hiện hành cho mọi bài cũ theo lô 500 dòng, không đổi nội dung bài. Việc lưu bài, chuyên mục, SEO và đăng ký địa chỉ dùng một giao dịch trong `LuuBaiViet`; ràng buộc không trùng quyết định khi hai yêu cầu cùng giữ địa chỉ. SEO dùng quan hệ đa hình `bai_viet` trong bảng `seo` của thư viện, chỉ có dòng khi đã nhập tiêu đề hoặc mô tả riêng. Xóa mềm giữ nguyên SEO và địa chỉ.
+
+Khi nâng cấp tạm dừng ghi bài trong lúc chạy tệp và bổ sung dữ liệu. Quay lui mã có thể giữ bảng để không mất lịch sử; quay lui tệp sẽ xóa lịch sử nên phải sao lưu trước. Địa chỉ bị đổi trước lần nâng cấp này không thể phục dựng. Chi tiết vận hành ở [Soạn bài viết và SEO](bai-viet.md).
+
 ## 5. Tra cứu đơn để bảo hành và xuất hóa đơn
 
 | Nhân viên nhập | Đường tra | Chỉ mục |

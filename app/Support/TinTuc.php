@@ -8,6 +8,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Tin tuc cho trang web (the ND-03): moi truy van di qua hien(), nen bai chua duoc hien khong lot ra.
@@ -55,6 +56,11 @@ class TinTuc
     public static function chiTiet(string $duongDan): BaiViet
     {
         return self::hien()->where('duong_dan', $duongDan)->firstOrFail();
+    }
+
+    public static function tuDiaChiCu(string $duongDan): BaiViet
+    {
+        return self::hien()->whereIn('id', DB::table('duong_dan_bai_viet')->where('duong_dan', $duongDan)->select('bai_viet_id'))->firstOrFail();
     }
 
     /**

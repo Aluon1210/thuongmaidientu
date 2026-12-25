@@ -77,6 +77,8 @@ composer lint
 ```
 
 Đổi tài nguyên giao diện hoặc cấu hình Vite thì dựng lại:
+Chức năng **Nội dung → Bài viết** có bộ soạn kéo thả và SEO; cách sử dụng, kiểm thử và nâng cấp cơ sở dữ liệu tại [Soạn bài viết và SEO](bai-viet.md). Phần JavaScript/CSS của bộ soạn được dựng cùng `npm run build`, không cần sửa hoặc xuất bản lại tệp trong `vendor`.
+
 
 ```powershell
 npm run build

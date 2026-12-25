@@ -3,6 +3,7 @@
 use App\Http\Controllers\MayTimKiemController;
 use App\Http\Controllers\SwitchActiveOrgUnitController;
 use App\Http\Controllers\TinTucController;
+use App\Http\Middleware\SetActiveOrgUnit;
 use Illuminate\Support\Facades\Route;
 
 Route::livewire('/', 'pages::trang-chu')->name('home');
@@ -19,6 +20,9 @@ Route::get('sitemap.xml', [MayTimKiemController::class, 'soDo'])->name('so-do-tr
 Route::get('robots.txt', [MayTimKiemController::class, 'robots'])->name('robots');
 
 // Tin tuc (the ND-03): trang chi doc, du lieu qua App\Support\TinTuc.
+Route::get('admin/bai-viet/{baiViet}/xem-truoc', [TinTucController::class, 'xemTruoc'])
+    ->whereNumber('baiViet')->middleware(['auth', SetActiveOrgUnit::class])->name('bai-viet.xem-truoc');
+
 Route::controller(TinTucController::class)->prefix('tin-tuc')->group(function () {
     Route::get('/', 'danhSach')->name('tin-tuc');
     Route::get('chuyen-muc/{duongDan}', 'chuyenMuc')->name('tin-tuc.chuyen-muc');

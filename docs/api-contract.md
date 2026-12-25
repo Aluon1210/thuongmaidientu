@@ -596,3 +596,15 @@ $nguoiDuyet = app(MaPin::class)->kiem($thuNgan, $cuaHang, $nguoiDuyetId, $pin, $
 **Quyền.** `ViewAny`, `View`, `Update` (duyệt, từ chối, trả lời), `Delete:DanhGia`, đều chỉ có tác dụng khi đang làm ở **đơn vị gốc**. Không vai trò mẫu nào có. Đang khai ở `custom_permissions`: **khi tạo Resource thì chuyển sang `resources.manage`** (`viewAny`, `view`, `update`, `delete`) và xóa bốn dòng cũ; không để `shield:generate` ghi đè `DanhGiaPolicy`. Không có nút tạo.
 
 **Kiểm thử:** `DanhGiaTest`, `GhiKhoCungLucTest` (MariaDB). Bình luận tin tức (ND-07) dùng lại `KiemDuyetNoiDung` và `App\Support\ChanGuiRac`.
+
+### Bài viết trực quan và SEO
+
+`App\Actions\LuuBaiViet::handle(?BaiViet $bai, array $data, User $nguoi): BaiViet` là nghiệp vụ chung cho tạo/sửa qua Filament. Đầu vào gồm `tieu_de`, `duong_dan`, `loai`, `noi_dung`, `trang_thai`, `dang_luc` (đã đổi từ giờ biểu mẫu về giờ lưu), `anh_dai_dien_id`, `chuyenMuc` và `seo` (`title`, `description`). Hệ thống kiểm quyền tạo/sửa ở máy chủ theo ngữ cảnh đơn vị hiện hành. Chuyên mục chỉ áp dụng cho tin; người viết mới lấy người thao tác và không được sửa bằng dữ liệu gửi lên.
+
+Thành công trả bài đã lưu và ghi bài/chuyên mục/SEO/địa chỉ trong một giao dịch. Lỗi quyền là `AuthorizationException`; lỗi dữ liệu hoặc địa chỉ xung đột là `ValidationException` với khóa trường. Hai trang Filament ánh xạ lỗi thành `data.<tên trường>`. Nút nháp/chờ duyệt/đăng/cập nhật chỉ đặt trạng thái rồi gọi chung thao tác lưu, lỗi trả lại trạng thái biểu mẫu trước đó.
+
+`GET /admin/bai-viet/{baiViet}/xem-truoc`, tên `bai-viet.xem-truoc`, nhận mã số bài, qua `auth`, `SetActiveOrgUnit` và quyền sửa. Thành công `200` với bản đã lưu, `X-Robots-Tag: noindex`, `Cache-Control: private, no-store`; chưa đăng nhập chuyển về đăng nhập; thiếu quyền `403`; không có, thùng rác hoặc trang tĩnh `404`. Không ghi dữ liệu và không vào sơ đồ trang.
+
+`GET /tin-tuc/{duongDan}` giữ phản hồi `200` với tin đang hiện ở địa chỉ hiện hành. Địa chỉ cũ trả `301` thẳng tới địa chỉ hiện hành theo `APP_URL`, chỉ dẫn `no-store`, khi bài vẫn đang công khai. Đích nháp/chờ duyệt/chưa đến giờ/thùng rác/trang tĩnh đều `404`, không gửi địa chỉ mới. Các danh sách và sơ đồ chỉ dùng địa chỉ hiện hành.
+
+Kiểm thử: `BaiVietWordpressTest`, `BaiVietCungLucTest`, cùng các nhóm bài viết, chuyên mục, tin và SEO hiện có. Hướng dẫn và giới hạn tại [Soạn bài viết và SEO](bai-viet.md).

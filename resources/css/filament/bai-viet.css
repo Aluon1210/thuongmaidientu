@@ -1,0 +1,14 @@
+.bv-soan { position: relative; }
+.bv-soan .tiptap { min-height: 25rem; padding-right: 4.4rem !important; line-height: 1.8; }
+.bv-khoi-tools { position: absolute; right: .25rem; z-index: 15; display: flex; gap: 1px; padding: 2px; border: 1px solid #d4d4d8; border-radius: 6px; background: #fff; color: #3f3f46; box-shadow: 0 2px 5px #0001; }
+.bv-khoi-tools button { width: 23px; height: 29px; cursor: pointer; border-radius: 3px; font: 16px/1 system-ui; }
+.bv-khoi-tools button:hover, .bv-khoi-tools button:focus-visible { background: #fef3c7; outline: 2px solid #d97706; }
+.bv-khoi-tools button[data-bv-handle] { cursor: grab; touch-action: none; }
+.bv-khoi-tools button:disabled { opacity: .3; cursor: default; }
+.bv-dang-keo .tiptap { outline: 2px dashed #d97706; outline-offset: -2px; }
+.bv-vi-tri-tha { position: absolute; left: 10px; right: 10px; height: 3px; pointer-events: none; background: #d97706; z-index: 20; }
+.bv-vi-tri-tha[hidden] { display: none; }
+.bv-thong-bao { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.dark .bv-khoi-tools { background: #27272a; color: #fafafa; border-color: #52525b; }
+.dark .bv-khoi-tools button:hover { color: #18181b; }
+@media (max-width: 640px) { .bv-khoi-tools button { width: 27px; height: 34px; } .bv-soan .tiptap { padding-right: 5.8rem !important; } }

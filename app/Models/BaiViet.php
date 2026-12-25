@@ -3,16 +3,18 @@
 namespace App\Models;
 
 use App\Concerns\DangLenWeb;
+use App\Support\NoiDungBaiViet;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\HtmlString;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use RalphJSmit\Laravel\SEO\Models\SEO;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
@@ -83,7 +85,7 @@ class BaiViet extends Model
     /** Noi dung da loc, in thang ra trang duoc. */
     public function noiDungHien(): HtmlString
     {
-        return new HtmlString(Str::sanitizeHtml((string) $this->noi_dung));
+        return new HtmlString(NoiDungBaiViet::hien($this->noi_dung));
     }
 
     /** @return BelongsToMany<ChuyenMuc, $this> */
@@ -102,6 +104,12 @@ class BaiViet extends Model
     public function nguoiViet(): BelongsTo
     {
         return $this->belongsTo(User::class, 'nguoi_viet_id');
+    }
+
+    /** @return MorphOne<SEO, $this> */
+    public function seo(): MorphOne
+    {
+        return $this->morphOne(SEO::class, 'model');
     }
 
     public function getActivitylogOptions(): LogOptions

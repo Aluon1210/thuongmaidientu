@@ -11,6 +11,8 @@ export default defineConfig({
                 'resources/css/cua-hang.css',
                 'resources/js/app.js',
                 'resources/js/passkeys.js',
+                'resources/js/filament/keo-tha-khoi.js',
+                'resources/css/filament/bai-viet.css',
             ],
             refresh: true,
             fonts: [
@@ -21,6 +23,9 @@ export default defineConfig({
         }),
         tailwindcss(),
     ]),
+    build: {
+        rollupOptions: { preserveEntrySignatures: 'strict' },
+    },
     server: {
         cors: true,
         watch: {

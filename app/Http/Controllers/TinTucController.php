@@ -7,6 +7,10 @@ use App\Support\TheSeo;
 use App\Support\TinTuc;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 use RalphJSmit\Laravel\SEO\Support\SEOData;
 
 /**
@@ -32,20 +36,28 @@ class TinTucController extends Controller
         )]);
     }
 
-    public function bai(string $duongDan): View
+    public function bai(string $duongDan): View|RedirectResponse
     {
-        $bai = TinTuc::chiTiet($duongDan)->load('chuyenMuc');
-        $seo = TheSeo::trang(
-            $bai->tieu_de,
-            TheSeo::moTa((string) $bai->noiDungHien()),
-            TheSeo::diaChi('tin-tuc.bai', $duongDan),
-            $bai->anhDaiDien?->getFirstMediaUrl('tep'),
-            'article',
-        );
-        $seo->published_time = $bai->dang_luc;
-        $seo->modified_time = $bai->updated_at;
+        try {
+            $bai = TinTuc::chiTiet($duongDan);
+        } catch (ModelNotFoundException) {
+            $bai = TinTuc::tuDiaChiCu($duongDan);
 
-        return view('tin-tuc.bai', ['bai' => $bai, 'seo' => $seo]);
+            return redirect()->away(TheSeo::diaChi('tin-tuc.bai', $bai->duong_dan), 301)->header('Cache-Control', 'no-store');
+        }
+        $bai->load(['chuyenMuc', 'seo', 'nguoiViet']);
+
+        return view('tin-tuc.bai', ['bai' => $bai, 'seo' => TheSeo::baiViet($bai), 'duLieuCoCauTruc' => TheSeo::cauTrucBaiViet($bai)]);
+    }
+
+    public function xemTruoc(BaiViet $baiViet): Response
+    {
+        Gate::authorize('update', $baiViet);
+        abort_unless($baiViet->loai === 'bai_viet' && ! $baiViet->trashed(), 404);
+        $baiViet->load(['chuyenMuc', 'seo', 'nguoiViet', 'anhDaiDien.media']);
+
+        return response()->view('tin-tuc.bai', ['bai' => $baiViet, 'seo' => TheSeo::baiViet($baiViet), 'xemTruoc' => true])
+            ->header('X-Robots-Tag', 'noindex')->header('Cache-Control', 'private, no-store');
     }
 
     /**

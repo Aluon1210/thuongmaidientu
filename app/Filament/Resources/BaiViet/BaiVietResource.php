@@ -2,25 +2,18 @@
 
 namespace App\Filament\Resources\BaiViet;
 
-use App\Filament\Forms\KhungSoan;
 use App\Filament\Resources\BaiViet\Pages\CreateBaiViet;
 use App\Filament\Resources\BaiViet\Pages\EditBaiViet;
 use App\Filament\Resources\BaiViet\Pages\ListBaiViet;
+use App\Filament\Resources\BaiViet\Schemas\BaiVietForm;
 use App\Filament\Resources\SanPham\Schemas\SanPhamForm;
 use App\Models\BaiViet;
-use App\Models\ChuyenMuc;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\ViewAction;
-use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Utilities\Get;
-use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -29,7 +22,6 @@ use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Illuminate\Support\Str;
 use UnitEnum;
 
 /**
@@ -55,62 +47,7 @@ class BaiVietResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->columns(1)->components([
-            Section::make('Bài')->columns(['default' => 1, 'md' => 2])->schema([
-                Select::make('loai')
-                    ->label('Loại')
-                    ->options(BaiViet::LOAI)
-                    ->default('bai_viet')
-                    ->selectablePlaceholder(false)
-                    ->required()
-                    ->live(),
-                TextInput::make('tieu_de')
-                    ->label('Tiêu đề')
-                    ->required()
-                    ->maxLength(255)
-                    ->live(onBlur: true)
-                    ->afterStateUpdated(function (Get $get, Set $set, ?string $state): void {
-                        if (blank($get('duong_dan'))) {
-                            $set('duong_dan', Str::slug((string) $state));
-                        }
-                    }),
-                TextInput::make('duong_dan')
-                    ->label('Đường dẫn')
-                    ->helperText('Chữ không dấu, nối bằng gạch ngang.')
-                    ->required()
-                    ->maxLength(255)
-                    ->regex('/^[a-z0-9]+(-[a-z0-9]+)*$/')
-                    ->unique(ignoreRecord: true)
-                    ->validationMessages(['regex' => 'Đường dẫn chỉ gồm chữ thường không dấu, số và gạch ngang.', 'unique' => 'Đường dẫn này đã được dùng, kể cả bài trong thùng rác.'])
-                    ->columnSpanFull(),
-                Select::make('chuyenMuc')
-                    ->label('Chuyên mục')
-                    ->relationship('chuyenMuc', 'ten')
-                    // shortcut: doc lai bang chuyen muc cho tung muc, nho lai khi co hang tram chuyen muc.
-                    ->getOptionLabelFromRecordUsing(fn (ChuyenMuc $record): string => ChuyenMuc::luaChon()[$record->id])
-                    ->multiple()
-                    ->preload()
-                    ->visible(fn (Get $get): bool => $get('loai') === 'bai_viet')
-                    ->columnSpanFull(),
-                KhungSoan::make('noi_dung')
-                    ->label('Nội dung')
-                    ->columnSpanFull(),
-            ]),
-            Section::make('Đăng web')->columns(['default' => 1, 'md' => 2])->schema([
-                Select::make('trang_thai')
-                    ->label('Trạng thái')
-                    ->options(BaiViet::TRANG_THAI)
-                    ->default('ban_nhap')
-                    ->selectablePlaceholder(false)
-                    ->required(),
-                DateTimePicker::make('dang_luc')
-                    ->label('Thời điểm đăng')
-                    ->helperText('Để trống là đăng ngay khi chọn "Đã đăng". Giờ tương lai là hẹn giờ.')
-                    ->timezone(SanPhamForm::MUI_GIO)
-                    ->seconds(false),
-                SanPhamForm::chonAnh('anh_dai_dien_id')->label('Ảnh đại diện'),
-            ]),
-        ]);
+        return BaiVietForm::configure($schema);
     }
 
     public static function table(Table $table): Table
@@ -138,7 +75,11 @@ class BaiVietResource extends Resource
                 TrashedFilter::make()->label('Thùng rác'),
             ])
             ->recordActions([
-                ViewAction::make()->visible(fn (BaiViet $record): bool => ! self::canEdit($record)),
+                ViewAction::make()->visible(fn (BaiViet $record): bool => ! self::canEdit($record))
+                    ->mutateRecordDataUsing(fn (array $data, BaiViet $record): array => array_replace($data, [
+                        'chuyenMuc' => $record->chuyenMuc()->pluck('chuyen_muc.id')->all(),
+                        'seo' => $record->seo?->only(['title', 'description']) ?? [],
+                    ])),
                 EditAction::make(),
                 DeleteAction::make()->label('Bỏ vào thùng rác'),
                 RestoreAction::make()->label('Khôi phục'),

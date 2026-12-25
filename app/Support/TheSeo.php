@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\BaiViet;
 use Illuminate\Support\Str;
 use RalphJSmit\Laravel\SEO\Support\SEOData;
 use Spatie\SchemaOrg\ItemAvailability;
@@ -13,6 +14,46 @@ use Spatie\SchemaOrg\Schema;
  */
 final class TheSeo
 {
+    public static function baiViet(BaiViet $bai): SEOData
+    {
+        $seo = self::trang(
+            $bai->seo?->title ?: $bai->tieu_de,
+            $bai->seo?->description ?: self::moTa((string) $bai->noiDungHien()),
+            self::diaChi('tin-tuc.bai', $bai->duong_dan),
+            $bai->anhDaiDien?->getFirstMediaUrl('tep'),
+            'article',
+        );
+        $seo->published_time = $bai->dang_luc;
+        $seo->modified_time = $bai->updated_at;
+
+        return $seo;
+    }
+
+    public static function cauTrucBaiViet(BaiViet $bai): string
+    {
+        $url = self::diaChi('tin-tuc.bai', $bai->duong_dan);
+        $article = Schema::article()->headline($bai->tieu_de)->url($url)->mainEntityOfPage($url);
+        if ($bai->nguoiViet) {
+            $article->author(Schema::person()->name($bai->nguoiViet->name));
+        }
+        if ($bai->dang_luc) {
+            $article->datePublished($bai->dang_luc);
+        }
+        if ($bai->updated_at) {
+            $article->dateModified($bai->updated_at);
+        }
+        if ($anh = $bai->anhDaiDien?->getFirstMediaUrl('tep')) {
+            $article->image(self::anhTuyetDoi($anh));
+        }
+        $breadcrumb = Schema::breadcrumbList()->itemListElement([
+            Schema::listItem()->position(1)->name('Trang chủ')->item(Schema::webPage()->setProperty('@id', self::diaChi('home'))),
+            Schema::listItem()->position(2)->name('Tin tức')->item(Schema::webPage()->setProperty('@id', self::diaChi('tin-tuc'))),
+            Schema::listItem()->position(3)->name($bai->tieu_de)->item(Schema::webPage()->setProperty('@id', $url)),
+        ]);
+
+        return $article->toScript().$breadcrumb->toScript();
+    }
+
     /**
      * Dia chi tuyet doi theo APP_URL, khong theo may chu cua yeu cau.
      *

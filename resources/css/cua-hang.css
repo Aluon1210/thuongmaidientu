@@ -517,7 +517,11 @@ body:has(.ct-dinh) .chan-trang { padding-bottom: 96px; }
 .bai__noi-dung ul { list-style: disc; }
 .bai__noi-dung ol { list-style: decimal; }
 .bai__noi-dung a { color: var(--cam-dam); text-decoration: underline; text-underline-offset: 3px; }
-.bai__noi-dung img { height: auto; border-radius: 12px; }
+.bai__noi-dung img { max-width: 100%; height: auto !important; border-radius: 12px; }
+.bai__noi-dung .color { color: var(--color); }
+.bai__noi-dung mark { background-color: #fef08a; color: inherit; }
+.bai__noi-dung h2 { font-size: 1.65em; font-weight: 700; line-height: 1.4; }
+.bai__noi-dung h3 { font-size: 1.3em; font-weight: 600; line-height: 1.4; }
 .bai__noi-dung blockquote { margin-inline: 0; padding-left: 16px; border-left: 3px solid var(--vien-dam); color: var(--muc-2); }
 .bai__noi-dung pre, .bai__noi-dung table { display: block; max-width: 100%; overflow-x: auto; }
 .bai__noi-dung td, .bai__noi-dung th { padding: 6px 10px; border: 1px solid var(--vien); }

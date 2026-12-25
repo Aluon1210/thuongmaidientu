@@ -238,6 +238,8 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 
 ### 7.1 Nội dung trang web (quản lý theo kiểu WordPress)
 
+- **Biên tập trực quan:** bài viết hỗ trợ kéo thả đổi thứ tự khối, định dạng chữ, màu/tô nền, liên kết, ảnh từ kho có thay kích thước và hoàn tác/làm lại; lưu rồi mở lại giữ thứ tự và định dạng. Có xem trước được bảo vệ, SEO riêng và chuyển hướng địa chỉ cũ. Hướng dẫn thao tác và giới hạn tại [Soạn bài viết và SEO](bai-viet.md).
+
 - **Một trang web chung** cho cả doanh nghiệp; văn phòng quản lý toàn bộ nội dung.
 - **Sản phẩm đăng lên trang web** có trạng thái *Bản nháp → Chờ duyệt → Đã đăng* và thời điểm đăng; đặt giờ ở tương lai là hẹn giờ, đến giờ tự hiện. Sản phẩm mới mặc định là bản nháp: bán được ở quầy nhưng chưa lên trang web. Tắt "đang bán" thì sản phẩm biến mất khỏi cả quầy và trang web.
 - **Trang thêm sản phẩm** (`/admin/san-pham/create`) xếp hai cột: tên, mô tả có định dạng, giá và biến thể, SEO ở bên trái; hộp Đăng, nhóm hàng, ảnh sản phẩm, album ở bên phải. Nhập giá trị màu, cỡ rồi bấm "Tạo biến thể" là có đủ tổ hợp kèm mã hàng gợi ý. Để trống SEO thì trang web lấy tên và mô tả sản phẩm.
