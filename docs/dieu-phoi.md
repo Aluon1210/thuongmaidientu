@@ -1,10 +1,10 @@
 # Điều phối (bắt đầu đêm 24/12/2026)
 
-**Đổi phân công 25/12/2026 (chủ đồng ý):** từ nay chia theo module, mỗi con làm trọn thẻ từ máy chủ đến giao diện. Ai giữ gì, thứ tự và thẻ chung: [phan-cong-the.md](phan-cong-the.md). Lệnh tạm dừng bên dưới vẫn còn, chủ chưa bảo chạy lại.
+**Đổi phân công 25/12/2026 (chủ đồng ý):** từ nay chia theo module, mỗi con làm trọn thẻ từ máy chủ đến giao diện. Ai giữ gì, thứ tự và thẻ chung: [phan-cong-the.md](phan-cong-the.md).
 
 CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend security scaling", `backend-security-scaling` · CON 3 "CON 3 sửa lỗi storefront", `storefront-progressive-loading`. Tên phiên và nhánh giữ như cũ. Mỗi con một thẻ; gộp và kiểm tra đạt rồi mới giao thẻ kế. Số trong ngoặc là mục "Việc con" trên Trello.
 
-**TẠM DỪNG TỪ 16:00 THEO LỜI CHỦ:** không giao thẻ mới cho con nào cho đến khi chủ bảo chạy lại; cả ba con đã dừng, cả ba nhánh đã vào main hết (`1941716`). CON 1 đã kết thúc phiên lúc 16:31 theo lời chủ; chạy lại thì phải mở phiên CON 1 trước khi giao. Bản `01be92c` trên GitHub: CI đạt. Lịch tự theo dõi đã tắt. Kết quả đối soát ở cuối tệp.
+**CHẠY LẠI TỪ 25/12/2026:** chủ nhắn "Bỏ tạm dừng" ở phiên điều phối. Phiên cũ của ba con không còn, nên mở ba phiên mới trong đúng thư mục và nhánh cũ. Đợt giao đầu: BC-05 (CON 1), QUAY-06 mục 2 (CON 2), ND-06 mục 1 giao diện và mục 2 (CON 3). Lịch tự theo dõi vẫn tắt. (Đã tạm dừng từ 16:00 ngày 24/12; ba nhánh lúc đó đã vào main hết, `1941716`.)
 
 **Đổi cách làm (24/12, tối):** chủ nhắn ở một phiên riêng "tự fix lại… hướng đến việc đơn giản hóa chứ không cần thắt chặt 100%". Đã sửa `ke-hoach-agile-scrum.md` mục 3.2, 3.4, 3.5, 3.7, 3.8, 5, 8 và tệp Excel. Việc cần theo: (1) thẻ kế chỉ chờ mã vào main, không chờ chủ nhận; (2) chủ nhận cả đợt một lần ở trang Increment, đợt 0, 1, 2 đã đủ mã để thử; chủ báo nhận đợt nào thì đổi các thẻ của đợt đó sang "Xong" kèm ngày xong trong Excel; (3) BC-04, BC-05, BC-06 không còn chờ QĐ-22; (4) BC-11, WEB-11 đã có dòng trong Excel, tổng 248 điểm công; (5) Trello: đã sửa ba thẻ hướng dẫn, lưu trữ thẻ QĐ-06 đến QĐ-09. Không đổi: thẻ QĐ do chủ chốt, chủ duyệt thiết kế, chỉ chủ kéo sang Increment.
 
@@ -13,7 +13,7 @@ CON 1 "Giao diện quản trị", `admin-dashboards` · CON 2 "CON 2: Backend se
 | Đang làm | Con | Tình trạng |
 |---|---|---|
 | QUAY-02 mục 1, 2, 3, 5 (màn hình bán) | CON 2, **khi chạy lại** | tạm dừng; chủ chuyển từ CON 1 lúc 15:56, chưa giao, chưa viết mã; thiết kế đã duyệt, có "Thêm giữ giỏ"; tin giao soạn sẵn ở `giao-quay-02.md` trong thư mục nháp của CON TỔNG; mục 5 cần chủ thử máy quét và máy tính bảng thật |
-| QUAY-06 mục 2 (hộp nhập PIN) | CON 2, **khi chạy lại** (đổi từ CON 1 ngày 25/12) | mục 1, 3, 4 xong; mục 2 chờ màn hình bán QUAY-02. ND-01 còn một việc: chủ thử xóa "Ảnh thử ND-01" ở kho ảnh, rồi CON 3 lưu trữ hồ sơ |
+| QUAY-06 mục 2 (hộp nhập PIN) | CON 2 (đổi từ CON 1 ngày 25/12) | mục 1, 3, 4 xong; mục 2 giao ngày 25/12, màn hình bán đã có trong main. ND-01 còn một việc: chủ thử xóa "Ảnh thử ND-01" ở kho ảnh, rồi CON 3 lưu trữ hồ sơ |
 | ND-06 mục 1 (máy chủ), 3, 4 | CON 2 | xong, đã gộp `46166e8`; CON 2 dừng. Còn mục 1 giao diện và mục 2, đều CON 3 (đổi 25/12) |
 
 **Hàng đợi (25/12/2026):** theo mục 2 của [phan-cong-the.md](phan-cong-the.md). Mở đầu: CON 1 làm BC-05, CON 2 làm QUAY-06 mục 2, CON 3 làm ND-06 (mục 1 giao diện và mục 2). ND-04, WEB-02 chờ chủ gửi nội dung và giấy tờ.
