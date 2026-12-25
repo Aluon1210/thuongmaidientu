@@ -4,6 +4,7 @@ namespace App\Modules\BanTaiQuay\Filament\Pages;
 
 use App\Models\User;
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
+use App\Modules\BanTaiQuay\Filament\Concerns\ThuTien;
 use App\Modules\BanTaiQuay\Support\HangTaiQuay;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -17,10 +18,12 @@ use UnitEnum;
 
 /**
  * Man hinh ban tai quay (QUAY-02): quet, tim ten, gio. Gio chi gom ma bien the => so luong, theo phien dang nhap,
- * nguoi va cua hang; gia, ten, so con do may chu doc lai moi lan ve. Thu tien, ghi don la QUAY-03.
+ * nguoi va cua hang; gia, ten, so con do may chu doc lai moi lan ve. Thu tien: trait ThuTien.
  */
 class BanHang extends Page
 {
+    use ThuTien;
+
     protected static ?string $slug = 'ban-hang';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShoppingCart;
@@ -144,6 +147,7 @@ class BanHang extends Page
             'cuaHang' => $cuaHang,
             'ca' => app(CaLamViec::class)->dangMo(self::nguoi()),
             'gio' => $doc,
+            'nguoiBanDuoc' => $this->nguoiBanDuoc($cuaHang->id),
             'daBo' => $daBo,
             'timThay' => HangTaiQuay::timTen(self::nguoi(), $this->tuKhoa),
         ];
@@ -172,6 +176,7 @@ class BanHang extends Page
 
         $gio[$bienThe] = $moi;
         $this->luuGio($gio);
+        $this->donVuaBan = null;
         $this->bao(true, ($moi > $cu ? 'Đã thêm' : 'Đã đổi')." · {$dong['ten']}: {$moi} trong giỏ.");
     }
 

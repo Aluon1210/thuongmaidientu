@@ -74,6 +74,13 @@
 
                 <div role="status" aria-live="polite" style="min-height: 1.75rem; font-size: 1.125rem; font-weight: 700">
                     <p x-show="loiMang" x-cloak x-text="loiMang" style="color: var(--danger-600)"></p>
+                    @if ($donVuaBan)
+                        <p x-show="! loiMang" style="color: var(--success-600)">
+                            ✓ Đã bán {{ $donVuaBan['ma'] }} · Thu {{ \App\Modules\DonTrucTuyen\Support\DonCuaKhach::tien($donVuaBan['tong']) }}
+                            · Khách đưa {{ \App\Modules\DonTrucTuyen\Support\DonCuaKhach::tien($donVuaBan['dua']) }}
+                            · Tiền thối {{ \App\Modules\DonTrucTuyen\Support\DonCuaKhach::tien($donVuaBan['dua'] - $donVuaBan['tong']) }}
+                        </p>
+                    @endif
                     @if ($ketQua)
                         <p x-show="! loiMang" style="color: var(--{{ $ketQua['ok'] ? 'success' : 'danger' }}-600)">
                             {{ $ketQua['ok'] ? '✓' : '✕' }} {{ $ketQua['cau'] }}
@@ -145,6 +152,7 @@
                 </div>
 
                 @if ($gio['dong'] !== [])
+                    @include('filament.partials.thu-tien')
                     <div style="margin-top: 1rem">{{ $this->xoaGio }}</div>
                 @endif
             </x-filament::section>

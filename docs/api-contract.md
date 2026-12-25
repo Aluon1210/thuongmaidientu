@@ -591,3 +591,12 @@ Thành công trả bài đã lưu và ghi bài/chuyên mục/SEO/địa chỉ tr
 `GET /tin-tuc/{duongDan}` giữ phản hồi `200` với tin đang hiện ở địa chỉ hiện hành. Địa chỉ cũ trả `301` thẳng tới địa chỉ hiện hành theo `APP_URL`, chỉ dẫn `no-store`, khi bài vẫn đang công khai. Đích nháp/chờ duyệt/chưa đến giờ/thùng rác/trang tĩnh đều `404`, không gửi địa chỉ mới. Các danh sách và sơ đồ chỉ dùng địa chỉ hiện hành.
 
 Kiểm thử: `BaiVietWordpressTest`, `BaiVietCungLucTest`, cùng các nhóm bài viết, chuyên mục, tin và SEO hiện có. Hướng dẫn và giới hạn tại [Soạn bài viết và SEO](bai-viet.md).
+
+### QUAY-03 · Thu tiền mặt và lưu đơn tại quầy
+
+- **Lớp:** `App\Modules\BanTaiQuay\Actions\BanTaiQuay::hoanThanh(User $thuNgan, array $duLieu): DonHang`, một giao dịch. Cần ca đang mở (`CaLamViec::caDeBan`).
+- **Đầu vào:** `gio` (`[bien_the_id => so_luong]`), `tong_da_xem`, `tien_khach_dua`, `nguoi_ban_id`, `so_dien_thoai`, `ten_khach` (bắt buộc khi khách mới), `seri` (`[bien_the_id => [so, ...]]`, mỗi máy bảo hành một số).
+- **Từ chối:** `ValidationException` ở khóa `ca`, `gio`, `tien_khach_dua`, `nguoi_ban_id`, `so_dien_thoai`, `ten_khach`, `seri.{bien_the_id}.{thứ tự}`; `AuthorizationException` khi không được bán ở cửa hàng. Không ghi gì.
+- **Ghi:** `don_hang` (`tai_quay`, `hoan_thanh`), dòng đơn, sổ kho, `thanh_toan` (`tien_mat`, gắn `ca_lam_id`) qua `App\Modules\ThanhToan\Actions\GhiThanhToan`.
+- **Nơi gọi phải tự chặn bấm lặp.** Màn hình `BanHang` (trait `ThuTien`, giao diện `filament/partials/thu-tien`) khóa theo giỏ và xóa giỏ sau khi bán. QUAY-07, 09, 15 và KH-03 gắn thêm vào hai tệp này.
+- **Kiểm thử:** `BanTaiQuayTest`, `BanHangManHinhTest`, `GhiKhoCungLucTest`.

@@ -1,0 +1,112 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use App\Modules\BanTaiQuay\Actions\BanTaiQuay;
+use App\Modules\BanTaiQuay\Actions\CaLamViec;
+use App\Modules\DonTrucTuyen\Models\DonHang;
+use Database\Seeders\DemoOrgSeeder;
+use Database\Seeders\DemoSanPhamSeeder;
+use Database\Seeders\RoleSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use Tests\Concerns\TaoDonTrucTuyen;
+use Tests\TestCase;
+
+/**
+ * Thu tien mat tai quay (the QUAY-03).
+ */
+class BanTaiQuayTest extends TestCase
+{
+    use RefreshDatabase, TaoDonTrucTuyen;
+
+    private User $thuNgan;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed([RoleSeeder::class, DemoOrgSeeder::class, DemoSanPhamSeeder::class]);
+        $this->chuanBiHang();
+        DB::table('bien_the')->where('id', $this->op)->update(['gia_ban' => 100_000]);
+        DB::table('bien_the')->where('id', $this->may)->update(['gia_ban' => 1_000_000]);
+        DB::table('san_pham')->whereIn('id', DB::table('bien_the')->where('id', $this->may)->select('san_pham_id'))->update(['so_thang_bao_hanh' => 12]);
+        DB::table('san_pham')->whereIn('id', DB::table('bien_the')->where('id', $this->op)->select('san_pham_id'))->update(['so_thang_bao_hanh' => 0]);
+        $this->thuNgan = $this->lamViec('ql.a01@example.com', 'A02');
+        $this->actingAs($this->thuNgan);
+    }
+
+    /** @param array<string, mixed> $them */
+    private function ban(array $them = []): DonHang
+    {
+        return app(BanTaiQuay::class)->hoanThanh($this->thuNgan, $them + [
+            'gio' => [$this->op => 2, $this->may => 1],
+            'tong_da_xem' => 1_200_000,
+            'tien_khach_dua' => 1_500_000,
+            'nguoi_ban_id' => $this->thuNgan->id,
+            'so_dien_thoai' => '+84 912 345 678',
+            'ten_khach' => 'Khách Thử',
+            'seri' => [$this->may => [' SN-9 ']],
+        ]);
+    }
+
+    public function test_ban_hang_ghi_don_tru_ton_tien_vao_ca_va_bao_hanh(): void
+    {
+        $ca = app(CaLamViec::class)->mo($this->thuNgan, 0);
+        $truoc = [$this->ton('A02', $this->op), $this->ton('A02', $this->may)];
+        $soKho = fn (int $bienThe): int => (int) DB::table('bien_dong_kho')->where(['don_vi_id' => $this->donVi('A02'), 'bien_the_id' => $bienThe])->sum('so_luong');
+        $soDau = [$soKho($this->op), $soKho($this->may)];
+
+        $don = $this->ban();
+
+        $this->assertSame(['tai_quay', 'hoan_thanh', 1_200_000], [$don->kenh, $don->trang_thai, $don->tong_tien]);
+        $dong = DB::table('chi_tiet_don_hang')->where('don_hang_id', $don->id)->orderBy('id')->get();
+        $this->assertCount(2, $dong);
+        $this->assertSame([null, 'SN-9'], $dong->pluck('so_seri')->all());
+        $this->assertNotNull($dong[1]->bao_hanh_den);
+        $this->assertGreaterThan(0, (int) $dong[0]->gia_von);
+        $this->assertSame([$truoc[0] - 2, $truoc[1] - 1], [$this->ton('A02', $this->op), $this->ton('A02', $this->may)]);
+        $this->assertSame([$soDau[0] - 2, $soDau[1] - 1], [$soKho($this->op), $soKho($this->may)]);
+        $thu = DB::table('thanh_toan')->where('don_hang_id', $don->id)->sole();
+        $this->assertSame([$ca->id, 'tien_mat', 'da_thanh_toan', 1_200_000], [(int) $thu->ca_lam_id, $thu->hinh_thuc, $thu->trang_thai, (int) $thu->so_tien]);
+        $this->assertSame('0912345678', DB::table('khach_hang')->where('id', $don->khach_hang_id)->value('so_dien_thoai'));
+    }
+
+    public function test_tu_choi_thi_khong_ghi_gi(): void
+    {
+        $this->assertTuChoi('ca', fn () => $this->ban());
+        app(CaLamViec::class)->mo($this->thuNgan, 0);
+        $ton = $this->ton('A02', $this->op);
+
+        $this->assertTuChoi('gio', fn () => $this->ban(['gio' => []]));
+        $this->assertTuChoi('gio', fn () => $this->ban(['gio' => [$this->op => 999], 'tong_da_xem' => 99_900_000]));
+        $this->assertTuChoi('gio', fn () => $this->ban(['tong_da_xem' => 1_000_000]));
+        $this->assertTuChoi('tien_khach_dua', fn () => $this->ban(['tien_khach_dua' => 1_199_999]));
+        $this->assertTuChoi('nguoi_ban_id', fn () => $this->ban(['nguoi_ban_id' => $this->nhanVien('ql.chuoib@example.com')->id]));
+        $this->assertTuChoi("seri.{$this->may}.0", fn () => $this->ban(['seri' => []]));
+        $this->assertTuChoi('so_dien_thoai', fn () => $this->ban(['so_dien_thoai' => '']));
+        $this->assertTuChoi('ten_khach', fn () => $this->ban(['ten_khach' => '']));
+
+        $this->assertSame([0, $ton], [DB::table('don_hang')->where('kenh', 'tai_quay')->count(), $this->ton('A02', $this->op)]);
+    }
+
+    public function test_hang_khong_bao_hanh_thi_khong_can_khach(): void
+    {
+        app(CaLamViec::class)->mo($this->thuNgan, 0);
+
+        $don = $this->ban(['gio' => [$this->op => 1], 'tong_da_xem' => 100_000, 'tien_khach_dua' => '100000', 'so_dien_thoai' => '', 'seri' => []]);
+
+        $this->assertNull($don->khach_hang_id);
+    }
+
+    private function assertTuChoi(string $o, \Closure $viec): void
+    {
+        try {
+            $viec();
+            $this->fail("Phải từ chối ở ô {$o}.");
+        } catch (ValidationException $loi) {
+            $this->assertArrayHasKey($o, $loi->errors());
+        }
+    }
+}
