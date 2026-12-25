@@ -101,7 +101,7 @@ Mọi phân hệ đều được gọi NEN nên không vẽ mũi tên. Đường
 | Lo việc | Trang chủ, danh mục, chi tiết sản phẩm, giỏ, đặt hàng, đơn đã mua, cửa hàng xử lý đơn trực tuyến |
 | Bảng | Không có bảng riêng; ghi đơn qua DON |
 | Cửa vào | `XuLyDonHang`, `DatHang` |
-| Lớp khác | `DanhMucWeb`, `LocSanPham`, `GioHang`, `DonCuaKhach`, `TheSeo`, `TinNhan`, `TrangMuaHang`, `MayTimKiemController` |
+| Lớp khác | `DanhMucWeb`, `LocSanPham`, `GioHang`, `DonCuaKhach`, `TheSeo`, `TrangMuaHang`, `MayTimKiemController` |
 | Màn hình | `pages/trang-chu`, `cua-hang`, `san-pham`, `gio-hang`, `don-hang`, `chi-tiet-don`; trong quản trị: `DonHang` |
 | Kiểm thử | `StorefrontTest`, `TrangSanPhamTest`, `DatHangTest`, `XuLyDonHangTest`, `ChuyenDonTest`, `KhachHuyDonTest`, `DanhMucDemTest`, `TimKiemTest` |
 

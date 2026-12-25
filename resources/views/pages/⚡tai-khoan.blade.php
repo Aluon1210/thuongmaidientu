@@ -3,7 +3,6 @@
 use App\Modules\KhachHang\Actions\XacMinhSoDienThoai;
 use App\Modules\Nen\Concerns\ProfileValidationRules;
 use App\Modules\Nen\Support\SoDienThoai;
-use App\Modules\KhachHang\Support\TinNhan;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +27,9 @@ new #[Layout('layouts::cua-hang')] #[Title('Tài khoản')] class extends Compon
     public string $dia_chi = '';
 
     public string $so = '';
+
+    /** Ma tren hoa don mua tai quay, chi can khi so da co ho so. */
+    public string $hoaDon = '';
 
     public string $ma = '';
 
@@ -70,9 +72,9 @@ new #[Layout('layouts::cua-hang')] #[Title('Tài khoản')] class extends Compon
     {
         $this->resetErrorBag();
         $this->thongBao = '';
-        $xacMinh->guiMa(Auth::user(), $this->so);
+        $xacMinh->guiMa(Auth::user(), $this->so, $this->hoaDon);
         $this->daGui = true;
-        $this->thongBao = 'Đã gửi mã. Mã có hiệu lực trong 5 phút.';
+        $this->thongBao = 'Đã gửi mã tới '.Auth::user()->email.'. Mã có hiệu lực trong 5 phút.';
     }
 
     public function xacNhan(XacMinhSoDienThoai $xacMinh): void
@@ -80,7 +82,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Tài khoản')] class extends Compon
         $this->resetErrorBag();
         $this->thongBao = '';
         $xacMinh->xacNhan(Auth::user(), $this->ma);
-        $this->reset('so', 'ma', 'daGui');
+        $this->reset('so', 'hoaDon', 'ma', 'daGui');
         unset($this->khach);
         $this->dia_chi = $this->dia_chi ?: ($this->khach->dia_chi ?? '');
         $this->thongBao = 'Đã xác minh số điện thoại.';
@@ -149,27 +151,33 @@ new #[Layout('layouts::cua-hang')] #[Title('Tài khoản')] class extends Compon
                     <p class="phu">Xác minh số để xem cả đơn mua tại cửa hàng.</p>
                 @endif
 
-                @if (TinNhan::sanSang())
-                    <form class="bieu-mau the-trong" wire:submit="guiMa" novalidate>
+                <form class="bieu-mau the-trong" wire:submit="guiMa" novalidate>
+                    <label class="o">
+                        <span>{{ $this->khach ? 'Đổi sang số khác' : 'Số điện thoại' }}</span>
+                        <input type="tel" wire:model="so" autocomplete="tel" @error('so') aria-invalid="true" @enderror>
+                        @error('so') <small class="loi" role="alert">{{ $message }}</small> @enderror
+                    </label>
+                    <div class="o" x-data="quetHoaDon">
+                        <label for="hoa-don">Mã hóa đơn (cần khi số này đã từng mua tại cửa hàng)</label>
+                        <input id="hoa-don" type="text" wire:model="hoaDon" x-ref="o" placeholder="DH000123" autocomplete="off" autocapitalize="characters" maxlength="20" @error('hoaDon') aria-invalid="true" @enderror>
+                        @error('hoaDon') <small class="loi" role="alert">{{ $message }}</small> @enderror
+                        <div class="the-trong" wire:ignore>
+                            <button type="button" class="nut nut-vien" x-show="coMay" style="display: none" x-on:click="dangQuet ? dung() : quet()" x-text="dangQuet ? 'Dừng quét' : 'Quét mã trên hóa đơn'"></button>
+                            <video x-ref="hinh" x-show="dangQuet" playsinline muted style="display: none; width: 100%; border-radius: 12px"></video>
+                            <small class="loi" role="alert" x-show="loi" style="display: none" x-text="loi"></small>
+                        </div>
+                    </div>
+                    <button type="submit" class="nut nut-vien" wire:loading.attr="disabled">Gửi mã qua email</button>
+                </form>
+                @if ($daGui)
+                    <form class="bieu-mau the-trong" wire:submit="xacNhan" novalidate>
                         <label class="o">
-                            <span>{{ $this->khach ? 'Đổi sang số khác' : 'Số điện thoại' }}</span>
-                            <input type="tel" wire:model="so" autocomplete="tel" @error('so') aria-invalid="true" @enderror>
-                            @error('so') <small class="loi" role="alert">{{ $message }}</small> @enderror
+                            <span>Mã 6 số trong email</span>
+                            <input type="text" wire:model="ma" inputmode="numeric" autocomplete="one-time-code" maxlength="6" @error('ma') aria-invalid="true" @enderror>
+                            @error('ma') <small class="loi" role="alert">{{ $message }}</small> @enderror
                         </label>
-                        <button type="submit" class="nut nut-vien" wire:loading.attr="disabled">Gửi mã</button>
+                        <button type="submit" class="nut nut-chinh" wire:loading.attr="disabled">Xác minh</button>
                     </form>
-                    @if ($daGui)
-                        <form class="bieu-mau the-trong" wire:submit="xacNhan" novalidate>
-                            <label class="o">
-                                <span>Mã 6 số trong tin nhắn</span>
-                                <input type="text" wire:model="ma" inputmode="numeric" autocomplete="one-time-code" maxlength="6" @error('ma') aria-invalid="true" @enderror>
-                                @error('ma') <small class="loi" role="alert">{{ $message }}</small> @enderror
-                            </label>
-                            <button type="submit" class="nut nut-chinh" wire:loading.attr="disabled">Xác minh</button>
-                        </form>
-                    @endif
-                @else
-                    <p class="phu">Cửa hàng chưa mở xác minh số điện thoại.</p>
                 @endif
             </section>
 
@@ -181,3 +189,44 @@ new #[Layout('layouts::cua-hang')] #[Title('Tài khoản')] class extends Compon
         </div>
     </main>
 </div>
+
+@script
+<script>
+    // Trinh duyet khong co BarcodeDetector (iPhone, Firefox) thi an nut quet, khach go ma.
+    Alpine.data('quetHoaDon', () => ({
+        coMay: 'BarcodeDetector' in window && !! navigator.mediaDevices,
+        dangQuet: false,
+        loi: '',
+        luong: null,
+        async quet() {
+            this.loi = ''
+            this.dangQuet = true
+            try {
+                const doc = new BarcodeDetector({ formats: ['code_128', 'qr_code'] })
+                this.luong = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+                if (! this.dangQuet) return this.dung()
+                this.$refs.hinh.srcObject = this.luong
+                await this.$refs.hinh.play()
+                while (this.dangQuet) {
+                    const ma = (await doc.detect(this.$refs.hinh)).map((m) => m.rawValue.trim()).find((m) => /^DH\d{6,}$/i.test(m))
+                    if (ma) {
+                        this.$wire.hoaDon = ma
+                        this.dung()
+                        this.$refs.o.focus()
+                    }
+                    await new Promise((xong) => setTimeout(xong, 200))
+                }
+            } catch {
+                if (this.dangQuet) this.loi = 'Không mở được máy ảnh. Bạn gõ mã in trên hóa đơn vào ô phía trên.'
+                this.dung()
+            }
+        },
+        dung() {
+            this.dangQuet = false
+            this.luong?.getTracks().forEach((t) => t.stop())
+            this.luong = null
+        },
+        destroy() { this.dung() },
+    }))
+</script>
+@endscript

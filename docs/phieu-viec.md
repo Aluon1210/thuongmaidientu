@@ -62,7 +62,6 @@ Không phải thẻ viết mã, để riêng ở cột "Việc của chủ". M�
 | QĐ-15 | Chỉ định cửa hàng chạy thử đầu tiên | Tên cửa hàng và người quản lý phụ trách | 07/03/2027 | VH-07 |
 | QĐ-17 | Thuê máy chủ, tên miền và nơi sao lưu | Ba thứ đã thuê; máy chủ và nơi sao lưu ở hai nơi khác nhau | 07/03/2027 | VH-01, VH-02 |
 | QĐ-16 | Gửi danh sách công ty, chuỗi, cửa hàng, kho | Bảng: mã, tên, loại, thuộc đơn vị nào, điện thoại, địa chỉ, tọa độ | 07/03/2027 | VH-03 |
-| QĐ-19 | Dành một số điện thoại công ty nhận tin xác minh | Số điện thoại và người trực số đó | 21/03/2027 | WEB-07 |
 
 QĐ-03 (giá nhập ghi chưa thuế) đã chốt, còn chờ kế toán xác nhận.
 
@@ -697,7 +696,7 @@ Chủ bỏ mã PIN ngày 25/12/2026 vì làm chậm việc bán hàng. Mục 1, 
 
 1. **Đăng ký, đăng nhập, sửa thông tin** (`/tai-khoan`) · Đã có.
 2. **Đơn đã mua** (`/tai-khoan/don-hang`) · Đã có. Khách tự hủy khi đơn còn chờ xác nhận. Thẻ: WEB-05
-3. **Xác minh số điện thoại** · Cần làm lại theo cách tự viết, không mua dịch vụ tin nhắn. Khách nhắn mã từ chính số của mình tới số công ty, nhân viên so và bấm xác nhận. Thẻ: WEB-07
+3. **Xác minh số điện thoại** · Đã có. Mã tự sinh gửi qua email; số đã có hồ sơ thì thêm mã hóa đơn mua tại quầy. Thẻ: WEB-07
 4. **Điểm và hạng thành viên** · Cần làm, nằm trong thẻ hạng của module Khách hàng. Thẻ: KH-04
 
 **Không thuộc module này:** hồ sơ khách ở trang quản trị (ADMIN · Khách hàng và điểm).
@@ -708,18 +707,17 @@ Chủ bỏ mã PIN ngày 25/12/2026 vì làm chậm việc bán hàng. Mục 1, 
 
 ### WEB-07 · Tự viết xác minh số điện thoại, không mua dịch vụ tin nhắn (3)
 
-**Nhiệm vụ:** khách chứng minh số điện thoại là của mình để xem lịch sử mua, công ty không tốn tiền tin nhắn.
-**Phân hệ:** KH, WEB · **Chờ:** số điện thoại công ty dùng để nhận tin (QĐ-19); viết mã trước được
-**Cách làm (đề xuất, chủ duyệt ở bước thiết kế):** đảo chiều tin nhắn. Trang web hiện mã 6 số, khách nhắn mã đó **từ chính số cần xác minh** tới số của công ty. Nhân viên thấy tin trên điện thoại công ty, so số gửi và mã, bấm xác nhận.
+**Nhiệm vụ:** khách gắn số điện thoại vào tài khoản để xem lịch sử mua, công ty không tốn tiền tin nhắn.
+**Phân hệ:** KH, WEB · **Chờ:** không; quét mã dùng được khi có hóa đơn in mã vạch (QUAY-05)
+**Cách làm (chủ chốt 25/12/2026):** hệ thống tự sinh mã 6 số gửi qua email, không ai phải duyệt. Khách gõ số; số đã có hồ sơ thì quét hoặc nhập thêm mã hóa đơn mua tại quầy.
 **Làm:**
-1. Máy chủ: `XacMinhSoDienThoai` tạo yêu cầu chờ (số, mã, hết hạn sau 24 giờ) thay cho gửi tin; thêm hàm xác nhận dành cho nhân viên có quyền. Giữ `lienKet` và giới hạn 1 lần mỗi phút, 5 lần mỗi ngày.
-2. Trang tài khoản: hiện số công ty, mã, nút mở sẵn tin nhắn trên điện thoại, trạng thái "đang chờ xác nhận".
-3. Quản trị: danh sách số đang chờ ở mục Khách hàng, nút Xác nhận và Từ chối, có nhật ký người bấm.
-4. Bỏ lớp `TinNhan`.
+1. Máy chủ: `XacMinhSoDienThoai` gửi mã qua email, kiểm mã hóa đơn. Giữ `lienKet` và giới hạn 1 lần mỗi phút, 5 lần mỗi ngày.
+2. Trang tài khoản: ô mã hóa đơn, nút quét bằng máy ảnh, ô mã 6 số.
+3. Bỏ lớp `TinNhan`.
 
-**Được sửa:** `XacMinhSoDienThoai`, `pages/tai-khoan`, `KhachHangResource` (báo người giữ ADMIN · Khách hàng và điểm), xóa `TinNhan` · **Chỉ gọi:** `SoDienThoai`
-**Không làm:** xác minh bằng mã đơn đã mua, vì số điện thoại trên đơn do người mua tự khai, không chứng minh được số đó là của họ.
-**Xong khi:** chưa được xác nhận thì không thấy lịch sử mua của số đó; mã quá 24 giờ bị từ chối; nhân viên không có quyền thì không xác nhận được.
+**Được sửa:** `XacMinhSoDienThoai`, `MaXacMinhSo` (mới), `pages/tai-khoan`, xóa `TinNhan` · **Chỉ gọi:** `SoDienThoai`, `DonCuaKhach`
+**Không làm:** nhận mã đơn đặt trên trang web, vì ai cũng đặt được đơn bằng số của người khác.
+**Xong khi:** chưa xác minh thì không thấy lịch sử mua của số đó; mã quá 5 phút bị từ chối; thiếu hóa đơn đúng số thì không gắn được số đã có hồ sơ.
 
 ## WEB · Tin tức và chính sách
 

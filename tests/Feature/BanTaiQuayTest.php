@@ -2,16 +2,21 @@
 
 namespace Tests\Feature;
 
+use App\Models\OrgUnit;
+use App\Models\Role;
 use App\Models\User;
 use App\Modules\BanTaiQuay\Actions\BanTaiQuay;
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
+use App\Modules\BanTaiQuay\Filament\Pages\BanHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
 use Tests\Concerns\TaoDonTrucTuyen;
 use Tests\TestCase;
 
@@ -89,6 +94,36 @@ class BanTaiQuayTest extends TestCase
         $this->assertTuChoi('ten_khach', fn () => $this->ban(['ten_khach' => '']));
 
         $this->assertSame([0, $ton], [DB::table('don_hang')->where('kenh', 'tai_quay')->count(), $this->ton('A02', $this->op)]);
+    }
+
+    public function test_quyen_ban_tai_quay_tach_khoi_quyen_don_truc_tuyen(): void
+    {
+        $vaiTro = Role::findByName('Thu ngân', 'web');
+        $vaiTro->revokePermissionTo('XuLy:DonHang');
+        app(CaLamViec::class)->mo($this->thuNgan, 0);
+        $this->assertSame($this->thuNgan->id, $this->ban()->nguoi_ban_id);
+
+        $vaiTro->givePermissionTo('XuLy:DonHang')->revokePermissionTo(CaLamViec::QUYEN);
+        $this->actingAs($this->thuNgan = $this->lamViec('ql.a01@example.com', 'A02'));
+        Livewire::test(BanHang::class)->assertForbidden();
+        // Mo thang duong dan bang thu ngan chi co mot cua hang.
+        $this->actingAs($this->nhanVien('thungan.a01@example.com'))->get('/admin/ban-hang')->assertForbidden();
+        $this->actingAs($this->thuNgan = $this->lamViec('ql.a01@example.com', 'A02'));
+        $this->expectException(AuthorizationException::class);
+        $this->ban();
+    }
+
+    public function test_nguoi_tu_van_khong_co_quyen_thu_tien_van_la_nguoi_ban_duoc(): void
+    {
+        $tuVan = User::factory()->create();
+        $tuVan->assignments()->create(['org_unit_id' => $this->donVi('A02'), 'role_id' => Role::findByName('Thủ kho', 'web')->id]);
+        app(CaLamViec::class)->mo($this->thuNgan, 0);
+
+        $this->assertSame($tuVan->id, $this->ban(['nguoi_ban_id' => $tuVan->id])->nguoi_ban_id);
+
+        $this->actingAs($this->thuNgan = $tuVan->workAt(OrgUnit::query()->where('code', 'A02')->sole()));
+        $this->expectException(AuthorizationException::class);
+        $this->ban();
     }
 
     public function test_hang_khong_bao_hanh_thi_khong_can_khach(): void

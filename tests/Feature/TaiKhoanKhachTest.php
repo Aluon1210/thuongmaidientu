@@ -3,13 +3,19 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
+use App\Modules\KhachHang\Notifications\MaXacMinhSo;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\ChannelManager;
+use Illuminate\Notifications\Channels\MailChannel;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
 
 class TaiKhoanKhachTest extends TestCase
@@ -22,7 +28,7 @@ class TaiKhoanKhachTest extends TestCase
     {
         parent::setUp();
         $this->seed([RoleSeeder::class, DemoOrgSeeder::class]);
-        Log::spy();
+        Notification::fake();
     }
 
     public function test_chua_dang_nhap_bi_dua_toi_dang_nhap(): void
@@ -120,25 +126,119 @@ class TaiKhoanKhachTest extends TestCase
     public function test_so_cua_tai_khoan_khac_khong_bi_chiem(): void
     {
         $chu = User::factory()->create();
-        DB::table('khach_hang')->insert(['so_dien_thoai' => self::SO, 'ten' => 'Chủ cũ', 'tai_khoan_id' => $chu->id]);
+        $khachHang = DB::table('khach_hang')->insertGetId(['so_dien_thoai' => self::SO, 'ten' => 'Chủ cũ', 'tai_khoan_id' => $chu->id]);
+        $don = $this->don(['kenh' => 'tai_quay', 'khach_hang_id' => $khachHang]);
 
-        $this->guiMa(User::factory()->create())
+        // Co ca hoa don cua so do van khong lay duoc so cua tai khoan khac.
+        $this->guiMa(User::factory()->create(), true, DonCuaKhach::ma($don))
             ->set('ma', $this->maDaGui())->call('xacNhan')
             ->assertHasErrors('so');
 
         $this->assertSame($chu->id, (int) DB::table('khach_hang')->value('tai_khoan_id'));
     }
 
-    public function test_may_chu_chua_co_dich_vu_tin_nhan_thi_khong_sinh_ma(): void
+    public function test_thu_gui_toi_email_cua_tai_khoan_va_co_ma(): void
     {
         $khach = User::factory()->create();
-        $this->app->detectEnvironment(fn () => 'production');
+        $this->guiMa($khach)->assertSee('Đã gửi mã tới '.$khach->email);
 
-        Livewire::actingAs($khach)->test('pages::tai-khoan')
-            ->assertSee('chưa mở xác minh số điện thoại')
-            ->set('so', self::SO)->call('guiMa')->assertHasErrors('so');
+        Notification::assertSentTo($khach, MaXacMinhSo::class, fn (MaXacMinhSo $thu): bool => str_contains((string) $thu->toMail()->render(), $thu->ma));
+    }
 
-        Log::shouldNotHaveReceived('info');
+    public function test_so_da_co_ho_so_phai_co_hoa_don_tai_quay_cua_dung_so_do(): void
+    {
+        $khach = User::factory()->create();
+        $an = DB::table('khach_hang')->insertGetId(['so_dien_thoai' => self::SO, 'ten' => 'An']);
+        $binh = DB::table('khach_hang')->insertGetId(['so_dien_thoai' => '0987654321', 'ten' => 'Bình']);
+        $dung = $this->don(['kenh' => 'tai_quay', 'khach_hang_id' => $an]);
+        // Don web dat ho bang so cua An, don cua nguoi khac, don chua xong: deu khong chung minh duoc.
+        $sai = [
+            '',
+            (string) $dung,
+            DonCuaKhach::ma($this->don(['kenh' => 'truc_tuyen', 'khach_hang_id' => $an, 'nguoi_tao_id' => $khach->id])),
+            DonCuaKhach::ma($this->don(['kenh' => 'tai_quay', 'khach_hang_id' => $binh])),
+        ];
+
+        foreach ($sai as $ma) {
+            $this->guiMa($khach, false, $ma)->assertHasErrors('hoaDon');
+        }
+        Notification::assertNothingSent();
+
+        $this->guiMa($khach, true, strtolower(DonCuaKhach::ma($dung)))
+            ->set('ma', $this->maDaGui())->call('xacNhan')->assertHasNoErrors();
+        $this->assertSame($khach->id, (int) DB::table('khach_hang')->where('id', $an)->value('tai_khoan_id'));
+    }
+
+    public function test_do_ma_hoa_don_bi_chan_sau_nam_lan_moi_ngay(): void
+    {
+        $an = DB::table('khach_hang')->insertGetId(['so_dien_thoai' => self::SO, 'ten' => 'An']);
+        $don = $this->don(['kenh' => 'tai_quay', 'khach_hang_id' => $an]);
+
+        // Moi lan mot tai khoan khac: han muc tinh ca theo so.
+        for ($i = 0; $i < 5; $i++) {
+            $this->guiMa(User::factory()->create(), false, 'DH999999')->assertHasErrors('hoaDon');
+        }
+        $this->guiMa(User::factory()->create(), false, DonCuaKhach::ma($don))->assertHasErrors('so');
+        Notification::assertNothingSent();
+    }
+
+    public function test_ho_so_ghi_dung_email_hoac_chi_co_don_minh_dat_thi_khong_can_hoa_don(): void
+    {
+        $khach = User::factory()->create();
+        DB::table('khach_hang')->insert(['so_dien_thoai' => self::SO, 'ten' => 'An', 'email' => strtoupper($khach->email)]);
+        $this->guiMa($khach)->set('ma', $this->maDaGui())->call('xacNhan')->assertHasNoErrors();
+
+        $khac = User::factory()->create();
+        $binh = DB::table('khach_hang')->insertGetId(['so_dien_thoai' => '0987654321', 'ten' => 'Bình']);
+        $this->don(['kenh' => 'truc_tuyen', 'khach_hang_id' => $binh, 'nguoi_tao_id' => $khac->id]);
+        Livewire::actingAs($khac)->test('pages::tai-khoan')->set('so', '0987654321')->call('guiMa')->assertHasNoErrors();
+    }
+
+    public function test_so_co_don_moi_trong_luc_cho_ma_thi_khong_lien_ket(): void
+    {
+        $trang = $this->guiMa(User::factory()->create());
+        $an = DB::table('khach_hang')->insertGetId(['so_dien_thoai' => self::SO, 'ten' => 'An']);
+        $this->don(['kenh' => 'tai_quay', 'khach_hang_id' => $an]);
+
+        $trang->set('ma', $this->maDaGui())->call('xacNhan')->assertHasErrors('hoaDon');
+        $this->assertNull(DB::table('khach_hang')->value('tai_khoan_id'));
+    }
+
+    public function test_doi_email_trong_luc_cho_ma_khong_mo_duoc_ho_so_nguoi_khac(): void
+    {
+        $khach = User::factory()->create();
+        $trang = $this->guiMa($khach);
+        DB::table('khach_hang')->insert(['so_dien_thoai' => self::SO, 'ten' => 'An', 'email' => 'an@example.com']);
+        $khach->forceFill(['email' => 'an@example.com'])->save();
+
+        $trang->set('ma', $this->maDaGui())->call('xacNhan')->assertHasErrors('hoaDon');
+    }
+
+    public function test_gan_truoc_roi_bo_so_thi_khong_quay_lai_xem_duoc_don_cua_chu_that(): void
+    {
+        $khach = User::factory()->create();
+        $lienKet = function (string $so) use ($khach): void {
+            $trang = Livewire::actingAs($khach)->test('pages::tai-khoan')->set('so', $so)->call('guiMa')->assertHasNoErrors();
+            $trang->set('ma', Notification::sent($khach, MaXacMinhSo::class)->last()->ma)->call('xacNhan')->assertHasNoErrors();
+            $this->travel(2)->minutes();
+        };
+        $lienKet(self::SO);
+        $lienKet('0987654321');
+
+        $chuThat = DB::table('khach_hang')->where('so_dien_thoai', self::SO)->sole();
+        $this->assertSame([null, null], [$chuThat->tai_khoan_id, $chuThat->email]);
+        $this->don(['kenh' => 'tai_quay', 'khach_hang_id' => $chuThat->id]);
+
+        $this->guiMa($khach, false)->assertHasErrors('hoaDon');
+    }
+
+    public function test_gui_thu_hong_thi_bao_loi_va_khong_giu_ma(): void
+    {
+        Notification::swap(new ChannelManager($this->app));
+        Mail::shouldReceive('mailer')->andThrow(new TransportException('hong'));
+        $this->app->forgetInstance(MailChannel::class);
+
+        $this->guiMa(User::factory()->create(), false)->assertHasErrors('so')->assertSet('daGui', false);
     }
 
     public function test_don_tai_quay_chi_hien_sau_khi_xac_minh_va_khong_lo_gia_von(): void
@@ -234,24 +334,22 @@ class TaiKhoanKhachTest extends TestCase
         $this->actingAs($khach)->get(route('tai-khoan'))->assertSee('điểm tích lũy')->assertSee('1.500');
     }
 
-    private function guiMa(User $khach, bool $thanhCong = true): Testable
+    private function guiMa(User $khach, bool $thanhCong = true, string $hoaDon = ''): Testable
     {
-        $trang = Livewire::actingAs($khach)->test('pages::tai-khoan')->set('so', self::SO)->call('guiMa');
+        $trang = Livewire::actingAs($khach)->test('pages::tai-khoan')->set('so', self::SO)->set('hoaDon', $hoaDon)->call('guiMa');
 
         return $thanhCong ? $trang->assertHasNoErrors() : $trang;
     }
 
     private function maDaGui(): string
     {
-        $ma = null;
-        Log::shouldHaveReceived('info')->withArgs(function (string $noiDung) use (&$ma): bool {
-            preg_match('/la (\d{6}),/', $noiDung, $khop);
-            $ma = $khop[1] ?? $ma;
+        $ma = '';
+        Notification::assertSentTimes(MaXacMinhSo::class, 1);
+        foreach (User::all() as $nguoi) {
+            $ma = Notification::sent($nguoi, MaXacMinhSo::class)->first()?->ma ?? $ma;
+        }
 
-            return true;
-        });
-
-        return (string) $ma;
+        return $ma;
     }
 
     /** @param  array<string, mixed>  $them */

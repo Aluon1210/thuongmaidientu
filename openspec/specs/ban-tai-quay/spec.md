@@ -48,3 +48,18 @@ Màn hình bán MUST NOT tạo hai đơn từ cùng một giỏ.
 #### Scenario: Bấm lặp
 - **WHEN** thu ngân bấm "Thu tiền" hai lần
 - **THEN** chỉ có một đơn
+
+### Requirement: Quyền bán tại quầy tách khỏi quyền xử lý đơn trực tuyến
+Mở ca, màn hình bán và thu tiền MUST cần quyền `BanTaiQuay:DonHang` tại cửa hàng; quyền xử lý đơn trực tuyến MUST NOT đủ để làm các việc đó.
+
+#### Scenario: Chỉ có quyền đơn trực tuyến
+- **WHEN** người chỉ có quyền xử lý đơn trực tuyến mở màn hình bán hoặc gọi thu tiền
+- **THEN** bị từ chối và không ghi gì
+
+#### Scenario: Người tư vấn không thu tiền
+- **WHEN** thu ngân chọn người bán là nhân viên được phân công ở cửa hàng nhưng không có quyền bán tại quầy
+- **THEN** đơn ghi người đó là người bán
+
+#### Scenario: Gỡ quyền đơn trực tuyến
+- **WHEN** thu ngân còn quyền bán tại quầy nhưng không còn quyền xử lý đơn
+- **THEN** vẫn mở ca và bán được

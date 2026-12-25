@@ -18,7 +18,7 @@ return [
     /*
      * The path where the settings classes will be created.
      */
-    'setting_class_path' => app_path('Settings'),
+    'setting_class_path' => app_path('Modules/Nen/Settings'),
 
     /*
      * In these directories settings migrations will be stored and ran when migrating. A settings
@@ -94,7 +94,7 @@ return [
      * register them.
      */
     'auto_discover_settings' => [
-        app_path('Settings'),
+        app_path('Modules/Nen/Settings'),
     ],
 
     /*

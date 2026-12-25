@@ -60,7 +60,7 @@ Tài liệu này trả lời: **ai làm được việc gì trên hệ thống, 
 |---|---|---|---|
 | TN10 | Lịch tự động | Nhắc kiểm kê, sao lưu mỗi đêm | Đã có, cần bật lịch trên máy chủ |
 | TN11 | Dịch vụ thư | Xác nhận email, đặt lại mật khẩu, báo tình trạng đơn | Chờ máy chủ thật (VH-01) |
-| TN12 | Dịch vụ tin nhắn | Gửi mã xác minh số điện thoại | Chưa chọn nhà cung cấp (QĐ-19) |
+| TN12 | Dịch vụ tin nhắn | Không dùng | Mã xác minh số gửi qua email (chủ chốt 25/12/2026) |
 | TN13 | Nhà cung cấp QR | Tạo mã trả tiền, báo tiền về | Chưa chọn (QĐ-13) |
 | TN14 | Nhà cung cấp hóa đơn điện tử | Phát hành, điều chỉnh hóa đơn | Chưa chọn (QĐ-14) |
 | TN15 | Máy tìm kiếm | Đọc trang sản phẩm, tin tức | Đã có, chờ tên miền thật |
@@ -471,7 +471,7 @@ flowchart LR
     T{{"Thu ngân"}}
     Q{{"Quản lý"}}
     C{{"Chủ doanh nghiệp"}}
-    M{{"Dịch vụ tin nhắn"}}
+    M{{"Dịch vụ thư"}}
     subgraph S["Khách hàng"]
         U601(["UC-601 Sửa thông tin nhận hàng"])
         U602(["UC-602 Xác minh số điện thoại"])
@@ -503,7 +503,7 @@ flowchart LR
 | Mã | Ca sử dụng | Tác nhân chính | Trạng thái | Thẻ còn lại |
 |---|---|---|---|---|
 | [UC-601](#uc-601) | Sửa thông tin nhận hàng | Khách có tài khoản | Đã có | |
-| [UC-602](#uc-602) | Xác minh số điện thoại | Khách có tài khoản | Một phần | WEB-07 |
+| [UC-602](#uc-602) | Xác minh số điện thoại | Khách có tài khoản | Đã có | WEB-07 |
 | [UC-603](#uc-603) | Tự xóa tài khoản | Khách có tài khoản | Đã có | |
 | [UC-604](#uc-604) | Tra cứu, sửa hồ sơ khách | Quản lý, Chủ | Đã có | |
 | [UC-605](#uc-605) | Tích điểm và thu hồi điểm | Hệ thống | Chưa làm | KH-02, KH-05 |
@@ -2569,31 +2569,32 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Một phần. Luồng đủ; chưa nối nhà cung cấp tin nhắn thật (WEB-07, QĐ-19) |
-| **Tác nhân** | Khách có tài khoản; phụ: Dịch vụ tin nhắn |
+| **Trạng thái** | Đã có (WEB-07). Máy chủ thật cần cấu hình gửi thư; quét mã cần hóa đơn in mã vạch (QUAY-05) |
+| **Tác nhân** | Khách có tài khoản; phụ: Dịch vụ thư |
 | **Vào từ** | Phần "Xác minh số điện thoại" ở `/tai-khoan` |
-| **Điều kiện trước** | Cửa hàng đã mở xác minh |
+| **Điều kiện trước** | Đã đăng nhập |
 | **Kết quả** | Tài khoản gắn với hồ sơ khách của số đó, thấy cả đơn mua tại quầy |
 | **Khi thất bại** | Tài khoản chưa gắn số |
 
 **Luồng chính**
 
-1. Khách nhập số, bấm "Gửi mã".
-2. Hệ thống gửi mã 6 số: “Đã gửi mã. Mã có hiệu lực trong 5 phút.”
+1. Khách nhập số. Nếu số đã từng mua tại cửa hàng thì quét hoặc nhập thêm mã trên hóa đơn. Bấm "Gửi mã qua email".
+2. Hệ thống gửi mã 6 số tới email của tài khoản: “Đã gửi mã tới … Mã có hiệu lực trong 5 phút.”
 3. Khách nhập mã, bấm "Xác minh".
 4. Hệ thống gắn tài khoản với hồ sơ khách của số đó, tạo hồ sơ nếu chưa có: “Đã xác minh số điện thoại.”
 
 **Luồng khác và lỗi**
 
-- **1a. Chưa có nhà cung cấp tin nhắn:** “Cửa hàng chưa mở xác minh số điện thoại.” Đây là tình trạng hiện nay trên máy chủ thật.
-- **1b. Gửi quá nhiều:** “Bạn vừa yêu cầu mã quá nhiều lần. Thử lại sau … phút.” Mỗi phút 1 lần, mỗi ngày 5 lần, tính cả theo tài khoản lẫn theo số.
-- **3a. Mã sai:** “Mã không đúng. Kiểm tra lại tin nhắn hoặc bấm "Gửi mã" để nhận mã mới.”
+- **1a. Số đã có hồ sơ mà thiếu hoặc sai hóa đơn:** “Số này đã có hồ sơ mua hàng. Quét hoặc nhập đúng mã trên một hóa đơn mua tại cửa hàng bằng số này. Mất hóa đơn thì liên hệ cửa hàng.” Không cần hóa đơn khi nhân viên đã ghi đúng email của tài khoản vào hồ sơ, hoặc mọi đơn của số đó do chính tài khoản đặt.
+- **1b. Gửi quá nhiều:** “Bạn vừa yêu cầu mã quá nhiều lần. Thử lại sau … phút.” Mỗi phút 1 lần, mỗi ngày 5 lần, tính cả theo tài khoản lẫn theo số; nhập sai hóa đơn cũng tính vào hạn mức ngày.
+- **2a. Máy chủ thư lỗi:** “Chưa gửi được email. Vui lòng thử lại sau ít phút.”
+- **3a. Mã sai:** “Mã không đúng. Kiểm tra lại email hoặc bấm "Gửi mã" để nhận mã mới.”
 - **3b. Sai 5 lần:** “Sai quá nhiều lần nên mã đã bị hủy. Bấm "Gửi mã" để nhận mã mới.”
 - **3c. Quá 5 phút:** “Mã đã hết hạn hoặc chưa được gửi. Bấm "Gửi mã" để nhận mã mới.”
 - **4a. Số đã gắn tài khoản khác:** “Số này đang liên kết với tài khoản khác. Vui lòng liên hệ cửa hàng.”
 
 **Quy tắc:** chỉ xác minh mới cho xem đơn cũ, để không ai xem được đơn của người khác bằng cách khai số của họ.
-**Liên quan:** `XacMinhSoDienThoai`, `TinNhan`. Kiểm thử: `TaiKhoanKhachTest`.
+**Liên quan:** `XacMinhSoDienThoai`, `MaXacMinhSo`. Kiểm thử: `TaiKhoanKhachTest`.
 
 <a id="uc-603"></a>
 ### UC-603 · Tự xóa tài khoản
@@ -3485,7 +3486,7 @@ Những điểm này lộ ra khi so luồng với mã. Tài liệu này **chưa 
 |---|---|---|
 | 10 | Thu ngân quên đóng ca thì xử lý thế nào? Gợi ý trong phiếu việc: quản lý đóng hộ, ghi lý do | QUAY-12 |
 | 11 | Đơn mua trên trang web có được trả tại cửa hàng không, hoàn từ đâu? QĐ-12 chỉ nói về đơn mua tại quầy, và phiếu QUAY-10 đang để ngoài phạm vi | Trả hàng cho đơn trực tuyến |
-| 12 | Các thẻ quyết định còn mở: QĐ-01, QĐ-02, QĐ-10, QĐ-13, QĐ-14, QĐ-15, QĐ-16, QĐ-17, QĐ-19 | Xem [phieu-viec.md](phieu-viec.md) mục 4 |
+| 12 | Các thẻ quyết định còn mở: QĐ-01, QĐ-02, QĐ-10, QĐ-13, QĐ-14, QĐ-15, QĐ-16, QĐ-17 | Xem [phieu-viec.md](phieu-viec.md) mục 4 |
 
 ### 10.4 Tài liệu lệch mã
 

@@ -9,7 +9,7 @@ Lớp mới đặt trong `App\Modules\KhachHang`. Cách dùng chung cho mọi m�
 ## Ca sử dụng
 
 - [UC-601](../../../docs/ca-su-dung.md#uc-601) Sửa thông tin nhận hàng
-- [UC-602](../../../docs/ca-su-dung.md#uc-602) Xác minh số điện thoại (một phần)
+- [UC-602](../../../docs/ca-su-dung.md#uc-602) Xác minh số điện thoại
 - [UC-603](../../../docs/ca-su-dung.md#uc-603) Tự xóa tài khoản
 - [UC-604](../../../docs/ca-su-dung.md#uc-604) Tra cứu, sửa hồ sơ khách
 - [UC-605](../../../docs/ca-su-dung.md#uc-605) Tích điểm và thu hồi điểm (chưa làm)
@@ -18,4 +18,4 @@ Lớp mới đặt trong `App\Modules\KhachHang`. Cách dùng chung cho mọi m�
 
 ## Mã
 
-Đã dời hết vào đây ngày 25/12/2026. `LichSuMua` gọi `TraCuuHoaDon` và `DonCuaKhach` của [`DonTrucTuyen`](../DonTrucTuyen/README.md). `TinNhan` tạm ở đây vì chỉ xác minh số dùng; khi mô-đun khác cũng gửi tin thì chuyển sang [`Nen`](../Nen/README.md).
+Đã dời hết vào đây ngày 25/12/2026. `LichSuMua` gọi `TraCuuHoaDon` và `DonCuaKhach` của [`DonTrucTuyen`](../DonTrucTuyen/README.md).
