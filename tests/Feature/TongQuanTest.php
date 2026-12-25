@@ -90,8 +90,9 @@ class TongQuanTest extends TestCase
     public function test_phan_tram_so_ky_truoc_tren_o_doanh_thu(): void
     {
         $may = $this->bienThe('May');
-        // Ky lien truoc cung do dai voi thang 12 (31 ngay) la 31 ngay truoc 1/12 gio VN, tuc tu 31/10.
-        $this->don('A01', 4_000_000, '2026-11-05 03:00:00', [[$may, 1, 1, 4_000_000]]);
+        // Dong ho dang o 23/12: thang nay chan o het hom nay (24/12 0h VN), 23 ngay ke tu 1/12.
+        // Ky lien truoc cung 23 ngay do la tu 8/11 den 1/12 gio VN.
+        $this->don('A01', 4_000_000, '2026-11-20 03:00:00', [[$may, 1, 1, 4_000_000]]);
         $this->don('A01', 1_000_000, '2026-12-10 03:00:00', [[$may, 1, 1, 1_000_000]]);
         $this->lamViec('ql.a01@example.com', 'A01');
 
@@ -121,6 +122,39 @@ class TongQuanTest extends TestCase
         $this->assertSame(200_000, $du['datasets'][0]['data'][$i11]);
         $this->assertSame(300_000, array_sum($du['datasets'][0]['data']));
         $this->assertSoLieu(['Doanh thu' => '300.000đ']);
+    }
+
+    /** BC-04: dang o giua thang (dong ho 23/12) thi khong ve cot cho 24..31/12, khong so voi ky du ngay. */
+    public function test_bieu_do_chan_dung_o_het_hom_nay_khi_dang_giua_thang(): void
+    {
+        $may = $this->bienThe('May');
+        $this->don('A01', 1_000_000, '2026-12-20 03:00:00', [[$may, 1, 1, 1_000_000]]);
+        $this->lamViec('ql.a01@example.com', 'A01');
+
+        $trang = Livewire::test(DoanhThuTheoNgay::class)->assertOk();
+        $du = (fn (): array => $this->getData())->call($trang->instance());
+
+        $this->assertCount(23, $du['labels']);
+        $this->assertSame('23/12', end($du['labels']));
+        $this->assertSame(1_000_000, array_sum($du['datasets'][0]['data']));
+    }
+
+    /** BC-04: ky "khac" de trong ngay dau khong ve hang nghin cot rong; bat dau tu ngay co don dau tien. */
+    public function test_ky_khac_de_trong_ngay_dau_chi_ve_tu_ngay_co_don_dau_tien(): void
+    {
+        $may = $this->bienThe('May');
+        $this->don('A01', 1_000_000, '2026-12-05 03:00:00', [[$may, 1, 1, 1_000_000]]);
+        $this->don('A01', 2_000_000, '2026-12-15 03:00:00', [[$may, 1, 1, 2_000_000]]);
+        $this->lamViec('ql.a01@example.com', 'A01');
+
+        $trang = Livewire::test(DoanhThuTheoNgay::class, ['pageFilters' => ['ky' => 'khac', 'den' => '2026-12-20']])->assertOk();
+        $du = (fn (): array => $this->getData())->call($trang->instance());
+
+        // Khong de trong ve tu nam 2000: chi vai chuc cot, bat dau dung ngay co don dau tien (5/12).
+        $this->assertLessThan(20, count($du['labels']));
+        $this->assertSame('05/12', $du['labels'][0]);
+        $this->assertSame(3_000_000, array_sum($du['datasets'][0]['data']));
+        $this->assertSoLieu(['Doanh thu' => '3.000.000đ'], ['ky' => 'khac', 'den' => '2026-12-20']);
     }
 
     /** @param  array<string, mixed>  $loc */

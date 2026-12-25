@@ -81,9 +81,11 @@ final class BaoCaoBanHang
     }
 
     /**
-     * Doanh thu tung ngay trong ky da chon va ky lien truoc cung do dai (giay), gio Viet Nam (khong co
-     * gio tiet kiem anh sang nen cu moi 86400 giay la sang ngay moi); ngay khong co don la 0. Hai ky
-     * ghep theo so ngay ke tu dau ky (ngay dau voi ngay dau), khong theo ngay lich (the BC-04).
+     * Doanh thu tung ngay trong ky da chon va ky lien truoc cung so ngay, gio Viet Nam (moi 86400 giay
+     * la sang ngay moi vi khong co gio tiet kiem anh sang); ngay khong co don la 0. Chan cuoi ky o het
+     * hom nay nen ky chua het khong bi so voi mot ky du ngay, va khong ve cot cho ngay chua toi. Ky
+     * "khac" de trong ngay dau thi bo cac ngay dau khong co don, tranh ve hang nghin cot rong (the BC-04,
+     * sua theo rà soát cua CON TONG 25/12/2026).
      *
      * @param  EloquentBuilder<OrgUnit>  $donVi  tu phamVi(), chi lay cot id
      * @param  array<string, mixed>  $loc
@@ -91,53 +93,51 @@ final class BaoCaoBanHang
      */
     public static function theoNgay(EloquentBuilder $donVi, array $loc): array
     {
-        [$tu, $den] = self::khoangThoiGian($loc);
+        [$tu] = self::khoangThoiGian($loc);
         [$tuTruoc, $denTruoc] = self::khoangThoiGianTruoc($loc);
-        $soNgay = intdiv($den->getTimestamp() - $tu->getTimestamp(), 86400);
+        $soNgay = intdiv($denTruoc->getTimestamp() - $tuTruoc->getTimestamp(), 86400);
 
-        $theoKy = fn (CarbonImmutable $tu, CarbonImmutable $den): array => self::gomTheoNgay(
-            DB::table('don_hang')->whereIn('don_vi_id', $donVi)
-                ->where('trang_thai', 'hoan_thanh')
-                ->where('hoan_thanh_luc', '>=', $tu)
-                ->where('hoan_thanh_luc', '<', $den)
-                ->select(['hoan_thanh_luc', 'tong_tien'])
-                ->get(),
-            $tu,
-        );
+        $gomKyNay = self::gomTheoNgay(self::donHoanThanh($loc)->whereIn('don_hang.don_vi_id', $donVi), $tu);
+        $gomKyTruoc = self::gomTheoNgay(self::donHoanThanhKyTruoc($loc)->whereIn('don_hang.don_vi_id', $donVi), $tuTruoc);
 
-        $kyNay = $theoKy($tu, $den);
-        $kyTruoc = $theoKy($tuTruoc, $denTruoc);
+        $batDau = ($loc['ky'] ?? 'thang-nay') === 'khac' && blank($loc['tu'] ?? null)
+            ? ($gomKyNay === [] ? $soNgay : min(array_keys($gomKyNay)))
+            : 0;
 
         $nhan = $soKyNay = $soKyTruoc = [];
-        for ($i = 0; $i < $soNgay; $i++) {
-            $nhan[] = $tu->addDays($i)->setTimezone(self::GIO)->format('d/m');
-            $soKyNay[] = $kyNay[$i] ?? 0;
-            $soKyTruoc[] = $kyTruoc[$i] ?? 0;
+        for ($i = $batDau; $i < $soNgay; $i++) {
+            $nhan[] = $tu->addSeconds($i * 86400)->setTimezone(self::GIO)->format('d/m');
+            $soKyNay[] = $gomKyNay[$i] ?? 0;
+            $soKyTruoc[] = $gomKyTruoc[$i] ?? 0;
         }
 
         return [$nhan, $soKyNay, $soKyTruoc];
     }
 
     /**
-     * Gom theo so ngay (86400 giay) ke tu $dauKy. Dung hieu giay thay vi doi mui gio tung dong, vi
-     * gio Viet Nam khong doi theo mua nen ranh gioi ngay luon cach deu.
+     * Gom theo gio (UTC) o co so du lieu truoc (khong keo tung don ve PHP), roi quy moi gio ve so ngay
+     * (86400 giay) ke tu $dauKy; gio Viet Nam khong doi theo mua nen ranh gioi ngay luon cach deu.
      *
-     * @param  iterable<int, \stdClass>  $don
-     * @return array<int, int>
+     * @return array<int, int> so ngay ke tu dau ky => tong tien
      */
-    private static function gomTheoNgay(iterable $don, CarbonImmutable $dauKy): array
+    private static function gomTheoNgay(Builder $donHoanThanh, CarbonImmutable $dauKy): array
     {
         $gom = [];
-        foreach ($don as $d) {
-            $ngay = intdiv(CarbonImmutable::parse($d->hoan_thanh_luc, 'UTC')->getTimestamp() - $dauKy->getTimestamp(), 86400);
-            $gom[$ngay] = ($gom[$ngay] ?? 0) + (int) $d->tong_tien;
+        foreach ((clone $donHoanThanh)
+            ->selectRaw('substr(don_hang.hoan_thanh_luc, 1, 13) as gio, coalesce(sum(don_hang.tong_tien), 0) as tien')
+            ->groupBy('gio')
+            ->get() as $hang) {
+            $gio = CarbonImmutable::createFromFormat('!Y-m-d H', (string) $hang->gio, 'UTC');
+            $ngay = intdiv($gio->getTimestamp() - $dauKy->getTimestamp(), 86400);
+            $gom[$ngay] = ($gom[$ngay] ?? 0) + (int) $hang->tien;
         }
 
         return $gom;
     }
 
     /**
-     * Don hoan thanh trong ky lien truoc, cung do dai voi ky da chon o $loc. Dung de tinh % so ky truoc.
+     * Don hoan thanh trong ky lien truoc, cung so ngay voi ky da chon o $loc (chan cuoi ky o het hom
+     * nay, khong tinh ngay chua toi). Dung de tinh % so ky truoc va ve duong ky truoc tren bieu do.
      *
      * @param  array<string, mixed>  $loc
      */
@@ -152,7 +152,8 @@ final class BaoCaoBanHang
     }
 
     /**
-     * Ky lien truoc, cung do dai (giay) voi ky da chon o $loc.
+     * Ky lien truoc, cung so ngay voi ky da chon o $loc, tinh tu cuoi ky hieu dung (het hom nay neu ky
+     * con dang chay, de khong so mot ky chua het voi mot ky du ngay).
      *
      * @param  array<string, mixed>  $loc
      * @return array{CarbonImmutable, CarbonImmutable}
@@ -160,9 +161,17 @@ final class BaoCaoBanHang
     private static function khoangThoiGianTruoc(array $loc): array
     {
         [$tu, $den] = self::khoangThoiGian($loc);
-        $giay = $den->getTimestamp() - $tu->getTimestamp();
+        $giay = self::denHieuDung($den)->getTimestamp() - $tu->getTimestamp();
 
         return [$tu->subSeconds($giay), $tu];
+    }
+
+    /** Chan $den o het hom nay (gio VN) neu ky con dang chay (vd thang nay), de khong tinh ngay chua toi. */
+    private static function denHieuDung(CarbonImmutable $den): CarbonImmutable
+    {
+        $hetHomNay = CarbonImmutable::now(self::GIO)->addDay()->startOfDay()->utc();
+
+        return $den->lt($hetHomNay) ? $den : $hetHomNay;
     }
 
     /**
