@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Support;
+namespace App\Modules\DonTrucTuyen\Support;
 
 use App\Models\Anh;
 use App\Models\User;

@@ -3,7 +3,7 @@
 namespace App\Modules\BanTaiQuay\Filament\Pages;
 
 use App\Models\User;
-use App\Support\TraCuuHoaDon;
+use App\Modules\DonTrucTuyen\Support\TraCuuHoaDon;
 use BackedEnum;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;

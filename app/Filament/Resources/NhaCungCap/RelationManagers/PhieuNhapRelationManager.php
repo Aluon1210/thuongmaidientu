@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\NhaCungCap\RelationManagers;
 
 use App\Filament\Resources\NhaCungCap\NhaCungCapResource;
-use App\Support\DonCuaKhach;
+use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;

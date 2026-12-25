@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Actions\GhiKho;
-use App\Filament\Resources\DonHang\DonHangResource;
 use App\Filament\Resources\PhieuNhapHang\PhieuNhapHangResource;
 use App\Filament\Resources\SoKho\Pages\ListSoKho;
 use App\Filament\Resources\SoKho\SoKhoResource;
@@ -12,8 +11,9 @@ use App\Models\BienDongKho;
 use App\Models\NhaCungCap;
 use App\Models\Role;
 use App\Models\User;
+use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\DonHangResource;
+use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use App\Support\DoiSoatKho;
-use App\Support\DonCuaKhach;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;

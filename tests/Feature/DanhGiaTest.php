@@ -8,7 +8,7 @@ use App\Models\DanhGia;
 use App\Models\OrgUnit;
 use App\Models\Role;
 use App\Models\User;
-use App\Support\DanhMucWeb;
+use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;

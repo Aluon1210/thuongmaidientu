@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\BaiViet;
+use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use Illuminate\Support\Str;
 use RalphJSmit\Laravel\SEO\Support\SEOData;
 use Spatie\SchemaOrg\ItemAvailability;

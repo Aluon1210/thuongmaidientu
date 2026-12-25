@@ -1,10 +1,10 @@
 <?php
 
 use App\Actions\GuiDanhGia;
-use App\Livewire\TrangMuaHang;
-use App\Support\DanhMucWeb;
-use App\Support\GioHang;
-use App\Support\LocSanPham;
+use App\Modules\DonTrucTuyen\Livewire\TrangMuaHang;
+use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
+use App\Modules\DonTrucTuyen\Support\GioHang;
+use App\Modules\DonTrucTuyen\Support\LocSanPham;
 use App\Support\TheSeo;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
@@ -192,13 +192,13 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
     $chon = $this->dangChon;
     $dsNhom = $this->danhMuc['nhom'];
     [$nen, $than, $man, $phu] = $sp['mau'];
-    $gan = \App\Support\DanhMucWeb::ganNhat($khuVuc, $chon['kho'], $this->danhMuc['cuaHang']);
-    $giaoDuoc = \App\Support\DanhMucWeb::giaoDuoc($gan);
+    $gan = \App\Modules\DonTrucTuyen\Support\DanhMucWeb::ganNhat($khuVuc, $chon['kho'], $this->danhMuc['cuaHang']);
+    $giaoDuoc = \App\Modules\DonTrucTuyen\Support\DanhMucWeb::giaoDuoc($gan);
     $dsAnh = array_values($ct['anh']);
     $idAnh = isset($ct['anh'][$chon['anhId']]) ? $chon['anhId'] : $ct['anhDaiDienId'];
     $viTriAnh = (int) array_search($idAnh, array_keys($ct['anh']), true);
     $cuaHang = collect($this->danhMuc['cuaHang'])
-        ->map(fn ($c) => ['c' => $c, 'km' => \App\Support\DanhMucWeb::khoangCach($khuVuc, $c), 'con' => in_array($c->id, $chon['kho'], true)])
+        ->map(fn ($c) => ['c' => $c, 'km' => \App\Modules\DonTrucTuyen\Support\DanhMucWeb::khoangCach($khuVuc, $c), 'con' => in_array($c->id, $chon['kho'], true)])
         ->sortBy(fn (array $d) => $d['km'] ?? INF)
         ->values();
     $gia = number_format($chon['gia'], 0, ',', '.').'đ';
@@ -353,7 +353,7 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
                         <li>Một giá ở mọi cửa hàng, đã gồm thuế GTGT</li>
                         @if ($nhanDon)
                             <li>Trả tiền khi nhận hàng</li>
-                            <li>Giao từ cửa hàng còn hàng gần bạn, trong {{ \App\Support\DanhMucWeb::BAN_KINH_GIAO }} km</li>
+                            <li>Giao từ cửa hàng còn hàng gần bạn, trong {{ \App\Modules\DonTrucTuyen\Support\DanhMucWeb::BAN_KINH_GIAO }} km</li>
                         @endif
                     </ul>
                 </section>
@@ -438,7 +438,7 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
                                     @if ($d->noi_dung)
                                         <p class="ct-mo-ta">{{ $d->noi_dung }}</p>
                                     @endif
-                                    <span class="phu">{{ \App\Support\DonCuaKhach::ngay($d->created_at) }}</span>
+                                    <span class="phu">{{ \App\Modules\DonTrucTuyen\Support\DonCuaKhach::ngay($d->created_at) }}</span>
                                     @if ($d->tra_loi)
                                         <p class="ct-tra-loi"><b>Cửa hàng trả lời:</b> {{ $d->tra_loi }}</p>
                                     @endif

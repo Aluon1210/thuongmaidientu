@@ -8,7 +8,7 @@ use App\Filament\Resources\NhaCungCap\RelationManagers\PhieuChiRelationManager;
 use App\Filament\Resources\NhaCungCap\RelationManagers\PhieuNhapRelationManager;
 use App\Models\NhaCungCap;
 use App\Models\PhieuChiNhaCungCap;
-use App\Support\DonCuaKhach;
+use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;

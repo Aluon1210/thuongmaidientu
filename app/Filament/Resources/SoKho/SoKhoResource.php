@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\SoKho;
 
 use App\Enums\OrgUnitType;
-use App\Filament\Resources\DonHang\DonHangResource;
 use App\Filament\Resources\PhieuChuyenKho\PhieuChuyenKhoResource;
 use App\Filament\Resources\PhieuKiemKe\PhieuKiemKeResource;
 use App\Filament\Resources\PhieuNhapHang\PhieuNhapHangResource;
@@ -13,7 +12,8 @@ use App\Models\BienDongKho;
 use App\Models\OrgUnit;
 use App\Models\SanPham;
 use App\Models\User;
-use App\Support\DonCuaKhach;
+use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\DonHangResource;
+use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use BackedEnum;
 use Filament\Forms\Components\DatePicker;
 use Filament\Resources\Resource;

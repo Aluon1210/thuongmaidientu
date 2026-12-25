@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Support\DanhMucWeb;
+use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

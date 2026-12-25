@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\DanhMucWeb;
+use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Support\TheSeo;
 use App\Support\TinTuc;
 use Illuminate\Http\Request;

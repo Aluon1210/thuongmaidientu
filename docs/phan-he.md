@@ -167,7 +167,7 @@ Xung đột khi gộp nhánh thường nằm ở đây. Chỉ người giữ đ�
 | `app/Providers/AppServiceProvider.php` | 10 | NEN |
 | `database/seeders/RoleSeeder.php` | 6 | NEN |
 | `app/Support/BangTongQuan.php`, `SoLieuTongQuan.php` | 5 | BC |
-| `app/Support/DanhMucWeb.php`, `pages/san-pham`, `pages/trang-chu`, `cua-hang.css` | 4–5 | WEB |
+| `app/Modules/DonTrucTuyen/Support/DanhMucWeb.php`, `pages/san-pham`, `pages/trang-chu`, `cua-hang.css` | 4–5 | WEB |
 | `app/Filament/Pages/BanHang.php` và giao diện của nó | mới | QUAY. Phân hệ khác muốn hiện gì ở quầy (điểm, hạng) thì giao dữ liệu qua hợp đồng, người giữ QUAY gắn vào |
 | `database/migrations/*` | 3 | Người giữ bảng. Cơ sở dữ liệu dùng chung nên báo chủ trước khi dựng lại |
 

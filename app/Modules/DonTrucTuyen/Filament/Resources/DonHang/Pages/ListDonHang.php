@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Filament\Resources\DonHang\Pages;
+namespace App\Modules\DonTrucTuyen\Filament\Resources\DonHang\Pages;
 
-use App\Filament\Resources\DonHang\DonHangResource;
+use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\DonHangResource;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
 use Illuminate\Database\Eloquent\Builder;

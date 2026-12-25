@@ -1,6 +1,6 @@
 # Các mô-đun của hệ thống
 
-Chín mô-đun theo chín nhóm trong [bộ ca sử dụng](../../docs/ca-su-dung.md). `BanTaiQuay` và `KhachHang` đã có mã. Các mô-đun khác mới là khung thư mục: mã đang chạy vẫn ở chỗ cũ, README của từng mô-đun ghi rõ tệp nào thuộc về nó.
+Chín mô-đun theo chín nhóm trong [bộ ca sử dụng](../../docs/ca-su-dung.md). `BanTaiQuay`, `DonTrucTuyen` và `KhachHang` đã có mã. Các mô-đun khác mới là khung thư mục: mã đang chạy vẫn ở chỗ cũ, README của từng mô-đun ghi rõ tệp nào thuộc về nó.
 
 | Nhóm | Mô-đun | Lo việc | Số ca | Tệp đang ở chỗ cũ |
 |---|---|---|--:|--:|
@@ -8,7 +8,7 @@ Chín mô-đun theo chín nhóm trong [bộ ca sử dụng](../../docs/ca-su-dun
 | 2 | [`SanPham`](SanPham/README.md) | Sản phẩm | 6 | 26 |
 | 3 | [`Kho`](Kho/README.md) | Kho | 16 | 55 |
 | 4 | [`BanTaiQuay`](BanTaiQuay/README.md) | Bán tại quầy và ca làm | 13 | 0, đã dời |
-| 5 | [`DonTrucTuyen`](DonTrucTuyen/README.md) | Đơn trực tuyến | 16 | 14 |
+| 5 | [`DonTrucTuyen`](DonTrucTuyen/README.md) | Đơn trực tuyến | 16 | 0, đã dời |
 | 6 | [`KhachHang`](KhachHang/README.md) | Khách hàng và điểm | 7 | 0, đã dời |
 | 7 | [`NoiDung`](NoiDung/README.md) | Nội dung trang web | 8 | 29 |
 | 8 | [`BaoCao`](BaoCao/README.md) | Báo cáo, chỉ tiêu, hoa hồng | 8 | 10 |

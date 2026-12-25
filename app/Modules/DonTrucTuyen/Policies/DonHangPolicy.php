@@ -1,15 +1,15 @@
 <?php
 
-namespace App\Policies;
+namespace App\Modules\DonTrucTuyen\Policies;
 
-use App\Actions\XuLyDonHang;
-use App\Models\DonHang;
 use App\Models\User;
+use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
+use App\Modules\DonTrucTuyen\Models\DonHang;
 
 /**
  * Don truc tuyen: xem va xu ly theo quyen VA pham vi don vi; khong tao, sua, xoa tay.
  * Viet tay, khong de Shield sinh lai. Ham phai co du: Filament cho phep neu quy tac thieu ham.
- * Chu doanh nghiep vuot qua quy tac nay, nen dieu kien trang thai nam trong App\Actions\XuLyDonHang.
+ * Chu doanh nghiep vuot qua quy tac nay, nen dieu kien trang thai nam trong App\Modules\DonTrucTuyen\Actions\XuLyDonHang.
  */
 class DonHangPolicy
 {

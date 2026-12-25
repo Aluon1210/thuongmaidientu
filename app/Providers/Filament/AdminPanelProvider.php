@@ -70,6 +70,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverResources(in: app_path('Modules/KhachHang/Filament/Resources'), for: 'App\Modules\KhachHang\Filament\Resources')
+            ->discoverResources(in: app_path('Modules/DonTrucTuyen/Filament/Resources'), for: 'App\Modules\DonTrucTuyen\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             // Khai ro tung mo-dun: dung dau * thi Filament ghep sai ten lop tren Windows.
             ->discoverPages(in: app_path('Modules/BanTaiQuay/Filament/Pages'), for: 'App\Modules\BanTaiQuay\Filament\Pages')

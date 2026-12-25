@@ -1,10 +1,11 @@
 <?php
 
-namespace App\Support;
+namespace App\Modules\DonTrucTuyen\Support;
 
 use App\Enums\OrgUnitType;
 use App\Models\Anh;
 use App\Models\SanPham;
+use App\Support\MoTaSanPham;
 use Closure;
 use DateTimeInterface;
 use Illuminate\Database\Query\Builder;

@@ -3,12 +3,12 @@
 namespace App\Filament\Widgets;
 
 use App\Filament\Pages\XepHangCuaHang;
-use App\Filament\Resources\DonHang\DonHangResource;
 use App\Filament\Widgets\Concerns\ThuocTongQuan;
-use App\Models\DonHang;
 use App\Models\TonKho;
+use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\DonHangResource;
+use App\Modules\DonTrucTuyen\Models\DonHang;
+use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use App\Support\BaoCaoBanHang;
-use App\Support\DonCuaKhach;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Illuminate\Database\Query\Builder;

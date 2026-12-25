@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Modules\DonTrucTuyen\Models\DonHang;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;

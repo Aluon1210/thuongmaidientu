@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Models;
+namespace App\Modules\DonTrucTuyen\Models;
 
+use App\Models\BienThe;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
