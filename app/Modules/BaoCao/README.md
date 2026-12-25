@@ -4,14 +4,14 @@ Bảng tổng quan, xếp hạng, doanh số theo người bán, chỉ tiêu, ho
 
 Lớp mới đặt trong `App\Modules\BaoCao`. Cách dùng chung cho mọi mô-đun: [README](../README.md).
 
-**Bảng được ghi:** chưa có, thẻ đầu tiên cần lưu dữ liệu sẽ tạo.
+**Bảng được ghi:** `chi_tieu_thang`.
 
 ## Ca sử dụng
 
 - [UC-801](../../../docs/ca-su-dung.md#uc-801) Xem bảng tổng quan
 - [UC-802](../../../docs/ca-su-dung.md#uc-802) Xem xếp hạng cửa hàng
-- [UC-803](../../../docs/ca-su-dung.md#uc-803) Xem doanh số theo người bán (chưa làm)
-- [UC-804](../../../docs/ca-su-dung.md#uc-804) Đặt và theo dõi chỉ tiêu tháng (chưa làm)
+- [UC-803](../../../docs/ca-su-dung.md#uc-803) Xem doanh số theo người bán
+- [UC-804](../../../docs/ca-su-dung.md#uc-804) Đặt và theo dõi chỉ tiêu tháng
 - [UC-805](../../../docs/ca-su-dung.md#uc-805) Đổi người bán của đơn đã xong (chưa làm)
 - [UC-806](../../../docs/ca-su-dung.md#uc-806) Đặt quy tắc hoa hồng (chưa làm)
 - [UC-807](../../../docs/ca-su-dung.md#uc-807) Tính và xuất bảng hoa hồng (chưa làm)
