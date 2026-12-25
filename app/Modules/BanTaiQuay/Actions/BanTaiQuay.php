@@ -3,8 +3,8 @@
 namespace App\Modules\BanTaiQuay\Actions;
 
 use App\Actions\GhiKho;
-use App\Actions\QuyTacDuyet;
 use App\Models\User;
+use App\Modules\BanTaiQuay\Support\ChuongQuay;
 use App\Modules\BanTaiQuay\Support\HangTaiQuay;
 use App\Modules\DonTrucTuyen\Actions\KhoCuaDon;
 use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
@@ -15,11 +15,8 @@ use App\Modules\KhachHang\Actions\KhachTheoSo;
 use App\Modules\ThanhToan\Actions\GhiThanhToan;
 use App\Settings\BusinessSettings;
 use App\Support\SoDienThoai;
-use Filament\Actions\Action;
-use Filament\Notifications\Notification;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Notification as NotificationFacade;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -33,7 +30,6 @@ class BanTaiQuay
         private KhoCuaDon $khoDon,
         private KhachTheoSo $khach,
         private GhiThanhToan $thanhToan,
-        private QuyTacDuyet $quyTac,
     ) {}
 
     /**
@@ -137,25 +133,10 @@ class BanTaiQuay
         }, 5);
 
         if (self::vuotNguong((int) $don->tien_hang, (int) $don->tien_giam_gia)) {
-            $this->baoGiamGia($don);
+            ChuongQuay::bao($don, 'Giảm giá vượt mức', 'giảm '.DonCuaKhach::tien((int) $don->tien_giam_gia).' trên '.DonCuaKhach::tien((int) $don->tien_hang).' · '.$don->getAttribute('ly_do_giam_gia'), (int) $don->nguoi_ban_id);
         }
 
         return $don;
-    }
-
-    /**
-     * Chuong cho nguoi duyet, tru nguoi ban. Gui loi khong duoc lam hong don da luu.
-     * sendNow: thong bao cua Filament mac dinh vao hang doi, du an chua chay tien trinh hang doi.
-     */
-    private function baoGiamGia(DonHang $don): void
-    {
-        rescue(function () use ($don): void {
-            NotificationFacade::sendNow($this->quyTac->nguoiNhanBao($don->donVi, [(int) $don->nguoi_ban_id]), Notification::make()
-                ->title('Giảm giá vượt mức · '.$don->ma())
-                ->body($don->donVi->name.' · giảm '.DonCuaKhach::tien((int) $don->tien_giam_gia).' trên '.DonCuaKhach::tien((int) $don->tien_hang).' · '.$don->getAttribute('ly_do_giam_gia'))
-                ->actions([Action::make('xem')->label('Tra cứu hóa đơn')->url(route('filament.admin.pages.tra-cuu-hoa-don'))->markAsRead()])
-                ->toDatabase());
-        });
     }
 
     /**
