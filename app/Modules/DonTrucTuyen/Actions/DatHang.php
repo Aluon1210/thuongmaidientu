@@ -6,6 +6,7 @@ use App\Enums\OrgUnitType;
 use App\Models\User;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
+use App\Modules\KhachHang\Actions\KhachTheoSo;
 use App\Settings\BusinessSettings;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -182,14 +183,7 @@ class DatHang
             return (int) $lienKet;
         }
 
-        DB::table('khach_hang')->insertOrIgnore([
-            'so_dien_thoai' => $nguoiNhan['so_dien_thoai'],
-            'ten' => $nguoiNhan['ten'],
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-
-        return (int) DB::table('khach_hang')->where('so_dien_thoai', $nguoiNhan['so_dien_thoai'])->value('id');
+        return app(KhachTheoSo::class)->timHoacTao($nguoiNhan['so_dien_thoai'], $nguoiNhan['ten']);
     }
 
     private function tuChoi(string $thongBao): never

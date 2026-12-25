@@ -35,9 +35,7 @@ class XuLyDonHang
     /** Ly do khach chon khi tu huy; duoc de trong. */
     public const LY_DO_KHACH = ['Đặt nhầm món hoặc số lượng', 'Muốn đổi địa chỉ hoặc người nhận', 'Không muốn mua nữa'];
 
-    private const GIO = 'Asia/Ho_Chi_Minh';
-
-    public function __construct(private GhiKho $kho) {}
+    public function __construct(private GhiKho $kho, private KhoCuaDon $khoDon) {}
 
     /**
      * Nhan vien dang lam viec co phan cong tai dung cua hang nay.
@@ -62,7 +60,7 @@ class XuLyDonHang
                 $this->tuChoi('Người giao phải là nhân viên đang làm việc tại cửa hàng của đơn.', 'nguoi_giao_id');
             }
 
-            $this->truTon($don, $nguoi);
+            $this->khoDon->truTon($don, $nguoi);
             $this->ghiSeri($don, $seri);
             $don->forceFill(['trang_thai' => 'dang_giao', 'nguoi_giao_id' => $nguoiGiao, 'bat_dau_giao_luc' => now()]);
         });
@@ -77,7 +75,7 @@ class XuLyDonHang
     {
         $this->thucHien($don, $nguoi, 'dang_giao', 'hoan_thanh', 'Đã giao, đã thu tiền', function (DonHang $don) use ($seri): void {
             $this->ghiSeri($don, $seri);
-            $this->ghiBaoHanh($don);
+            $this->khoDon->ghiBaoHanh($don);
 
             DB::table('thanh_toan')
                 ->where(['don_hang_id' => $don->id, 'hinh_thuc' => 'thu_ho', 'trang_thai' => 'cho_thanh_toan'])
@@ -105,7 +103,7 @@ class XuLyDonHang
     {
         $lyDo = $this->lyDo($lyDo);
         $this->thucHien($don, $nguoi, 'dang_giao', 'giao_that_bai', 'Giao không thành', function (DonHang $don) use ($nguoi, $lyDo): void {
-            $this->nhapLai($don, $nguoi);
+            $this->khoDon->nhapLai($don, $nguoi);
             $this->boThuTien($don);
             $don->forceFill(['trang_thai' => 'giao_that_bai', 'ly_do_huy' => $lyDo]);
         });
@@ -272,7 +270,7 @@ class XuLyDonHang
             return [];
         }
 
-        $can = $this->soLuongCanDung($don);
+        $can = $this->khoDon->soLuongCanDung($don);
         $ton = $chi === null
             ? DB::table('ton_kho')->whereIn('bien_the_id', $can->keys())->get(['don_vi_id', 'bien_the_id', 'so_luong'])->groupBy('don_vi_id')
             : collect([$chi => $this->kho->khoa($chi, $can->keys())->values()]);
@@ -295,52 +293,6 @@ class XuLyDonHang
             ->all());
     }
 
-    /** Kiem du hang roi tru ton, ghi so kho va gia von luc giao vao dong don. */
-    private function truTon(DonHang $don, User $nguoi): void
-    {
-        $can = $this->soLuongCanDung($don);
-        $ton = $this->kho->khoa($don->don_vi_id, $can->keys());
-
-        $thieu = [];
-        foreach ($can as $bienThe => $soLuong) {
-            $con = (int) ($ton->get($bienThe)->so_luong ?? 0);
-            if ($con < $soLuong) {
-                $thieu[] = $don->chiTiet->firstWhere('bien_the_id', $bienThe)?->ten_hang." (cần {$soLuong}, còn {$con})";
-            }
-        }
-        if ($thieu !== []) {
-            $this->tuChoi('Không đủ hàng trong kho: '.implode('; ', $thieu).'.');
-        }
-
-        $dong = $can->map(fn (int $soLuong): array => ['so_luong' => -$soLuong])->all();
-
-        foreach ($this->kho->ghi($don->don_vi_id, $dong, 'don_hang', $don->id, $nguoi) as $bienThe => $giaVon) {
-            ChiTietDonHang::query()->where(['don_hang_id' => $don->id, 'bien_the_id' => $bienThe])->update(['gia_von' => $giaVon]);
-        }
-    }
-
-    /** Cong lai ton theo gia von da xuat. */
-    private function nhapLai(DonHang $don, User $nguoi): void
-    {
-        $dong = $this->soLuongCanDung($don)->map(fn (int $soLuong, int $bienThe): array => [
-            'so_luong' => $soLuong,
-            'gia_von' => (int) $don->chiTiet->firstWhere('bien_the_id', $bienThe)?->gia_von,
-        ])->all();
-
-        $this->kho->ghi($don->don_vi_id, $dong, 'don_hang', $don->id, $nguoi);
-    }
-
-    /**
-     * Hang bao hanh nam nhieu dong nen cong theo bien the.
-     *
-     * @return Collection<int, int>
-     */
-    private function soLuongCanDung(DonHang $don): Collection
-    {
-        return $don->chiTiet->groupBy('bien_the_id')
-            ->map(fn (Collection $dong): int => (int) $dong->sum('so_luong'));
-    }
-
     /**
      * Chi nhan se-ri cho dong hang bao hanh cua chinh don nay.
      *
@@ -357,22 +309,6 @@ class XuLyDonHang
                 $this->tuChoi('Số sê-ri dài tối đa 100 ký tự.');
             }
             $dong->forceFill(['so_seri' => $so === '' ? null : $so])->save();
-        }
-    }
-
-    private function ghiBaoHanh(DonHang $don): void
-    {
-        $ngay = now(self::GIO)->startOfDay();
-
-        foreach ($don->chiTiet->loadMissing('bienThe.sanPham') as $dong) {
-            if ($dong->soThangBaoHanh() === 0) {
-                continue;
-            }
-            if ($don->khach_hang_id === null) {
-                $this->tuChoi('Đơn có hàng bảo hành phải gắn số điện thoại khách.');
-            }
-            // addMonthsNoOverflow: 31/01 cong 1 thang ra cuoi thang 2.
-            $dong->forceFill(['bao_hanh_den' => $ngay->addMonthsNoOverflow($dong->soThangBaoHanh())->toDateString()])->save();
         }
     }
 
