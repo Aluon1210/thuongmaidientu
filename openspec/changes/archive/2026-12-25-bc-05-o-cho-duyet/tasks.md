@@ -9,6 +9,6 @@
 ## 2. Nghiệm thu
 
 - [x] 2.1 Cập nhật `docs/nghiep-vu.md`, `docs/ca-su-dung.md`, `docs/api-contract.md`
-- [ ] 2.2 `composer ci:check`, `openspec validate --all --strict`, lưu trữ hồ sơ
+- [x] 2.2 `composer ci:check`, `openspec validate --all --strict`, lưu trữ hồ sơ
 
-Bước tiếp: 2.2.
+Bước tiếp: không còn, đã lưu trữ hồ sơ.
