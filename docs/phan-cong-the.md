@@ -55,7 +55,7 @@ Lấy thẻ trên cùng của mình chưa làm và không còn gì ở hai cột
 
 **Bắt đầu cùng lúc được ngay:** Con 1 làm BC-05, Con 2 làm QUAY-06 (mục 2), Con 3 làm ND-06.
 
-**Đang dời mã vào `app/Modules`:** một phiên riêng dời từng mô-đun. Mô-đun nào đang dời thì người giữ nó làm thẻ khác, dời xong mới quay lại.
+**Dời mã vào `app/Modules`:** mỗi con tự dời mô-đun mình giữ, xem [dieu-phoi.md](dieu-phoi.md).
 
 ### Con 1
 
