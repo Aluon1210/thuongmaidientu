@@ -3,13 +3,16 @@
 namespace App\Modules\Nen\Filament\Pages;
 
 use App\Modules\Nen\Settings\BusinessSettings;
+use App\Modules\ThanhToan\Support\MaQrChuyenKhoan;
 use BackedEnum;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Pages\SettingsPage;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use UnitEnum;
 
@@ -20,6 +23,11 @@ use UnitEnum;
  */
 class ManageBusinessSettings extends SettingsPage
 {
+    private const TAI_KHOAN = ['nhan_tien_ngan_hang', 'nhan_tien_so_tai_khoan', 'nhan_tien_chu_tai_khoan'];
+
+    /** @var array<string, string|null> */
+    private array $taiKhoanCu = [];
+
     protected static string $settings = BusinessSettings::class;
 
     protected static ?string $slug = 'settings';
@@ -50,6 +58,18 @@ class ManageBusinessSettings extends SettingsPage
         if ($thieu !== []) {
             $caiDat->refresh();
         }
+        $this->taiKhoanCu = Arr::only($caiDat->toArray(), self::TAI_KHOAN);
+    }
+
+    /** Doi noi nhan tien la viec phai lan ra duoc nguoi lam; cung giao dich voi luc luu. */
+    protected function afterSave(): void
+    {
+        $moi = Arr::only(app(BusinessSettings::class)->toArray(), self::TAI_KHOAN);
+        if ($moi !== $this->taiKhoanCu) {
+            activity()->causedBy(Auth::user())->event('doi_tai_khoan_nhan_tien')
+                ->withProperties(['old' => $this->taiKhoanCu, 'attributes' => $moi])
+                ->log('Đổi tài khoản nhận tiền');
+        }
     }
 
     public function form(Schema $schema): Schema
@@ -71,6 +91,29 @@ class ManageBusinessSettings extends SettingsPage
                             ->maxValue(10_080)
                             ->suffix('phút')
                             ->required(),
+                    ]),
+
+                // Khoi an thi Filament khong nhan du lieu cua no: nguoi khac duoc vao trang cung khong doi duoc.
+                Section::make('Tài khoản nhận chuyển khoản')
+                    ->columnSpanFull()
+                    ->description('Mã QR ở quầy chỉ vào tài khoản này. Bỏ trống cả ba ô thì quầy không hiện mã. Mỗi lần đổi đều được ghi nhật ký.')
+                    ->visible(fn (): bool => Auth::user()?->isOwner() ?? false)
+                    ->columns(3)
+                    ->schema([
+                        Select::make('nhan_tien_ngan_hang')
+                            ->label('Ngân hàng')
+                            ->options(MaQrChuyenKhoan::NGAN_HANG)
+                            ->searchable()
+                            ->requiredWith('nhan_tien_so_tai_khoan,nhan_tien_chu_tai_khoan'),
+                        TextInput::make('nhan_tien_so_tai_khoan')
+                            ->label('Số tài khoản')
+                            ->regex('/\A[0-9A-Za-z]{1,19}\z/')
+                            ->validationMessages(['regex' => 'Số tài khoản gồm tối đa 19 chữ số hoặc chữ cái, không có khoảng trắng.'])
+                            ->requiredWith('nhan_tien_ngan_hang,nhan_tien_chu_tai_khoan'),
+                        TextInput::make('nhan_tien_chu_tai_khoan')
+                            ->label('Tên tài khoản')
+                            ->maxLength(100)
+                            ->requiredWith('nhan_tien_ngan_hang,nhan_tien_so_tai_khoan'),
                     ]),
 
                 Section::make('Ngưỡng cần duyệt')

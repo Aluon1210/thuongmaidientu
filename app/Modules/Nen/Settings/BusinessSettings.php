@@ -19,6 +19,13 @@ class BusinessSettings extends Settings
     /** Don truc tuyen cho xac nhan qua so phut nay thi nhac cua hang. */
     public int $phut_nhac_don_cho = 60;
 
+    /** Tai khoan cong ty nhan chuyen khoan (QUAY-15); ngan hang la ma NAPAS 6 so. Trong la chua dat. Chi chu doi. */
+    public ?string $nhan_tien_ngan_hang = null;
+
+    public ?string $nhan_tien_so_tai_khoan = null;
+
+    public ?string $nhan_tien_chu_tai_khoan = null;
+
     /** Thu ngan giam gia vuot muc nay (%) thi can quan ly duyet. */
     public int $discount_approval_percent;
 
