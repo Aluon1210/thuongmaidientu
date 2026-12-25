@@ -11,6 +11,12 @@ Vào **Nội dung → Bài viết** tại `/admin/bai-viet`, chọn thêm mới 
 - **Chèn ảnh từ kho** chèn tại con trỏ. Nếu đang ở trong danh sách/trích dẫn, ảnh thành một khối riêng ngay sau khối đó. Mô tả để trống lấy từ kho ảnh. Kéo góc ảnh để thay kích thước và giữ tỷ lệ. Không dán ảnh ngoài kho hoặc kéo tệp trực tiếp vào bộ soạn.
 - Thanh công cụ bám khi cuộn. Nội dung, tay nắm và thao tác định dạng được xử lý trong trình duyệt; gõ chữ không gửi yêu cầu máy chủ cho mỗi phím.
 
+## Mô tả chi tiết sản phẩm
+
+Vào **Hàng hóa → Sản phẩm**, thêm hoặc sửa sản phẩm và nhập **Mô tả chi tiết**. Ô này dùng cùng trình soạn bài viết ở trên: định dạng chữ, màu, tô nền, sắp xếp khối và chèn ảnh từ kho có thể thay kích thước. Nội dung được lưu cùng sản phẩm và hiện trong phần **Mô tả** bên dưới thông tin sản phẩm trên trang bán hàng; nội dung dài có **Xem thêm / Thu gọn**.
+
+Mỗi sản phẩm có một phần mô tả chi tiết. Mô tả văn bản cũ vẫn giữ chữ và xuống dòng khi mở lại. Giới hạn hiện tại là 10.000 ký tự và 65.535 byte HTML; vượt giới hạn thì biểu mẫu báo lỗi để rút gọn trước khi lưu. Quyền tạo/sửa và trạng thái đăng theo sản phẩm.
+
 ## Lưu và xuất bản
 
 Hộp **Đăng** có Lưu nháp, Lưu chờ duyệt, Đăng/Hẹn giờ đăng và Cập nhật đối với bài đã đăng. Thời gian nhập là giờ Việt Nam. Để trống giờ khi đăng thì đăng ngay. Tin hẹn giờ tự xuất hiện khi đến thời điểm, không cần tác vụ định kỳ.

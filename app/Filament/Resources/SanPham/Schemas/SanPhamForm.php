@@ -83,8 +83,9 @@ class SanPhamForm
                 ->regex('/^[a-z0-9]+(-[a-z0-9]+)*$/')
                 ->unique(ignoreRecord: true)
                 ->validationMessages(['regex' => 'Đường dẫn chỉ gồm chữ thường không dấu, số và gạch ngang.', 'unique' => 'Đường dẫn này đã được dùng.']),
-            KhungSoan::make('mo_ta')
-                ->label('Mô tả')
+            KhungSoan::make('mo_ta', baiViet: true)
+                ->label('Mô tả chi tiết')
+                ->helperText('Nội dung hiển thị bên dưới thông tin sản phẩm. Kéo tay nắm ⠿ hoặc dùng nút ↑ ↓, Alt + ↑/↓ để sắp xếp khối như khi soạn bài viết.')
                 ->extraInputAttributes(['style' => 'min-height: 16rem'])
                 ->maxLength(10000),
         ]);

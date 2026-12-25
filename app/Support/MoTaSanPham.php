@@ -2,8 +2,8 @@
 
 namespace App\Support;
 
+use App\Modules\NoiDung\Support\NoiDungBaiViet;
 use App\Modules\NoiDung\Support\TheSeo;
-use Illuminate\Support\Str;
 
 /**
  * Mo ta san pham luu o cot san_pham.mo_ta: HTML tu khung soan, hoac van ban thuong nhap truoc khi co khung soan.
@@ -32,7 +32,7 @@ final class MoTaSanPham
     /** HTML da loc, in thang ra trang duoc; rong khi khong co chu hay anh nao. */
     public static function hien(?string $moTa): string
     {
-        $html = Str::sanitizeHtml(self::html($moTa));
+        $html = NoiDungBaiViet::hien(self::html($moTa));
 
         return TheSeo::chu($html) === '' && ! str_contains($html, '<img') ? '' : $html;
     }

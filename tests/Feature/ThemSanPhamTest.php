@@ -17,6 +17,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\RichEditor\RichContentRenderer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -143,6 +144,47 @@ class ThemSanPhamTest extends TestCase
 
         $this->assertSame('', MoTaSanPham::hien('<p></p>'));
         $this->assertSame('', MoTaSanPham::hien(null));
+    }
+
+    public function test_mo_ta_nhu_bai_viet_luu_mo_lai_va_hien_dinh_dang_an_toan(): void
+    {
+        $anh = $this->anh('Ảnh chất liệu');
+        $noiDung = '<h2>Chất liệu</h2><p style="text-align: center"><strong>Vải mềm</strong> '
+            .'<span class="color" data-color="red" style="--color: red">Đỏ</span> <mark>Thoáng mát</mark></p>'
+            .'<img src="'.$anh->getFirstMediaUrl('tep').'" width="320" height="320" alt="Cận cảnh chất liệu">'
+            .'<p>Hướng dẫn bảo quản</p>';
+
+        $this->trangThem('ao-chi-tiet', 'ACT')->fillForm(['mo_ta' => $noiDung])
+            ->callAction($this->nut('dang'))->assertHasNoFormErrors();
+        $sanPham = SanPham::query()->sole();
+        $this->assertFalse($anh->delete());
+
+        $page = Livewire::test(EditSanPham::class, ['record' => $sanPham->id]);
+        $moTa = RichContentRenderer::make($page->get('data.mo_ta'))->toHtml();
+        $this->assertStringContainsString('text-align: center', $moTa);
+        $this->assertStringContainsString('data-color="red"', $moTa);
+        $this->assertStringContainsString('--color:', $moTa);
+        $this->assertStringContainsString('width="320"', $moTa);
+        $this->assertStringContainsString('Cận cảnh chất liệu', $moTa);
+        $page->call('save')->assertHasNoFormErrors();
+
+        $this->get('/san-pham/ao-chi-tiet')->assertOk()
+            ->assertSeeInOrder(['id="mo-ta"', '<h2>Chất liệu</h2>', '<strong>Vải mềm</strong>', 'Cận cảnh chất liệu', 'Hướng dẫn bảo quản'], false)
+            ->assertSee('text-align: center', false)
+            ->assertSee('data-color="red"', false)
+            ->assertSee('--color:', false)
+            ->assertSee('width="320"', false)
+            ->assertSee('<mark>Thoáng mát</mark>', false);
+
+        // Du lieu tu nguon khac van phai qua cung bo loc dinh dang cua bai viet.
+        $sanPham->update(['mo_ta' => '<p style="text-align: center;position:fixed;z-index:9999;background-image:url(https://x.test)">An toàn</p>'
+            .'<img src="'.$anh->getFirstMediaUrl('tep').'" onerror="alert(7)"><script>alert(8)</script>']);
+        $html = MoTaSanPham::hien($sanPham->mo_ta);
+        $this->assertStringContainsString('text-align: center', $html);
+        foreach (['position:', 'z-index:', 'url(', 'onerror', '<script', 'alert('] as $cam) {
+            $this->assertStringNotContainsString($cam, $html);
+        }
+        $this->get('/san-pham/ao-chi-tiet')->assertOk()->assertSee('An toàn')->assertDontSee('alert(7)', false);
     }
 
     public function test_mo_ta_qua_dai_thi_bao_loi(): void
