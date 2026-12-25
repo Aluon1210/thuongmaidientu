@@ -27,7 +27,7 @@ class TimKiemTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['app.url' => 'https://vi-du.test', 'app.name' => 'ghé']);
+        config(['app.url' => 'https://vi-du.test', 'app.name' => 'Cherry']);
         $this->seed([RoleSeeder::class, DemoOrgSeeder::class, DemoSanPhamSeeder::class]);
     }
 
@@ -41,7 +41,7 @@ class TimKiemTest extends TestCase
         $html = $trang->getContent();
 
         $this->assertSame(1, substr_count($html, '<title>'));
-        $trang->assertSee('<title>Máy &quot;A&quot; &lt;b&gt; - ghé</title>', false)
+        $trang->assertSee('<title>Máy &quot;A&quot; &lt;b&gt; - Cherry</title>', false)
             ->assertSee('name="description" content="Dòng một. Dòng hai."', false)
             ->assertSee('rel="canonical" href="https://vi-du.test/san-pham/'.self::MA.'"', false)
             ->assertDontSee('og:image', false);
