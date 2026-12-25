@@ -190,4 +190,20 @@ class BanHangManHinhTest extends TestCase
         $this->assertSame([$this->op => 1], Cache::get($this->khoa()));
         $this->assertSame(0, DB::table('don_hang')->where('kenh', 'tai_quay')->count());
     }
+
+    public function test_giam_gia_hien_tong_sau_giam_va_hoi_ly_do(): void
+    {
+        $man = $this->trang();
+        app(CaLamViec::class)->mo($this->nhanVien('ql.a01@example.com'), 0);
+        $man->call('quet', self::MA)
+            ->set('kieuGiam', 'phan_tram')->set('giamGia', '50')
+            ->assertSee('Khách phải trả')->assertSee('Lý do giảm')
+            ->set('tienKhachDua', '100000')
+            ->call('thuTien', 60_000)->assertHasErrors('ly_do_giam_gia')
+            ->set('lyDoGiam', 'Hàng trưng bày')
+            ->call('thuTien', 60_000)->assertHasNoErrors()
+            ->assertSet('giamGia', '')->assertSet('lyDoGiam', '');
+
+        $this->assertSame(60_000, (int) DB::table('don_hang')->where('kenh', 'tai_quay')->value('tong_tien'));
+    }
 }

@@ -3,17 +3,24 @@
 namespace App\Modules\BanTaiQuay\Actions;
 
 use App\Actions\GhiKho;
+use App\Actions\QuyTacDuyet;
 use App\Models\User;
+use App\Modules\BanTaiQuay\Filament\Pages\TraCuuBaoHanh;
 use App\Modules\BanTaiQuay\Support\HangTaiQuay;
 use App\Modules\DonTrucTuyen\Actions\KhoCuaDon;
 use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
 use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
+use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use App\Modules\KhachHang\Actions\KhachTheoSo;
 use App\Modules\ThanhToan\Actions\GhiThanhToan;
+use App\Settings\BusinessSettings;
 use App\Support\SoDienThoai;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification as NotificationFacade;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -27,19 +34,41 @@ class BanTaiQuay
         private KhoCuaDon $khoDon,
         private KhachTheoSo $khach,
         private GhiThanhToan $thanhToan,
+        private QuyTacDuyet $quyTac,
     ) {}
+
+    /**
+     * So tien giam tu o nhap: theo tien hoac theo % nguyen (lam tron xuong dong). Bo trong la 0, sai la null.
+     * Man hinh va may chu dung chung ham nay.
+     */
+    public static function tienGiam(int $tienHang, mixed $nhap, string $kieu): ?int
+    {
+        // Khong bo dau phay, cham cua phan tram: "7,5" ma bo thanh 75%.
+        $so = preg_replace($kieu === 'phan_tram' ? '/[\s%]+/u' : '/[\s.,đ]+/u', '', (string) $nhap) ?? '';
+        if ($so === '') {
+            return 0;
+        }
+        $so = filter_var($so, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => $kieu === 'phan_tram' ? 100 : $tienHang]]);
+
+        return $so === false ? null : ($kieu === 'phan_tram' ? intdiv($tienHang * $so, 100) : $so);
+    }
+
+    public static function vuotNguong(int $tienHang, int $tienGiam): bool
+    {
+        return $tienGiam * 100 > $tienHang * app(BusinessSettings::class)->discount_approval_percent;
+    }
 
     /**
      * Goi hai lan voi cung du lieu se ra hai don: noi goi tu chan bam lap.
      *
-     * @param  array{gio: array<int, int>, tong_da_xem: int, tien_khach_dua: mixed, nguoi_ban_id: mixed, so_dien_thoai?: string|null, ten_khach?: string|null, seri?: array<int, array<int, string|null>>}  $duLieu
+     * @param  array{gio: array<int, int>, tong_da_xem: int, tien_khach_dua: mixed, nguoi_ban_id: mixed, giam_gia?: mixed, kieu_giam?: string, ly_do_giam_gia?: string|null, so_dien_thoai?: string|null, ten_khach?: string|null, seri?: array<int, array<int, string|null>>}  $duLieu
      *
      * @throws AuthorizationException
      * @throws ValidationException
      */
     public function hoanThanh(User $thuNgan, array $duLieu): DonHang
     {
-        return DB::transaction(function () use ($thuNgan, $duLieu): DonHang {
+        $don = DB::transaction(function () use ($thuNgan, $duLieu): DonHang {
             $ca = $this->ca->caDeBan($thuNgan);
             $gio = $duLieu['gio'];
             if ($gio === []) {
@@ -52,12 +81,21 @@ class BanTaiQuay
             if (! $doc['hop_le']) {
                 $this->tuChoi('gio', implode(' ', array_filter(array_column($doc['dong'], 'loi'))));
             }
-            if ($doc['tong'] !== $duLieu['tong_da_xem']) {
+            $giam = self::tienGiam($doc['tong'], $duLieu['giam_gia'] ?? '', $duLieu['kieu_giam'] ?? 'tien');
+            if ($giam === null) {
+                $this->tuChoi('giam_gia', 'Giảm giá là số nguyên từ 0, không quá tiền hàng (hoặc 100%).');
+            }
+            $phaiTra = $doc['tong'] - $giam;
+            $lyDo = $giam > 0 ? trim((string) ($duLieu['ly_do_giam_gia'] ?? '')) : '';
+            if (mb_strlen($lyDo) > 255 || ($lyDo === '' && self::vuotNguong($doc['tong'], $giam))) {
+                $this->tuChoi('ly_do_giam_gia', 'Giảm vượt mức: ghi lý do, tối đa 255 ký tự.');
+            }
+            if ($phaiTra !== $duLieu['tong_da_xem']) {
                 $this->tuChoi('gio', 'Giá hoặc giỏ vừa thay đổi. Xem lại tổng tiền rồi bấm thu tiền lại.');
             }
 
             $dua = filter_var($duLieu['tien_khach_dua'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 1_000_000_000_000]]);
-            if ($dua === false || $dua < $doc['tong']) {
+            if ($dua === false || $dua < $phaiTra) {
                 $this->tuChoi('tien_khach_dua', 'Tiền khách đưa là số nguyên, không ít hơn tổng tiền.');
             }
 
@@ -78,7 +116,9 @@ class BanTaiQuay
                 'nguoi_tao_id' => $thuNgan->id,
                 'nguoi_ban_id' => $nguoiBan,
                 'tien_hang' => $doc['tong'],
-                'tong_tien' => $doc['tong'],
+                'tien_giam_gia' => $giam,
+                'ly_do_giam_gia' => $lyDo === '' ? null : $lyDo,
+                'tong_tien' => $phaiTra,
                 'hoan_thanh_luc' => now(),
             ])->save();
 
@@ -91,11 +131,32 @@ class BanTaiQuay
             }
 
             $this->khoDon->truTon($don, $thuNgan);
-            $this->thanhToan->tienMat($don->id, $doc['tong'], $ca->id, $thuNgan->id);
+            $this->thanhToan->tienMat($don->id, $phaiTra, $ca->id, $thuNgan->id);
             $this->khoDon->ghiBaoHanh($don);
 
             return $don;
         }, 5);
+
+        if (self::vuotNguong((int) $don->tien_hang, (int) $don->tien_giam_gia)) {
+            $this->baoGiamGia($don);
+        }
+
+        return $don;
+    }
+
+    /**
+     * Chuong cho nguoi duyet, tru nguoi ban. Gui loi khong duoc lam hong don da luu.
+     * sendNow: thong bao cua Filament mac dinh vao hang doi, du an chua chay tien trinh hang doi.
+     */
+    private function baoGiamGia(DonHang $don): void
+    {
+        rescue(function () use ($don): void {
+            NotificationFacade::sendNow($this->quyTac->nguoiNhanBao($don->donVi, [(int) $don->nguoi_ban_id]), Notification::make()
+                ->title('Giảm giá vượt mức · '.$don->ma())
+                ->body($don->donVi->name.' · giảm '.DonCuaKhach::tien((int) $don->tien_giam_gia).' trên '.DonCuaKhach::tien((int) $don->tien_hang).' · '.$don->getAttribute('ly_do_giam_gia'))
+                ->actions([Action::make('xem')->label('Tra cứu hóa đơn')->url(TraCuuBaoHanh::getUrl(panel: 'admin'))->markAsRead()])
+                ->toDatabase());
+        });
     }
 
     /**

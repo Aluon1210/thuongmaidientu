@@ -47,6 +47,7 @@ return new class extends Migration
             $table->bigInteger('tien_hang');
             $table->bigInteger('tien_giam_gia')->default(0);
             $table->foreignId('nguoi_duyet_giam_gia_id')->nullable()->constrained('users');
+            $table->string('ly_do_giam_gia')->nullable();
             $table->bigInteger('tien_tru_diem')->default(0);
             $table->bigInteger('tong_tien');
             $table->string('ghi_chu')->nullable();
