@@ -44,7 +44,7 @@ Nhân viên MUST xem được bảng công tháng của chính mình, gồm từ
 - **THEN** thấy dòng "Tháng này chưa có lượt chấm công."
 
 ### Requirement: Quản lý sửa giờ có lý do
-Người có quyền sửa chấm công trong phạm vi đơn vị MUST sửa được giờ vào và giờ về của một lượt, bắt buộc nhập lý do. Giờ về MUST sau giờ vào. Mỗi lần sửa MUST lưu người sửa, lý do, giá trị cũ và giá trị mới. Nhân viên MUST NOT tự sửa giờ của mình.
+Người có quyền sửa chấm công trong phạm vi đơn vị MUST sửa được giờ vào và giờ về của một lượt, bắt buộc nhập lý do. Giờ về MUST sau giờ vào, giờ MUST NOT ở tương lai, và lượt đã sửa MUST NOT chồng lên lượt khác của cùng người. Mỗi lần sửa MUST lưu người sửa, lý do, giá trị cũ và giá trị mới. Không ai, kể cả quản lý và chủ, được tự sửa giờ của mình.
 
 #### Scenario: Quên tan làm
 - **WHEN** quản lý A01 điền giờ về 17:30 cho lượt chưa tan của thu ngân A01 kèm lý do "Quên bấm tan làm"
@@ -54,6 +54,10 @@ Người có quyền sửa chấm công trong phạm vi đơn vị MUST sửa đ
 #### Scenario: Thiếu lý do hoặc giờ sai
 - **WHEN** quản lý lưu mà để trống lý do, hoặc nhập giờ về trước giờ vào
 - **THEN** bị từ chối kèm thông báo tiếng Việt và lượt không đổi
+
+#### Scenario: Sửa thành hai lượt chồng nhau
+- **WHEN** quản lý sửa giờ về của lượt sáng muộn hơn giờ vào của lượt chiều cùng ngày
+- **THEN** bị từ chối, thông báo nêu giờ của lượt bị chồng
 
 #### Scenario: Nhân viên tự sửa
 - **WHEN** thu ngân gửi yêu cầu sửa giờ của chính mình

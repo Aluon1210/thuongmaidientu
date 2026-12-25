@@ -290,6 +290,10 @@ Tệp bổ sung địa chỉ hiện hành cho mọi bài cũ theo lô 500 dòng,
 
 Khi nâng cấp tạm dừng ghi bài trong lúc chạy tệp và bổ sung dữ liệu. Quay lui mã có thể giữ bảng để không mất lịch sử; quay lui tệp sẽ xóa lịch sử nên phải sao lưu trước. Địa chỉ bị đổi trước lần nâng cấp này không thể phục dựng. Chi tiết vận hành ở [Soạn bài viết và SEO](bai-viet.md).
 
+### 4.8 Chấm công
+
+`cham_cong`: mỗi dòng một lượt làm của `nhan_vien_id` tại `don_vi_id`, `vao_luc`, `ra_luc` (trống = chưa tan), `ip_vao`, `ip_ra`. Mỗi người chỉ một lượt chưa tan: MariaDB không có chỉ mục có điều kiện nên `App\Modules\Nen\Actions\ChamCong` khóa dòng `users` trước khi ghi. Người đã có lượt chấm thì không xóa được tài khoản. Lần sửa giờ ghi ở `activity_log`, sự kiện `sua_gio`.
+
 ## 5. Tra cứu đơn để bảo hành và xuất hóa đơn
 
 | Nhân viên nhập | Đường tra | Chỉ mục |

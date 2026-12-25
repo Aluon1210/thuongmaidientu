@@ -139,6 +139,14 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 - **Nhân viên tự xem** mã và CCCD của mình ở trang hồ sơ cá nhân, không tự sửa. Không ai tự sửa hồ sơ của chính mình, kể cả chủ.
 - Mọi lần đổi phân công được **ghi lại** (ai đổi, đổi từ gì sang gì).
 
+### 3.6 Chấm công (chủ chốt 25/12/2026)
+
+- **Mọi nhân viên có phân công** đều bấm "Vào làm", "Tan làm" ở trang tài khoản, kể cả kho và văn phòng. Giờ lấy theo máy chủ, ghi kèm địa chỉ mạng để đối chiếu. Mỗi người một lượt chưa tan.
+- **Tách khỏi ca làm của thu ngân:** mở ca không chấm công, chấm công không mở ca.
+- **Quên tan làm** thì quản lý sửa giờ, bắt buộc ghi lý do; hệ thống giữ giờ cũ, giờ mới và người sửa. Không ai tự sửa giờ của mình, kể cả chủ.
+- **Bảng công tháng:** nhân viên xem của mình; quản lý xem người có phân công trong phạm vi; chủ xem tất cả, kể cả người đã nghỉ. Lượt qua nửa đêm tính vào ngày của giờ vào. Lượt chưa tan không tính vào tổng.
+- **Chưa làm:** xếp ca, tính đi muộn, quy đổi công và lương.
+
 ---
 
 ## 4. Sản phẩm

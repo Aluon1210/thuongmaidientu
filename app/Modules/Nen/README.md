@@ -20,6 +20,7 @@ Lớp mới đặt trong `App\Modules\Nen`. Cách dùng chung cho mọi mô-đun
 - [UC-110](../../../docs/ca-su-dung.md#uc-110) Đặt mã PIN duyệt (đã bỏ)
 - [UC-111](../../../docs/ca-su-dung.md#uc-111) Cài đặt vận hành
 - [UC-112](../../../docs/ca-su-dung.md#uc-112) Xem và sửa thông tin của mình
+- [UC-113](../../../docs/ca-su-dung.md#uc-113) Chấm công
 
 ## Mã đang chạy thuộc mô-đun này
 

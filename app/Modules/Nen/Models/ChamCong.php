@@ -45,10 +45,10 @@ class ChamCong extends Model
         return $this->belongsTo(User::class, 'nhan_vien_id');
     }
 
-    /** So phut lam; luot chua tan la null. */
+    /** So phut lam; luot chua tan la null. Bo giay o hai dau de khop voi gio, phut dang hien. */
     public function soPhut(): ?int
     {
-        return $this->ra_luc === null ? null : (int) $this->vao_luc->diffInMinutes($this->ra_luc);
+        return $this->ra_luc === null ? null : (int) $this->vao_luc->copy()->startOfMinute()->diffInMinutes($this->ra_luc->copy()->startOfMinute());
     }
 
     /**

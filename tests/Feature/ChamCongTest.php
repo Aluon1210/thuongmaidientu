@@ -91,14 +91,14 @@ class ChamCongTest extends TestCase
         $this->luot($id, '2026-11-30 16:59:59', '2026-11-30 20:00:00'); // 23:59 ngay 30/11: thang truoc
         $this->luot($id, '2026-11-30 17:00:00', '2026-11-30 19:30:00'); // 00:00 ngay 01/12
         $this->luot($id, '2026-12-01 15:00:00', '2026-12-01 23:00:00'); // 22:00 ngay 01/12 den 06:00 ngay 02/12: van la ngay 01
-        $this->luot($id, '2026-12-31 16:59:59', '2026-12-31 18:00:29'); // 23:59 ngay 31/12
+        $this->luot($id, '2026-12-31 16:59:59', '2026-12-31 18:00:29'); // 23:59 ngay 31/12 den 01:00: hien 61 phut
         $this->luot($id, '2026-12-20 01:00:00', null);
 
         $cong = BangCong::thang($id, '2026-12');
 
         $this->assertCount(4, $cong['luot']);
-        $this->assertSame([2, 150 + 480 + 60], [$cong['so_ngay'], $cong['so_phut']]);
-        $this->assertSame('11 giờ 30 phút', BangCong::gio($cong['so_phut']));
+        $this->assertSame([2, 150 + 480 + 61], [$cong['so_ngay'], $cong['so_phut']]);
+        $this->assertSame('11 giờ 31 phút', BangCong::gio($cong['so_phut']));
     }
 
     public function test_quan_ly_sua_gio_co_nhat_ky(): void

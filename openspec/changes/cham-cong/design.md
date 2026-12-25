@@ -44,7 +44,7 @@ Bảng `cham_cong`, thuộc mô-đun `Nen`:
 
 ## Quyền và phạm vi
 
-- Vào làm và tan làm không cần quyền riêng. Chỉ cần tài khoản còn hoạt động và có phân công ở đơn vị đang làm. Tạm cho mọi loại đơn vị (cửa hàng, kho, văn phòng), xem câu hỏi 2.
+- Vào làm và tan làm không cần quyền riêng. Chỉ cần tài khoản còn hoạt động và có phân công ở đơn vị đang làm. Áp dụng cho mọi loại đơn vị.
 - `ChamCong:Sua` cấp cho vai trò Quản lý và Chủ doanh nghiệp. Quy tắc phân quyền viết tay kiểm tra thêm việc nhân viên có phân công trong cây con của đơn vị đang làm, kiểm ở cả danh sách lẫn khi mở thẳng từng lượt.
 - Nhân viên xem công của mình luôn lọc theo `Auth::id()` ở máy chủ, không nhận mã người từ đường dẫn.
 
@@ -57,19 +57,18 @@ Bảng `cham_cong`, thuộc mô-đun `Nen`:
 
 Trang `/tai-khoan` và trang quản trị chỉ gọi các hàm này.
 
-## Câu hỏi chờ chủ chốt
+## Quyết định của chủ (25/12/2026)
 
-1. **Chống chấm hộ:** chỉ ghi IP (mặc định trong thiết kế này), hay chỉ cho chấm khi máy nối mạng của cửa hàng, hay bắt quét mã QR dán tại quầy?
-2. **Ai phải chấm công:** mọi nhân viên, hay chỉ người làm ở cửa hàng và kho (không gồm văn phòng)?
-3. **Quên tan làm:** để lượt mở tới khi quản lý sửa (mặc định trong thiết kế này), hay tự đóng sau 16 giờ và đánh dấu "cần xem lại"?
-4. **Đi muộn, về sớm:** có cần lịch xếp ca để so giờ không? Nếu cần thì tách thành thẻ riêng sau thay đổi này.
-5. **Công và lương:** một công tính theo số giờ (ví dụ đủ 8 giờ) hay theo số ngày có chấm? Thay đổi này chỉ hiện giờ và ngày, chưa quy đổi ra công.
+1. **Cách chấm:** bấm nút, ghi kèm địa chỉ mạng để đối chiếu.
+2. **Ai chấm:** mọi nhân viên có phân công (cửa hàng, kho, văn phòng).
+3. **Quên tan làm:** để lượt mở, quản lý sửa giờ và phải ghi lý do.
+4. **Không làm:** xếp ca, tính đi muộn, quy đổi công và lương.
 
 ## Rủi ro
 
-- Chỉ ghi IP thì không chặn được nhân viên nhờ người khác bấm hộ trên điện thoại của mình. Câu hỏi 1 xử lý việc này.
+- Chỉ ghi IP thì không chặn được nhân viên nhờ người khác bấm hộ trên điện thoại của mình. Chủ chấp nhận.
 - Lượt quên tan làm làm sai tổng giờ cho tới khi quản lý sửa. Bảng công cần nêu rõ dòng "Chưa tan".
 
 ## Phê duyệt
 
-Chưa duyệt. Cần chủ trả lời 5 câu hỏi trên và xác nhận bảng `cham_cong`, quyền `ChamCong:Sua` trước khi viết mã.
+Chủ duyệt ngày 25/12/2026, gồm bảng `cham_cong` và quyền `ChamCong:Sua` cho Quản lý (trả lời ở phiên điều phối, phiên đó chuyển lại).
