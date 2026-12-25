@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Pages\PhieuChoDuyet;
 use App\Filament\Pages\TongQuan;
 use App\Filament\Pages\XepHangCuaHang;
 use App\Filament\Widgets\DoanhThuTheoChuoi;
@@ -23,6 +24,7 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Concerns\TaoPhieuNhapHang;
 use Tests\TestCase;
 
 /**
@@ -30,7 +32,7 @@ use Tests\TestCase;
  */
 class TongQuanTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, TaoPhieuNhapHang;
 
     private const THANH_PHAN = [SoLieuTongQuan::class, DoanhThuTheoChuoi::class, HangBanChay::class, HangSapHet::class];
 
@@ -205,12 +207,12 @@ class TongQuanTest extends TestCase
     public static function bangTheoVaiTro(): array
     {
         $cho = ['Đơn chờ xác nhận', 'Đơn đang giao'];
-        $du = ['Doanh thu', 'Lãi gộp', 'Đơn bán', ...$cho, 'Giá trị tồn kho'];
+        $tien = ['Doanh thu', 'Lãi gộp', 'Đơn bán'];
 
         return [
-            'chu' => ['chu@example.com', 'DN', $du, self::THANH_PHAN],
-            'quan ly' => ['ql.a01@example.com', 'A01', [...$cho, 'Doanh thu', 'Lãi gộp', 'Đơn bán', 'Giá trị tồn kho'], [SoLieuTongQuan::class, HangBanChay::class, HangSapHet::class]],
-            'ke toan' => ['ketoan@example.com', 'DN', $du, self::THANH_PHAN],
+            'chu' => ['chu@example.com', 'DN', [...$tien, ...$cho, 'Chờ duyệt', 'Giá trị tồn kho'], self::THANH_PHAN],
+            'quan ly' => ['ql.a01@example.com', 'A01', [...$cho, 'Chờ duyệt', ...$tien, 'Giá trị tồn kho'], [SoLieuTongQuan::class, HangBanChay::class, HangSapHet::class]],
+            'ke toan' => ['ketoan@example.com', 'DN', [...$tien, ...$cho, 'Giá trị tồn kho'], self::THANH_PHAN],
             'thu ngan' => ['thungan.a01@example.com', 'A01', $cho, [SoLieuTongQuan::class]],
             'thu kho' => ['thukho.a01@example.com', 'A01', [], [HangSapHet::class]],
         ];
@@ -236,6 +238,43 @@ class TongQuanTest extends TestCase
             $trang = Livewire::test(SoLieuTongQuan::class)->assertOk();
             $this->assertSame($o, array_map(fn (Stat $stat) => $stat->getLabel(), (fn (): array => $this->getStats())->call($trang->instance())));
         }
+    }
+
+    /** BC-05: theo don vi dang lam, khong theo bo loc cua trang, vi trang Cho duyet khong co bo loc do. */
+    public function test_o_cho_duyet_bang_so_dong_o_trang_cho_duyet(): void
+    {
+        $thuKho = User::query()->where('email', 'thukho.a01@example.com')->sole()->id;
+        $quanLy = User::query()->where('email', 'ql.a01@example.com')->sole()->id;
+        $this->lamViec('ql.a01@example.com', 'A01');
+        $this->assertSoLieu(['Chờ duyệt' => '0']);
+
+        // Quan ly A01 khong tu duyet phieu minh lap; ban nhap chua cho duyet.
+        foreach ([['A01', $thuKho], ['A01', $quanLy], ['A02', $thuKho], ['B01', $thuKho]] as [$ma, $lap]) {
+            $this->phieuNhap($this->unit($ma)->id, $lap);
+        }
+        $this->phieuNhap($this->unit('A01')->id, $thuKho, 'ban_nhap');
+
+        foreach ([['ql.a01@example.com', 'A01', 1], ['ql.mienbac@example.com', 'A-MB', 3], ['chu@example.com', 'DN', 4]] as [$email, $ma, $so]) {
+            $this->lamViec($email, $ma);
+            foreach ([[], ['ky' => 'thang-truoc', 'don_vi_id' => $this->unit('A02')->id]] as $loc) {
+                $this->assertSoLieu(['Chờ duyệt' => (string) $so], $loc)->assertSeeHtml('href="'.PhieuChoDuyet::getUrl().'"');
+            }
+            Livewire::test(PhieuChoDuyet::class)->loadTable()->assertCountTableRecords($so);
+        }
+
+        // Cung nguoi do sang A02, noi chi la thu ngan: mat o.
+        $this->lamViec('ql.a01@example.com', 'A02');
+        Livewire::test(SoLieuTongQuan::class)->assertOk()->assertDontSee('Chờ duyệt');
+    }
+
+    /** Vai tro tu tao chi co quyen duyet van thay o, khong thay so khac. */
+    public function test_chi_co_quyen_duyet_thi_chi_co_o_cho_duyet(): void
+    {
+        Role::query()->where('name', 'Thu ngân')->sole()->revokePermissionTo('ViewAny:DonHang')->givePermissionTo('Duyet:ChungTu');
+        $this->lamViec('thungan.a01@example.com', 'A01');
+
+        $trang = Livewire::test(SoLieuTongQuan::class)->assertOk();
+        $this->assertSame(['Chờ duyệt'], array_map(fn (Stat $stat) => $stat->getLabel(), (fn (): array => $this->getStats())->call($trang->instance())));
     }
 
     /** Thanh phan mo boi chu roi goi tiep bang phien cua nguoi khac: moi yeu cau deu kiem lai. */

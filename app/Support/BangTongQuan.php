@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Actions\QuyTacDuyet;
 use App\Models\OrgUnit;
 use App\Models\User;
 
@@ -19,7 +20,12 @@ final class BangTongQuan
         $nhac = $nguoi->can('ViewAny:PhieuKiemKe')
             && OrgUnit::queryVisibleTo($nguoi)->where('type', 'store')->where('is_active', true)->exists();
 
-        return [...self::theoBang($nguoi), ...($nhac ? ['chua_kiem_ke'] : [])];
+        return [
+            ...self::theoBang($nguoi),
+            // Cung dieu kien voi trang PhieuChoDuyet, nen bam vao o khong bi tu choi.
+            ...($nguoi->can(QuyTacDuyet::QUYEN) ? ['cho_duyet'] : []),
+            ...($nhac ? ['chua_kiem_ke'] : []),
+        ];
     }
 
     /** @return list<string> */

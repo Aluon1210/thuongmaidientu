@@ -2,16 +2,20 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Pages\PhieuChoDuyet;
 use App\Filament\Pages\XepHangCuaHang;
 use App\Filament\Resources\DonHang\DonHangResource;
 use App\Filament\Widgets\Concerns\ThuocTongQuan;
 use App\Models\DonHang;
 use App\Models\TonKho;
+use App\Models\User;
 use App\Support\BaoCaoBanHang;
+use App\Support\ChoDuyet;
 use App\Support\DonCuaKhach;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * Hang o so lieu dau trang. Doanh thu, lai gop, so don theo ky; ton kho va don cho la hien tai.
@@ -22,7 +26,7 @@ class SoLieuTongQuan extends StatsOverviewWidget
 
     public static function canView(): bool
     {
-        return array_any(['doanh_thu', 'don_ban', 'don_cho', 'gia_tri_ton'], self::duocXem(...));
+        return array_any(['doanh_thu', 'don_ban', 'don_cho', 'cho_duyet', 'gia_tri_ton'], self::duocXem(...));
     }
 
     protected static ?int $sort = 1;
@@ -34,7 +38,10 @@ class SoLieuTongQuan extends StatsOverviewWidget
             ...(self::duocXem('doanh_thu') ? $this->oDoanhThu() : []),
             ...(self::duocXem('don_ban') ? [$this->oDonBan()] : []),
         ];
-        $cho = self::duocXem('don_cho') ? $this->oDonCho() : [];
+        $cho = [
+            ...(self::duocXem('don_cho') ? $this->oDonCho() : []),
+            ...(self::duocXem('cho_duyet') ? [$this->oChoDuyet()] : []),
+        ];
 
         return [
             ...(self::viecTruoc() ? [...$cho, ...$ban] : [...$ban, ...$cho]),
@@ -91,6 +98,19 @@ class SoLieuTongQuan extends StatsOverviewWidget
                 ->description('Đơn trực tuyến, hiện tại')
                 ->url($moDon('dang')),
         ];
+    }
+
+    /** Khong theo bo loc cua trang: phai bang so dong o trang Cho duyet, trang do khong co bo loc nay. */
+    private function oChoDuyet(): Stat
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        $so = ChoDuyet::dem($user);
+
+        return Stat::make('Chờ duyệt', number_format($so, 0, ',', '.'))
+            ->description('Phiếu nhập, chuyển kho, kiểm kê; mọi nơi trong phạm vi, hiện tại')
+            ->color($so > 0 ? 'warning' : 'gray')
+            ->url(PhieuChoDuyet::getUrl());
     }
 
     private function oGiaTriTon(): Stat
