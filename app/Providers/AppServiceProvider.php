@@ -11,6 +11,7 @@ use App\Models\PhieuKiemKe;
 use App\Models\PhieuNhapHang;
 use App\Models\SanPham;
 use App\Modules\BanTaiQuay\Models\CaLam;
+use App\Modules\DonTrucTuyen\Events\DonDaHuy;
 use App\Modules\DonTrucTuyen\Events\DonHoanThanh;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
@@ -60,6 +61,7 @@ class AppServiceProvider extends ServiceProvider
         }
 
         Event::listen(DonHoanThanh::class, TichDiem::class);
+        Event::listen(DonDaHuy::class, [TichDiem::class, 'thuHoi']);
 
         // Moi lan tim nguoi dung de dang nhap (mat khau, passkey, "ghi nho", phien dang mo) deu bo qua tai khoan da tat.
         Auth::provider('active-users', fn (Application $app, array $config): EloquentUserProvider => (new EloquentUserProvider($app->make(Hasher::class), $config['model']))

@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Modules\BanTaiQuay\Models\CaLam;
 use App\Modules\BanTaiQuay\Support\ChuongQuay;
 use App\Modules\DonTrucTuyen\Actions\KhoCuaDon;
+use App\Modules\DonTrucTuyen\Events\DonDaHuy;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\ThanhToan\Actions\GhiThanhToan;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -67,6 +68,7 @@ class HuyDonTaiQuay
             $this->thanhToan->tienMat($don->id, -$daThu, $ca->id, $thuNgan->id);
 
             $don->forceFill(['trang_thai' => 'da_huy', 'ly_do_huy' => $lyDo, 'huy_luc' => now(), 'nguoi_huy_id' => $thuNgan->id])->save();
+            DonDaHuy::dispatch($don->id);
 
             return $don;
         }, 5);

@@ -272,6 +272,24 @@ class GhiKhoCungLucTest extends TestCase
         }
     }
 
+    public function test_huy_don_cung_luc_khach_doi_diem_o_may_khac_thi_diem_van_dung(): void
+    {
+        // Ban 600.000d duoc 60 diem; huy don do trong luc may khac doi 50 diem cho don khac.
+        DB::table('bien_the')->where('id', $this->op)->update(['gia_ban' => 600_000]);
+        $thuNgan = $this->lamViec('ql.a01@example.com', 'A02');
+        app(CaLamViec::class)->mo($thuNgan, 0);
+        $don = app(BanTaiQuay::class)->hoanThanh($thuNgan, ['gio' => [$this->op => 1], 'tong_da_xem' => 600_000, 'tien_khach_dua' => 600_000, 'nguoi_ban_id' => $thuNgan->id, 'so_dien_thoai' => '0900000003', 'ten_khach' => 'Khách']);
+        $khach = (int) $don->khach_hang_id;
+        $donKhac = DB::table('don_hang')->insertGetId(['kenh' => 'tai_quay', 'trang_thai' => 'hoan_thanh', 'don_vi_id' => $this->donVi('A02'), 'khach_hang_id' => $khach, 'tien_hang' => 100_000, 'tong_tien' => 100_000]);
+
+        $ketQua = $this->chayCungLuc('A02', $this->op, [['huy-quay', $don->id, $thuNgan->id, $this->donVi('A02')], ['doi-diem', $khach, $thuNgan->id, 50, $donKhac]], ['khach_hang', ['id' => $khach]]);
+
+        $this->assertSame('xong', $ketQua[0], implode(' | ', $ketQua));
+        // Doi truoc thi am 50; huy truoc thi khong con diem de doi.
+        $this->assertContains($ketQua[1], ['xong', 'tu-choi: Khách chỉ còn 0 điểm.']);
+        $this->assertSame($ketQua[1] === 'xong' ? -50 : 0, (int) DB::table('lich_su_diem')->where('khach_hang_id', $khach)->sum('so_diem'));
+    }
+
     public function test_hai_may_cung_bam_vao_lam_chi_co_mot_luot_va_nhieu_nguoi_cung_vao_deu_duoc(): void
     {
         $nguoi = $this->nhanVien('ql.a01@example.com')->id;
