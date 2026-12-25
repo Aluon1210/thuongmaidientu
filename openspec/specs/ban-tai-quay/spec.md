@@ -128,3 +128,28 @@ Máy chủ MUST nhận nhiều khoản trả (tiền mặt, chuyển khoản, th
 
 - **WHEN** các khoản cộng lại thiếu hoặc thẻ dư 1đ
 - **THEN** máy chủ từ chối, không ghi gì
+
+### Requirement: Đổi và trả hàng tại quầy
+Hệ thống SHALL cho thu ngân đang mở ca tại đúng cửa hàng đã bán trả hàng của đơn tại quầy trong 7 ngày, ghi thành một đơn âm trỏ đơn gốc, cộng lại tồn và hoàn tiền từ ca đang mở. Số được trả SHALL không quá số đã mua trừ số đã trả.
+
+#### Scenario: Trả quá số còn lại
+- **WHEN** đơn mua 3, đã trả 2 và yêu cầu trả thêm 2
+- **THEN** hệ thống từ chối, không đổi tồn hay tiền
+
+#### Scenario: Quá hạn hoặc khác cửa hàng
+- **WHEN** đơn đã mua quá 7 ngày, hoặc bán ở cửa hàng khác
+- **THEN** hệ thống từ chối
+
+### Requirement: Số tiền và hình thức hoàn
+Tiền hoàn SHALL chia theo tỷ lệ trên số thực thu, trả hết thì tổng hoàn bằng đúng số đã thu; mỗi hình thức SHALL không hoàn quá số đã thu. Hệ thống SHALL NOT tự cộng hay trừ điểm.
+
+#### Scenario: Đơn giảm giá trả hết nhiều lần
+- **WHEN** đơn giảm 10% được trả từng món cho tới hết
+- **THEN** tổng tiền hoàn bằng đúng số đã thu
+
+### Requirement: Đơn đã trả hàng không hủy được
+Hệ thống SHALL NOT cho hủy đơn đã có đơn trả, và SHALL NOT cho hủy hay trả tiếp một đơn trả.
+
+#### Scenario: Hủy đơn đã trả một phần
+- **WHEN** thu ngân hủy đơn đã có đơn trả
+- **THEN** hệ thống từ chối

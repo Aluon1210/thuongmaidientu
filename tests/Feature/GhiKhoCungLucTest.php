@@ -109,6 +109,29 @@ class GhiKhoCungLucTest extends TestCase
         $this->assertTonKhopSoKho('A02', $this->op, 5);
     }
 
+    public function test_hai_thu_ngan_cung_tra_mot_don_thi_khong_tra_qua_so_da_mua(): void
+    {
+        $this->themTon('A02');
+        $this->nhanVien('thungan.a01@example.com')->assignments()->create(['org_unit_id' => $this->donVi('A02'), 'role_id' => Role::findByName('Thu ngân', 'web')->id]);
+        $gia = (int) DB::table('bien_the')->where('id', $this->op)->value('gia_ban');
+        foreach (['ql.a01@example.com', 'thungan.a01@example.com'] as $email) {
+            app(CaLamViec::class)->mo($this->lamViec($email, 'A02'), 0);
+        }
+        $thuNgan = $this->lamViec('ql.a01@example.com', 'A02');
+        $don = app(BanTaiQuay::class)->hoanThanh($thuNgan, ['gio' => [$this->op => 3], 'tong_da_xem' => 3 * $gia, 'khoan_tra' => [['hinh_thuc' => 'tien_mat', 'so_tien' => 3 * $gia]], 'nguoi_ban_id' => $thuNgan->id]);
+        $dong = (int) $don->chiTiet()->value('id');
+        $viec = array_map(fn (string $email): array => ['tra-quay', $don->id, $this->nhanVien($email)->id, $this->donVi('A02'), $dong, 2], ['ql.a01@example.com', 'thungan.a01@example.com']);
+
+        $ketQua = $this->chayCungLuc('A02', $this->op, $viec);
+        sort($ketQua);
+
+        $this->assertStringStartsWith('tu-choi: ', $ketQua[0], implode("\n", $ketQua));
+        $this->assertStringContainsString('chỉ còn trả được 1', $ketQua[0]);
+        $this->assertSame('xong', $ketQua[1]);
+        $this->assertSame(4, $this->ton('A02', $this->op));
+        $this->assertSame($gia, (int) DB::table('thanh_toan')->sum('so_tien'));
+    }
+
     public function test_hai_thu_ngan_cung_dung_diem_cua_mot_khach_thi_mot_don_bi_tu_choi(): void
     {
         // Hai mon khac nhau nen khong cho nhau o khoa ton, chi gap nhau o khach.

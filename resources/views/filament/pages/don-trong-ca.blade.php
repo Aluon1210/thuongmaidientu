@@ -12,9 +12,14 @@
                         <strong>{{ \App\Modules\Nen\Support\TienIch::tien($d->tong_tien) }}</strong>
                     </div>
                     <p style="margin-top: .5rem">{{ $d->chiTiet->map(fn ($m) => $m->so_luong.' × '.$m->ten_hang)->implode(', ') }}</p>
-                    @isset($cachTra[$d->id]) <p style="margin-top: .25rem">Đã thu: {{ $cachTra[$d->id] }}</p> @endisset
+                    @php($goc = $d->getAttribute('don_goc_id'))
+                    @if (($cachTra[$d->id] ?? '') !== '') <p style="margin-top: .25rem">{{ $goc ? 'Đã hoàn' : 'Đã thu' }}: {{ $cachTra[$d->id] }}</p> @endif
                     <div style="margin-top: .75rem">
-                        @if ($d->trang_thai === 'hoan_thanh')
+                        @if ($goc)
+                            <p style="font-weight: 600">Đơn trả của {{ \App\Modules\Nen\Support\TienIch::ma((int) $goc) }} · {{ $d->getAttribute('ghi_chu') }}</p>
+                        @elseif (in_array($d->id, $daCoTra, true))
+                            <p style="font-weight: 600">Đã có trả hàng, không hủy được.</p>
+                        @elseif ($d->trang_thai === 'hoan_thanh')
                             {{ ($this->huyDon)(['don' => $d->id]) }}
                         @else
                             <p style="font-weight: 600; color: var(--danger-600)">Đã hủy · {{ $d->ly_do_huy }}</p>
