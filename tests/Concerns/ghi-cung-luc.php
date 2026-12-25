@@ -13,6 +13,7 @@ use App\Models\OrgUnit;
 use App\Models\User;
 use App\Modules\BanTaiQuay\Actions\BanTaiQuay;
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
+use App\Modules\BanTaiQuay\Actions\HuyDonTaiQuay;
 use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\KhachHang\Actions\DoiDiem;
@@ -80,6 +81,8 @@ try {
             DB::table('cham_cong')->count();
             app(ChamCong::class)->vao($nguoi->workAt(OrgUnit::query()->findOrFail($doiTuong)), '127.0.0.1');
         }, 5);
+    } elseif ($viec === 'huy-quay') {
+        app(HuyDonTaiQuay::class)->huy($nguoi->workAt(OrgUnit::query()->findOrFail((int) $argv[4])), $doiTuong, 'Bấm nhầm');
     } elseif ($viec === 'mo-ca') {
         app(CaLamViec::class)->mo($nguoi->workAt(OrgUnit::query()->findOrFail($doiTuong)), 100);
     } elseif ($viec === 'dat-muc') {

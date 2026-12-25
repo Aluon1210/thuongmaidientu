@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Role;
 use App\Models\User;
+use App\Modules\BanTaiQuay\Actions\BanTaiQuay;
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
@@ -88,6 +89,24 @@ class GhiKhoCungLucTest extends TestCase
 
         $this->assertSame(1, DB::table('don_hang')->where('kenh', 'tai_quay')->count(), implode(' | ', $ketQua));
         $this->assertSame(0, $this->ton('A02', $this->op));
+    }
+
+    public function test_hai_may_cung_huy_mot_don_quay_chi_nhap_lai_mot_lan(): void
+    {
+        $thuNgan = $this->lamViec('ql.a01@example.com', 'A02');
+        app(CaLamViec::class)->mo($thuNgan, 0);
+        $gia = (int) DB::table('bien_the')->where('id', $this->op)->value('gia_ban');
+        $don = app(BanTaiQuay::class)->hoanThanh($thuNgan, ['gio' => [$this->op => 2], 'tong_da_xem' => 2 * $gia, 'tien_khach_dua' => 2 * $gia, 'nguoi_ban_id' => $thuNgan->id])->id;
+        $viec = array_fill(0, 2, ['huy-quay', $don, $thuNgan->id, $this->donVi('A02')]);
+
+        $ketQua = $this->chayCungLuc('A02', $this->op, $viec);
+        sort($ketQua);
+
+        $this->assertStringStartsWith('tu-choi: Đơn này đã hủy', $ketQua[0], implode("\n", $ketQua));
+        $this->assertSame('xong', $ketQua[1]);
+        $this->assertSame(5, $this->ton('A02', $this->op));
+        $this->assertSame(0, (int) DB::table('thanh_toan')->where('don_hang_id', $don)->sum('so_tien'));
+        $this->assertTonKhopSoKho('A02', $this->op, 5);
     }
 
     public function test_tam_don_cung_lay_mot_mon_con_nam_cai(): void

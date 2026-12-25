@@ -622,3 +622,11 @@ Kiểm thử: `BaiVietWordpressTest`, `BaiVietCungLucTest`, cùng các nhóm bà
 - **Đọc:** `App\Modules\Nen\Support\BangCong::thang(int $nhanVien, string $thang)` trả `luot`, `so_ngay`, `so_phut`; không tự kiểm quyền. Danh sách của quản lý lọc bằng `ChamCong::query()->trongPhamVi($nguoi)`.
 - **Quyền:** `ChamCong:Sua` (Quản lý) để xem và sửa công người khác. Chấm công của mình không cần quyền.
 - **Kiểm thử:** `ChamCongTest`, `GhiKhoCungLucTest` (hai máy cùng bấm).
+
+### QUAY-08 · Hủy đơn tại quầy trong ca
+
+- **Lớp:** `App\Modules\BanTaiQuay\Actions\HuyDonTaiQuay::huy(User $thuNgan, int $don, string $lyDo): void`. Chỉ người mở ca hủy đơn của ca đó, khi ca còn mở.
+- **Từ chối:** `ValidationException` ở `ly_do` hoặc `don`; `AuthorizationException` khi không được bán ở cửa hàng. Không ghi gì.
+- **Ghi:** sổ kho cộng lại theo giá vốn đã xuất, xóa `bao_hanh_den`, `thanh_toan` âm bằng số đã thu, `don_hang` sang `da_huy`. Sau giao dịch gửi chuông qua `ChuongQuay::bao` (dùng chung với giảm giá).
+- **Màn hình:** `DonTrongCa` (`/admin/don-trong-ca`).
+- **Thẻ sau:** KH-05 trừ lại điểm khi hủy; QUAY-10 phải chặn hủy đơn đã trả hàng; QUAY-09 phải hoàn đúng từng hình thức thanh toán.
