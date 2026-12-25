@@ -49,7 +49,7 @@ class RoleSeeder extends Seeder
         'Quản lý' => [
             'ViewAny:OrgUnit', 'View:OrgUnit', 'Create:OrgUnit', 'Update:OrgUnit', 'Delete:OrgUnit',
             'ViewAny:User', 'View:User', 'Create:User', 'Update:User', 'Delete:User',
-            'View:XepHangCuaHang', 'View:TongQuan', 'View:DoanhSoTheoNguoiBan',
+            'View:XepHangCuaHang', 'View:TongQuan', 'View:DoanhSoTheoNguoiBan', 'Dat:ChiTieuThang',
             'ViewAny:DonHang', 'View:DonHang', 'XuLy:DonHang', 'TraCuu:DonHang', 'BanTaiQuay:DonHang',
             'Duyet:ChungTu',
             'ChamCong:Sua',

@@ -31,4 +31,29 @@
         Bạn đã bán <b>{{ $cuaToi['so_don'] }} đơn</b>, doanh số <b>{{ number_format($cuaToi['tien'], 0, ',', '.') }}đ</b> trong kỳ này
         (đã trừ hàng trả lại).
     </p>
+
+    @php($chiTieuCaNhan = $this->chiTieuCaNhan())
+    <p role="status">
+        @if ($chiTieuCaNhan['chi_tieu'] === null)
+            Chỉ tiêu tháng này: <b>chưa được chia</b>. Doanh số cá nhân tháng này: <b>{{ number_format($chiTieuCaNhan['doanh_so'], 0, ',', '.') }}đ</b>.
+        @else
+            Chỉ tiêu tháng này: <b>{{ number_format($chiTieuCaNhan['chi_tieu'], 0, ',', '.') }}đ</b>,
+            đã đạt <b>{{ number_format($chiTieuCaNhan['doanh_so'], 0, ',', '.') }}đ</b>
+            (<b>{{ $chiTieuCaNhan['phan_tram'] === null ? '—' : number_format($chiTieuCaNhan['phan_tram'], 1) }}%</b>).
+        @endif
+    </p>
+
+    @php($chiTieuCuaHang = $this->chiTieuCuaHangDangQuanLy())
+    @if ($chiTieuCuaHang !== null)
+        <p role="status">
+            Cửa hàng {{ $chiTieuCuaHang['ten'] }} (bạn đang quản lý) —
+            @if ($chiTieuCuaHang['chi_tieu'] === null)
+                chưa đặt chỉ tiêu tháng này. Doanh thu tháng này: <b>{{ number_format($chiTieuCuaHang['doanh_thu'], 0, ',', '.') }}đ</b>.
+            @else
+                chỉ tiêu <b>{{ number_format($chiTieuCuaHang['chi_tieu'], 0, ',', '.') }}đ</b>,
+                đã đạt <b>{{ number_format($chiTieuCuaHang['doanh_thu'], 0, ',', '.') }}đ</b>
+                (<b>{{ $chiTieuCuaHang['phan_tram'] === null ? '—' : number_format($chiTieuCuaHang['phan_tram'], 1) }}%</b>).
+            @endif
+        </p>
+    @endif
 </x-filament-panels::page>

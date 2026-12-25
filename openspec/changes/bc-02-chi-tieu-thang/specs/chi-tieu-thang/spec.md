@@ -7,14 +7,18 @@ Cho phép cấp trên đặt mục tiêu doanh số tháng cho cửa hàng, qu�
 ## ADDED Requirements
 
 ### Requirement: Đặt chỉ tiêu cho cửa hàng
-Hệ thống MUST cho người có quyền đặt được một chỉ tiêu doanh số mỗi tháng cho mỗi cửa hàng trong phạm vi đơn vị của người đó; đặt lại chỉ tiêu tháng đã có MUST ghi đè số cũ, không tạo thêm dòng.
+Hệ thống MUST cho người có quyền và đang phân công ở một đơn vị **cấp trên** của cửa hàng (chuỗi, vùng, doanh nghiệp) đặt được một chỉ tiêu doanh số mỗi tháng cho cửa hàng đó; chủ doanh nghiệp luôn đặt được. Quản lý đang phân công tại chính cửa hàng đó MUST NOT tự đặt được chỉ tiêu cho cửa hàng mình. Đặt lại chỉ tiêu tháng đã có MUST ghi đè số cũ, không tạo thêm dòng.
 
-#### Scenario: Đặt chỉ tiêu cho cửa hàng trong phạm vi
-- **WHEN** người có quyền đặt chỉ tiêu tháng 800 triệu cho một cửa hàng thuộc phạm vi đơn vị của mình
+#### Scenario: Cấp trên đặt chỉ tiêu cho cửa hàng trong chuỗi
+- **WHEN** người đang phân công ở một chuỗi đặt chỉ tiêu tháng 800 triệu cho một cửa hàng thuộc chuỗi đó
 - **THEN** hệ thống lưu chỉ tiêu đó cho đúng cửa hàng và đúng tháng
 
-#### Scenario: Không đặt được cho cửa hàng ngoài phạm vi
-- **WHEN** người dùng cố đặt chỉ tiêu cho một cửa hàng ngoài phạm vi đơn vị của mình, kể cả khi tự đổi mã đơn vị trên đường dẫn hoặc trong yêu cầu gửi lên
+#### Scenario: Quản lý cửa hàng không tự đặt được chỉ tiêu cho chính cửa hàng mình
+- **WHEN** người chỉ đang phân công tại chính cửa hàng đó gọi thẳng máy chủ để đặt chỉ tiêu cho cửa hàng mình
+- **THEN** hệ thống từ chối và không lưu
+
+#### Scenario: Không đặt được cho cửa hàng thuộc chuỗi khác
+- **WHEN** người dùng cố đặt chỉ tiêu cho một cửa hàng không thuộc đơn vị cấp trên mà mình đang phân công, kể cả khi tự đổi mã đơn vị trên đường dẫn hoặc trong yêu cầu gửi lên
 - **THEN** hệ thống từ chối và không lưu
 
 ### Requirement: Chia chỉ tiêu cho nhân viên
@@ -32,11 +36,15 @@ Quản lý cửa hàng MUST chia được chỉ tiêu tháng của cửa hàng m
 - **WHEN** quản lý cố chia chỉ tiêu cho một nhân viên không thuộc phạm vi đơn vị đang phụ trách, kể cả khi tự đổi mã nhân viên trên đường dẫn hoặc trong yêu cầu gửi lên
 - **THEN** hệ thống từ chối và không lưu
 
+#### Scenario: Quản lý chia chỉ tiêu cho chính mình
+- **WHEN** quản lý cửa hàng cũng đang có phân công bán hàng tại cửa hàng mình quản lý và chia một phần chỉ tiêu cho chính mình
+- **THEN** hệ thống cho lưu như với bất kỳ nhân viên nào khác tại cửa hàng đó
+
 ### Requirement: Phần trăm đạt của cửa hàng
-Hệ thống MUST tính phần trăm đạt của một cửa hàng trong tháng bằng doanh thu đơn quầy đã hoàn thành của cửa hàng đó chia cho chỉ tiêu đã đặt cho cửa hàng, nhân 100.
+Hệ thống MUST tính phần trăm đạt của một cửa hàng trong tháng bằng doanh thu đã hoàn thành của cửa hàng đó (gồm cả đơn tại quầy và đơn trực tuyến do chính cửa hàng này xử lý, theo mục 11.4 của `nghiep-vu.md`) chia cho chỉ tiêu đã đặt cho cửa hàng, nhân 100.
 
 #### Scenario: Tính phần trăm đạt bình thường
-- **WHEN** cửa hàng có chỉ tiêu tháng 800 triệu và doanh thu đơn quầy tháng đó là 400 triệu
+- **WHEN** cửa hàng có chỉ tiêu tháng 800 triệu và doanh thu tháng đó (đơn quầy cộng đơn trực tuyến do cửa hàng xử lý, đã trừ đơn trả hàng) là 400 triệu
 - **THEN** hệ thống hiện phần trăm đạt là 50%
 
 #### Scenario: Chưa đặt chỉ tiêu thì không chia cho 0
@@ -65,6 +73,10 @@ Hệ thống MUST tính phần trăm đạt của một nhân viên trong tháng
 ### Requirement: Mỗi cửa hàng hoặc nhân viên chỉ một chỉ tiêu mỗi tháng
 Hệ thống MUST đảm bảo mỗi cửa hàng chỉ có một dòng chỉ tiêu chung (không gán nhân viên) cho mỗi tháng, và mỗi nhân viên chỉ có một dòng chỉ tiêu riêng cho mỗi cửa hàng mỗi tháng.
 
-#### Scenario: Từ chối tạo thêm dòng chỉ tiêu trùng
-- **WHEN** đã có chỉ tiêu của một cửa hàng cho một tháng và hệ thống nhận yêu cầu đặt thêm một dòng chỉ tiêu chung khác cho đúng cửa hàng, đúng tháng đó
-- **THEN** hệ thống từ chối thao tác, không tạo thêm dòng
+#### Scenario: Đặt lại chỉ tiêu đã có thì ghi đè, không tạo thêm dòng
+- **WHEN** đã có chỉ tiêu của một cửa hàng (hoặc một nhân viên tại cửa hàng đó) cho một tháng và hệ thống nhận yêu cầu đặt lại số tiền cho đúng tổ hợp cửa hàng, nhân viên (hoặc trống), tháng đó
+- **THEN** hệ thống ghi đè số tiền của dòng đã có, không tạo thêm dòng mới
+
+#### Scenario: Hai người cùng lưu một chỉ tiêu không ra hai dòng
+- **WHEN** hai người có quyền cùng đặt hoặc chia chỉ tiêu cho đúng một cửa hàng (và đúng một nhân viên nếu là chia), đúng một tháng, gần như cùng lúc
+- **THEN** hệ thống chỉ giữ lại đúng một dòng cho tổ hợp đó, mang số tiền của lần lưu sau cùng

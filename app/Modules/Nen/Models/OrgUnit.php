@@ -175,6 +175,15 @@ class OrgUnit extends Model
     }
 
     /**
+     * La cap tren THAT SU cua $unit (khong tinh chinh $unit): dung cho cac thao tac cap tren moi
+     * duoc lam, vd dat chi tieu thang cho cua hang (BC-02), khac voi baoTrum() gom ca chinh no.
+     */
+    public function laCapTrenCua(self $unit): bool
+    {
+        return ! $unit->is($this) && $this->baoTrum($unit);
+    }
+
+    /**
      * Don vi $unit va moi don vi ben duoi no. Voi tinh: chinh no va cac cua hang gan voi no.
      * Cay luu theo nested set: con chau cua X la cac don vi co _lft nam giua X._lft va X._rgt.
      *
