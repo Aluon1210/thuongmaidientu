@@ -31,6 +31,9 @@ class SoLieuTongQuan extends StatsOverviewWidget
 
     protected static ?int $sort = 1;
 
+    // Bay o thi Filament tu chuyen sang 4 cot, so tien ti dong tran khoi o.
+    protected int|array|null $columns = ['@xl' => 3, '!@lg' => 3];
+
     protected function getStats(): array
     {
         // Moi khoi tu truy van: khoi khong duoc xem thi khong tinh, khong gui ve.
