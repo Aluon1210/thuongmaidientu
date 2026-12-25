@@ -40,7 +40,10 @@ class DanhGiaResource extends Resource
 
     protected static ?string $modelLabel = 'đánh giá';
 
-    protected static ?string $pluralModelLabel = 'đánh giá';
+    protected static ?string $pluralModelLabel = 'Đánh giá';
+
+    // Tieng Viet khong viet hoa tung chu.
+    protected static bool $hasTitleCaseModelLabel = false;
 
     public static function table(Table $table): Table
     {

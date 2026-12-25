@@ -30,6 +30,18 @@ Hợp đồng ở `docs/api-contract.md` mục ND-06; ca sử dụng UC-704, UC-
 
 `ViewAny`, `View`, `Update`, `Delete:DanhGia`, chỉ có tác dụng ở đơn vị gốc (`DanhGiaPolicy`). Không vai trò mẫu nào có. Shield gộp quyền mặc định (`merge = true`) nên màn hình Vai trò hiện thêm vài ô như "Tạo", bật lên không có tác dụng, giống `KhachHang`.
 
+## Thử trên trang thật (25/12/2026)
+
+`http://khoinghiep-con3.test`, sản phẩm "Củ sạc Apple 20W USB-C", hai đánh giá thử đã xóa.
+
+- **1440, khách vãng lai:** gửi bằng phím Enter khi thiếu sao và sai email: lỗi hiện đúng ô, nội dung còn nguyên. Chọn 3 sao, phím mũi tên sang 4 sao, gửi được; câu báo nhận con trỏ; tải lại trang chưa thấy đánh giá.
+- **375, có tài khoản:** không có ô họ tên, email; gửi được; không cuộn ngang.
+- **Quản lý A01 mở thẳng `/admin/danh-gia`:** mã 403.
+- **Chủ, 1440:** duyệt thì dòng rời thẻ "Chờ duyệt"; bấm duyệt đánh giá người khác vừa duyệt thì hiện "Nội dung đã được xử lý…".
+- **Chủ, 375:** hộp trả lời vừa màn hình; người khác trả lời trước thì hiện "Nội dung này đã được trả lời." ngay trong hộp.
+- **Điểm:** 3,0 (2 lượt), từ chối đánh giá 2 sao thì còn 4,0 (1 lượt). Tìm hai email trong mã nguồn trang: không có.
+- **Lưu ý:** trình duyệt trong ứng dụng chặn máy chủ Vite đang chạy ở thư mục này nên khi thử phải chèn tệp kiểu đã dựng. Chưa thử điện thoại thật và trình đọc màn hình thật.
+
 ## Phê duyệt
 
 Phiên điều phối giao ngày 25/12/2026. Theo mục "Lời duyệt" trong `docs/dieu-phoi.md`, CON 3 nhận thẻ là làm luôn (chủ nhắn "làm tiếp các đầu việc khác trong Agile + Trello"); ngày 25/12 chủ nhắn "Bỏ tạm dừng".
