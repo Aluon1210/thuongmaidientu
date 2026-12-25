@@ -16,4 +16,12 @@ Lớp mới đặt trong `App\Modules\HoaDonVanHanh`. Cách dùng chung cho mọ
 
 ## Mã đang chạy thuộc mô-đun này
 
-Chưa có lớp nào trong `app/`. Lịch sao lưu nằm ở `routes/console.php`.
+`Support/DuongTruyenHoaDon` (HD-01, bước 1): cửa duy nhất gọi bên truyền hóa đơn điện tử, ba hàm
+`gui`, `tra`, `thaySo`. Chọn bản bằng `config('services.hoa_don_dien_tu.driver')` (khóa đọc từ
+`.env`, biến `HOA_DON_DIEN_TU_*`), gắn trong `AppServiceProvider::register()`. Bản
+`Support/DuongTruyenHoaDonGiaLap` dùng cho phát triển và kiểm thử (driver mặc định `gia_lap`): gửi
+lại cùng mã đơn trả đúng hóa đơn cũ, mô phỏng được lỗi mạng và bị từ chối qua
+`duaVaoLoiMang()`/`duaVaoTuChoi()`, từ chối khởi tạo ở production. Chưa nối đường gửi lên cơ quan
+thuế thật (bước 2, 3 chờ QĐ-14) và chưa gọi tới từ nơi bán hàng (HD-02, HD-03).
+
+Lịch sao lưu nằm ở `routes/console.php`.

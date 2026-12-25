@@ -14,6 +14,8 @@ use App\Modules\DonTrucTuyen\Events\DonDaHuy;
 use App\Modules\DonTrucTuyen\Events\DonHoanThanh;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
+use App\Modules\HoaDonVanHanh\Support\DuongTruyenHoaDon;
+use App\Modules\HoaDonVanHanh\Support\DuongTruyenHoaDonGiaLap;
 use App\Modules\KhachHang\Actions\TichDiem;
 use App\Modules\KhachHang\Models\KhachHang;
 use App\Modules\Nen\Models\OrgUnit;
@@ -34,6 +36,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use RuntimeException;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -42,7 +45,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(DuongTruyenHoaDon::class, function (Application $app): DuongTruyenHoaDon {
+            $driver = config('services.hoa_don_dien_tu.driver');
+
+            return match ($driver) {
+                'gia_lap' => $app->make(DuongTruyenHoaDonGiaLap::class),
+                default => throw new RuntimeException("Chua co ban truyen hoa don dien tu cho driver \"{$driver}\". Cau hinh HOA_DON_DIEN_TU_DRIVER=gia_lap hoac them ban that."),
+            };
+        });
     }
 
     /**

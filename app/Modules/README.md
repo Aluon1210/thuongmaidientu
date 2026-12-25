@@ -1,6 +1,6 @@
 # Các mô-đun của hệ thống
 
-Mười một mô-đun: chín theo chín nhóm trong [bộ ca sử dụng](../../docs/ca-su-dung.md), thêm hai mô-đun dùng chung `XacThuc` và `ThanhToan` (chủ duyệt 25/12/2026). `BanTaiQuay`, `DonTrucTuyen`, `KhachHang`, `NoiDung` và `BaoCao` đã có mã. Các mô-đun khác mới là khung thư mục: mã đang chạy vẫn ở chỗ cũ, README của từng mô-đun ghi rõ tệp nào thuộc về nó.
+Mười một mô-đun: chín theo chín nhóm trong [bộ ca sử dụng](../../docs/ca-su-dung.md), thêm hai mô-đun dùng chung `XacThuc` và `ThanhToan` (chủ duyệt 25/12/2026). `BanTaiQuay`, `DonTrucTuyen`, `KhachHang`, `NoiDung`, `BaoCao` và `HoaDonVanHanh` đã có mã. Các mô-đun khác mới là khung thư mục: mã đang chạy vẫn ở chỗ cũ, README của từng mô-đun ghi rõ tệp nào thuộc về nó.
 
 | Nhóm | Mô-đun | Lo việc | Số ca | Tệp đang ở chỗ cũ |
 |---|---|---|--:|--:|

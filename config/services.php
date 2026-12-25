@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    // HD-01: duong truyen hoa don dien tu (UC-901, UC-902). driver=gia_lap cho den khi co hop
+    // dong voi ben truyen (QD-14); gia_lap tu choi chay o production.
+    'hoa_don_dien_tu' => [
+        'driver' => env('HOA_DON_DIEN_TU_DRIVER', 'gia_lap'),
+        'url' => env('HOA_DON_DIEN_TU_URL'),
+        'khoa' => env('HOA_DON_DIEN_TU_KHOA'),
+    ],
+
 ];
