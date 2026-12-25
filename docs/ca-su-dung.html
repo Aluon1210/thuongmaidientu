@@ -659,7 +659,7 @@ flowchart LR
 | [UC-603](#uc-603) | Tự xóa tài khoản | Khách có tài khoản | Đã có | |
 | [UC-604](#uc-604) | Tra cứu, sửa hồ sơ khách | Quản lý, Chủ | Đã có | |
 | [UC-605](#uc-605) | Tích điểm và thu hồi điểm | Hệ thống | Một phần | KH-02, KH-05 |
-| [UC-606](#uc-606) | Đổi điểm thành tiền tại quầy | Thu ngân | Chưa làm | KH-03 |
+| [UC-606](#uc-606) | Đổi điểm thành tiền tại quầy | Thu ngân | Một phần | KH-03 |
 | [UC-607](#uc-607) | Xem hạng thành viên và điểm | Khách có tài khoản, Thu ngân | Chưa làm | KH-04 |
 
 ### Nhóm 7 · Nội dung trang web
@@ -1176,7 +1176,7 @@ Mã PIN làm chậm việc bán hàng nên chủ bỏ. Giảm giá vượt ngư�
 | Thu ngân giảm giá vượt … phải ghi lý do và báo quản lý | 10% | [UC-406](#uc-406) | Chưa, chờ QUAY-07 |
 | Phiếu nhập vượt … phải duyệt | 20.000.000đ | [UC-305](#uc-305) | Có |
 | Số tiền mua được 1 điểm | 10.000đ | [UC-605](#uc-605) | Có |
-| 1 điểm đổi được | 100đ | [UC-606](#uc-606) | Chưa, chờ KH-03 |
+| 1 điểm đổi được | 100đ | [UC-606](#uc-606) | Chưa, chờ ô dùng điểm ở quầy (KH-03) |
 | Mốc Bạc, Vàng, Kim cương | 5, 20, 50 triệu trong 12 tháng | [UC-607](#uc-607) | Chưa, chờ KH-04 |
 
 Đổi hạn mức phiếu nhập không tác động tới phiếu đã hoàn thành.
@@ -2842,7 +2842,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (KH-03) |
+| **Trạng thái** | Một phần. Máy chủ đã có; chờ ô dùng điểm ở hộp thu tiền (KH-03) |
 | **Tác nhân** | Thu ngân, theo yêu cầu của khách |
 | **Vào từ** | Ô dùng điểm trong hộp thu tiền |
 | **Điều kiện trước** | Đã nhập số điện thoại; khách còn điểm |
@@ -2859,7 +2859,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 **Luồng khác và lỗi**
 
 - **3a. Dùng quá số điểm đang có:** từ chối.
-- **3b. Tiền đổi lớn hơn số phải trả:** chỉ được dùng tới mức số phải trả.
+- **3b. Tiền đổi lớn hơn số phải trả:** chỉ được dùng tới mức số phải trả. Phần lẻ dưới giá trị một điểm trả bằng tiền, không mất thêm điểm.
 - **4a. Hai quầy cùng đổi điểm một khách:** khách có 60 điểm, hai nơi cùng đổi 50 thì một nơi bị từ chối.
 
 **Quy tắc:** chỉ đổi tại quầy, không đổi trên trang web.

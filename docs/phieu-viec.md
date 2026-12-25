@@ -427,7 +427,7 @@ Chủ bỏ mã PIN ngày 25/12/2026 vì làm chậm việc bán hàng. Mục 1, 
 **Nhiệm vụ:** khách dùng điểm để trừ tiền ngay lúc trả.
 **Phân hệ:** KH cấp hàm, QUAY gắn vào màn hình · **Chờ:** KH-02
 **Làm:**
-1. `App\Actions\DoiDiem::tru(int $khach, int $soDiem, int $don): int`, gọi trong giao dịch bán: khóa dòng khách, kiểm đủ điểm, ghi dòng âm lý do `doi_diem`, trả số tiền trừ theo `loyalty_point_value`. Ghi hợp đồng.
+1. `App\Modules\KhachHang\Actions\DoiDiem::tru(int $khach, int $soDiem, int $don): int`, gọi trong giao dịch bán: khóa dòng khách, kiểm đủ điểm, ghi dòng âm lý do `doi_diem`, trả số tiền trừ theo `loyalty_point_value`. Ghi hợp đồng.
 2. (Người giữ ADMIN · Bán tại quầy) Ô "dùng điểm" ở hộp thu tiền, lưu `tien_tru_diem`.
 
 **Được sửa:** `DoiDiem` (mới); `BanTaiQuay`, trait thu tiền (người giữ ADMIN · Bán tại quầy) · **Chỉ gọi:** `BusinessSettings`

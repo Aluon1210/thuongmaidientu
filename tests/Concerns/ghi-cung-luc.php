@@ -1,6 +1,6 @@
 <?php
 
-// Mot "nguoi bam nut" chay o tien trinh rieng cho GhiKhoCungLucTest: xac-nhan <don> <nguoi> | khach-huy <don> <khach> | nhap-ton <don vi> <nguoi> <bien the> | duyet <phieu nhap> <nguoi> <bien the> | hoan-thanh <phieu nhap> <chu> | duyet-nhap, tu-choi-nhap <phieu nhap> <chu> | chi <nha cung cap> <nguoi> <so tien> | duyet-kiem-ke <phieu> <chu> | kiem-ke <don vi> <chu> | cong-dem <phieu> <chu> <bien the> | duyet-chuyen, nhan-chuyen <phieu> <chu> | dat-muc <don vi> <chu> <bien the> | mo-ca <don vi> <nguoi> | chuyen <don> <nguoi> <don vi moi> | gui-danh-gia <san pham> <khach> | tra-loi <danh gia> <chu>.
+// Mot "nguoi bam nut" chay o tien trinh rieng cho GhiKhoCungLucTest: xac-nhan <don> <nguoi> | khach-huy <don> <khach> | nhap-ton <don vi> <nguoi> <bien the> | duyet <phieu nhap> <nguoi> <bien the> | hoan-thanh <phieu nhap> <chu> | duyet-nhap, tu-choi-nhap <phieu nhap> <chu> | chi <nha cung cap> <nguoi> <so tien> | duyet-kiem-ke <phieu> <chu> | kiem-ke <don vi> <chu> | cong-dem <phieu> <chu> <bien the> | duyet-chuyen, nhan-chuyen <phieu> <chu> | dat-muc <don vi> <chu> <bien the> | mo-ca <don vi> <nguoi> | chuyen <don> <nguoi> <don vi moi> | gui-danh-gia <san pham> <khach> | tra-loi <danh gia> <chu> | doi-diem <khach> <thu ngan> <so diem> <don, 0 la lap don moi>.
 
 use App\Actions\ChiNhaCungCap;
 use App\Actions\ChonSanPham;
@@ -15,6 +15,7 @@ use App\Modules\BanTaiQuay\Actions\BanTaiQuay;
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
 use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
+use App\Modules\KhachHang\Actions\DoiDiem;
 use App\Modules\Nen\Actions\QuyTacDuyet;
 use App\Modules\NoiDung\Actions\GuiDanhGia;
 use App\Modules\NoiDung\Actions\KiemDuyetNoiDung;
@@ -65,6 +66,13 @@ try {
         app(ChuyenKho::class)->nhan($nguoi->workAt(OrgUnit::query()->whereNull('parent_id')->firstOrFail()), (int) $doiTuong);
     } elseif ($viec === 'ban-quay') {
         app(BanTaiQuay::class)->hoanThanh($nguoi->workAt(OrgUnit::query()->findOrFail($doiTuong)), ['gio' => [(int) $argv[4] => 1], 'tong_da_xem' => (int) $argv[5], 'tien_khach_dua' => $argv[5], 'nguoi_ban_id' => (int) $argv[6], 'so_dien_thoai' => '0912345678', 'ten_khach' => 'Khách', 'seri' => [(int) $argv[4] => ['SN']]]);
+    } elseif ($viec === 'doi-diem') {
+        DB::transaction(function () use ($argv, $doiTuong, $nguoi): void {
+            // Nhu giao dich ban: da doc so diem bang cau doc thuong truoc khi khoa.
+            DB::table('lich_su_diem')->where('khach_hang_id', $doiTuong)->sum('so_diem');
+            $don = (int) $argv[5] ?: DB::table('don_hang')->insertGetId(['kenh' => 'tai_quay', 'trang_thai' => 'hoan_thanh', 'don_vi_id' => OrgUnit::query()->where('code', 'A02')->value('id'), 'khach_hang_id' => $doiTuong, 'nguoi_tao_id' => $nguoi->id, 'tien_hang' => 100_000, 'tong_tien' => 100_000]);
+            app(DoiDiem::class)->tru((int) $doiTuong, (int) $argv[4], $don);
+        }, 5);
     } elseif ($viec === 'mo-ca') {
         app(CaLamViec::class)->mo($nguoi->workAt(OrgUnit::query()->findOrFail($doiTuong)), 100);
     } elseif ($viec === 'dat-muc') {
