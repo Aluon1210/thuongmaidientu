@@ -5,7 +5,6 @@ namespace App\Modules\BanTaiQuay\Actions;
 use App\Actions\GhiKho;
 use App\Actions\QuyTacDuyet;
 use App\Models\User;
-use App\Modules\BanTaiQuay\Filament\Pages\TraCuuBaoHanh;
 use App\Modules\BanTaiQuay\Support\HangTaiQuay;
 use App\Modules\DonTrucTuyen\Actions\KhoCuaDon;
 use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
@@ -154,7 +153,7 @@ class BanTaiQuay
             NotificationFacade::sendNow($this->quyTac->nguoiNhanBao($don->donVi, [(int) $don->nguoi_ban_id]), Notification::make()
                 ->title('Giảm giá vượt mức · '.$don->ma())
                 ->body($don->donVi->name.' · giảm '.DonCuaKhach::tien((int) $don->tien_giam_gia).' trên '.DonCuaKhach::tien((int) $don->tien_hang).' · '.$don->getAttribute('ly_do_giam_gia'))
-                ->actions([Action::make('xem')->label('Tra cứu hóa đơn')->url(TraCuuBaoHanh::getUrl(panel: 'admin'))->markAsRead()])
+                ->actions([Action::make('xem')->label('Tra cứu hóa đơn')->url(route('filament.admin.pages.tra-cuu-hoa-don'))->markAsRead()])
                 ->toDatabase());
         });
     }

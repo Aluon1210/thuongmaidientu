@@ -42,7 +42,7 @@ class BanTaiQuayTest extends TestCase
         DB::table('san_pham')->whereIn('id', DB::table('bien_the')->where('id', $this->may)->select('san_pham_id'))->update(['so_thang_bao_hanh' => 12]);
         DB::table('san_pham')->whereIn('id', DB::table('bien_the')->where('id', $this->op)->select('san_pham_id'))->update(['so_thang_bao_hanh' => 0]);
         $this->thuNgan = $this->lamViec('ql.a01@example.com', 'A02');
-        $this->actingAs($this->thuNgan);
+        $this->actingAs($this->thuNgan = $this->lamViec('ql.a01@example.com', 'A02'));
     }
 
     /** @param array<string, mixed> $them */
@@ -150,6 +150,9 @@ class BanTaiQuayTest extends TestCase
         $this->assertSame($nhan->unique()->count(), $chuong());
         $this->assertContains($this->nhanVien('ql.chuoia@example.com')->id, $nhan->all());
         $this->assertNotContains($tuVan->id, $nhan->all());
+        $lienKet = json_decode((string) DB::table('notifications')->value('data'), true)['actions'][0]['url'];
+        $this->actingAs($this->nhanVien('ql.chuoia@example.com'))->get($lienKet)->assertOk()->assertSee('Tra cứu');
+        $this->actingAs($this->thuNgan = $this->lamViec('ql.a01@example.com', 'A02'));
 
         $het = $this->ban(['giam_gia' => '100', 'kieu_giam' => 'phan_tram', 'tong_da_xem' => 0, 'tien_khach_dua' => 0, 'ly_do_giam_gia' => 'Tặng']);
         $this->assertSame(0, (int) $het->tong_tien);
