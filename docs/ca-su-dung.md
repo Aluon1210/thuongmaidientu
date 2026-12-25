@@ -596,7 +596,7 @@ flowchart LR
 
 | Mã | Ca sử dụng | Tác nhân chính | Trạng thái | Thẻ còn lại |
 |---|---|---|---|---|
-| [UC-801](#uc-801) | Xem bảng tổng quan | Nhân viên | Đã có | BC-04, BC-05, BC-06, QUAY-14 |
+| [UC-801](#uc-801) | Xem bảng tổng quan | Nhân viên | Đã có | BC-04, BC-06, QUAY-14 |
 | [UC-802](#uc-802) | Xem xếp hạng cửa hàng | Quản lý, Kế toán, Chủ | Đã có | QUAY-14 |
 | [UC-803](#uc-803) | Xem doanh số theo người bán | Nhân viên, Quản lý | Chưa làm | BC-01 |
 | [UC-804](#uc-804) | Đặt và theo dõi chỉ tiêu tháng | Quản lý | Chưa làm | BC-02 |
@@ -1683,9 +1683,9 @@ Mọi ca làm đổi tồn trong nhóm này theo QT5 (một chỗ đổi tồn),
 
 | | |
 |---|---|
-| **Trạng thái** | Đã có. Ô "Chờ duyệt" ở bảng tổng quan chưa có (BC-05) |
+| **Trạng thái** | Đã có |
 | **Tác nhân** | Quản lý, Chủ |
-| **Vào từ** | Kho › Chờ duyệt (`/admin/cho-duyet`), có số đếm trên menu |
+| **Vào từ** | Kho › Chờ duyệt (`/admin/cho-duyet`), có số đếm trên menu; ô "Chờ duyệt" ở bảng tổng quan |
 | **Điều kiện trước** | Có quyền duyệt chứng từ |
 | **Kết quả** | Không bỏ sót phiếu nào chờ mình |
 | **Khi thất bại** | Không áp dụng, chỉ xem |
@@ -2946,7 +2946,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Đã có. Còn thêm: ô Chờ duyệt (BC-05), tách thuế (BC-06), biểu đồ theo ngày (BC-04), kiểm số liệu quầy (QUAY-14) |
+| **Trạng thái** | Đã có. Còn thêm: tách thuế (BC-06), biểu đồ theo ngày (BC-04), kiểm số liệu quầy (QUAY-14) |
 | **Tác nhân** | Mọi nhân viên, mỗi vai trò thấy khối khác nhau |
 | **Vào từ** | Trang đầu của quản trị (`/admin/dashboard`) |
 | **Điều kiện trước** | Đã chọn nơi đang làm |
@@ -2967,6 +2967,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 | Quản lý | Đủ khối trừ so sánh theo chuỗi; việc cần làm đứng trước, tiền đứng sau |
 | Thu ngân | Đơn chờ và đang giao. Không có số tiền |
 | Thủ kho | Hàng hết và sắp hết. Không có số tiền |
+| Người duyệt được chứng từ (Chủ, Quản lý) | Thêm ô phiếu chờ duyệt, theo nơi đang làm, không theo bộ lọc |
 | Người xem được phiếu kiểm kê | Thêm khối cửa hàng chưa kiểm kê trong kỳ |
 
 **Luồng khác và lỗi**
