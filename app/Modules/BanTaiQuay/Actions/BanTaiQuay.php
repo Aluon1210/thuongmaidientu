@@ -10,6 +10,7 @@ use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
 use App\Modules\DonTrucTuyen\Events\DonHoanThanh;
 use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
+use App\Modules\KhachHang\Actions\DoiDiem;
 use App\Modules\KhachHang\Actions\KhachTheoSo;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Settings\BusinessSettings;
@@ -31,6 +32,7 @@ class BanTaiQuay
         private KhoCuaDon $khoDon,
         private KhachTheoSo $khach,
         private GhiThanhToan $thanhToan,
+        private DoiDiem $doiDiem,
     ) {}
 
     /**
@@ -49,6 +51,30 @@ class BanTaiQuay
         return $so === false ? null : ($kieu === 'phan_tram' ? intdiv($tienHang * $so, 100) : $so);
     }
 
+    /** So diem go o quay: bo trong la 0, sai la null. Man hinh va may chu dung chung. */
+    public static function soDiem(mixed $nhap): ?int
+    {
+        $so = preg_replace('/[\s.,]+/u', '', (string) $nhap) ?? '';
+        if ($so === '') {
+            return 0;
+        }
+        $so = filter_var($so, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+
+        return $so === false ? null : $so;
+    }
+
+    /** So tien go o quay: bo trong la 0, sai la null. Man hinh va may chu dung chung. */
+    public static function soTien(mixed $nhap): ?int
+    {
+        $so = preg_replace('/[\s.,đ]+/u', '', (string) $nhap) ?? '';
+        if ($so === '') {
+            return 0;
+        }
+        $so = filter_var($so, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 1_000_000_000_000]]);
+
+        return $so === false ? null : $so;
+    }
+
     public static function vuotNguong(int $tienHang, int $tienGiam): bool
     {
         return $tienGiam * 100 > $tienHang * app(BusinessSettings::class)->discount_approval_percent;
@@ -57,7 +83,7 @@ class BanTaiQuay
     /**
      * Goi hai lan voi cung du lieu se ra hai don: noi goi tu chan bam lap.
      *
-     * @param  array{gio: array<int, int>, tong_da_xem: int, tien_khach_dua: mixed, nguoi_ban_id: mixed, giam_gia?: mixed, kieu_giam?: string, ly_do_giam_gia?: string|null, so_dien_thoai?: string|null, ten_khach?: string|null, seri?: array<int, array<int, string|null>>}  $duLieu
+     * @param  array{gio: array<int, int>, tong_da_xem: int, khoan_tra: list<array{hinh_thuc?: mixed, so_tien?: mixed}>, nguoi_ban_id: mixed, giam_gia?: mixed, kieu_giam?: string, ly_do_giam_gia?: string|null, so_diem?: mixed, so_dien_thoai?: string|null, ten_khach?: string|null, seri?: array<int, array<int, string|null>>}  $duLieu
      *
      * @throws AuthorizationException
      * @throws ValidationException
@@ -86,15 +112,10 @@ class BanTaiQuay
             if (mb_strlen($lyDo) > 255 || ($lyDo === '' && self::vuotNguong($doc['tong'], $giam))) {
                 $this->tuChoi('ly_do_giam_gia', 'Giảm vượt mức: ghi lý do, tối đa 255 ký tự.');
             }
-            if ($phaiTra !== $duLieu['tong_da_xem']) {
-                $this->tuChoi('gio', 'Giá hoặc giỏ vừa thay đổi. Xem lại tổng tiền rồi bấm thu tiền lại.');
+            $soDiem = self::soDiem($duLieu['so_diem'] ?? '');
+            if ($soDiem === null) {
+                $this->tuChoi('so_diem', 'Số điểm là số nguyên từ 0.');
             }
-
-            $dua = filter_var($duLieu['tien_khach_dua'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 1_000_000_000_000]]);
-            if ($dua === false || $dua < $phaiTra) {
-                $this->tuChoi('tien_khach_dua', 'Tiền khách đưa là số nguyên, không ít hơn tổng tiền.');
-            }
-
             $nguoiBan = filter_var($duLieu['nguoi_ban_id'], FILTER_VALIDATE_INT);
             if ($nguoiBan === false || ! XuLyDonHang::nguoiGiao($ca->don_vi_id)->whereKey($nguoiBan)->exists()) {
                 $this->tuChoi('nguoi_ban_id', 'Người bán phải là nhân viên đang làm việc tại cửa hàng này.');
@@ -102,6 +123,9 @@ class BanTaiQuay
 
             $seri = $this->seri($doc['dong'], $duLieu['seri'] ?? []);
             $khach = $this->khachHang((string) ($duLieu['so_dien_thoai'] ?? ''), (string) ($duLieu['ten_khach'] ?? ''), $seri !== []);
+            if ($soDiem > 0 && $khach === null) {
+                $this->tuChoi('so_diem', 'Nhập số điện thoại khách để dùng điểm.');
+            }
 
             $don = new DonHang;
             $don->forceFill([
@@ -118,6 +142,18 @@ class BanTaiQuay
                 'hoan_thanh_luc' => now(),
             ])->save();
 
+            // Sau khoa ton va dong don: DoiDiem khoa khach roi so diem (hop dong KH-03).
+            if ($soDiem > 0) {
+                $truDiem = $this->doiDiem->tru((int) $khach, $soDiem, $don->id);
+                $phaiTra -= $truDiem;
+                $don->forceFill(['tien_tru_diem' => $truDiem, 'tong_tien' => $phaiTra])->save();
+            }
+            // So sau giam va tru diem phai dung so thu ngan dang thay; tu choi thi giao dich quay lui ca don lan diem.
+            if ($phaiTra !== $duLieu['tong_da_xem']) {
+                $this->tuChoi('gio', 'Giá, giỏ hoặc mức điểm vừa thay đổi. Xem lại tổng tiền rồi bấm thu tiền lại.');
+            }
+            $khoan = $this->khoanThu($duLieu['khoan_tra'], $phaiTra);
+
             foreach ($doc['dong'] as $d) {
                 // gia_von do truTon ghi lai theo gia von binh quan luc xuat.
                 $dong = ['don_hang_id' => $don->id, 'bien_the_id' => $d['bien_the_id'], 'ten_hang' => $d['ten'], 'don_gia' => $d['gia'], 'gia_von' => 0, 'thue_suat' => $d['thue_suat']];
@@ -127,7 +163,9 @@ class BanTaiQuay
             }
 
             $this->khoDon->truTon($don, $thuNgan);
-            $this->thanhToan->tienMat($don->id, $phaiTra, $ca->id, $thuNgan->id);
+            foreach ($khoan as [$hinhThuc, $soTien]) {
+                $this->thanhToan->taiQuay($don->id, $hinhThuc, $soTien, $ca->id, $thuNgan->id);
+            }
             $this->khoDon->ghiBaoHanh($don);
             DonHoanThanh::dispatch($don->id);
 
@@ -139,6 +177,46 @@ class BanTaiQuay
         }
 
         return $don;
+    }
+
+    /**
+     * Cac dong thanh toan phai ghi. Khoan tien mat gui len la tien khach dua (duoc du, phan du la tien thoi);
+     * cac khoan khac phai khit. Don 0 dong van ghi mot dong 0: danh sach don cua ca va huy don tim ca qua thanh_toan.
+     *
+     * @param  list<array{hinh_thuc?: mixed, so_tien?: mixed}>  $nhap
+     * @return list<array{string, int}>
+     */
+    private function khoanThu(array $nhap, int $phaiTra): array
+    {
+        $tienMat = 0;
+        $khac = [];
+        foreach ($nhap as $k) {
+            $hinhThuc = (string) ($k['hinh_thuc'] ?? '');
+            $so = self::soTien($k['so_tien'] ?? '');
+            if ($hinhThuc === 'tien_mat') {
+                if ($so === null) {
+                    $this->tuChoi('tien_khach_dua', 'Tiền khách đưa là số nguyên từ 0.');
+                }
+                $tienMat += $so;
+            } elseif (! isset(GhiThanhToan::TAI_QUAY[$hinhThuc]) || ! $so) {
+                $this->tuChoi('khoan_tra', 'Mỗi dòng thẻ, ví, chuyển khoản cần số tiền lớn hơn 0; không dùng thì bỏ dòng.');
+            } else {
+                $khac[] = [$hinhThuc, $so];
+            }
+        }
+
+        $conLai = $phaiTra - array_sum(array_column($khac, 1));
+        if ($conLai < 0) {
+            $this->tuChoi('khoan_tra', 'Thẻ, ví, chuyển khoản đang dư '.TienIch::tien(-$conLai).'.');
+        }
+        if ($tienMat < $conLai) {
+            $this->tuChoi('tien_khach_dua', 'Còn thiếu '.TienIch::tien($conLai - $tienMat).'.');
+        }
+        if ($conLai === 0 && $tienMat > 0) {
+            $this->tuChoi('tien_khach_dua', 'Đã đủ tiền, bỏ số tiền mặt.');
+        }
+
+        return $conLai > 0 || $khac === [] ? [['tien_mat', $conLai], ...$khac] : $khac;
     }
 
     /**

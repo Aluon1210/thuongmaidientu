@@ -77,8 +77,9 @@
                     @if ($donVuaBan)
                         <p x-show="! loiMang" style="color: var(--success-600)">
                             ✓ Đã bán {{ $donVuaBan['ma'] }} · Thu {{ \App\Modules\Nen\Support\TienIch::tien($donVuaBan['tong']) }}
+                            @if ($donVuaBan['khac'] > 0) · Thẻ, ví, chuyển khoản {{ \App\Modules\Nen\Support\TienIch::tien($donVuaBan['khac']) }} @endif
                             · Khách đưa {{ \App\Modules\Nen\Support\TienIch::tien($donVuaBan['dua']) }}
-                            · Tiền thối {{ \App\Modules\Nen\Support\TienIch::tien($donVuaBan['dua'] - $donVuaBan['tong']) }}
+                            · Tiền thối {{ \App\Modules\Nen\Support\TienIch::tien($donVuaBan['dua'] + $donVuaBan['khac'] - $donVuaBan['tong']) }}
                         </p>
                     @endif
                     @if ($ketQua)
@@ -88,6 +89,8 @@
                     @endif
                     <p x-show="hang.length > 1" x-cloak x-text="'Đang chờ ' + hang.length + ' mã…'" style="font-weight: 400"></p>
                 </div>
+
+                @includeWhen($donVuaBan, 'filament.partials.in-hoa-don', ['ma' => $donVuaBan['ma'] ?? '', 'nhan' => 'In hóa đơn', 'dua' => $donVuaBan['dua'] ?? null])
 
                 <div>
                     <label for="o-ten">Tìm theo tên (khi mã vạch hỏng)</label>

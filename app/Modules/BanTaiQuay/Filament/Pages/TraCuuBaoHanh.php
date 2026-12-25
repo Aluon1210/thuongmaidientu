@@ -2,6 +2,7 @@
 
 namespace App\Modules\BanTaiQuay\Filament\Pages;
 
+use App\Modules\BanTaiQuay\Support\HoaDon;
 use App\Modules\DonTrucTuyen\Support\TraCuuHoaDon;
 use App\Modules\Nen\Models\User;
 use BackedEnum;
@@ -64,5 +65,15 @@ class TraCuuBaoHanh extends Page
             // Mot cau chung cho go sai, khong co va don chua xong: khong lo don dang co.
             $this->thongBao = 'Không tìm thấy hóa đơn. Kiểm tra lại đúng số điện thoại, mã hóa đơn hoặc số sê-ri.';
         }
+    }
+
+    /** @return array<string, mixed> */
+    protected function getViewData(): array
+    {
+        /** @var User $nguoi */
+        $nguoi = Auth::user();
+
+        // Tra cuu thay don moi cua hang, con in lai co gia tien nen chi don trong pham vi.
+        return ['inDuoc' => HoaDon::maInDuoc($nguoi, array_column($this->don, 'ma'))];
     }
 }

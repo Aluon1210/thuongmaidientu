@@ -97,3 +97,34 @@ Người mở ca MUST hủy được cả đơn tại quầy đã hoàn thành c
 #### Scenario: Không hợp lệ
 - **WHEN** thiếu lý do, đơn đã hủy, đơn trực tuyến, đơn cửa hàng khác, ca của người khác hoặc không có quyền bán
 - **THEN** bị từ chối và không ghi gì
+
+### Requirement: Dùng điểm trả tiền tại quầy
+
+Hộp thu tiền MUST cho khách quen dùng điểm trừ vào số phải trả sau giảm giá. Máy chủ MUST trừ điểm trong cùng giao dịch bán, MUST từ chối khi số điểm không hợp lệ hoặc số phải trả khác số thu ngân đang thấy, và khi từ chối MUST NOT ghi đơn hay dòng điểm. Tiền thu, tiền vào ca và điểm tích mới MUST tính trên số sau trừ điểm.
+
+#### Scenario: Khách dùng một phần điểm
+
+- **Trước đó** khách có 500 điểm, mỗi điểm 100đ, giỏ 200.000đ
+- **WHEN** thu ngân nhập 300 điểm và thu tiền
+- **THEN** đơn có tiền trừ điểm 30.000đ, khách trả 170.000đ, khách còn 200 điểm cộng điểm tích của 170.000đ
+
+#### Scenario: Chủ vừa đổi mức điểm
+
+- **Trước đó** màn hình đang hiện số phải trả theo mức cũ
+- **WHEN** mức điểm đổi rồi thu ngân bấm thu tiền
+- **THEN** máy chủ từ chối, không ghi đơn, điểm của khách giữ nguyên
+
+### Requirement: Trả một đơn tại quầy bằng nhiều cách
+
+Máy chủ MUST nhận nhiều khoản trả (tiền mặt, chuyển khoản, thẻ, ví) và ghi mỗi khoản một dòng gắn ca; tổng ghi MUST bằng số phải trả sau giảm giá và trừ điểm. Chỉ tiền mặt MUST được đưa dư. Tiền trong két MUST chỉ tính tiền mặt và thu hộ. Hủy đơn MUST hoàn mỗi khoản đúng hình thức đã thu.
+
+#### Scenario: Một phần tiền mặt, một phần thẻ
+
+- **Trước đó** đơn phải trả 500.000đ
+- **WHEN** thu 200.000đ tiền mặt và 300.000đ thẻ
+- **THEN** có hai dòng thanh toán và tiền trong két chỉ tăng 200.000đ
+
+#### Scenario: Lệch một đồng
+
+- **WHEN** các khoản cộng lại thiếu hoặc thẻ dư 1đ
+- **THEN** máy chủ từ chối, không ghi gì

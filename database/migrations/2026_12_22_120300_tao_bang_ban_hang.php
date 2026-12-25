@@ -109,7 +109,7 @@ return new class extends Migration
             $table->foreignId('khach_hang_id')->constrained('khach_hang');
             $table->foreignId('don_hang_id')->nullable()->constrained('don_hang');
             $table->integer('so_diem');
-            // tich_diem, doi_diem, tra_hang, dieu_chinh.
+            // tich_diem, doi_diem, huy_don, tra_hang, dieu_chinh.
             $table->string('ly_do', 20);
             // De trong: he thong tu cong.
             $table->foreignId('nguoi_tao_id')->nullable()->constrained('users');

@@ -488,6 +488,16 @@ Chủ bỏ ngày 25/12/2026. Lớp `MaPin` và khối đặt PIN trong trang H�
 - **Màn hình:** `/admin/tra-cuu-hoa-don` (`TraCuuBaoHanh`), nhóm "Bán hàng". Từ khóa không lên địa chỉ trang.
 - **Kiểm thử:** `TraCuuHoaDonTest`, `TraCuuHoaDonManHinhTest`.
 
+### QUAY-05 · In hóa đơn 80 mm (bước 1 đến 3)
+
+`GET /admin/hoa-don/{ma}?dua=` (tên `hoa-don.in`, `ma` dạng `DH000456`), trả trang HTML để in.
+
+- **Quyền:** `BanTaiQuay:DonHang` hoặc `TraCuu:DonHang`, và đơn thuộc phạm vi đơn vị đang làm; sai thì 403. Chưa đăng nhập thì chuyển hướng.
+- **Chỉ đơn tại quầy** `hoan_thanh` hoặc `da_huy`, không phải đơn trả; còn lại 404.
+- `dua` là tiền mặt khách đưa; thiếu, sai hoặc ít hơn khoản tiền mặt đã lưu thì bỏ hai dòng tiền đưa, tiền thối.
+- **Nút in:** `@include('filament.partials.in-hoa-don', ['ma' => ..., 'nhan' => 'In hóa đơn', 'dua' => ...])`; bỏ `dua` khi in lại.
+- **Kiểm thử:** `InHoaDonTest`.
+
 ### KH-01 · Khách hàng (mục 1, 4: máy chủ)
 
 **Trạng thái:** đã giao, 24/12/2026. Màn hình (mục 2, 3) ở `/admin/khach-hang` (`KhachHangResource`); kiểm thử `KhachHangManHinhTest`. Bốn quyền đã chuyển sang `resources.manage`.
@@ -595,8 +605,8 @@ Kiểm thử: `BaiVietWordpressTest`, `BaiVietCungLucTest`, cùng các nhóm bà
 ### QUAY-03 · Thu tiền mặt và lưu đơn tại quầy
 
 - **Lớp:** `App\Modules\BanTaiQuay\Actions\BanTaiQuay::hoanThanh(User $thuNgan, array $duLieu): DonHang`, một giao dịch. Cần ca đang mở (`CaLamViec::caDeBan`).
-- **Đầu vào:** `gio` (`[bien_the_id => so_luong]`), `tong_da_xem`, `tien_khach_dua`, `nguoi_ban_id`, `so_dien_thoai`, `ten_khach` (bắt buộc khi khách mới), `seri` (`[bien_the_id => [so, ...]]`, mỗi máy bảo hành một số).
-- **Từ chối:** `ValidationException` ở khóa `ca`, `gio`, `tien_khach_dua`, `nguoi_ban_id`, `so_dien_thoai`, `ten_khach`, `seri.{bien_the_id}.{thứ tự}`; `AuthorizationException` khi không được bán ở cửa hàng. Không ghi gì.
+- **Đầu vào:** `gio` (`[bien_the_id => so_luong]`), `tong_da_xem`, `khoan_tra` (`[[hinh_thuc, so_tien], ...]`: `tien_mat` là số khách đưa; `chuyen_khoan`, `the_ngan_hang`, `vi_dien_tu` phải khít; QUAY-09), `nguoi_ban_id`, `so_dien_thoai`, `ten_khach` (bắt buộc khi khách mới), `seri` (`[bien_the_id => [so, ...]]`, mỗi máy bảo hành một số).
+- **Từ chối:** `ValidationException` ở khóa `ca`, `gio`, `tien_khach_dua`, `khoan_tra`, `nguoi_ban_id`, `so_dien_thoai`, `ten_khach`, `seri.{bien_the_id}.{thứ tự}`; `AuthorizationException` khi không được bán ở cửa hàng. Không ghi gì.
 - **Ghi:** `don_hang` (`tai_quay`, `hoan_thanh`), dòng đơn, sổ kho, `thanh_toan` (`tien_mat`, gắn `ca_lam_id`) qua `App\Modules\ThanhToan\Actions\GhiThanhToan`.
 - **Nơi gọi phải tự chặn bấm lặp.** Màn hình `BanHang` (trait `ThuTien`, giao diện `filament/partials/thu-tien`) khóa theo giỏ và xóa giỏ sau khi bán. QUAY-07, 09, 15 và KH-03 gắn thêm vào hai tệp này.
 - **Kiểm thử:** `BanTaiQuayTest`, `BanHangManHinhTest`, `GhiKhoCungLucTest`.
@@ -606,12 +616,13 @@ Kiểm thử: `BaiVietWordpressTest`, `BaiVietCungLucTest`, cùng các nhóm bà
 - **Lớp:** `App\Modules\KhachHang\Actions\DoiDiem`.
   - `tru(int $khach, int $soDiem, int $don): int`: ghi dòng âm `doi_diem`, trả số tiền trừ. Gọi ngoài giao dịch thì `LogicException`.
   - `toiDa(int $phaiTra, int $diemCo): int`: số điểm nhiều nhất dùng được, cho màn hình; `tru` cũng kiểm bằng hàm này.
-- **Đọc điểm:** `KhachHang::diem()`. Màn hình bán chỉ hiện số điểm theo số điện thoại, không mở hồ sơ khách.
+- **Đọc điểm:** `KhachHang::diem()`, có thể âm (KH-05). Màn hình bán chỉ hiện số điểm theo số điện thoại, không mở hồ sơ khách.
 - **Thứ tự trong giao dịch bán:** khóa `ton_kho` → ghi `don_hang` có `khach_hang_id`, `tien_hang`, `tien_giam_gia` → `tru()` (khóa `khach_hang`, rồi `lich_su_diem`) → ghi `tien_tru_diem`, `tong_tien` → ghi thanh toán → `DonHoanThanh`. Không khóa tồn sau khi đã gọi `tru()`.
 - **Giao dịch phải cho thử lại** (`DB::transaction(..., 5)`): MariaDB báo lỗi cho người đến sau, chạy lại mới thấy số điểm mới.
 - **So số tiền trả về với số đang hiện cho thu ngân;** khác nhau (chủ vừa đổi mức) thì từ chối như `tong_da_xem`.
 - **Từ chối:** `ValidationException` ở khóa `so_diem`: không dương, quá số điểm có, quá số phải trả, đổi điểm đang tắt, khách không còn, không phải đơn quầy của khách đó, đơn đã đổi điểm.
-- **Kiểm thử:** `DoiDiemTest`, `GhiKhoCungLucTest` (hai máy cùng đổi).
+- **Màn hình:** hộp thu tiền gửi `so_diem` vào `BanTaiQuay::hoanThanh`; `tong_da_xem` là số sau giảm giá và trừ điểm.
+- **Kiểm thử:** `DoiDiemTest`, `DungDiemTaiQuayTest`, `GhiKhoCungLucTest` (hai máy cùng đổi).
 
 ### Chấm công
 
@@ -627,6 +638,7 @@ Kiểm thử: `BaiVietWordpressTest`, `BaiVietCungLucTest`, cùng các nhóm bà
 
 - **Lớp:** `App\Modules\BanTaiQuay\Actions\HuyDonTaiQuay::huy(User $thuNgan, int $don, string $lyDo): void`. Chỉ người mở ca hủy đơn của ca đó, khi ca còn mở.
 - **Từ chối:** `ValidationException` ở `ly_do` hoặc `don`; `AuthorizationException` khi không được bán ở cửa hàng. Không ghi gì.
-- **Ghi:** sổ kho cộng lại theo giá vốn đã xuất, xóa `bao_hanh_den`, `thanh_toan` âm bằng số đã thu, `don_hang` sang `da_huy`. Sau giao dịch gửi chuông qua `ChuongQuay::bao` (dùng chung với giảm giá).
+- **Ghi:** sổ kho cộng lại theo giá vốn đã xuất, xóa `bao_hanh_den`, mỗi khoản đã thu một dòng `thanh_toan` âm cùng hình thức (ghi qua `GhiThanhToan::taiQuay`; tiền trong két chỉ tính `GhiThanhToan::TRONG_KET`), `don_hang` sang `da_huy`. Sau giao dịch gửi chuông qua `ChuongQuay::bao` (dùng chung với giảm giá).
 - **Màn hình:** `DonTrongCa` (`/admin/don-trong-ca`).
-- **Thẻ sau:** KH-05 trừ lại điểm khi hủy; QUAY-10 phải chặn hủy đơn đã trả hàng; QUAY-09 phải hoàn đúng từng hình thức thanh toán.
+- **Sự kiện:** phát `App\Modules\DonTrucTuyen\Events\DonDaHuy` trong giao dịch, sau khi đơn đã lưu. `TichDiem::thuHoi` nghe để thu hồi điểm (KH-05, một dòng `huy_don`). Lớp nghe báo lỗi thì đơn không bị hủy.
+- **Thẻ sau:** QUAY-10 phải chặn hủy đơn đã trả hàng; QUAY-09 phải hoàn đúng từng hình thức thanh toán.

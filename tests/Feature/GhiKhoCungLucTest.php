@@ -96,7 +96,7 @@ class GhiKhoCungLucTest extends TestCase
         $thuNgan = $this->lamViec('ql.a01@example.com', 'A02');
         app(CaLamViec::class)->mo($thuNgan, 0);
         $gia = (int) DB::table('bien_the')->where('id', $this->op)->value('gia_ban');
-        $don = app(BanTaiQuay::class)->hoanThanh($thuNgan, ['gio' => [$this->op => 2], 'tong_da_xem' => 2 * $gia, 'tien_khach_dua' => 2 * $gia, 'nguoi_ban_id' => $thuNgan->id])->id;
+        $don = app(BanTaiQuay::class)->hoanThanh($thuNgan, ['gio' => [$this->op => 2], 'tong_da_xem' => 2 * $gia, 'khoan_tra' => [['hinh_thuc' => 'tien_mat', 'so_tien' => 2 * $gia]], 'nguoi_ban_id' => $thuNgan->id])->id;
         $viec = array_fill(0, 2, ['huy-quay', $don, $thuNgan->id, $this->donVi('A02')]);
 
         $ketQua = $this->chayCungLuc('A02', $this->op, $viec);
@@ -107,6 +107,32 @@ class GhiKhoCungLucTest extends TestCase
         $this->assertSame(5, $this->ton('A02', $this->op));
         $this->assertSame(0, (int) DB::table('thanh_toan')->where('don_hang_id', $don)->sum('so_tien'));
         $this->assertTonKhopSoKho('A02', $this->op, 5);
+    }
+
+    public function test_hai_thu_ngan_cung_dung_diem_cua_mot_khach_thi_mot_don_bi_tu_choi(): void
+    {
+        // Hai mon khac nhau nen khong cho nhau o khoa ton, chi gap nhau o khach.
+        $this->themTon('A02');
+        DB::table('ton_kho')->updateOrInsert(['don_vi_id' => $this->donVi('A02'), 'bien_the_id' => $this->may], ['so_luong' => 5, 'gia_von_binh_quan' => 500]);
+        // Gia duoi moc tich diem: don vao truoc khong cong them diem cho don sau.
+        DB::table('bien_the')->whereIn('id', [$this->op, $this->may])->update(['gia_ban' => 9_000]);
+        $khach = DB::table('khach_hang')->insertGetId(['so_dien_thoai' => '0912345678', 'ten' => 'Khách', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('lich_su_diem')->insert(['khach_hang_id' => $khach, 'so_diem' => 60, 'ly_do' => 'dieu_chinh', 'created_at' => now(), 'updated_at' => now()]);
+        $this->nhanVien('thungan.a01@example.com')->assignments()->create(['org_unit_id' => $this->donVi('A02'), 'role_id' => Role::findByName('Thu ngân', 'web')->id]);
+        $viec = [];
+        foreach (['ql.a01@example.com' => $this->op, 'thungan.a01@example.com' => $this->may] as $email => $mon) {
+            app(CaLamViec::class)->mo($this->lamViec($email, 'A02'), 0);
+            $phaiTra = 9_000 - 50 * 100;
+            $viec[] = ['ban-quay', $this->donVi('A02'), $this->nhanVien($email)->id, $mon, $phaiTra, $this->nhanVien('ql.a01@example.com')->id, 50];
+        }
+
+        $ketQua = $this->chayCungLuc('A02', $this->op, $viec, ['khach_hang', ['id' => $khach]]);
+        sort($ketQua);
+
+        $this->assertStringStartsWith('tu-choi: Khách chỉ còn', $ketQua[0], implode("\n", $ketQua));
+        $this->assertSame('xong', $ketQua[1]);
+        $this->assertSame(1, DB::table('don_hang')->where('kenh', 'tai_quay')->count());
+        $this->assertSame(1, DB::table('lich_su_diem')->where(['khach_hang_id' => $khach, 'ly_do' => 'doi_diem'])->count());
     }
 
     public function test_tam_don_cung_lay_mot_mon_con_nam_cai(): void
@@ -270,6 +296,24 @@ class GhiKhoCungLucTest extends TestCase
             $this->assertSame(10, (int) DB::table('lich_su_diem')->where('khach_hang_id', $khach)->sum('so_diem'));
             $this->assertSame($lapSan ? 2 : 1, DB::table('don_hang')->where('khach_hang_id', $khach)->count());
         }
+    }
+
+    public function test_huy_don_cung_luc_khach_doi_diem_o_may_khac_thi_diem_van_dung(): void
+    {
+        // Ban 600.000d duoc 60 diem; huy don do trong luc may khac doi 50 diem cho don khac.
+        DB::table('bien_the')->where('id', $this->op)->update(['gia_ban' => 600_000]);
+        $thuNgan = $this->lamViec('ql.a01@example.com', 'A02');
+        app(CaLamViec::class)->mo($thuNgan, 0);
+        $don = app(BanTaiQuay::class)->hoanThanh($thuNgan, ['gio' => [$this->op => 1], 'tong_da_xem' => 600_000, 'khoan_tra' => [['hinh_thuc' => 'tien_mat', 'so_tien' => 600_000]], 'nguoi_ban_id' => $thuNgan->id, 'so_dien_thoai' => '0900000003', 'ten_khach' => 'Khách']);
+        $khach = (int) $don->khach_hang_id;
+        $donKhac = DB::table('don_hang')->insertGetId(['kenh' => 'tai_quay', 'trang_thai' => 'hoan_thanh', 'don_vi_id' => $this->donVi('A02'), 'khach_hang_id' => $khach, 'tien_hang' => 100_000, 'tong_tien' => 100_000]);
+
+        $ketQua = $this->chayCungLuc('A02', $this->op, [['huy-quay', $don->id, $thuNgan->id, $this->donVi('A02')], ['doi-diem', $khach, $thuNgan->id, 50, $donKhac]], ['khach_hang', ['id' => $khach]]);
+
+        $this->assertSame('xong', $ketQua[0], implode(' | ', $ketQua));
+        // Doi truoc thi am 50; huy truoc thi khong con diem de doi.
+        $this->assertContains($ketQua[1], ['xong', 'tu-choi: Khách chỉ còn 0 điểm.']);
+        $this->assertSame($ketQua[1] === 'xong' ? -50 : 0, (int) DB::table('lich_su_diem')->where('khach_hang_id', $khach)->sum('so_diem'));
     }
 
     public function test_hai_may_cung_bam_vao_lam_chi_co_mot_luot_va_nhieu_nguoi_cung_vao_deu_duoc(): void

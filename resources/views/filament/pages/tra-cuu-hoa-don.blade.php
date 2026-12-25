@@ -36,6 +36,11 @@
                     </li>
                 @endforeach
             </ul>
+            @if (in_array($hoaDon['ma'], $inDuoc, true))
+                <div style="margin-top: 1rem">
+                    @include('filament.partials.in-hoa-don', ['ma' => $hoaDon['ma'], 'nhan' => 'In lại'])
+                </div>
+            @endif
         </x-filament::section>
     @endforeach
 </x-filament-panels::page>

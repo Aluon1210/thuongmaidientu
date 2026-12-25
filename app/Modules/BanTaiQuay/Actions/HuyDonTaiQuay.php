@@ -6,6 +6,7 @@ use App\Actions\GhiKho;
 use App\Modules\BanTaiQuay\Models\CaLam;
 use App\Modules\BanTaiQuay\Support\ChuongQuay;
 use App\Modules\DonTrucTuyen\Actions\KhoCuaDon;
+use App\Modules\DonTrucTuyen\Events\DonDaHuy;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\Nen\Models\User;
 use App\Modules\ThanhToan\Actions\GhiThanhToan;
@@ -63,10 +64,13 @@ class HuyDonTaiQuay
             $this->khoDon->nhapLai($don, $thuNgan);
             $don->chiTiet()->update(['bao_hanh_den' => null]);
 
-            $daThu = (int) DB::table('thanh_toan')->where(['don_hang_id' => $don->id, 'trang_thai' => 'da_thanh_toan'])->sum('so_tien');
-            $this->thanhToan->tienMat($don->id, -$daThu, $ca->id, $thuNgan->id);
+            // Moi khoan da thu mot dong am cung hinh thuc, de tien ket chi tru phan tien mat.
+            foreach (DB::table('thanh_toan')->where(['don_hang_id' => $don->id, 'trang_thai' => 'da_thanh_toan'])->orderBy('id')->get(['hinh_thuc', 'so_tien']) as $k) {
+                $this->thanhToan->taiQuay($don->id, $k->hinh_thuc, -(int) $k->so_tien, $ca->id, $thuNgan->id);
+            }
 
             $don->forceFill(['trang_thai' => 'da_huy', 'ly_do_huy' => $lyDo, 'huy_luc' => now(), 'nguoi_huy_id' => $thuNgan->id])->save();
+            DonDaHuy::dispatch($don->id);
 
             return $don;
         }, 5);

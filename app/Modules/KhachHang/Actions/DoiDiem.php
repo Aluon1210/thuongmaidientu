@@ -61,7 +61,7 @@ class DoiDiem
         }
         $co = (int) $so->sum('so_diem');
         if ($soDiem > $co) {
-            $this->tuChoi('Khách chỉ còn '.number_format($co, 0, ',', '.').' điểm.');
+            $this->tuChoi($co < 0 ? 'Khách đang âm '.number_format(-$co, 0, ',', '.').' điểm nên chưa đổi được.' : 'Khách chỉ còn '.number_format($co, 0, ',', '.').' điểm.');
         }
         $toiDa = $this->toiDa((int) $donHang->tien_hang - (int) $donHang->tien_giam_gia, $co);
         if ($soDiem > $toiDa) {

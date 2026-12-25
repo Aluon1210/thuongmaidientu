@@ -13,7 +13,10 @@
     <div>
         <h2>{{ $nguoi->name }}</h2>
         @if ($so) <p class="so">{{ $so }}</p> @endif
-        @if ($diem?->so_lan) <p class="tk-diem">Tổng điểm tích lũy: <b class="so">{{ number_format((int) $diem->tong, 0, ',', '.') }}</b> điểm</p> @endif
+        @if ($diem?->so_lan)
+            <p class="tk-diem">Tổng điểm tích lũy: <b class="so">{{ number_format((int) $diem->tong, 0, ',', '.') }}</b> điểm</p>
+            @if ($diem->tong < 0) <small class="loi">Điểm đang âm vì bạn đã dùng điểm của đơn bị hủy. Điểm tích sau sẽ bù vào.</small> @endif
+        @endif
     </div>
     <nav aria-label="Tài khoản">
         <a href="{{ route('don-hang') }}" @if ($muc === 'don-hang') aria-current="page" @endif><svg class="bt" aria-hidden="true"><use href="#i-tui"/></svg>Đơn hàng đã mua</a>

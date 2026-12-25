@@ -6,6 +6,8 @@ use App\Modules\BanTaiQuay\Actions\CaLamViec;
 use App\Modules\BanTaiQuay\Actions\HuyDonTaiQuay;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\TienIch;
+use App\Modules\ThanhToan\Actions\GhiThanhToan;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
@@ -15,6 +17,7 @@ use Filament\Support\Enums\Size;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use UnitEnum;
 
@@ -85,7 +88,13 @@ class DonTrongCa extends Page
             ->orderByDesc('id')
             ->get();
 
-        return ['cuaHang' => $cuaHang, 'don' => $don];
+        // Don co tra khac tien mat thi ghi ro tung khoan, de thu ngan biet hoan lai bang gi.
+        $cachTra = DB::table('thanh_toan')->whereIn('don_hang_id', $don->modelKeys())->where('so_tien', '>', 0)->orderBy('id')->get()
+            ->groupBy('don_hang_id')
+            ->filter(fn ($khoan) => $khoan->contains(fn ($k) => $k->hinh_thuc !== 'tien_mat'))
+            ->map(fn ($khoan) => $khoan->map(fn ($k) => (GhiThanhToan::TAI_QUAY[$k->hinh_thuc] ?? $k->hinh_thuc).' '.TienIch::tien((int) $k->so_tien))->implode(' · '));
+
+        return ['cuaHang' => $cuaHang, 'don' => $don, 'cachTra' => $cachTra];
     }
 
     private static function nguoi(): User

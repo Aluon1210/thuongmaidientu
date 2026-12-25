@@ -21,7 +21,7 @@
     <div>
         <label for="so-dien-thoai">Số điện thoại khách{{ $canKhach ? '' : ' (không bắt buộc)' }}</label>
         <x-filament::input.wrapper :valid="! $errors->has('so_dien_thoai')">
-            <x-filament::input id="so-dien-thoai" type="tel" inputmode="tel" wire:model="soDienThoai" maxlength="20" autocomplete="off" />
+            <x-filament::input id="so-dien-thoai" type="tel" inputmode="tel" wire:model.live.debounce.500ms="soDienThoai" maxlength="20" autocomplete="off" />
         </x-filament::input.wrapper>
         @error('so_dien_thoai') <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
     </div>
@@ -58,15 +58,6 @@
             </x-filament::input.wrapper>
         </div>
         @error('giam_gia') <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
-        @if ($tienGiam > 0)
-            <div role="status" style="margin-top: .5rem">
-                <p>Đã giảm {{ \App\Modules\Nen\Support\TienIch::tien($tienGiam) }}</p>
-                <p style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; font-size: 1.25rem; font-weight: 700">
-                    <span>Khách phải trả</span>
-                    <span>{{ \App\Modules\Nen\Support\TienIch::tien($phaiTra) }}</span>
-                </p>
-            </div>
-        @endif
     </div>
     @if ($canLyDo || $errors->has('ly_do_giam_gia'))
         <div wire:key="ly-do-giam">
@@ -77,17 +68,66 @@
             @error('ly_do_giam_gia') <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
         </div>
     @endif
+    @if ($diemCo !== null)
+        <div wire:key="dung-diem">
+            <label for="so-diem">Dùng điểm · khách có {{ number_format($diemCo, 0, ',', '.') }} điểm, đơn này dùng tối đa {{ number_format($diemToiDa, 0, ',', '.') }}</label>
+            <div style="display: flex; gap: .5rem">
+                <x-filament::input.wrapper :valid="! $errors->has('so_diem') && $loiDiem === null" style="flex: 1; min-width: 0">
+                    <x-filament::input id="so-diem" inputmode="numeric" wire:model.live.debounce.400ms="soDiem" maxlength="20" autocomplete="off" />
+                </x-filament::input.wrapper>
+                <x-filament::button color="gray" wire:click="$set('soDiem', '{{ $diemToiDa }}')" :disabled="$diemToiDa === 0">Dùng tối đa</x-filament::button>
+            </div>
+            @if ($loiDiem !== null || $errors->has('so_diem'))
+                <p role="alert" style="color: var(--danger-600)">{{ $loiDiem ?? $errors->first('so_diem') }}</p>
+            @endif
+        </div>
+    @else
+        @error('so_diem') <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
+    @endif
+    @if ($tienGiam > 0 || $truDiem > 0)
+        <div role="status">
+            @if ($tienGiam > 0) <p>Đã giảm {{ \App\Modules\Nen\Support\TienIch::tien($tienGiam) }}</p> @endif
+            @if ($truDiem > 0) <p>Trừ điểm {{ \App\Modules\Nen\Support\TienIch::tien($truDiem) }}</p> @endif
+            <p style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; font-size: 1.25rem; font-weight: 700">
+                <span>Khách phải trả</span>
+                <span>{{ \App\Modules\Nen\Support\TienIch::tien($phaiTra) }}</span>
+            </p>
+        </div>
+    @endif
     <div>
-        <label for="tien-khach-dua">Tiền khách đưa (đồng)</label>
+        <label for="tien-khach-dua">Tiền mặt khách đưa (đồng)</label>
         <x-filament::input.wrapper :valid="! $errors->has('tien_khach_dua')">
             <x-filament::input id="tien-khach-dua" inputmode="numeric" wire:model="tienKhachDua" maxlength="20" autocomplete="off" style="font-size: 1.25rem" />
         </x-filament::input.wrapper>
         @error('tien_khach_dua') <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
-        <p style="font-weight: 700; margin-top: .25rem">
-            {{-- Tong doi thi dung the moi, de Alpine tinh lai. --}}
-            <span wire:key="thoi-{{ $phaiTra }}" x-text="(() => { const dua = Number(String($wire.tienKhachDua).replace(/\D/g, '')); return dua >= {{ $phaiTra }} ? 'Tiền thối: ' + (dua - {{ $phaiTra }}).toLocaleString('vi-VN') + 'đ' : '' })()"></span>
-        </p>
     </div>
+    @foreach ($khoanKhac as $i => $k)
+        <div wire:key="khoan-{{ $i }}" style="display: flex; flex-wrap: wrap; gap: .5rem">
+            <x-filament::input.wrapper style="width: 10rem">
+                <x-filament::input.select wire:model="khoanKhac.{{ $i }}.hinh_thuc" aria-label="Cách trả">
+                    @foreach (array_diff_key(\App\Modules\ThanhToan\Actions\GhiThanhToan::TAI_QUAY, ['tien_mat' => 0]) as $ma => $ten)
+                        <option value="{{ $ma }}">{{ $ten }}</option>
+                    @endforeach
+                </x-filament::input.select>
+            </x-filament::input.wrapper>
+            <x-filament::input.wrapper :valid="! $errors->has('khoan_tra')" style="flex: 1; min-width: 8rem">
+                <x-filament::input inputmode="numeric" wire:model="khoanKhac.{{ $i }}.so_tien" maxlength="20" autocomplete="off" aria-label="Số tiền (đồng)" placeholder="Số tiền" />
+            </x-filament::input.wrapper>
+            <x-filament::button color="gray" wire:click="boKhoan({{ $i }})">Bỏ</x-filament::button>
+        </div>
+    @endforeach
+    @error('khoan_tra') <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
+    {{-- Tong doi thi dung the moi, de Alpine tinh lai. --}}
+    <p role="status" style="font-weight: 700">
+        <span wire:key="thoi-{{ $phaiTra }}" x-text="(() => {
+            const so = v => Number(String(v).replace(/[^0-9]/g, '')) || 0, tien = v => v.toLocaleString('vi-VN') + 'đ';
+            const con = {{ $phaiTra }} - Object.values($wire.khoanKhac).reduce((t, k) => t + so(k.so_tien), 0);
+            if (con < 0) return 'Thẻ, ví, chuyển khoản đang dư ' + tien(-con);
+            const du = so($wire.tienKhachDua) - con;
+            return du < 0 ? 'Còn thiếu: ' + tien(-du) : 'Tiền thối: ' + tien(du);
+        })()"></span>
+    </p>
+    <div><x-filament::button color="gray" wire:click="themKhoan">Thêm cách trả</x-filament::button></div>
 
     <x-filament::button type="submit" size="xl" x-bind:disabled="dang" :disabled="! $gio['hop_le']">Thu tiền</x-filament::button>
 </form>

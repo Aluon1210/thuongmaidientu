@@ -161,7 +161,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Tài khoản')] class extends Compon
                     </div>
 
                     @if ($cv['ca'])
-                        <p>Ca đang mở ở <b>{{ $cv['ca']['cua_hang'] }}</b> từ {{ $cv['ca']['mo_luc'] }}. Tiền đầu ca {{ $tien($cv['ca']['tien_dau_ca']) }}, đã thu trong ca <b class="so">{{ $tien($cv['ca']['da_thu']) }}</b>.</p>
+                        <p>Ca đang mở ở <b>{{ $cv['ca']['cua_hang'] }}</b> từ {{ $cv['ca']['mo_luc'] }}. Tiền đầu ca {{ $tien($cv['ca']['tien_dau_ca']) }}, tiền mặt đã thu trong ca <b class="so">{{ $tien($cv['ca']['da_thu']) }}</b>.</p>
                     @elseif ($duocBan)
                         <p class="phu">Bạn chưa mở ca. Mở ca trước khi bán hàng.</p>
                     @endif
