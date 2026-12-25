@@ -59,6 +59,28 @@ final class BaoCaoBanHang
     }
 
     /**
+     * Doanh thu da tru thue GTGT tung dong theo thue_suat luc ban (KCT, KKKNT la 0%); tien giam gia
+     * va tien tru diem cua don chia theo ty le tien hang tung dong truoc khi tach thue (the BC-06).
+     * Don tien_hang = 0 (bat thuong) thi dong cua don do khong dong gop, tranh chia cho 0.
+     *
+     * @param  Builder  $donHoanThanh  tu donHoanThanh(), da loc theo pham vi va ky; khong doi query goc
+     */
+    public static function doanhThuTruocThue(Builder $donHoanThanh): int
+    {
+        return (int) round((float) (clone $donHoanThanh)
+            ->join('chi_tiet_don_hang', 'chi_tiet_don_hang.don_hang_id', '=', 'don_hang.id')
+            ->selectRaw('coalesce(sum(
+                (chi_tiet_don_hang.don_gia * chi_tiet_don_hang.so_luong
+                    - (don_hang.tien_giam_gia + don_hang.tien_tru_diem)
+                        * chi_tiet_don_hang.don_gia * chi_tiet_don_hang.so_luong
+                        / nullif(don_hang.tien_hang, 0)
+                )
+                / (1 + (case when chi_tiet_don_hang.thue_suat in (\'KCT\', \'KKKNT\') then 0 else (chi_tiet_don_hang.thue_suat + 0) end) / 100.0)
+            ), 0) as truoc_thue')
+            ->value('truoc_thue'));
+    }
+
+    /**
      * Dau va cuoi (khong gom) cua ky theo gio Viet Nam, doi sang gio luu trong co so du lieu.
      *
      * @param  array<string, mixed>  $loc

@@ -61,6 +61,7 @@ class SoLieuTongQuan extends StatsOverviewWidget
     private function oDoanhThu(): array
     {
         $doanhThu = (int) $this->donTrongKy()->sum('tong_tien');
+        $doanhThuTruocThue = BaoCaoBanHang::doanhThuTruocThue($this->donTrongKy());
         $giaVon = (int) $this->donTrongKy()
             ->join('chi_tiet_don_hang', 'chi_tiet_don_hang.don_hang_id', '=', 'don_hang.id')
             ->selectRaw('coalesce(sum(chi_tiet_don_hang.so_luong * chi_tiet_don_hang.gia_von), 0) as gia_von')
@@ -70,8 +71,8 @@ class SoLieuTongQuan extends StatsOverviewWidget
             Stat::make('Doanh thu', DonCuaKhach::tien($doanhThu))
                 ->description('Đơn hoàn thành trong kỳ, đã trừ hàng trả')
                 ->url(XepHangCuaHang::canAccess() ? XepHangCuaHang::getUrl() : null),
-            Stat::make('Lãi gộp', DonCuaKhach::tien($doanhThu - $giaVon))
-                ->description('Doanh thu trừ giá vốn, chưa tách thuế GTGT'),
+            Stat::make('Lãi gộp', DonCuaKhach::tien($doanhThuTruocThue - $giaVon))
+                ->description('Doanh thu đã tách thuế GTGT, trừ giá vốn'),
         ];
     }
 

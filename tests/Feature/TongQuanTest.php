@@ -48,19 +48,41 @@ class TongQuanTest extends TestCase
     public function test_doanh_thu_lai_gop_so_don_da_tru_hang_tra_va_theo_gio_viet_nam(): void
     {
         $may = $this->bienThe('May');
-        $goc = $this->don('A01', 1_000_000, '2026-12-10 03:00:00', [[$may, 5, 120_000]]);
-        $this->don('A01', -200_000, '2026-12-11 03:00:00', [[$may, -1, 120_000]], donGoc: $goc);
+        // The BC-06: ban 1.100.000d (thue 10%) gia von 700.000d thi lai gop 300.000d.
+        $goc = $this->don('A01', 1_100_000, '2026-12-10 03:00:00', [[$may, 2, 350_000, 550_000]]);
+        // Tra nua don tren: giam dung phan no.
+        $this->don('A01', -550_000, '2026-12-11 03:00:00', [[$may, -1, 350_000, 550_000]], donGoc: $goc);
         // 30/11 23:30 gio Viet Nam: thang truoc. 30/11 17:00 UTC la 0 gio 01/12: thang nay.
-        $this->don('A01', 7_000_000, '2026-11-30 16:30:00', [[$may, 1, 5_000_000]]);
+        $this->don('A01', 2_200_000, '2026-11-30 16:30:00', [[$may, 4, 350_000, 550_000]]);
         $this->don('A01', 90_000_000, null, [[$may, 1, 1]], trangThai: 'dang_giao');
         $this->lamViec('ql.a01@example.com', 'A01');
 
-        $this->assertSoLieu(['Doanh thu' => '800.000đ', 'Lãi gộp' => '320.000đ', 'Đơn bán' => '1']);
-        $this->assertSoLieu(['Doanh thu' => '7.000.000đ', 'Lãi gộp' => '2.000.000đ', 'Đơn bán' => '1'], ['ky' => 'thang-truoc']);
-        $this->assertSoLieu(['Doanh thu' => '-200.000đ', 'Đơn bán' => '0'], ['ky' => 'khac', 'tu' => '2026-12-11', 'den' => '2026-12-11']);
+        $this->assertSoLieu(['Doanh thu' => '550.000đ', 'Lãi gộp' => '150.000đ', 'Đơn bán' => '1']);
+        $this->assertSoLieu(['Doanh thu' => '2.200.000đ', 'Lãi gộp' => '600.000đ', 'Đơn bán' => '1'], ['ky' => 'thang-truoc']);
+        $this->assertSoLieu(['Doanh thu' => '-550.000đ', 'Đơn bán' => '0'], ['ky' => 'khac', 'tu' => '2026-12-11', 'den' => '2026-12-11']);
 
         // Cung ky, cung pham vi thi bang xep hang cua hang.
-        Livewire::test(XepHangCuaHang::class)->assertTableColumnStateSet('doanh_thu', 800_000, $this->unit('A01'));
+        Livewire::test(XepHangCuaHang::class)->assertTableColumnStateSet('doanh_thu', 550_000, $this->unit('A01'));
+    }
+
+    /** BC-06: giam gia chia theo ty le tung dong; ma KCT khong tru thue. */
+    public function test_lai_gop_tru_thue_tung_dong_gom_giam_gia_va_ma_khong_chiu_thue(): void
+    {
+        $a = $this->bienThe('A');
+        $b = $this->bienThe('B');
+        $don = DB::table('don_hang')->insertGetId([
+            'kenh' => 'tai_quay', 'trang_thai' => 'hoan_thanh', 'don_vi_id' => $this->unit('A01')->id,
+            'tien_hang' => 320_000, 'tien_giam_gia' => 32_000, 'tien_tru_diem' => 0,
+            'tong_tien' => 288_000, 'hoan_thanh_luc' => '2026-12-10 03:00:00',
+        ]);
+        DB::table('chi_tiet_don_hang')->insert([
+            ['don_hang_id' => $don, 'bien_the_id' => $a, 'ten_hang' => 'A', 'so_luong' => 1, 'don_gia' => 220_000, 'gia_von' => 100_000, 'thue_suat' => '10'],
+            ['don_hang_id' => $don, 'bien_the_id' => $b, 'ten_hang' => 'B', 'so_luong' => 1, 'don_gia' => 100_000, 'gia_von' => 60_000, 'thue_suat' => 'KCT'],
+        ]);
+        $this->lamViec('ql.a01@example.com', 'A01');
+
+        // Dong A: (220.000 - 32.000*220.000/320.000) / 1,1 = 180.000. Dong B (KCT): 100.000 - 32.000*100.000/320.000 = 90.000.
+        $this->assertSoLieu(['Doanh thu' => '288.000đ', 'Lãi gộp' => '110.000đ']);
     }
 
     /** @return array<string, array{string, string, string}> */
@@ -386,17 +408,23 @@ class TongQuanTest extends TestCase
         return $trang;
     }
 
-    /** @param list<array{int, int, int}> $dong [bien the, so luong, gia von] */
-    private function don(string $ma, int $tien, ?string $luc, array $dong = [], ?int $donGoc = null, string $trangThai = 'hoan_thanh', string $kenh = 'tai_quay'): int
+    /**
+     * $tien la tien_hang (truoc giam gia, tru diem); tong_tien tru hai khoan do.
+     *
+     * @param  list<array{int, int, int, int|null, string|null}>  $dong  [bien the, so luong, gia von, don gia, thue suat]
+     */
+    private function don(string $ma, int $tien, ?string $luc, array $dong = [], ?int $donGoc = null, string $trangThai = 'hoan_thanh', string $kenh = 'tai_quay', int $tienGiamGia = 0, int $tienTruDiem = 0): int
     {
         $don = DB::table('don_hang')->insertGetId([
             'kenh' => $kenh, 'trang_thai' => $trangThai, 'don_vi_id' => $this->unit($ma)->id,
-            'don_goc_id' => $donGoc, 'tien_hang' => $tien, 'tong_tien' => $tien, 'hoan_thanh_luc' => $luc,
+            'don_goc_id' => $donGoc, 'tien_hang' => $tien, 'tien_giam_gia' => $tienGiamGia, 'tien_tru_diem' => $tienTruDiem,
+            'tong_tien' => $tien - $tienGiamGia - $tienTruDiem, 'hoan_thanh_luc' => $luc,
         ]);
-        foreach ($dong as [$bienThe, $soLuong, $giaVon]) {
+        foreach ($dong as $d) {
+            [$bienThe, $soLuong, $giaVon] = $d;
             DB::table('chi_tiet_don_hang')->insert([
                 'don_hang_id' => $don, 'bien_the_id' => $bienThe, 'ten_hang' => 'Hàng', 'so_luong' => $soLuong,
-                'don_gia' => 100_000, 'gia_von' => $giaVon, 'thue_suat' => '10',
+                'don_gia' => $d[3] ?? 100_000, 'gia_von' => $giaVon, 'thue_suat' => $d[4] ?? '10',
             ]);
         }
 
