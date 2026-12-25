@@ -104,17 +104,32 @@
     @foreach ($khoanKhac as $i => $k)
         <div wire:key="khoan-{{ $i }}" style="display: flex; flex-wrap: wrap; gap: .5rem">
             <x-filament::input.wrapper style="width: 10rem">
-                <x-filament::input.select wire:model="khoanKhac.{{ $i }}.hinh_thuc" aria-label="Cách trả">
+                <x-filament::input.select wire:model.live="khoanKhac.{{ $i }}.hinh_thuc" aria-label="Cách trả">
                     @foreach (array_diff_key(\App\Modules\ThanhToan\Actions\GhiThanhToan::TAI_QUAY, ['tien_mat' => 0]) as $ma => $ten)
                         <option value="{{ $ma }}">{{ $ten }}</option>
                     @endforeach
                 </x-filament::input.select>
             </x-filament::input.wrapper>
             <x-filament::input.wrapper :valid="! $errors->has('khoan_tra')" style="flex: 1; min-width: 8rem">
-                <x-filament::input inputmode="numeric" wire:model="khoanKhac.{{ $i }}.so_tien" maxlength="20" autocomplete="off" aria-label="Số tiền (đồng)" placeholder="Số tiền" />
+                <x-filament::input inputmode="numeric" wire:model.live.debounce.400ms="khoanKhac.{{ $i }}.so_tien" maxlength="20" autocomplete="off" aria-label="Số tiền (đồng)" placeholder="Số tiền" />
             </x-filament::input.wrapper>
             <x-filament::button color="gray" wire:click="boKhoan({{ $i }})">Bỏ</x-filament::button>
         </div>
+        @if ($k['hinh_thuc'] === 'chuyen_khoan')
+            <div wire:key="qr-{{ $i }}" role="status">
+                @if ($taiKhoanNhan === null)
+                    <p style="font-weight: 600; color: var(--warning-600)">Chưa đặt tài khoản nhận tiền nên không có mã QR. Báo chủ đặt ở Hệ thống › Cài đặt.</p>
+                @elseif (! isset($maQr[$i]))
+                    <p>Nhập số tiền chuyển khoản, không quá số khách phải trả, để hiện mã QR.</p>
+                @else
+                    <img src="{{ $maQr[$i]['anh'] }}" width="240" height="240" style="max-width: 100%; height: auto; background: #fff" alt="Mã QR chuyển khoản {{ \App\Modules\Nen\Support\TienIch::tien($maQr[$i]['so_tien']) }}">
+                    <p style="font-size: 1.25rem; font-weight: 700">{{ \App\Modules\Nen\Support\TienIch::tien($maQr[$i]['so_tien']) }}</p>
+                    <p style="overflow-wrap: anywhere">{{ $taiKhoanNhan['chu'] }} · {{ $taiKhoanNhan['ngan_hang'] }} {{ $taiKhoanNhan['so'] }}</p>
+                    <p>Nội dung: <strong>{{ $noiDungCk }}</strong></p>
+                    <p style="font-weight: 600">Thấy tiền vào tài khoản công ty rồi mới bấm "Thu tiền".</p>
+                @endif
+            </div>
+        @endif
     @endforeach
     @error('khoan_tra') <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
     {{-- Tong doi thi dung the moi, de Alpine tinh lai. --}}

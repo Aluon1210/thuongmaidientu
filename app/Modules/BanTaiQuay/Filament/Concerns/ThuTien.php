@@ -9,8 +9,10 @@ use App\Modules\KhachHang\Models\KhachHang;
 use App\Modules\Nen\Settings\BusinessSettings;
 use App\Modules\Nen\Support\SoDienThoai;
 use App\Modules\ThanhToan\Actions\GhiThanhToan;
+use App\Modules\ThanhToan\Support\MaQrChuyenKhoan;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 
@@ -74,6 +76,11 @@ trait ThuTien
                 'seri' => $this->seri,
             ]);
 
+            // Lan nguoc tu sao ke ngan hang ra don. Don da ban xong: ghi loi thi bao cho lap trinh, khong bao loi cho thu ngan.
+            if (in_array('chuyen_khoan', array_column($this->khoanKhac, 'hinh_thuc'), true)) {
+                rescue(fn () => activity()->performedOn($don)->causedBy(self::nguoi())->event('chuyen_khoan')
+                    ->withProperties(['noi_dung' => $this->noiDungCk()])->log('Nội dung chuyển khoản'));
+            }
             $this->luuGio([]);
             $this->donVuaBan = [
                 'ma' => $don->ma(),
@@ -144,19 +151,52 @@ trait ThuTien
     /**
      * Tong sau giam de hien tren man hinh; gio trong thi bo giam gia cua khach truoc.
      *
-     * @return array{tienGiam: int, phaiTra: int, canLyDo: bool, diemCo: int|null, diemToiDa: int, truDiem: int, loiDiem: string|null}
+     * @return array{tienGiam: int, phaiTra: int, canLyDo: bool, diemCo: int|null, diemToiDa: int, truDiem: int, loiDiem: string|null, taiKhoanNhan: array{ngan_hang: string, so: string, chu: string}|null, noiDungCk: string, maQr: array<int, array{anh: string, so_tien: int}>}
      */
     protected function giamGiaHien(int $tienHang): array
     {
         if ($tienHang === 0) {
             $this->reset('giamGia', 'kieuGiam', 'lyDoGiam', 'soDiem', 'khoanKhac');
+            Cache::forget($this->khoaGio().'.ck');
         }
 
         $giam = BanTaiQuay::tienGiam($tienHang, $this->giamGia, $this->kieuGiam) ?? 0;
 
         $diem = $this->diemHien($tienHang - $giam);
 
-        return ['tienGiam' => $giam, 'phaiTra' => $tienHang - $giam - $diem['truDiem'], 'canLyDo' => BanTaiQuay::vuotNguong($tienHang, $giam)] + $diem;
+        $phaiTra = $tienHang - $giam - $diem['truDiem'];
+
+        return ['tienGiam' => $giam, 'phaiTra' => $phaiTra, 'canLyDo' => BanTaiQuay::vuotNguong($tienHang, $giam)] + $diem + $this->maQrHien($phaiTra);
+    }
+
+    /**
+     * Ma QR cho tung khoan chuyen khoan (QUAY-15). Tai khoan, noi dung do may chu quyet; khong bao gio coi la khach da tra.
+     *
+     * @return array{taiKhoanNhan: array{ngan_hang: string, so: string, chu: string}|null, noiDungCk: string, maQr: array<int, array{anh: string, so_tien: int}>}
+     */
+    private function maQrHien(int $phaiTra): array
+    {
+        $kq = ['taiKhoanNhan' => null, 'noiDungCk' => '', 'maQr' => []];
+        $chuyenKhoan = array_filter($this->khoanKhac, fn (array $k): bool => $k['hinh_thuc'] === 'chuyen_khoan');
+        if ($chuyenKhoan === [] || ($kq['taiKhoanNhan'] = MaQrChuyenKhoan::taiKhoan()) === null) {
+            return $kq;
+        }
+
+        $kq['noiDungCk'] = $this->noiDungCk();
+        $so = array_map(fn (array $k): int => (int) BanTaiQuay::soTien($k['so_tien']), $this->khoanKhac);
+        if (array_sum($so) <= $phaiTra) {
+            foreach (array_filter(array_intersect_key($so, $chuyenKhoan)) as $i => $soTien) {
+                $kq['maQr'][$i] = ['anh' => MaQrChuyenKhoan::anh(MaQrChuyenKhoan::noiDung($soTien, $kq['noiDungCk'])), 'so_tien' => $soTien];
+            }
+        }
+
+        return $kq;
+    }
+
+    /** Khach quet truoc khi co don, nen noi dung la ma tam cua gio; giu trong bo dem de tai lai trang van la ma do. */
+    private function noiDungCk(): string
+    {
+        return Cache::remember($this->khoaGio().'.ck', now()->addDay(), fn (): string => 'TQ'.Str::upper(Str::random(8)));
     }
 
     /**

@@ -611,6 +611,17 @@ Kiểm thử: `BaiVietWordpressTest`, `BaiVietCungLucTest`, cùng các nhóm bà
 - **Nơi gọi phải tự chặn bấm lặp.** Màn hình `BanHang` (trait `ThuTien`, giao diện `filament/partials/thu-tien`) khóa theo giỏ và xóa giỏ sau khi bán. QUAY-07, 09, 15 và KH-03 gắn thêm vào hai tệp này.
 - **Kiểm thử:** `BanTaiQuayTest`, `BanHangManHinhTest`, `GhiKhoCungLucTest`.
 
+### QUAY-15 · Mã QR chuyển khoản
+
+- **Lớp:** `App\Modules\ThanhToan\Support\MaQrChuyenKhoan`, không ghi dữ liệu, không gọi mạng, không tự kiểm quyền.
+  - `taiKhoan(): ?array{ngan_hang, so, chu}`: `null` khi chủ chưa đặt đủ. Gọi hàm này trước.
+  - `noiDung(int $soTien, string $maDon): string`: chuỗi VietQR. `$maDon` là nội dung chuyển khoản, 1 đến 25 chữ hoa không dấu và số; sai thì `InvalidArgumentException`. Chưa có tài khoản thì `LogicException`.
+  - `anh(string $noiDung): string`: ảnh SVG dạng `data:`, đặt thẳng vào `src` của `<img>`.
+- **Số tiền phải lấy từ máy chủ.** Có mã không có nghĩa là khách đã trả (QUAY-16).
+- **Ở quầy** đơn chưa có mã lúc khách quét, nên nội dung là mã tạm của giỏ (`TQ` và 8 ký tự). Bán xong, mã nằm trong `activity_log` của đơn (`event` = `chuyen_khoan`, `properties.noi_dung`). Trang web đã có đơn thì truyền thẳng `$don->ma()`.
+- **Tài khoản** ở `BusinessSettings` (`nhan_tien_ngan_hang`, `nhan_tien_so_tai_khoan`, `nhan_tien_chu_tai_khoan`), chỉ chủ đổi, nhật ký `event` = `doi_tai_khoan_nhan_tien`.
+- **Kiểm thử:** `MaQrChuyenKhoanTest`.
+
 ### KH-03 · Đổi điểm tại quầy (mục 1 máy chủ)
 
 - **Lớp:** `App\Modules\KhachHang\Actions\DoiDiem`.
