@@ -67,7 +67,7 @@ try {
     } elseif ($viec === 'nhan-chuyen') {
         app(ChuyenKho::class)->nhan($nguoi->workAt(OrgUnit::query()->whereNull('parent_id')->firstOrFail()), (int) $doiTuong);
     } elseif ($viec === 'ban-quay') {
-        app(BanTaiQuay::class)->hoanThanh($nguoi->workAt(OrgUnit::query()->findOrFail($doiTuong)), ['gio' => [(int) $argv[4] => 1], 'tong_da_xem' => (int) $argv[5], 'tien_khach_dua' => $argv[5], 'nguoi_ban_id' => (int) $argv[6], 'so_dien_thoai' => '0912345678', 'ten_khach' => 'Khách', 'seri' => [(int) $argv[4] => ['SN']]]);
+        app(BanTaiQuay::class)->hoanThanh($nguoi->workAt(OrgUnit::query()->findOrFail($doiTuong)), ['gio' => [(int) $argv[4] => 1], 'tong_da_xem' => (int) $argv[5], 'tien_khach_dua' => $argv[5], 'nguoi_ban_id' => (int) $argv[6], 'so_dien_thoai' => '0912345678', 'ten_khach' => 'Khách', 'seri' => [(int) $argv[4] => ['SN']], 'so_diem' => $argv[7] ?? '']);
     } elseif ($viec === 'doi-diem') {
         DB::transaction(function () use ($argv, $doiTuong, $nguoi): void {
             // Nhu giao dich ban: da doc so diem bang cau doc thuong truoc khi khoa.

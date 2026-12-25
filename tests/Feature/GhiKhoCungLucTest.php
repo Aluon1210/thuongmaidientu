@@ -109,6 +109,32 @@ class GhiKhoCungLucTest extends TestCase
         $this->assertTonKhopSoKho('A02', $this->op, 5);
     }
 
+    public function test_hai_thu_ngan_cung_dung_diem_cua_mot_khach_thi_mot_don_bi_tu_choi(): void
+    {
+        // Hai mon khac nhau nen khong cho nhau o khoa ton, chi gap nhau o khach.
+        $this->themTon('A02');
+        DB::table('ton_kho')->updateOrInsert(['don_vi_id' => $this->donVi('A02'), 'bien_the_id' => $this->may], ['so_luong' => 5, 'gia_von_binh_quan' => 500]);
+        // Gia duoi moc tich diem: don vao truoc khong cong them diem cho don sau.
+        DB::table('bien_the')->whereIn('id', [$this->op, $this->may])->update(['gia_ban' => 9_000]);
+        $khach = DB::table('khach_hang')->insertGetId(['so_dien_thoai' => '0912345678', 'ten' => 'Khách', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('lich_su_diem')->insert(['khach_hang_id' => $khach, 'so_diem' => 60, 'ly_do' => 'dieu_chinh', 'created_at' => now(), 'updated_at' => now()]);
+        $this->nhanVien('thungan.a01@example.com')->assignments()->create(['org_unit_id' => $this->donVi('A02'), 'role_id' => Role::findByName('Thu ngân', 'web')->id]);
+        $viec = [];
+        foreach (['ql.a01@example.com' => $this->op, 'thungan.a01@example.com' => $this->may] as $email => $mon) {
+            app(CaLamViec::class)->mo($this->lamViec($email, 'A02'), 0);
+            $phaiTra = 9_000 - 50 * 100;
+            $viec[] = ['ban-quay', $this->donVi('A02'), $this->nhanVien($email)->id, $mon, $phaiTra, $this->nhanVien('ql.a01@example.com')->id, 50];
+        }
+
+        $ketQua = $this->chayCungLuc('A02', $this->op, $viec, ['khach_hang', ['id' => $khach]]);
+        sort($ketQua);
+
+        $this->assertStringStartsWith('tu-choi: Khách chỉ còn', $ketQua[0], implode("\n", $ketQua));
+        $this->assertSame('xong', $ketQua[1]);
+        $this->assertSame(1, DB::table('don_hang')->where('kenh', 'tai_quay')->count());
+        $this->assertSame(1, DB::table('lich_su_diem')->where(['khach_hang_id' => $khach, 'ly_do' => 'doi_diem'])->count());
+    }
+
     public function test_tam_don_cung_lay_mot_mon_con_nam_cai(): void
     {
         $nguoi = $this->nhanVien('ql.a01@example.com')->id;

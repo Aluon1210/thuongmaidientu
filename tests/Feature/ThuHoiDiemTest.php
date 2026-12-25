@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
 use App\Modules\BanTaiQuay\Actions\BanTaiQuay;
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
 use App\Modules\BanTaiQuay\Actions\HuyDonTaiQuay;
@@ -13,6 +12,7 @@ use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\KhachHang\Actions\DoiDiem;
 use App\Modules\KhachHang\Filament\Resources\KhachHang\KhachHangResource;
 use App\Modules\KhachHang\Models\KhachHang;
+use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Settings\BusinessSettings;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
