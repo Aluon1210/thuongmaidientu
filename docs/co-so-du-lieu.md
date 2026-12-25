@@ -294,6 +294,10 @@ Khi nâng cấp tạm dừng ghi bài trong lúc chạy tệp và bổ sung dữ
 
 `cham_cong`: mỗi dòng một lượt làm của `nhan_vien_id` tại `don_vi_id`, `vao_luc`, `ra_luc` (trống = chưa tan), `ip_vao`, `ip_ra`. Mỗi người chỉ một lượt chưa tan: MariaDB không có chỉ mục có điều kiện nên `App\Modules\Nen\Actions\ChamCong` khóa dòng `users` trước khi ghi. Người đã có lượt chấm thì không xóa được tài khoản. Lần sửa giờ ghi ở `activity_log`, sự kiện `sua_gio`.
 
+### 4.9 Chỉ tiêu tháng
+
+Tệp `2026_12_25_130000_tao_bang_chi_tieu_thang` tạo `chi_tieu_thang`: `thang` (ngày đầu tháng, giờ Việt Nam), `don_vi_id` tới `org_units`, `nhan_vien_id` tới `users` (trống = chỉ tiêu của cả cửa hàng; có giá trị = phần chia riêng cho nhân viên đó tại cửa hàng này). Không trùng theo ba cột `thang`, `don_vi_id`, `nhan_vien_id`; vì MariaDB không chặn hai dòng `nhan_vien_id` trống trùng nhau trong chỉ mục không trùng, bảng thêm cột ảo `nhan_vien_id_khoa` (`coalesce(nhan_vien_id, 0)`) và đặt chỉ mục không trùng trên ba cột `thang`, `don_vi_id`, `nhan_vien_id_khoa`. Đặt và chia chỉ tiêu, cùng cách tính % đạt, nằm trong `BaoCaoBanHang` (BC-02).
+
 ## 5. Tra cứu đơn để bảo hành và xuất hóa đơn
 
 | Nhân viên nhập | Đường tra | Chỉ mục |
