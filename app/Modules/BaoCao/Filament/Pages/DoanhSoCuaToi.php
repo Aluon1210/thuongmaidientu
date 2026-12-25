@@ -3,8 +3,10 @@
 namespace App\Modules\BaoCao\Filament\Pages;
 
 use App\Modules\BaoCao\Support\BaoCaoBanHang;
+use App\Modules\Nen\Enums\OrgUnitType;
 use App\Modules\Nen\Models\User;
 use BackedEnum;
+use Carbon\CarbonImmutable;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
@@ -65,5 +67,48 @@ class DoanhSoCuaToi extends Page
         )->firstOrFail();
 
         return ['so_don' => (int) $hang['so_don'], 'tien' => (int) $hang['tien']];
+    }
+
+    /**
+     * % đạt chỉ tiêu cá nhân tháng này (cộng dồn mọi cửa hàng); chi_tieu null = chưa được chia.
+     *
+     * @return array{doanh_so: int, chi_tieu: ?int, phan_tram: ?float}
+     */
+    public function chiTieuCaNhan(): array
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        $thang = CarbonImmutable::now('Asia/Ho_Chi_Minh');
+        $doanhSo = BaoCaoBanHang::doanhSoCaNhanThang($user, $thang);
+        $chiTieu = BaoCaoBanHang::chiTieuCuaNguoi($user, $thang);
+
+        return ['doanh_so' => $doanhSo, 'chi_tieu' => $chiTieu, 'phan_tram' => BaoCaoBanHang::phanTramDat($doanhSo, $chiTieu)];
+    }
+
+    /**
+     * % đạt chỉ tiêu của cửa hàng đang quản lý tháng này; null nếu không giữ quyền hoặc không quản lý một cửa hàng.
+     *
+     * @return array{ten: string, doanh_thu: int, chi_tieu: ?int, phan_tram: ?float}|null
+     */
+    public function chiTieuCuaHangDangQuanLy(): ?array
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        if (! $user->can(BaoCaoBanHang::QUYEN_DAT_CHI_TIEU_THANG)) {
+            return null;
+        }
+
+        $donVi = $user->activeUnit();
+
+        if ($donVi === null || $donVi->type !== OrgUnitType::Store) {
+            return null;
+        }
+
+        $thang = CarbonImmutable::now('Asia/Ho_Chi_Minh');
+        $doanhThu = BaoCaoBanHang::doanhThuCuaHangThang($donVi, $thang);
+        $chiTieu = BaoCaoBanHang::chiTieuCuaHang($donVi, $thang);
+
+        return ['ten' => $donVi->name, 'doanh_thu' => $doanhThu, 'chi_tieu' => $chiTieu, 'phan_tram' => BaoCaoBanHang::phanTramDat($doanhThu, $chiTieu)];
     }
 }

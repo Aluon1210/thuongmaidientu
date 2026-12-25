@@ -329,6 +329,30 @@ class DatabaseSchemaTest extends TestCase
         $this->assertBiTuChoi(fn () => User::factory()->create(['ma_nhan_vien' => 'NV0100']));
     }
 
+    // --- Chi tieu thang (thay doi OpenSpec bc-02-chi-tieu-thang) ---
+
+    public function test_trung_chi_tieu_cua_hang_bi_tu_choi_nhung_chia_cho_nhieu_nhan_vien_khac_nhau_van_luu_duoc(): void
+    {
+        $donVi = OrgUnit::factory()->create();
+        $a = User::factory()->create();
+        $b = User::factory()->create();
+
+        $this->chiTieu(['thang' => '2026-12-01', 'don_vi_id' => $donVi->id, 'nhan_vien_id' => null, 'so_tien' => 800_000_000]);
+        // Hai dong chi tieu cua hang cho cung don vi, cung thang: tu choi.
+        $this->assertBiTuChoi(fn () => $this->chiTieu(['thang' => '2026-12-01', 'don_vi_id' => $donVi->id, 'nhan_vien_id' => null, 'so_tien' => 1]));
+
+        $this->chiTieu(['thang' => '2026-12-01', 'don_vi_id' => $donVi->id, 'nhan_vien_id' => $a->id, 'so_tien' => 150_000_000]);
+        $this->chiTieu(['thang' => '2026-12-01', 'don_vi_id' => $donVi->id, 'nhan_vien_id' => $b->id, 'so_tien' => 150_000_000]);
+        $this->assertSame(3, DB::table('chi_tieu_thang')->where('don_vi_id', $donVi->id)->count());
+        // Trung ca ba cot (don vi, thang, nhan_vien): tu choi.
+        $this->assertBiTuChoi(fn () => $this->chiTieu(['thang' => '2026-12-01', 'don_vi_id' => $donVi->id, 'nhan_vien_id' => $a->id, 'so_tien' => 1]));
+    }
+
+    private function chiTieu(array $thuocTinh): void
+    {
+        DB::table('chi_tieu_thang')->insert([...$thuocTinh, 'created_at' => now(), 'updated_at' => now()]);
+    }
+
     private function assertBiTuChoi(callable $thaoTac): void
     {
         try {

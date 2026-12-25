@@ -326,6 +326,7 @@ return [
         'ChamCong:Sua' => 'Xem bảng công và sửa giờ chấm công của nhân viên',
         'View:TongQuan' => 'Xem bảng tổng quan (gồm lãi gộp)',
         'View:DoanhSoTheoNguoiBan' => 'Xem doanh số từng nhân viên',
+        'Dat:ChiTieuThang' => 'Đặt và chia chỉ tiêu doanh số tháng',
         // shortcut: chua co tai nguyen Filament nen khai o day, khong thi luu vai tro la mat quyen; go khi co tai nguyen.
         'ViewAny:PhieuChiNhaCungCap' => 'Xem danh sách phiếu chi và công nợ',
         'View:PhieuChiNhaCungCap' => 'Xem phiếu chi',

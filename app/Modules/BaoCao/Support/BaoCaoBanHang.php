@@ -2,9 +2,11 @@
 
 namespace App\Modules\BaoCao\Support;
 
+use App\Modules\BaoCao\Models\ChiTieuThang;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +20,8 @@ final class BaoCaoBanHang
     public const QUYEN_TONG_QUAN = 'View:TongQuan';
 
     public const QUYEN_DOANH_SO_THEO_NGUOI_BAN = 'View:DoanhSoTheoNguoiBan';
+
+    public const QUYEN_DAT_CHI_TIEU_THANG = 'Dat:ChiTieuThang';
 
     public const KY = ['thang-nay' => 'Tháng này', 'thang-truoc' => 'Tháng trước', 'khac' => 'Khoảng ngày'];
 
@@ -242,5 +246,140 @@ final class BaoCaoBanHang
         };
 
         return [$tu->utc(), $den->utc()];
+    }
+
+    // --- BC-02: chi tieu thang ---
+
+    /**
+     * Dat chi tieu thang cho ca cua hang. Chi nguoi dang phan cong o mot don vi CAP TREN THAT SU cua
+     * $donVi (chuoi, vung, doanh nghiep) moi dat duoc, khong phai chinh quan ly cua hang do (khac voi
+     * OrgUnit::queryVisibleTo, vi no gom ca chinh don vi) — theo muc 11 cua nghiep-vu.md. Chu doanh
+     * nghiep luon dat duoc.
+     *
+     * @throws AuthorizationException
+     */
+    public static function datChiTieuCuaHang(User $nguoiDat, OrgUnit $donVi, CarbonImmutable $thang, int $soTien): void
+    {
+        if (! $nguoiDat->can(self::QUYEN_DAT_CHI_TIEU_THANG)) {
+            throw new AuthorizationException('Bạn không có quyền đặt chỉ tiêu.');
+        }
+
+        if (! $nguoiDat->isOwner() && ! ($nguoiDat->activeUnit()?->laCapTrenCua($donVi) ?? false)) {
+            throw new AuthorizationException('Chỉ cấp trên của cửa hàng mới đặt được chỉ tiêu cho cửa hàng đó.');
+        }
+
+        self::upsertChiTieu($thang, $donVi->id, null, $soTien);
+    }
+
+    /**
+     * Chia mot phan chi tieu cua cua hang cho mot nhan vien dang phan cong tai dung cua hang do (ke ca
+     * chia cho chinh nguoi dang chia, neu nguoi do cung ban hang tai day). Nguoi chia phai co $donVi
+     * trong pham vi cua minh (chinh cua hang hoac cap tren).
+     *
+     * @throws AuthorizationException
+     */
+    public static function chiaChiTieuChoNhanVien(User $nguoiChia, OrgUnit $donVi, User $nhanVien, CarbonImmutable $thang, int $soTien): void
+    {
+        if (! $nguoiChia->can(self::QUYEN_DAT_CHI_TIEU_THANG)) {
+            throw new AuthorizationException('Bạn không có quyền chia chỉ tiêu.');
+        }
+
+        if (! $nguoiChia->isOwner() && ! OrgUnit::queryVisibleTo($nguoiChia)->whereKey($donVi->id)->exists()) {
+            throw new AuthorizationException('Cửa hàng này không thuộc phạm vi của bạn.');
+        }
+
+        if (! $nhanVien->assignments()->where('org_unit_id', $donVi->id)->exists()) {
+            throw new AuthorizationException('Nhân viên này không có phân công đang làm tại cửa hàng này.');
+        }
+
+        self::upsertChiTieu($thang, $donVi->id, $nhanVien->id, $soTien);
+    }
+
+    /** Chi tieu da dat cho ca cua hang trong thang; null = chua dat (khac voi da dat bang 0). */
+    public static function chiTieuCuaHang(OrgUnit $donVi, CarbonImmutable $thang): ?int
+    {
+        $dong = ChiTieuThang::query()->whereDate('thang', self::dauThang($thang))->where('don_vi_id', $donVi->id)->whereNull('nhan_vien_id')->first();
+
+        return $dong?->so_tien;
+    }
+
+    /** Tong cac phan chi tieu da chia cho mot nhan vien trong thang, moi cua hang; null = chua duoc chia o dau ca. */
+    public static function chiTieuCuaNguoi(User $nguoi, CarbonImmutable $thang): ?int
+    {
+        $query = ChiTieuThang::query()->whereDate('thang', self::dauThang($thang))->where('nhan_vien_id', $nguoi->id);
+
+        return $query->exists() ? (int) $query->sum('so_tien') : null;
+    }
+
+    /** Phan chi tieu da chia rieng cho mot nhan vien tai dung mot cua hang trong thang; null = chua chia o do. */
+    public static function chiTieuCuaNguoiTaiCuaHang(User $nguoi, OrgUnit $donVi, CarbonImmutable $thang): ?int
+    {
+        $dong = ChiTieuThang::query()->whereDate('thang', self::dauThang($thang))->where('don_vi_id', $donVi->id)->where('nhan_vien_id', $nguoi->id)->first();
+
+        return $dong?->so_tien;
+    }
+
+    /**
+     * Doanh thu da hoan thanh cua mot cua hang trong thang, de so voi chi tieu cua hang: gom ca don
+     * tai quay va don truc tuyen do chinh cua hang nay xu ly (muc 11.4 cua nghiep-vu.md: don truc
+     * tuyen chi tinh cho cua hang xu ly). % ca nhan van chi tinh don quay, qua doanhSoCaNhanThang.
+     */
+    public static function doanhThuCuaHangThang(OrgUnit $donVi, CarbonImmutable $thang): int
+    {
+        [$tu, $den] = self::khoangThoiGianCuaThang($thang);
+
+        return (int) self::donHoanThanhTrongKhoang($tu, $den)
+            ->where('don_hang.don_vi_id', $donVi->id)
+            ->sum('tong_tien');
+    }
+
+    /** Doanh so ca nhan cua mot nguoi trong thang, cong don moi cua hang da ban (dung chung voi BC-01). */
+    public static function doanhSoCaNhanThang(User $nguoi, CarbonImmutable $thang): int
+    {
+        [$tu, $den] = self::khoangThoiGianCuaThang($thang);
+        $hang = self::theoNguoiBan(self::donHoanThanhTrongKhoang($tu, $den), User::query()->whereKey($nguoi->id))->first();
+
+        return (int) ($hang['tien'] ?? 0);
+    }
+
+    /** Phan tram dat chi tieu; null khi chua co chi tieu hoac chi tieu bang 0 (khong chia cho 0). */
+    public static function phanTramDat(int $doanhSo, ?int $chiTieu): ?float
+    {
+        return $chiTieu === null || $chiTieu === 0 ? null : round($doanhSo / $chiTieu * 100, 1);
+    }
+
+    /**
+     * Hai nguoi cung luu mot to hop (thang, don vi, nhan vien) gan nhu cung luc chi con mot dong:
+     * dung upsert mot lenh theo khoa khong trung cua bang, khong doc-roi-ghi qua hai buoc.
+     */
+    private static function upsertChiTieu(CarbonImmutable $thang, int $donViId, ?int $nhanVienId, int $soTien): void
+    {
+        $luc = CarbonImmutable::now();
+
+        DB::table('chi_tieu_thang')->upsert(
+            [[
+                'thang' => self::dauThang($thang),
+                'don_vi_id' => $donViId,
+                'nhan_vien_id' => $nhanVienId,
+                'so_tien' => $soTien,
+                'created_at' => $luc,
+                'updated_at' => $luc,
+            ]],
+            ['thang', 'don_vi_id', 'nhan_vien_id_khoa'],
+            ['so_tien', 'updated_at'],
+        );
+    }
+
+    private static function dauThang(CarbonImmutable $thang): string
+    {
+        return $thang->timezone(self::GIO)->startOfMonth()->toDateString();
+    }
+
+    /** @return array{CarbonImmutable, CarbonImmutable} */
+    private static function khoangThoiGianCuaThang(CarbonImmutable $thang): array
+    {
+        $dau = $thang->timezone(self::GIO)->startOfMonth()->startOfDay();
+
+        return [$dau->utc(), $dau->addMonth()->utc()];
     }
 }
