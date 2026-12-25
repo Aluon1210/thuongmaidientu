@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\PhieuNhapHang;
 
 use App\Actions\NhapHang;
-use App\Enums\OrgUnitType;
 use App\Filament\Resources\PhieuNhapHang\Pages\CreatePhieuNhapHang;
 use App\Filament\Resources\PhieuNhapHang\Pages\EditPhieuNhapHang;
 use App\Filament\Resources\PhieuNhapHang\Pages\ListPhieuNhapHang;
@@ -16,6 +15,7 @@ use App\Models\PhieuNhapHang;
 use App\Models\SanPham;
 use App\Models\User;
 use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
+use App\Modules\Nen\Enums\OrgUnitType;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;

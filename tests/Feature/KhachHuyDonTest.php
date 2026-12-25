@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
-use App\Settings\BusinessSettings;
+use App\Modules\Nen\Settings\BusinessSettings;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;

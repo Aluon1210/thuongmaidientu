@@ -8,7 +8,7 @@ use App\Filament\Resources\PhieuNhapHang\PhieuNhapHangResource;
 use App\Models\ChiTietPhieuNhapHang;
 use App\Models\PhieuNhapHang;
 use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
-use App\Settings\BusinessSettings;
+use App\Modules\Nen\Settings\BusinessSettings;
 use App\Support\ChoDuyet;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;

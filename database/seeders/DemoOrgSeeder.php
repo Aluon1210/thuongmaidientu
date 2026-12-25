@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Enums\OrgUnitType;
 use App\Models\OrgUnit;
 use App\Models\Role;
 use App\Models\User;
+use App\Modules\Nen\Enums\OrgUnitType;
 use Illuminate\Database\Seeder;
 
 /**

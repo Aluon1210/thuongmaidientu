@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\SanPham\Pages;
 
 use App\Actions\NhapTonDauKy;
-use App\Enums\OrgUnitType;
 use App\Filament\Resources\SanPham\Pages\Concerns\LuuSanPham;
 use App\Filament\Resources\SanPham\SanPhamResource;
 use App\Models\Anh;
@@ -12,6 +11,7 @@ use App\Models\OrgUnit;
 use App\Models\SanPham;
 use App\Models\User;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
+use App\Modules\Nen\Enums\OrgUnitType;
 use App\Support\MoTaSanPham;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;

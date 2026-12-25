@@ -3,7 +3,7 @@
 namespace App\Modules\DonTrucTuyen\Support;
 
 use App\Models\User;
-use App\Support\SoDienThoai;
+use App\Modules\Nen\Support\SoDienThoai;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;

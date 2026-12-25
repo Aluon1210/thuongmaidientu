@@ -4,7 +4,7 @@ Bài viết, chuyên mục, tin tức, đánh giá, bình luận, trang chính s
 
 Lớp mới đặt trong `App\Modules\NoiDung`. Cách dùng chung cho mọi mô-đun: [README](../README.md).
 
-**Bảng được ghi:** `bai_viet`, `chuyen_muc`, `bai_viet_chuyen_muc`, `danh_gia`, `binh_luan`.
+**Bảng được ghi:** `bai_viet`, `chuyen_muc`, `bai_viet_chuyen_muc`, `danh_gia`, `binh_luan`, `duong_dan_bai_viet`.
 
 ## Ca sử dụng
 

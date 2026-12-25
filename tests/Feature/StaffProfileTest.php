@@ -2,13 +2,13 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Resources\Users\Pages\CreateUser;
-use App\Filament\Resources\Users\Pages\EditUser;
-use App\Filament\Resources\Users\Pages\ListUsers;
-use App\Filament\Resources\Users\UserResource;
 use App\Models\OrgUnit;
 use App\Models\Role;
 use App\Models\User;
+use App\Modules\Nen\Filament\Resources\Users\Pages\CreateUser;
+use App\Modules\Nen\Filament\Resources\Users\Pages\EditUser;
+use App\Modules\Nen\Filament\Resources\Users\Pages\ListUsers;
+use App\Modules\Nen\Filament\Resources\Users\UserResource;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\RoleSeeder;
 use Filament\Facades\Filament;

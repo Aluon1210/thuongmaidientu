@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Enums\OrgUnitType;
 use App\Models\OrgUnit;
+use App\Modules\Nen\Enums\OrgUnitType;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

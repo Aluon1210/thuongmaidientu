@@ -5,7 +5,7 @@ namespace App\Modules\KhachHang\Actions;
 use App\Models\User;
 use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use App\Modules\KhachHang\Notifications\MaXacMinhSo;
-use App\Support\SoDienThoai;
+use App\Modules\Nen\Support\SoDienThoai;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;

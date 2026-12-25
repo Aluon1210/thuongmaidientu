@@ -173,13 +173,13 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
 
         return $this->view()->title($sp['ten'])->layoutData([
             'seo' => $seo,
-            'duLieuCoCauTruc' => TheSeo::sanPham($sp, $ct, $diaChi, \App\Settings\BusinessSettings::dangNhanDon()),
+            'duLieuCoCauTruc' => TheSeo::sanPham($sp, $ct, $diaChi, \App\Modules\Nen\Settings\BusinessSettings::dangNhanDon()),
         ]);
     }
 }; ?>
 
 @php
-    $nhanDon = \App\Settings\BusinessSettings::dangNhanDon();
+    $nhanDon = \App\Modules\Nen\Settings\BusinessSettings::dangNhanDon();
     $sp = $this->sanPham;
     $ct = $this->chiTiet;
     $chon = $this->dangChon;

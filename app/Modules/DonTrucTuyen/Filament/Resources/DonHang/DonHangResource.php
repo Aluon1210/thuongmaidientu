@@ -8,7 +8,7 @@ use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\Pages\ViewDonHang;
 use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
-use App\Support\SoDienThoai;
+use App\Modules\Nen\Support\SoDienThoai;
 use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\RepeatableEntry;

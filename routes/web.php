@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\SwitchActiveOrgUnitController;
-use App\Http\Middleware\SetActiveOrgUnit;
+use App\Modules\Nen\Http\Controllers\SwitchActiveOrgUnitController;
+use App\Modules\Nen\Http\Middleware\SetActiveOrgUnit;
 use App\Modules\NoiDung\Http\Controllers\MayTimKiemController;
 use App\Modules\NoiDung\Http\Controllers\TinTucController;
 use Illuminate\Support\Facades\Route;

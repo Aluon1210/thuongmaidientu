@@ -1,7 +1,7 @@
 <?php
 
-use App\Concerns\PasswordValidationRules;
-use App\Livewire\Actions\Logout;
+use App\Modules\XacThuc\Concerns\PasswordValidationRules;
+use App\Modules\XacThuc\Livewire\Actions\Logout;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 

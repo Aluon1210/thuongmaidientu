@@ -7,7 +7,7 @@ use App\Models\ChiTietPhieuNhapHang;
 use App\Models\PhieuNhapHang;
 use App\Models\Role;
 use App\Models\User;
-use App\Settings\BusinessSettings;
+use App\Modules\Nen\Settings\BusinessSettings;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;

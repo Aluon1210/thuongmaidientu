@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Enums\OrgUnitType;
 use App\Models\OrgUnit;
+use App\Modules\Nen\Enums\OrgUnitType;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;

@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Enums\OrgUnitType;
+use App\Modules\Nen\Enums\OrgUnitType;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;

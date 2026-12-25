@@ -2,7 +2,7 @@
 
 namespace App\Modules\NoiDung\Http\Controllers;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Nen\Http\Controllers\Controller;
 use App\Modules\NoiDung\Models\BaiViet;
 use App\Modules\NoiDung\Support\TheSeo;
 use App\Modules\NoiDung\Support\TinTuc;

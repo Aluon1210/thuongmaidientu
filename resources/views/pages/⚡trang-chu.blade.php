@@ -97,7 +97,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
         <section @class(['khung', 'mo-dau', 'mo-dau--mot-cot' => ! $noiBat])>
             <div class="mo-dau__chu">
                 <h1>Có sẵn ở cửa hàng gần bạn.</h1>
-                @php $nhanDon = \App\Settings\BusinessSettings::dangNhanDon(); @endphp
+                @php $nhanDon = \App\Modules\Nen\Settings\BusinessSettings::dangNhanDon(); @endphp
                 <p>Giá trên web là giá tại quầy, ở mọi cửa hàng. {{ $nhanDon ? 'Đặt trực tuyến, cửa hàng gần bạn giao đến tận nơi.' : '' }}</p>
                 <div class="mo-dau__nut">
                     <a class="nut nut-chinh" href="#co-san">Xem hàng gần bạn</a>

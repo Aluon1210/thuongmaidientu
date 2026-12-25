@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Settings\BusinessSettings;
+use App\Modules\Nen\Settings\BusinessSettings;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder

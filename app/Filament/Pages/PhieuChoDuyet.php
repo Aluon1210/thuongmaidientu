@@ -2,10 +2,10 @@
 
 namespace App\Filament\Pages;
 
-use App\Actions\QuyTacDuyet;
 use App\Filament\Resources\SanPham\Schemas\SanPhamForm;
 use App\Models\User;
 use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
+use App\Modules\Nen\Actions\QuyTacDuyet;
 use App\Support\ChoDuyet;
 use BackedEnum;
 use Filament\Actions\Action;

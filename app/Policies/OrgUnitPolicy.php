@@ -2,9 +2,9 @@
 
 namespace App\Policies;
 
-use App\Enums\OrgUnitType;
 use App\Models\OrgUnit;
 use App\Models\User;
+use App\Modules\Nen\Enums\OrgUnitType;
 
 /**
  * Viet tay, KHONG de Shield sinh lai: ngoai quyen con kiem tra pham vi don vi.

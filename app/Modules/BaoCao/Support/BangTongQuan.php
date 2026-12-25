@@ -2,9 +2,9 @@
 
 namespace App\Modules\BaoCao\Support;
 
-use App\Actions\QuyTacDuyet;
 use App\Models\OrgUnit;
 use App\Models\User;
+use App\Modules\Nen\Actions\QuyTacDuyet;
 
 /**
  * Ai duoc xem khoi nao tren bang tong quan, theo quyen cua phan cong dang dung (thiet ke: bc-11).

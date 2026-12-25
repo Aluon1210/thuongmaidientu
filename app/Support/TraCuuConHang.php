@@ -2,9 +2,9 @@
 
 namespace App\Support;
 
-use App\Enums\OrgUnitType;
 use App\Models\User;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
+use App\Modules\Nen\Enums\OrgUnitType;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;

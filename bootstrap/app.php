@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Middleware\SecurityHeaders;
+use App\Modules\Nen\Http\Middleware\SecurityHeaders;
 use App\Modules\NoiDung\Http\Middleware\ChanLapChiMuc;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;

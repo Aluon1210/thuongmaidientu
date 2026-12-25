@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\PhieuChuyenKho;
 
-use App\Enums\OrgUnitType;
 use App\Filament\Resources\PhieuChuyenKho\Pages\CreatePhieuChuyenKho;
 use App\Filament\Resources\PhieuChuyenKho\Pages\EditPhieuChuyenKho;
 use App\Filament\Resources\PhieuChuyenKho\Pages\ListPhieuChuyenKho;
@@ -13,6 +12,7 @@ use App\Models\ChiTietPhieuChuyenKho;
 use App\Models\OrgUnit;
 use App\Models\PhieuChuyenKho;
 use App\Models\User;
+use App\Modules\Nen\Enums\OrgUnitType;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;

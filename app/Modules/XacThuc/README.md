@@ -13,13 +13,6 @@ Lớp mới đặt trong `App\Modules\XacThuc`. Cách dùng chung cho mọi mô-
 - [UC-103](../../../docs/ca-su-dung.md#uc-103) Bảo mật tài khoản
 - [UC-503](../../../docs/ca-su-dung.md#uc-503) Đăng ký tài khoản
 
-## Mã đang chạy thuộc mô-đun này
+## Mã
 
-Còn nằm ở chỗ cũ, tính từ `app/`. Dời cùng lúc với `Nen`:
-
-- `Actions/Fortify/CreateNewUser.php`
-- `Actions/Fortify/ResetUserPassword.php`
-- `Concerns/PasswordValidationRules.php`
-- `Livewire/Actions/Logout.php`
-
-`Providers/FortifyServiceProvider.php` ở lại `app/Providers`: Laravel nạp nhà cung cấp dịch vụ từ đó.
+Đã dời hết vào đây ngày 25/12/2026 (thẻ NM-09, đợt 1), không đổi hành vi. `Providers/FortifyServiceProvider.php` ở lại `app/Providers`: Laravel nạp nhà cung cấp dịch vụ từ đó.
