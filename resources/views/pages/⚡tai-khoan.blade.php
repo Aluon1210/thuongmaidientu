@@ -1,9 +1,9 @@
 <?php
 
-use App\Actions\XacMinhSoDienThoai;
+use App\Modules\KhachHang\Actions\XacMinhSoDienThoai;
 use App\Concerns\ProfileValidationRules;
 use App\Support\SoDienThoai;
-use App\Support\TinNhan;
+use App\Modules\KhachHang\Support\TinNhan;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;

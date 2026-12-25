@@ -12,7 +12,7 @@ Phân hệ (tiếng Anh: module) là một nhóm chức năng có dữ liệu ri
 2. **Nghiệp vụ không gọi giao diện.** Lớp trong `app/Actions`, `app/Support`, `app/Models` không dùng lớp trong `app/Filament`, không trả về nút hay màu. Giao diện gọi nghiệp vụ, không ngược lại.
 3. **Hàm dùng chung không nằm trong lớp của một phân hệ.** Định dạng tiền, ngày, bỏ dấu, tính khoảng cách để ở phân hệ Nền.
 
-**Thư mục (chủ chốt 25/12/2026):** mã chuyển dần vào `app/Modules/<TenMoDun>`, chín mô-đun theo [bộ ca sử dụng](ca-su-dung.md), xem [hướng dẫn](../app/Modules/README.md). Đã dời: `BanTaiQuay` (QUAY). Phân hệ chưa dời thì mã vẫn ở `app/Actions`, `app/Models`, `app/Filament`… DON và WEB sẽ chung mô-đun `DonTrucTuyen`; HD và VH chung `HoaDonVanHanh`. Dời từng mô-đun một, lúc không ai mở nhánh chạm phần đó.
+**Thư mục (chủ chốt 25/12/2026):** mã chuyển dần vào `app/Modules/<TenMoDun>`, chín mô-đun theo [bộ ca sử dụng](ca-su-dung.md), xem [hướng dẫn](../app/Modules/README.md). Đã dời: `BanTaiQuay` (QUAY), `KhachHang` (KH). Phân hệ chưa dời thì mã vẫn ở `app/Actions`, `app/Models`, `app/Filament`… DON và WEB sẽ chung mô-đun `DonTrucTuyen`; HD và VH chung `HoaDonVanHanh`. Dời từng mô-đun một, lúc không ai mở nhánh chạm phần đó.
 
 ## 2. Sơ đồ
 

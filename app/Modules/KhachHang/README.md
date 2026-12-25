@@ -16,16 +16,6 @@ Lớp mới đặt trong `App\Modules\KhachHang`. Cách dùng chung cho mọi m�
 - [UC-606](../../../docs/ca-su-dung.md#uc-606) Đổi điểm thành tiền tại quầy (chưa làm)
 - [UC-607](../../../docs/ca-su-dung.md#uc-607) Xem hạng thành viên và điểm (chưa làm)
 
-## Mã đang chạy thuộc mô-đun này
+## Mã
 
-Còn nằm ở chỗ cũ, tính từ `app/`:
-
-- `Actions/XacMinhSoDienThoai.php`
-- `Filament/Resources/KhachHang/KhachHangResource.php`
-- `Filament/Resources/KhachHang/Pages/EditKhachHang.php`
-- `Filament/Resources/KhachHang/Pages/ListKhachHang.php`
-- `Filament/Resources/KhachHang/Pages/ViewKhachHang.php`
-- `Models/KhachHang.php`
-- `Policies/KhachHangPolicy.php`
-- `Support/LichSuMua.php`
-- `Support/TinNhan.php`
+Đã dời hết vào đây ngày 25/12/2026. `LichSuMua` gọi `TraCuuHoaDon` và `DonCuaKhach` của [`DonTrucTuyen`](../DonTrucTuyen/README.md). `TinNhan` tạm ở đây vì chỉ xác minh số dùng; khi mô-đun khác cũng gửi tin thì chuyển sang [`Nen`](../Nen/README.md).

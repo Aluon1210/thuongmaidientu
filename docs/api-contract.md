@@ -1,8 +1,8 @@
 # Hợp đồng giữa phần máy chủ và giao diện
 
-**Trạng thái:** khung, chưa có hợp đồng của thẻ nào. Con 2 bổ sung theo từng thẻ, trước khi giao phần của mình cho con 1 hoặc con 3. Riêng KH-04 và ND-07 do con 1 ghi, vì con 1 làm trước. Phân công ở [phan-cong-the.md](phan-cong-the.md).
+**Ai ghi (từ 25/12/2026):** mỗi con làm trọn module của mình, nên chỉ ghi hợp đồng khi module khác cần gọi vào. Người giữ hàm ghi trước, người gọi làm sau. Ai giữ module nào xem [phan-cong-the.md](phan-cong-the.md). Các mục cũ bên dưới còn ghi con làm lúc đó.
 
-Phần lớn giao diện (Filament, Livewire) gọi thẳng lớp PHP, không qua đường dẫn. Vì vậy hợp đồng thường là **một hàm**: tham số, kết quả, lỗi, quyền. Chỉ ghi đường dẫn khi có nơi bên ngoài gọi vào, ví dụ nhà cung cấp QR báo tiền.
+Phần lớn giao diện (Filament, Livewire) gọi thẳng lớp PHP, không qua đường dẫn. Vì vậy hợp đồng thường là **một hàm**: tham số, kết quả, lỗi, quyền. Chỉ ghi đường dẫn khi có nơi bên ngoài gọi vào, ví dụ ngân hàng báo tiền về.
 
 ## 1. Quy ước chung
 
@@ -517,7 +517,7 @@ $nguoiDuyet = app(MaPin::class)->kiem($thuNgan, $cuaHang, $nguoiDuyetId, $pin, $
 
 - Bốn quyền đang khai ở `custom_permissions` của `config/filament-shield.php`. **Khi tạo Resource khách hàng thì Resource khai** (thêm vào `resources.manage` với `viewAny`, `view`, `update`, `delete`) **và phải xóa bốn dòng khỏi `custom_permissions`**: mỗi quyền chỉ khai một chỗ. Không để `shield:generate` ghi đè `KhachHangPolicy`.
 
-**Danh sách** (`App\Models\KhachHang`):
+**Danh sách** (`App\Modules\KhachHang\Models\KhachHang`):
 
 - `getEloquentQuery()` phải gọi `->trongPhamVi($nguoi)`: chủ thấy mọi khách, người khác chỉ thấy khách đã có đơn (mọi trạng thái) trong phạm vi đang làm. Mở thẳng khách ngoài phạm vi ra 404.
 - Ô tìm: `->searchable(query: fn ($query, $search) => $query->timSo($search))`. Một phần số điện thoại, nhận khoảng trắng, dấu chấm, `+84`. Người không phải chủ tìm không ra thì hiện `KhachHang::KHONG_THAY`, không nói gì thêm.
@@ -534,7 +534,7 @@ $nguoiDuyet = app(MaPin::class)->kiem($thuNgan, $cuaHang, $nguoiDuyetId, $pin, $
 **Trang chi tiết:**
 
 - `$khach->diem(): int`: tổng sổ điểm, dùng chung mọi chuỗi (chưa có tích điểm, KH-02).
-- `App\Support\LichSuMua::cua(User $nguoi, KhachHang $khach): array{don, con_nua}`, chỉ đọc, không có quyền xem khách thì `AuthorizationException`. Tối đa 50 đơn, mới nhất trước.
+- `App\Modules\KhachHang\Support\LichSuMua::cua(User $nguoi, KhachHang $khach): array{don, con_nua}`, chỉ đọc, không có quyền xem khách thì `AuthorizationException`. Tối đa 50 đơn, mới nhất trước.
   - Mỗi đơn: `ma`, `ngay` (`d/m/Y H:i`), `cua_hang`, `trong_pham_vi`, `trang_thai` (chữ), `tong_tien`, `mon`: `ten`, `so_luong`, `da_tra`, `so_seri`, `bao_hanh_den`, `con_bao_hanh`, `don_gia`.
   - Đơn ngoài phạm vi: chỉ có khi người xem có `TraCuu:DonHang`, chỉ đơn hoàn thành; `trang_thai`, `tong_tien` là `null` và `mon` **không có** khóa `don_gia`. Hiện dấu gạch, không hiện 0.
   - Không có giá vốn. Đơn trả nằm ở `da_tra` của đơn gốc. Đơn chưa hoàn thành không có bảo hành.

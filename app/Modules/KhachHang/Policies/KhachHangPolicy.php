@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Policies;
+namespace App\Modules\KhachHang\Policies;
 
-use App\Models\KhachHang;
 use App\Models\User;
+use App\Modules\KhachHang\Models\KhachHang;
 
 /**
  * Du lieu ca nhan cua khach: can quyen VA khach da co don trong pham vi. Khong tao tay.

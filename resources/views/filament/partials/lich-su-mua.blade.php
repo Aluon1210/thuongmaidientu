@@ -7,7 +7,7 @@
         <p>Chưa có đơn nào xem được.</p>
     @endif
     @if ($lichSu['con_nua'])
-        <p>Còn đơn cũ hơn, chỉ hiện {{ \App\Support\LichSuMua::TOI_DA }} đơn mới nhất.</p>
+        <p>Còn đơn cũ hơn, chỉ hiện {{ \App\Modules\KhachHang\Support\LichSuMua::TOI_DA }} đơn mới nhất.</p>
     @endif
 
     @foreach ($lichSu['don'] as $don)

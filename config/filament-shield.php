@@ -6,7 +6,6 @@ use App\Filament\Pages\ConHang;
 use App\Filament\Pages\MucTonToiThieu;
 use App\Filament\Pages\PhieuChoDuyet;
 use App\Filament\Pages\TongQuan;
-use App\Filament\Resources\KhachHang\KhachHangResource;
 use App\Filament\Widgets\ChuaKiemKe;
 use App\Filament\Widgets\DoanhThuTheoChuoi;
 use App\Filament\Widgets\HangBanChay;
@@ -15,6 +14,7 @@ use App\Filament\Widgets\SoLieuTongQuan;
 use App\Modules\BanTaiQuay\Filament\Pages\BanHang;
 use App\Modules\BanTaiQuay\Filament\Pages\CaLamCuaToi;
 use App\Modules\BanTaiQuay\Filament\Pages\TraCuuBaoHanh;
+use App\Modules\KhachHang\Filament\Resources\KhachHang\KhachHangResource;
 use BezhanSalleh\FilamentShield\Resources\Roles\RoleResource;
 use Filament\Widgets\AccountWidget;
 

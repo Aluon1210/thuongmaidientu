@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Filament\Resources\KhachHang;
+namespace App\Modules\KhachHang\Filament\Resources\KhachHang;
 
-use App\Filament\Resources\KhachHang\Pages\EditKhachHang;
-use App\Filament\Resources\KhachHang\Pages\ListKhachHang;
-use App\Filament\Resources\KhachHang\Pages\ViewKhachHang;
-use App\Models\KhachHang;
 use App\Models\User;
-use App\Support\LichSuMua;
+use App\Modules\KhachHang\Filament\Resources\KhachHang\Pages\EditKhachHang;
+use App\Modules\KhachHang\Filament\Resources\KhachHang\Pages\ListKhachHang;
+use App\Modules\KhachHang\Filament\Resources\KhachHang\Pages\ViewKhachHang;
+use App\Modules\KhachHang\Models\KhachHang;
+use App\Modules\KhachHang\Support\LichSuMua;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;

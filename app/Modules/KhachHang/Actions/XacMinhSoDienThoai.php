@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Actions;
+namespace App\Modules\KhachHang\Actions;
 
 use App\Models\User;
+use App\Modules\KhachHang\Support\TinNhan;
 use App\Support\SoDienThoai;
-use App\Support\TinNhan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;

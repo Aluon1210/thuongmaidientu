@@ -1,6 +1,6 @@
 # Các mô-đun của hệ thống
 
-Chín mô-đun theo chín nhóm trong [bộ ca sử dụng](../../docs/ca-su-dung.md). `BanTaiQuay` đã có mã. Các mô-đun khác mới là khung thư mục: mã đang chạy vẫn ở chỗ cũ, README của từng mô-đun ghi rõ tệp nào thuộc về nó.
+Chín mô-đun theo chín nhóm trong [bộ ca sử dụng](../../docs/ca-su-dung.md). `BanTaiQuay` và `KhachHang` đã có mã. Các mô-đun khác mới là khung thư mục: mã đang chạy vẫn ở chỗ cũ, README của từng mô-đun ghi rõ tệp nào thuộc về nó.
 
 | Nhóm | Mô-đun | Lo việc | Số ca | Tệp đang ở chỗ cũ |
 |---|---|---|--:|--:|
@@ -9,7 +9,7 @@ Chín mô-đun theo chín nhóm trong [bộ ca sử dụng](../../docs/ca-su-dun
 | 3 | [`Kho`](Kho/README.md) | Kho | 16 | 55 |
 | 4 | [`BanTaiQuay`](BanTaiQuay/README.md) | Bán tại quầy và ca làm | 13 | 0, đã dời |
 | 5 | [`DonTrucTuyen`](DonTrucTuyen/README.md) | Đơn trực tuyến | 16 | 14 |
-| 6 | [`KhachHang`](KhachHang/README.md) | Khách hàng và điểm | 7 | 9 |
+| 6 | [`KhachHang`](KhachHang/README.md) | Khách hàng và điểm | 7 | 0, đã dời |
 | 7 | [`NoiDung`](NoiDung/README.md) | Nội dung trang web | 8 | 27 |
 | 8 | [`BaoCao`](BaoCao/README.md) | Báo cáo, chỉ tiêu, hoa hồng | 8 | 10 |
 | 9 | [`HoaDonVanHanh`](HoaDonVanHanh/README.md) | Hóa đơn điện tử và vận hành | 5 | 0 |
@@ -37,7 +37,7 @@ Chín mô-đun theo chín nhóm trong [bộ ca sử dụng](../../docs/ca-su-dun
 
 Các lớp tự nạp được theo tên `App\Modules\...`, nhưng Filament chưa tự tìm màn hình trong thư mục này. Phần cần làm cùng lần đưa lớp đầu tiên vào:
 
-- **Màn hình quản trị:** thêm `discoverResources`, `discoverPages`, `discoverWidgets` cho mô-đun ở `AdminPanelProvider`, theo mẫu của `BanTaiQuay`. Không dùng dấu `*`: trên Windows Filament ghép sai tên lớp, trang biến mất.
+- **Màn hình quản trị:** thêm `discoverResources`, `discoverPages`, `discoverWidgets` cho mô-đun ở `AdminPanelProvider`, theo mẫu của `BanTaiQuay`, `KhachHang`. Không dùng dấu `*`: trên Windows Filament ghép sai tên lớp, trang biến mất.
 - **Quy tắc phân quyền:** để mô hình và `Policy` trong cùng một mô-đun thì Laravel tự tìm thấy. Không dời riêng một trong hai, vì quyền sẽ không được áp đúng.
 - **Lệnh và lớp nghe sự kiện:** khai báo ở `bootstrap/app.php`.
 - **Dời mô hình có sẵn:** kiểm tra `morphMap`, vì tên lớp `User` đang được lưu trong bảng phân công.

@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Filament\Resources\KhachHang\Pages;
+namespace App\Modules\KhachHang\Filament\Resources\KhachHang\Pages;
 
-use App\Filament\Resources\KhachHang\KhachHangResource;
-use App\Models\KhachHang;
+use App\Modules\KhachHang\Filament\Resources\KhachHang\KhachHangResource;
+use App\Modules\KhachHang\Models\KhachHang;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;

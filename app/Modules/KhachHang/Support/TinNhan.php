@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Support;
+namespace App\Modules\KhachHang\Support;
 
 use Illuminate\Support\Facades\Log;
 

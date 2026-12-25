@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\KhachHang;
-use App\Support\LichSuMua;
+use App\Modules\KhachHang\Models\KhachHang;
+use App\Modules\KhachHang\Support\LichSuMua;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;

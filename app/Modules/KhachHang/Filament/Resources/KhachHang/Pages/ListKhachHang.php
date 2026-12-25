@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Filament\Resources\KhachHang\Pages;
+namespace App\Modules\KhachHang\Filament\Resources\KhachHang\Pages;
 
-use App\Filament\Resources\KhachHang\KhachHangResource;
+use App\Modules\KhachHang\Filament\Resources\KhachHang\KhachHangResource;
 use Filament\Resources\Pages\ListRecords;
 
 class ListKhachHang extends ListRecords
