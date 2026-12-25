@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Modules\BaoCao\Filament\Pages\TongQuan;
 use App\Modules\BaoCao\Filament\Pages\XepHangCuaHang;
 use App\Modules\BaoCao\Filament\Widgets\DoanhThuTheoChuoi;
+use App\Modules\BaoCao\Filament\Widgets\DoanhThuTheoNgay;
 use App\Modules\BaoCao\Filament\Widgets\HangBanChay;
 use App\Modules\BaoCao\Filament\Widgets\HangSapHet;
 use App\Modules\BaoCao\Filament\Widgets\SoLieuTongQuan;
@@ -34,7 +35,7 @@ class TongQuanTest extends TestCase
 {
     use RefreshDatabase, TaoPhieuNhapHang;
 
-    private const THANH_PHAN = [SoLieuTongQuan::class, DoanhThuTheoChuoi::class, HangBanChay::class, HangSapHet::class];
+    private const THANH_PHAN = [SoLieuTongQuan::class, DoanhThuTheoNgay::class, DoanhThuTheoChuoi::class, HangBanChay::class, HangSapHet::class];
 
     protected function setUp(): void
     {
@@ -83,6 +84,54 @@ class TongQuanTest extends TestCase
 
         // Dong A: (220.000 - 32.000*220.000/320.000) / 1,1 = 180.000. Dong B (KCT): 100.000 - 32.000*100.000/320.000 = 90.000.
         $this->assertSoLieu(['Doanh thu' => '288.000đ', 'Lãi gộp' => '110.000đ']);
+    }
+
+    /** BC-04: % so ky lien truoc cung do dai (khong theo thang lich), khong chia cho 0. */
+    public function test_phan_tram_so_ky_truoc_tren_o_doanh_thu(): void
+    {
+        $may = $this->bienThe('May');
+        // Ky lien truoc cung do dai voi thang 12 (31 ngay) la 31 ngay truoc 1/12 gio VN, tuc tu 31/10.
+        $this->don('A01', 4_000_000, '2026-11-05 03:00:00', [[$may, 1, 1, 4_000_000]]);
+        $this->don('A01', 1_000_000, '2026-12-10 03:00:00', [[$may, 1, 1, 1_000_000]]);
+        $this->lamViec('ql.a01@example.com', 'A01');
+
+        // (1.000.000 - 4.000.000) / 4.000.000 * 100 = -75%.
+        $this->assertStringContainsString('-75% so kỳ trước', $this->moTaODoanhThu());
+
+        // Ky truoc (thang 10, chua co don nao) bang 0: khong hien %, khong loi chia cho 0.
+        $this->assertStringNotContainsString('so kỳ trước', $this->moTaODoanhThu(['ky' => 'thang-truoc']));
+    }
+
+    /** BC-04: dong 23:59 va 00:01 gio VN nam o hai ngay khac nhau (cung ngay UTC); tong cac cot bang o Doanh thu. */
+    public function test_bieu_do_theo_ngay_dung_ranh_gioi_gio_viet_nam_va_tong_khop_doanh_thu(): void
+    {
+        $may = $this->bienThe('May');
+        $this->don('A01', 100_000, '2026-12-10 16:59:00', [[$may, 1, 1, 100_000]]);
+        $this->don('A01', 200_000, '2026-12-10 17:01:00', [[$may, 1, 1, 200_000]]);
+        $this->lamViec('ql.a01@example.com', 'A01');
+
+        $trang = Livewire::test(DoanhThuTheoNgay::class)->assertOk();
+        $du = (fn (): array => $this->getData())->call($trang->instance());
+        $i10 = array_search('10/12', $du['labels'], true);
+        $i11 = array_search('11/12', $du['labels'], true);
+
+        $this->assertNotFalse($i10);
+        $this->assertNotFalse($i11);
+        $this->assertSame(100_000, $du['datasets'][0]['data'][$i10]);
+        $this->assertSame(200_000, $du['datasets'][0]['data'][$i11]);
+        $this->assertSame(300_000, array_sum($du['datasets'][0]['data']));
+        $this->assertSoLieu(['Doanh thu' => '300.000đ']);
+    }
+
+    /** @param  array<string, mixed>  $loc */
+    private function moTaODoanhThu(array $loc = []): string
+    {
+        $trang = Livewire::test(SoLieuTongQuan::class, ['pageFilters' => $loc])->assertOk();
+        $stats = (fn (): array => $this->getStats())->call($trang->instance());
+        /** @var Stat $doanhThu */
+        $doanhThu = collect($stats)->sole(fn (Stat $s): bool => $s->getLabel() === 'Doanh thu');
+
+        return (string) $doanhThu->getDescription();
     }
 
     /** @return array<string, array{string, string, string}> */
@@ -233,7 +282,7 @@ class TongQuanTest extends TestCase
 
         return [
             'chu' => ['chu@example.com', 'DN', [...$tien, ...$cho, 'Chờ duyệt', 'Giá trị tồn kho'], self::THANH_PHAN],
-            'quan ly' => ['ql.a01@example.com', 'A01', [...$cho, 'Chờ duyệt', ...$tien, 'Giá trị tồn kho'], [SoLieuTongQuan::class, HangBanChay::class, HangSapHet::class]],
+            'quan ly' => ['ql.a01@example.com', 'A01', [...$cho, 'Chờ duyệt', ...$tien, 'Giá trị tồn kho'], [SoLieuTongQuan::class, DoanhThuTheoNgay::class, HangBanChay::class, HangSapHet::class]],
             'ke toan' => ['ketoan@example.com', 'DN', [...$tien, ...$cho, 'Giá trị tồn kho'], self::THANH_PHAN],
             'thu ngan' => ['thungan.a01@example.com', 'A01', $cho, [SoLieuTongQuan::class]],
             'thu kho' => ['thukho.a01@example.com', 'A01', [], [HangSapHet::class]],
@@ -346,10 +395,10 @@ class TongQuanTest extends TestCase
         ));
 
         $this->lamViec('ql.a01@example.com', 'A01');
-        $this->assertSame([[SoLieuTongQuan::class, 'full'], [HangSapHet::class, 'full'], [HangBanChay::class, 'full']], $xep());
+        $this->assertSame([[SoLieuTongQuan::class, 'full'], [DoanhThuTheoNgay::class, 'full'], [HangSapHet::class, 'full'], [HangBanChay::class, 'full']], $xep());
 
         $this->lamViec('ketoan@example.com', 'DN');
-        $this->assertSame([[SoLieuTongQuan::class, 'full'], [DoanhThuTheoChuoi::class, 'full'], [HangBanChay::class, 1], [HangSapHet::class, 1]], $xep());
+        $this->assertSame([[SoLieuTongQuan::class, 'full'], [DoanhThuTheoNgay::class, 'full'], [DoanhThuTheoChuoi::class, 'full'], [HangBanChay::class, 1], [HangSapHet::class, 1]], $xep());
 
         $this->lamViec('thukho.a01@example.com', 'A01');
         $this->assertSame([[HangSapHet::class, 'full']], $xep());

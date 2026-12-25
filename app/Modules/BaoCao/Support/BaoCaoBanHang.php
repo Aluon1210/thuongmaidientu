@@ -81,6 +81,91 @@ final class BaoCaoBanHang
     }
 
     /**
+     * Doanh thu tung ngay trong ky da chon va ky lien truoc cung do dai (giay), gio Viet Nam (khong co
+     * gio tiet kiem anh sang nen cu moi 86400 giay la sang ngay moi); ngay khong co don la 0. Hai ky
+     * ghep theo so ngay ke tu dau ky (ngay dau voi ngay dau), khong theo ngay lich (the BC-04).
+     *
+     * @param  EloquentBuilder<OrgUnit>  $donVi  tu phamVi(), chi lay cot id
+     * @param  array<string, mixed>  $loc
+     * @return array{list<string>, list<int>, list<int>} nhan ngay (d/m) ky nay, doanh thu ky nay, doanh thu ky truoc
+     */
+    public static function theoNgay(EloquentBuilder $donVi, array $loc): array
+    {
+        [$tu, $den] = self::khoangThoiGian($loc);
+        [$tuTruoc, $denTruoc] = self::khoangThoiGianTruoc($loc);
+        $soNgay = intdiv($den->getTimestamp() - $tu->getTimestamp(), 86400);
+
+        $theoKy = fn (CarbonImmutable $tu, CarbonImmutable $den): array => self::gomTheoNgay(
+            DB::table('don_hang')->whereIn('don_vi_id', $donVi)
+                ->where('trang_thai', 'hoan_thanh')
+                ->where('hoan_thanh_luc', '>=', $tu)
+                ->where('hoan_thanh_luc', '<', $den)
+                ->select(['hoan_thanh_luc', 'tong_tien'])
+                ->get(),
+            $tu,
+        );
+
+        $kyNay = $theoKy($tu, $den);
+        $kyTruoc = $theoKy($tuTruoc, $denTruoc);
+
+        $nhan = $soKyNay = $soKyTruoc = [];
+        for ($i = 0; $i < $soNgay; $i++) {
+            $nhan[] = $tu->addDays($i)->setTimezone(self::GIO)->format('d/m');
+            $soKyNay[] = $kyNay[$i] ?? 0;
+            $soKyTruoc[] = $kyTruoc[$i] ?? 0;
+        }
+
+        return [$nhan, $soKyNay, $soKyTruoc];
+    }
+
+    /**
+     * Gom theo so ngay (86400 giay) ke tu $dauKy. Dung hieu giay thay vi doi mui gio tung dong, vi
+     * gio Viet Nam khong doi theo mua nen ranh gioi ngay luon cach deu.
+     *
+     * @param  iterable<int, \stdClass>  $don
+     * @return array<int, int>
+     */
+    private static function gomTheoNgay(iterable $don, CarbonImmutable $dauKy): array
+    {
+        $gom = [];
+        foreach ($don as $d) {
+            $ngay = intdiv(CarbonImmutable::parse($d->hoan_thanh_luc, 'UTC')->getTimestamp() - $dauKy->getTimestamp(), 86400);
+            $gom[$ngay] = ($gom[$ngay] ?? 0) + (int) $d->tong_tien;
+        }
+
+        return $gom;
+    }
+
+    /**
+     * Don hoan thanh trong ky lien truoc, cung do dai voi ky da chon o $loc. Dung de tinh % so ky truoc.
+     *
+     * @param  array<string, mixed>  $loc
+     */
+    public static function donHoanThanhKyTruoc(array $loc): Builder
+    {
+        [$tu, $den] = self::khoangThoiGianTruoc($loc);
+
+        return DB::table('don_hang')
+            ->where('don_hang.trang_thai', 'hoan_thanh')
+            ->where('don_hang.hoan_thanh_luc', '>=', $tu)
+            ->where('don_hang.hoan_thanh_luc', '<', $den);
+    }
+
+    /**
+     * Ky lien truoc, cung do dai (giay) voi ky da chon o $loc.
+     *
+     * @param  array<string, mixed>  $loc
+     * @return array{CarbonImmutable, CarbonImmutable}
+     */
+    private static function khoangThoiGianTruoc(array $loc): array
+    {
+        [$tu, $den] = self::khoangThoiGian($loc);
+        $giay = $den->getTimestamp() - $tu->getTimestamp();
+
+        return [$tu->subSeconds($giay), $tu];
+    }
+
+    /**
      * Dau va cuoi (khong gom) cua ky theo gio Viet Nam, doi sang gio luu trong co so du lieu.
      *
      * @param  array<string, mixed>  $loc
