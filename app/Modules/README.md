@@ -1,10 +1,10 @@
 # Các mô-đun của hệ thống
 
-Chín mô-đun theo chín nhóm trong [bộ ca sử dụng](../../docs/ca-su-dung.md). `BanTaiQuay`, `KhachHang` và `NoiDung` đã có mã. Các mô-đun khác mới là khung thư mục: mã đang chạy vẫn ở chỗ cũ, README của từng mô-đun ghi rõ tệp nào thuộc về nó.
+Mười một mô-đun: chín theo chín nhóm trong [bộ ca sử dụng](../../docs/ca-su-dung.md), thêm hai mô-đun dùng chung `XacThuc` và `ThanhToan` (chủ duyệt 25/12/2026). `BanTaiQuay`, `KhachHang` và `NoiDung` đã có mã. Các mô-đun khác mới là khung thư mục: mã đang chạy vẫn ở chỗ cũ, README của từng mô-đun ghi rõ tệp nào thuộc về nó.
 
 | Nhóm | Mô-đun | Lo việc | Số ca | Tệp đang ở chỗ cũ |
 |---|---|---|--:|--:|
-| 1 | [`Nen`](Nen/README.md) | Nền: tổ chức, tài khoản, quyền | 12 | 37 |
+| 1 | [`Nen`](Nen/README.md) | Nền: tổ chức, tài khoản, quyền | 9 | 33 |
 | 2 | [`SanPham`](SanPham/README.md) | Sản phẩm | 6 | 26 |
 | 3 | [`Kho`](Kho/README.md) | Kho | 16 | 55 |
 | 4 | [`BanTaiQuay`](BanTaiQuay/README.md) | Bán tại quầy và ca làm | 13 | 0, đã dời |
@@ -13,6 +13,8 @@ Chín mô-đun theo chín nhóm trong [bộ ca sử dụng](../../docs/ca-su-dun
 | 7 | [`NoiDung`](NoiDung/README.md) | Nội dung trang web | 8 | 0, đã dời |
 | 8 | [`BaoCao`](BaoCao/README.md) | Báo cáo, chỉ tiêu, hoa hồng | 8 | 10 |
 | 9 | [`HoaDonVanHanh`](HoaDonVanHanh/README.md) | Hóa đơn điện tử và vận hành | 5 | 0 |
+| Dùng chung | [`XacThuc`](XacThuc/README.md) | Đăng nhập, đăng ký, mật khẩu | 4 | 4 |
+| Dùng chung | [`ThanhToan`](ThanhToan/README.md) | Ghi và đổi trạng thái thanh toán | 5 | Chưa có lớp riêng |
 
 ## Thư mục con
 
@@ -32,6 +34,7 @@ Chín mô-đun theo chín nhóm trong [bộ ca sử dụng](../../docs/ca-su-dun
 2. `Actions`, `Support`, `Models` không gọi lớp trong `Filament`.
 3. Hàm dùng chung cho nhiều mô-đun đặt ở `Nen`.
 4. Tệp thay đổi cơ sở dữ liệu, giao diện Blade, đường dẫn và kiểm thử vẫn ở `database`, `resources/views`, `routes`, `tests`.
+5. **Chỉ tạo mô-đun cho mã mình tự viết.** Phần thư viện đã đóng gói thì dùng thẳng, không bọc thêm lớp: gửi thư và chuông thông báo (Laravel, Filament), ảnh (`medialibrary`), nhật ký thao tác (`activitylog`), vai trò và quyền (`permission`). Thư báo của mô-đun nào để trong `Notifications` của mô-đun đó. Khi có mã chung thật sự cho nhiều mô-đun thì mới tách mô-đun mới.
 
 ## Trước khi đặt lớp đầu tiên vào đây
 
