@@ -16,4 +16,4 @@ Lớp mới đặt trong `App\Modules\ThanhToan`. Cách dùng chung cho mọi m�
 
 ## Mã
 
-`Actions/GhiThanhToan`.
+`Actions/GhiThanhToan`, `Support/MaQrChuyenKhoan` (mã QR chuyển khoản theo chuẩn VietQR).

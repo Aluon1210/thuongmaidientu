@@ -1166,7 +1166,7 @@ Mã PIN làm chậm việc bán hàng nên chủ bỏ. Giảm giá vượt ngư�
 
 **Luồng chính**
 
-1. Chủ mở trang cài đặt, thấy bốn nhóm: trang web bán hàng, ngưỡng cần duyệt, tích điểm, hạng thành viên.
+1. Chủ mở trang cài đặt, thấy năm nhóm: trang web bán hàng, tài khoản nhận chuyển khoản, ngưỡng cần duyệt, tích điểm, hạng thành viên.
 2. Chủ sửa số và lưu.
 
 **Quy tắc: giá trị mặc định và nơi dùng**
@@ -1175,6 +1175,7 @@ Mã PIN làm chậm việc bán hàng nên chủ bỏ. Giảm giá vượt ngư�
 |---|---|---|---|
 | Nhận đơn trên trang web | Tắt | [UC-504](#uc-504), [UC-505](#uc-505) | Có |
 | Nhắc cửa hàng khi đơn chờ xác nhận quá | 60 phút | [UC-514](#uc-514) | Có |
+| Tài khoản nhận chuyển khoản (chỉ chủ thấy và đổi, có nhật ký) | Trống | [UC-405](#uc-405) | Có |
 | Thu ngân giảm giá vượt … phải ghi lý do và báo quản lý | 10% | [UC-406](#uc-406) | Chưa, chờ QUAY-07 |
 | Phiếu nhập vượt … phải duyệt | 20.000.000đ | [UC-305](#uc-305) | Có |
 | Số tiền mua được 1 điểm | 10.000đ | [UC-605](#uc-605) | Có |
@@ -2024,16 +2025,16 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (QUAY-15, QUAY-16), chờ chọn nhà cung cấp (QĐ-13) |
+| **Trạng thái** | Có mã QR (QUAY-15); tự nhận báo tiền chưa làm (QUAY-16). Chờ chủ nhập tài khoản công ty (QĐ-13) |
 | **Tác nhân** | Thu ngân; phụ: Nhà cung cấp QR |
-| **Vào từ** | Chọn "QR" trong hộp thu tiền |
+| **Vào từ** | Thêm cách trả "Chuyển khoản" trong hộp thu tiền |
 | **Điều kiện trước** | Có tài khoản nhận tiền của công ty đã cấu hình |
 | **Kết quả** | Tiền về đúng tài khoản công ty, đơn tự hoàn thành |
 | **Khi thất bại** | Đơn chưa hoàn thành; khách đổi cách trả được |
 
 **Luồng chính (dự kiến)**
 
-1. Hệ thống tạo mã QR có sẵn số tiền và mã đơn, có hạn.
+1. Hệ thống hiện mã QR có sẵn số tiền của khoản chuyển khoản và nội dung là mã tạm của giỏ (đơn chưa có mã lúc này).
 2. Khách quét bằng ứng dụng ngân hàng và trả.
 3. Nhà cung cấp gửi báo tiền về cho hệ thống.
 4. Hệ thống kiểm chữ ký, tìm đơn, so số tiền, ghi khoản thu kèm mã giao dịch.
@@ -2041,6 +2042,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 **Luồng khác và lỗi**
 
+- **1b. Chưa đặt tài khoản nhận tiền:** báo rõ, không có mã; các cách trả khác vẫn thu được.
 - **3a. Báo về chậm:** thu ngân bấm "Kiểm tra lại".
 - **4a. Báo giả, sai chữ ký:** từ chối.
 - **4b. Cùng một giao dịch báo nhiều lần:** chỉ ghi một khoản, vì `ma_giao_dich` không trùng.
