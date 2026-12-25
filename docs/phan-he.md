@@ -133,9 +133,9 @@ Mọi phân hệ đều được gọi NEN nên không vẽ mũi tên. Đường
 |---|---|
 | Lo việc | Bảng tổng quan, xếp hạng, doanh số theo người bán, chỉ tiêu, hoa hồng |
 | Bảng | Chưa có. Bảng chỉ tiêu và hoa hồng do BC-02, BC-07, BC-08 tạo. Với đơn hàng và tồn kho thì chỉ đọc |
-| Cửa vào | `BaoCaoBanHang` (nơi duy nhất định nghĩa doanh thu), `BangTongQuan` (ai thấy khối nào) |
-| Màn hình | `TongQuan`, `XepHangCuaHang`, `app/Filament/Widgets` |
-| Kiểm thử | `TongQuanTest`, `QuanLyTinhTest`, `DashboardTest` |
+| Cửa vào | `BaoCaoBanHang` (nơi duy nhất định nghĩa doanh thu, doanh số theo người bán), `BangTongQuan` (ai thấy khối nào) |
+| Màn hình | `TongQuan`, `XepHangCuaHang`, `DoanhSoCuaToi`, `app/Filament/Widgets` |
+| Kiểm thử | `TongQuanTest`, `QuanLyTinhTest`, `DashboardTest`, `DoanhSoTheoNguoiBanTest` |
 
 ### HD · Hóa đơn điện tử
 

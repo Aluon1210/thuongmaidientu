@@ -3,14 +3,15 @@
 namespace App\Modules\BanTaiQuay\Support;
 
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
+use App\Modules\BaoCao\Support\BaoCaoBanHang;
 use App\Modules\Nen\Models\User;
 use App\Modules\ThanhToan\Actions\GhiThanhToan;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
- * So lieu "Cong viec cua toi" o trang tai khoan cua nhan vien: ca dang mo va don minh ban.
- * shortcut: dem don hoan_thanh theo nguoi_ban_id, chua tru don tra (QUAY-10); BC-01 lam so doanh so chinh thuc thi doi sang dung chung.
+ * So lieu "Cong viec cua toi" o trang tai khoan cua nhan vien: ca dang mo va don minh ban (cach tinh
+ * dung chung voi BC-01, da tru don tra).
  */
 class CongViecCuaToi
 {
@@ -39,14 +40,11 @@ class CongViecCuaToi
     /** @return array{so_don: int, tien: int} */
     private static function donDaBan(User $nguoi, CarbonImmutable $tu, CarbonImmutable $den): array
     {
-        $dong = DB::table('don_hang')
-            ->where('nguoi_ban_id', $nguoi->id)
-            ->where('trang_thai', 'hoan_thanh')
-            ->where('hoan_thanh_luc', '>=', $tu->utc())
-            ->where('hoan_thanh_luc', '<', $den->utc())
-            ->selectRaw('count(*) as so_don, coalesce(sum(tong_tien), 0) as tien')
-            ->first();
+        $hang = BaoCaoBanHang::theoNguoiBan(
+            BaoCaoBanHang::donHoanThanhTrongKhoang($tu->utc(), $den->utc()),
+            User::query()->whereKey($nguoi->id),
+        )->first();
 
-        return ['so_don' => (int) $dong->so_don, 'tien' => (int) $dong->tien];
+        return ['so_don' => (int) $hang['so_don'], 'tien' => (int) $hang['tien']];
     }
 }

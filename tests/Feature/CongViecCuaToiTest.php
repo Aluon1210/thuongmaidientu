@@ -67,6 +67,35 @@ class CongViecCuaToiTest extends TestCase
             ->assertDontSee('999.000 đ');
     }
 
+    /** theoNguoiBan() khong duoc tu lay dong dau khi co nhieu nguoi: phai loc dung nguoi dang nhap. */
+    public function test_cong_viec_cua_toi_dung_khi_co_nguoi_ma_nho_hon_va_lon_hon(): void
+    {
+        $this->travelTo('2026-12-24 03:00:00'); // 10:00 gio VN
+        $thuNgan = $this->nguoi('thungan.a01@example.com');
+        $chu = $this->nguoi('chu@example.com'); // id nho hon (tao truoc trong seeder)
+        $sauThuNgan = User::factory()->create(['id' => $thuNgan->id + 1000]); // id lon hon
+
+        $this->don($thuNgan, 'hoan_thanh', '2026-12-24 02:00:00', 120000);
+        $this->don($chu, 'hoan_thanh', '2026-12-24 02:00:00', 999000);
+        $this->don($sauThuNgan, 'hoan_thanh', '2026-12-24 02:00:00', 888000);
+
+        $this->actingAs($thuNgan)->get(route('tai-khoan'))->assertOk()
+            ->assertSeeInOrder(['Đơn bán hôm nay', '1', 'Tiền hôm nay', '120.000 đ'])
+            ->assertDontSee('999.000 đ')->assertDontSee('888.000 đ');
+    }
+
+    /** Chua ban gi trong ngay thi thay 0, khong phai lay nham so cua nguoi khac. */
+    public function test_cong_viec_cua_toi_chua_ban_gi_thi_thay_0(): void
+    {
+        $this->travelTo('2026-12-24 03:00:00');
+        $thuNgan = $this->nguoi('thungan.a01@example.com');
+        $this->don($this->nguoi('chu@example.com'), 'hoan_thanh', '2026-12-24 02:00:00', 999000);
+
+        $this->actingAs($thuNgan)->get(route('tai-khoan'))->assertOk()
+            ->assertSeeInOrder(['Đơn bán hôm nay', '0', 'Tiền hôm nay', '0 đ'])
+            ->assertDontSee('999.000 đ');
+    }
+
     public function test_thu_kho_khong_co_quyen_ban_thi_khong_thay_nut_ban_hang(): void
     {
         $this->actingAs($this->nguoi('thukho.a01@example.com'))->get(route('tai-khoan'))->assertOk()
