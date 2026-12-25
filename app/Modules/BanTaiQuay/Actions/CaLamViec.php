@@ -5,7 +5,6 @@ namespace App\Modules\BanTaiQuay\Actions;
 use App\Models\OrgUnit;
 use App\Models\User;
 use App\Modules\BanTaiQuay\Models\CaLam;
-use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
 use App\Modules\Nen\Enums\OrgUnitType;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
@@ -18,8 +17,7 @@ use LogicException;
  */
 class CaLamViec
 {
-    /** shortcut: dung quyen xu ly don; QUAY-04 doi sang quyen ban tai quay. */
-    public const QUYEN = XuLyDonHang::QUYEN;
+    public const QUYEN = 'BanTaiQuay:DonHang';
 
     /**
      * Mo ca tai cua hang dang lam viec. Khong goi trong giao dich da doc du lieu.

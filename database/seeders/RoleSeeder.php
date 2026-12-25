@@ -50,7 +50,7 @@ class RoleSeeder extends Seeder
             'ViewAny:OrgUnit', 'View:OrgUnit', 'Create:OrgUnit', 'Update:OrgUnit', 'Delete:OrgUnit',
             'ViewAny:User', 'View:User', 'Create:User', 'Update:User', 'Delete:User',
             'View:XepHangCuaHang', 'View:TongQuan',
-            'ViewAny:DonHang', 'View:DonHang', 'XuLy:DonHang', 'TraCuu:DonHang',
+            'ViewAny:DonHang', 'View:DonHang', 'XuLy:DonHang', 'TraCuu:DonHang', 'BanTaiQuay:DonHang',
             'Duyet:ChungTu',
             'ChonHang:SanPham',
             'ViewAny:KhachHang', 'View:KhachHang', 'Update:KhachHang',
@@ -59,7 +59,7 @@ class RoleSeeder extends Seeder
         ],
         'Kế toán' => self::KE_TOAN,
         'Thủ kho' => self::THU_KHO,
-        'Thu ngân' => ['ViewAny:DonHang', 'View:DonHang', 'XuLy:DonHang', 'TraCuu:DonHang'],
+        'Thu ngân' => ['ViewAny:DonHang', 'View:DonHang', 'XuLy:DonHang', 'TraCuu:DonHang', 'BanTaiQuay:DonHang'],
     ];
 
     public function run(): void
