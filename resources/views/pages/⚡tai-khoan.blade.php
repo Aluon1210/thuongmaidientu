@@ -3,7 +3,9 @@
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
 use App\Modules\BanTaiQuay\Support\CongViecCuaToi;
 use App\Modules\KhachHang\Actions\XacMinhSoDienThoai;
+use App\Modules\Nen\Actions\ChamCong;
 use App\Modules\Nen\Concerns\ProfileValidationRules;
+use App\Modules\Nen\Support\BangCong;
 use App\Modules\Nen\Support\SoDienThoai;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
@@ -64,6 +66,22 @@ new #[Layout('layouts::cua-hang')] #[Title('Tài khoản')] class extends Compon
         return $nguoi->is_active && $nguoi->assignments()->exists() ? CongViecCuaToi::cua($nguoi) : null;
     }
 
+    public function vaoLam(ChamCong $chamCong): void
+    {
+        $this->resetErrorBag();
+        $this->thongBao = '';
+        $luot = $chamCong->vao(Auth::user(), request()->ip());
+        $this->thongBao = "Đã vào làm ở {$luot->donVi->name} lúc ".BangCong::luc($luot->vao_luc, 'H:i').'.';
+    }
+
+    public function tanLam(ChamCong $chamCong): void
+    {
+        $this->resetErrorBag();
+        $this->thongBao = '';
+        $luot = $chamCong->ra(Auth::user(), request()->ip());
+        $this->thongBao = 'Đã tan làm lúc '.BangCong::luc($luot->ra_luc, 'H:i').'. Lượt này '.BangCong::gio($luot->soPhut()).'.';
+    }
+
     public function luu(): void
     {
         $this->email = Str::lower($this->email);
@@ -115,6 +133,8 @@ new #[Layout('layouts::cua-hang')] #[Title('Tài khoản')] class extends Compon
                 @php
                     $nguoi = auth()->user();
                     $duocBan = $nguoi->can(CaLamViec::QUYEN);
+                    $dangLam = app(ChamCong::class)->dangMo($nguoi);
+                    $noiLam = $nguoi->activeUnit();
                     $tien = fn (int $so): string => number_format($so, 0, ',', '.').' đ';
                 @endphp
                 <section class="the" aria-labelledby="cong-viec">
@@ -125,6 +145,20 @@ new #[Layout('layouts::cua-hang')] #[Title('Tài khoản')] class extends Compon
                             <li>{{ $pc->orgUnit?->name }} · {{ $pc->role?->label() }}@if ($pc->org_unit_id === $nguoi->activeUnit()?->id) (đang làm) @endif</li>
                         @endforeach
                     </ul>
+
+                    <div class="tk-cham">
+                        @if ($dangLam)
+                            <p>Đang làm ở <b>{{ $dangLam->donVi->name }}</b> từ <b class="so">{{ BangCong::luc($dangLam->vao_luc, 'H:i d/m') }}</b></p>
+                            @if (BangCong::luc($dangLam->vao_luc, 'Y-m-d') !== BangCong::luc(now(), 'Y-m-d'))
+                                <p class="phu">Lượt này mở từ hôm trước. Nếu bạn quên tan làm, bấm "Tan làm" rồi báo quản lý sửa giờ.</p>
+                            @endif
+                            <button type="button" class="nut nut-toi" wire:click="tanLam" wire:loading.attr="disabled">Tan làm</button>
+                        @elseif ($noiLam)
+                            <button type="button" class="nut nut-chinh" wire:click="vaoLam" wire:loading.attr="disabled">Vào làm ở {{ $noiLam->name }}</button>
+                        @endif
+                        @error('cham_cong') <small class="loi" role="alert">{{ $message }}</small> @enderror
+                        <a class="chu-lien-ket" href="{{ route('cham-cong') }}">Xem bảng công tháng</a>
+                    </div>
 
                     @if ($cv['ca'])
                         <p>Ca đang mở ở <b>{{ $cv['ca']['cua_hang'] }}</b> từ {{ $cv['ca']['mo_luc'] }}. Tiền đầu ca {{ $tien($cv['ca']['tien_dau_ca']) }}, đã thu trong ca <b class="so">{{ $tien($cv['ca']['da_thu']) }}</b>.</p>

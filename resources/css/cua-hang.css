@@ -497,6 +497,11 @@ body:has(.ct-dinh) .chan-trang { padding-bottom: 96px; }
 .tk-cv div { padding: 12px; border-radius: 12px; background: var(--giay); }
 .tk-cv dt { font-size: 13px; color: var(--muc-3); }
 .tk-cv dd { margin: 4px 0 0; font-weight: 700; }
+.tk-cham { display: grid; gap: 8px; justify-items: start; padding: 14px; border: 1px solid var(--vien); border-radius: 12px; }
+.tk-cong { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tk-cong th, .tk-cong td { padding: 10px 8px; border-bottom: 1px solid var(--vien); text-align: left; }
+.tk-cong th { font-size: 13px; color: var(--muc-3); }
+.tk-cong th:last-child, .tk-cong td:last-child { text-align: right; }
 .tk-lien-ket { display: flex; flex-wrap: wrap; gap: 8px; }
 .tk-lien-ket .nut { width: auto; }
 
@@ -509,6 +514,13 @@ body:has(.ct-dinh) .chan-trang { padding-bottom: 96px; }
 @media (max-width: 640px) {
   .tk-loc { grid-template-columns: 1fr; }
   .tk-tab button { flex: none; }
+  .tk-cham .nut { width: 100%; height: auto; min-height: 48px; white-space: normal; }
+  /* Moi luot cham cong la mot the. */
+  .tk-cong, .tk-cong tbody { display: grid; gap: 10px; }
+  .tk-cong thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tk-cong tr { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--vien); border-radius: 12px; }
+  .tk-cong td, .tk-cong td:last-child { display: flex; justify-content: space-between; gap: 12px; padding: 0; border: 0; text-align: right; }
+  .tk-cong td::before { content: attr(data-nhan); color: var(--muc-3); }
 }
 
 /* Tin tuc (the ND-03) */

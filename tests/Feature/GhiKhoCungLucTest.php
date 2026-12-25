@@ -253,6 +253,25 @@ class GhiKhoCungLucTest extends TestCase
         }
     }
 
+    public function test_hai_may_cung_bam_vao_lam_chi_co_mot_luot_va_nhieu_nguoi_cung_vao_deu_duoc(): void
+    {
+        $nguoi = $this->nhanVien('ql.a01@example.com')->id;
+
+        $ketQua = $this->chayCungLuc('A01', $this->op, [['vao-lam', $this->donVi('A01'), $nguoi], ['vao-lam', $this->donVi('A02'), $nguoi]], ['users', ['id' => $nguoi]]);
+        sort($ketQua);
+
+        $this->assertStringStartsWith('tu-choi: Bạn đang làm ở', $ketQua[0], implode("\n", $ketQua));
+        $this->assertSame('xong', $ketQua[1]);
+        $this->assertSame(1, DB::table('cham_cong')->where('nhan_vien_id', $nguoi)->count());
+
+        // Dau gio nhieu nguoi cung bam: khoa cheo giua ho phai duoc thu lai, khong ai bi loi.
+        $viec = array_map(fn (string $email, string $ma): array => ['vao-lam', $this->donVi($ma), $this->nhanVien($email)->id],
+            ['thungan.a01@example.com', 'thukho.a01@example.com', 'ql.mienbac@example.com', 'ql.chuoib@example.com'], ['A01', 'A01', 'A-MB', 'B']);
+
+        $this->assertSame(array_fill(0, 4, 'xong'), $this->chayCungLuc('A01', $this->op, $viec, ['users', ['is_active' => 1]]));
+        $this->assertSame(5, DB::table('cham_cong')->count());
+    }
+
     private function themTon(string $ma): void
     {
         DB::table('ton_kho')->updateOrInsert(['don_vi_id' => $this->donVi($ma), 'bien_the_id' => $this->op], ['so_luong' => 5, 'gia_von_binh_quan' => 500]);

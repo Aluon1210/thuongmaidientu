@@ -4,7 +4,7 @@ Cây đơn vị, tài khoản, vai trò, phân công, quy tắc duyệt, cài đ
 
 Lớp mới đặt trong `App\Modules\Nen`. Cách dùng chung cho mọi mô-đun: [README](../README.md).
 
-**Bảng được ghi:** `org_units`, `users`, `roles`, `permissions`, `model_has_roles`, `settings`, `notifications`, `activity_log`.
+**Bảng được ghi:** `org_units`, `users`, `roles`, `permissions`, `model_has_roles`, `settings`, `notifications`, `activity_log`, `cham_cong`.
 
 ## Ca sử dụng
 
