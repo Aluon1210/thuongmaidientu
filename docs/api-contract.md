@@ -512,7 +512,7 @@ Chủ bỏ ngày 25/12/2026. Lớp `MaPin` và khối đặt PIN trong trang H�
 
 **Trang chi tiết:**
 
-- `$khach->diem(): int`: tổng sổ điểm, dùng chung mọi chuỗi (chưa có tích điểm, KH-02).
+- `$khach->diem(): int`: tổng sổ điểm, dùng chung mọi chuỗi. Đơn hoàn thành tự cộng (KH-02).
 - `App\Modules\KhachHang\Support\LichSuMua::cua(User $nguoi, KhachHang $khach): array{don, con_nua}`, chỉ đọc, không có quyền xem khách thì `AuthorizationException`. Tối đa 50 đơn, mới nhất trước.
   - Mỗi đơn: `ma`, `ngay` (`d/m/Y H:i`), `cua_hang`, `trong_pham_vi`, `trang_thai` (chữ), `tong_tien`, `mon`: `ten`, `so_luong`, `da_tra`, `so_seri`, `bao_hanh_den`, `con_bao_hanh`, `don_gia`.
   - Đơn ngoài phạm vi: chỉ có khi người xem có `TraCuu:DonHang`, chỉ đơn hoàn thành; `trang_thai`, `tong_tien` là `null` và `mon` **không có** khóa `don_gia`. Hiện dấu gạch, không hiện 0.

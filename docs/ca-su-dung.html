@@ -658,7 +658,7 @@ flowchart LR
 | [UC-602](#uc-602) | Xác minh số điện thoại | Khách có tài khoản | Đã có | WEB-07 |
 | [UC-603](#uc-603) | Tự xóa tài khoản | Khách có tài khoản | Đã có | |
 | [UC-604](#uc-604) | Tra cứu, sửa hồ sơ khách | Quản lý, Chủ | Đã có | |
-| [UC-605](#uc-605) | Tích điểm và thu hồi điểm | Hệ thống | Chưa làm | KH-02, KH-05 |
+| [UC-605](#uc-605) | Tích điểm và thu hồi điểm | Hệ thống | Một phần | KH-02, KH-05 |
 | [UC-606](#uc-606) | Đổi điểm thành tiền tại quầy | Thu ngân | Chưa làm | KH-03 |
 | [UC-607](#uc-607) | Xem hạng thành viên và điểm | Khách có tài khoản, Thu ngân | Chưa làm | KH-04 |
 
@@ -1174,7 +1174,7 @@ Mã PIN làm chậm việc bán hàng nên chủ bỏ. Giảm giá vượt ngư�
 | Nhận đơn trên trang web | Tắt | [UC-504](#uc-504), [UC-505](#uc-505) | Có |
 | Thu ngân giảm giá vượt … phải ghi lý do và báo quản lý | 10% | [UC-406](#uc-406) | Chưa, chờ QUAY-07 |
 | Phiếu nhập vượt … phải duyệt | 20.000.000đ | [UC-305](#uc-305) | Có |
-| Số tiền mua được 1 điểm | 10.000đ | [UC-605](#uc-605) | Chưa, chờ KH-02 |
+| Số tiền mua được 1 điểm | 10.000đ | [UC-605](#uc-605) | Có |
 | 1 điểm đổi được | 100đ | [UC-606](#uc-606) | Chưa, chờ KH-03 |
 | Mốc Bạc, Vàng, Kim cương | 5, 20, 50 triệu trong 12 tháng | [UC-607](#uc-607) | Chưa, chờ KH-04 |
 
@@ -2807,7 +2807,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (KH-02, KH-05) |
+| **Trạng thái** | Một phần. Tích điểm đã có (KH-02); thu hồi điểm khi trả hàng, hủy đơn chưa làm (KH-05) |
 | **Tác nhân** | Hệ thống |
 | **Vào từ** | Tự chạy khi đơn hoàn thành, bị trả hoặc bị hủy |
 | **Điều kiện trước** | Đơn có gắn khách |
@@ -2827,7 +2827,8 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 - **A. Khách trả hàng:** trừ phần điểm đã tích của hàng trả, trả lại phần điểm khách đã dùng cho hàng đó.
 - **B. Hủy đơn đã thu tiền:** điểm về đúng như trước khi mua.
 - **C. Điểm về âm:** được phép và hiện rõ, vì khách đã tiêu điểm của hàng nay đem trả.
-- **D. Đơn cũ trước khi có tính năng:** một lệnh cộng bù, chạy lại không cộng thêm.
+- **D. Đơn cũ trước khi có tính năng:** chạy `php artisan diem:cong-bu`, tính theo mức đang đặt; chạy lại không cộng thêm.
+- **E. Đơn chưa đủ 1 điểm:** không ghi dòng nào.
 
 **Ví dụ:** đơn 105.000đ được 10 điểm. Tích 50, dùng 20, trả hàng trừ 10, còn 20.
 **Quy tắc:** điểm luôn là tổng của sổ điểm, không lưu số dư riêng.

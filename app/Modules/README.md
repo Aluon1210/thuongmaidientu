@@ -42,5 +42,5 @@ Các lớp tự nạp được theo tên `App\Modules\...`, nhưng Filament chư
 
 - **Màn hình quản trị:** thêm `discoverResources`, `discoverPages`, `discoverWidgets` cho mô-đun ở `AdminPanelProvider`, theo mẫu của `BanTaiQuay`, `KhachHang`, `NoiDung`. Không dùng dấu `*`: trên Windows Filament ghép sai tên lớp, trang biến mất.
 - **Quy tắc phân quyền:** để mô hình và `Policy` trong cùng một mô-đun thì Laravel tự tìm thấy. Không dời riêng một trong hai, vì quyền sẽ không được áp đúng.
-- **Lệnh và lớp nghe sự kiện:** khai báo ở `bootstrap/app.php`.
+- **Lệnh:** khai báo ở `routes/console.php`. **Lớp nghe sự kiện:** khai báo ở `AppServiceProvider`, ví dụ `TichDiem` nghe `DonHoanThanh`.
 - **Dời mô hình có sẵn:** kiểm tra `morphMap`, vì tên lớp `User` đang được lưu trong bảng phân công.

@@ -397,7 +397,7 @@ Chủ bỏ mã PIN ngày 25/12/2026 vì làm chậm việc bán hàng. Mục 1, 
 **Các phần trong module**
 
 1. **Danh sách và hồ sơ khách** (`/admin/khach-hang`) · Đã có. Lịch sử mua, bảo hành. Thẻ: KH-01
-2. **Tích điểm** · Cần làm. Đơn hoàn thành thì tự cộng, 10.000đ được 1 điểm, mỗi đơn chỉ cộng một lần. Thẻ: KH-02
+2. **Tích điểm** · Đã có. Đơn hoàn thành thì tự cộng, 10.000đ được 1 điểm, mỗi đơn chỉ cộng một lần. Thẻ: KH-02
 3. **Đổi điểm** · Cần làm. Trừ tiền ngay lúc trả tại quầy, 1 điểm bằng 100đ, không đổi quá số điểm có. Thẻ: KH-03
 4. **Hạng Bạc, Vàng, Kim cương** · Cần làm. Tính từ số tiền mua trong 12 tháng gần nhất: 5, 20, 50 triệu. Thẻ: KH-04
 5. **Thu hồi điểm** · Cần làm. Khi khách trả hàng hoặc đơn bị hủy. Thẻ: KH-05
@@ -413,8 +413,8 @@ Chủ bỏ mã PIN ngày 25/12/2026 vì làm chậm việc bán hàng. Mục 1, 
 **Nhiệm vụ:** đơn quầy hoặc đơn trực tuyến hoàn thành thì khách tự được cộng điểm.
 **Phân hệ:** KH, nghe DON · **Chờ:** QUAY-03
 **Làm:**
-1. Tạo sự kiện `App\Events\DonHoanThanh` (mang mã đơn), phát trong giao dịch ở `BanTaiQuay::hoanThanh` và `XuLyDonHang::hoanThanh`. Hoa hồng (BC-08) và hóa đơn (HD-02) dùng lại sự kiện này.
-2. `App\Actions\TichDiem` nghe sự kiện, ghi một dòng `lich_su_diem` lý do `tich_diem`. Mức đọc từ `BusinessSettings::loyalty_amount_per_point`, phần lẻ bỏ. Đơn không có khách thì bỏ qua.
+1. Tạo sự kiện `App\Modules\DonTrucTuyen\Events\DonHoanThanh` (mang mã đơn), phát trong giao dịch ở `BanTaiQuay::hoanThanh` và `XuLyDonHang::hoanThanh`. Hoa hồng (BC-08) và hóa đơn (HD-02) dùng lại sự kiện này.
+2. `App\Modules\KhachHang\Actions\TichDiem` nghe sự kiện, ghi một dòng `lich_su_diem` lý do `tich_diem`. Mức đọc từ `BusinessSettings::loyalty_amount_per_point`, phần lẻ bỏ. Đơn không có khách thì bỏ qua.
 3. Thêm ràng buộc không trùng (`don_hang_id`, `ly_do`) cho `lich_su_diem`. Sửa tệp tạo bảng nên phải báo chủ trước khi dựng lại cơ sở dữ liệu chung.
 4. Lệnh cộng bù cho đơn đã hoàn thành trước đây, chạy lại không cộng thêm.
 
