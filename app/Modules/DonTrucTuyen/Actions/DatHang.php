@@ -4,6 +4,7 @@ namespace App\Modules\DonTrucTuyen\Actions;
 
 use App\Models\User;
 use App\Modules\DonTrucTuyen\Models\DonHang;
+use App\Modules\DonTrucTuyen\Notifications\ThuTinhTrangDon;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\KhachHang\Actions\KhachTheoSo;
 use App\Modules\Nen\Enums\OrgUnitType;
@@ -18,7 +19,7 @@ use Throwable;
 /**
  * Tao don truc tuyen thu ho tu gio hang (thiet ke: mua-hang-va-tai-khoan-khach).
  * Gia, gia von, thue suat doc lai tu co so du lieu. Khong tru ton kho: cua hang xac nhan moi tru.
- * Dat xong thi bao cua hang duoc gan.
+ * Dat xong thi bao cua hang duoc gan va gui thu cho khach.
  */
 class DatHang
 {
@@ -57,6 +58,7 @@ class DatHang
 
         // Don da luu: loi thong bao chi ghi nhat ky, khong lam hong viec dat hang.
         rescue(fn () => XuLyDonHang::baoCuaHang(DonHang::query()->findOrFail($don), 'Đơn mới'));
+        ThuTinhTrangDon::gui($don, 'cho_xac_nhan');
 
         return $don;
     }

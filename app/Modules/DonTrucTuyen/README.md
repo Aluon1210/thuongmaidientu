@@ -20,7 +20,7 @@ Lớp mới đặt trong `App\Modules\DonTrucTuyen`. Cách dùng chung cho mọi
 - [UC-511](../../../docs/ca-su-dung.md#uc-511) Ghi giao không thành
 - [UC-512](../../../docs/ca-su-dung.md#uc-512) Cửa hàng hủy đơn
 - [UC-513](../../../docs/ca-su-dung.md#uc-513) Chuyển đơn sang cửa hàng khác
-- [UC-514](../../../docs/ca-su-dung.md#uc-514) Gửi thư báo tình trạng đơn (chưa làm)
+- [UC-514](../../../docs/ca-su-dung.md#uc-514) Gửi thư báo tình trạng đơn
 - [UC-515](../../../docs/ca-su-dung.md#uc-515) Chọn vị trí giao hàng thật
 - [UC-516](../../../docs/ca-su-dung.md#uc-516) Hoàn tiền đơn đã trả trước (chưa làm)
 

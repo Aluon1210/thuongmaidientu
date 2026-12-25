@@ -4,10 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Modules\DonTrucTuyen\Actions\DatHang;
+use App\Modules\DonTrucTuyen\Notifications\ThuTinhTrangDon;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
@@ -41,7 +43,9 @@ class BaoDonMoiTest extends TestCase
         $data = (string) $thongBao->data;
         $this->assertStringContainsString('DH'.str_pad((string) $don, 6, '0', STR_PAD_LEFT), $data);
         $this->assertStringContainsString('don-hang\/'.$don, $data);
-        Queue::assertNothingPushed();
+        // Chi thu cho khach qua hang doi (WEB-06).
+        $this->assertSame([ThuTinhTrangDon::class], Queue::pushed(SendQueuedNotifications::class)->map(fn (SendQueuedNotifications $viec): string => $viec->notification::class)->all());
+        Queue::assertCount(1);
     }
 
     public function test_cua_hang_khong_co_nguoi_xu_ly_thi_bao_chu(): void

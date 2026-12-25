@@ -10,6 +10,7 @@ use App\Modules\DonTrucTuyen\Events\DonHoanThanh;
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\DonHangResource;
 use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
+use App\Modules\DonTrucTuyen\Notifications\ThuTinhTrangDon;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use App\Modules\Nen\Enums\OrgUnitType;
@@ -201,7 +202,7 @@ class XuLyDonHang
         $noiDaThay = $duocLam === null ? (int) $don->don_vi_id : null;
         $duocLam ??= fn (DonHang $don): bool => $this->duocXuLy($nguoi, $don);
 
-        DB::transaction(function () use ($don, $nguoi, $tu, $suKien, $moTa, $ghi, $duocLam, $donViMoi, $noiDaThay): void {
+        $moi = DB::transaction(function () use ($don, $nguoi, $tu, $suKien, $moTa, $ghi, $duocLam, $donViMoi, $noiDaThay): string {
             $khoa = DonHang::query()->lockForUpdate()->findOrFail($don->id);
             // Khoa ton truoc moi lan doc thuong: MariaDB 11.8 chup du lieu o lan doc thuong dau tien, khoa sau do
             // mot dong nguoi khac vua sua thi bao loi 1020, dong nguoi bam cung luc thi het luot thu lai.
@@ -241,8 +242,15 @@ class XuLyDonHang
                 ->event($suKien)
                 ->withProperties(['old' => $cu, 'attributes' => $moi])
                 ->log($moTa);
+
+            return $khoa->trang_thai;
             // Hai don tru cung dong ton mot luc: MariaDB bao loi 1020 cho nguoi sau, thu lai la doc duoc ton moi.
         }, 5);
+
+        // Ngoai giao dich: giao dich thu lai may lan thi van mot thu. Chuyen cua hang khong doi trang thai nen khong gui.
+        if ($moi !== $tu) {
+            ThuTinhTrangDon::gui($don->id, $moi);
+        }
     }
 
     private function duocXuLy(User $nguoi, DonHang $don): bool
