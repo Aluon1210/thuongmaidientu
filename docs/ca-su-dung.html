@@ -540,7 +540,7 @@ flowchart LR
 | [UC-409](#uc-409) | Đổi và trả hàng | Thu ngân | Đã có | |
 | [UC-410](#uc-410) | In hóa đơn và mở két | Thu ngân | Một phần | QUAY-05 |
 | [UC-411](#uc-411) | Tra cứu hóa đơn và bảo hành | Thu ngân, Quản lý | Đã có | |
-| [UC-412](#uc-412) | Đóng ca, đếm két, xác nhận ca | Thu ngân, Quản lý | Một phần | QUAY-12 |
+| [UC-412](#uc-412) | Đóng ca, đếm két, xác nhận ca | Thu ngân, Quản lý | Đã có | |
 | [UC-413](#uc-413) | Nhận tiền thu hộ vào ca | Thu ngân | Một phần | QUAY-13 |
 
 ### Nhóm 5 · Đơn trực tuyến
@@ -2219,31 +2219,34 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Một phần. Đóng ca đã có; đếm két và xác nhận chưa có (QUAY-12) |
+| **Trạng thái** | Đã có (QUAY-12). Quản lý đóng hộ ca quên đóng chưa làm |
 | **Tác nhân** | Thu ngân đóng ca; Quản lý xác nhận |
-| **Vào từ** | Bán hàng › Ca làm |
+| **Vào từ** | Bán hàng › Ca làm; Bán hàng › Ca chờ xác nhận |
 | **Điều kiện trước** | Có ca đang mở của chính mình |
-| **Kết quả** | Ca đóng; (dự kiến) có số dự kiến, số đếm, chênh lệch và người xác nhận |
+| **Kết quả** | Ca đóng, có số dự kiến, số đếm, chênh lệch; sau đó có người xác nhận |
 | **Khi thất bại** | Ca vẫn mở |
 
 **Luồng chính**
 
-1. Thu ngân bấm "Đóng ca".
-2. *(Dự kiến)* Thu ngân đếm tiền trong két, nhập số đếm được và ghi chú.
-3. *(Dự kiến)* Hệ thống tính số dự kiến = tiền đầu ca + tiền mặt + tiền thu hộ đã vào ca − tiền hoàn, rồi hiện chênh lệch.
-4. Thu ngân xác nhận: “Đã đóng ca.”
-5. *(Dự kiến)* Quản lý mở danh sách ca chờ xác nhận, xem chênh lệch, xác nhận.
+1. Thu ngân xem số tiền phải có trong két = tiền đầu ca + tiền mặt + tiền thu hộ đã vào ca − tiền hoàn.
+2. Thu ngân đếm tiền, nhập số đếm được và ghi chú; hệ thống hiện thừa, thiếu hay khớp.
+3. Thu ngân bấm "Đóng ca" và xác nhận: “Đã đóng ca.” Số dự kiến được tính lại lúc chốt.
+4. Quản lý mở "Ca chờ xác nhận", xem chênh lệch, xác nhận.
 
 **Luồng khác và lỗi**
 
 - **1a. Đóng ca của người khác:** “Bạn chỉ đóng được ca của mình.”
 - **1b. Ca đã đóng ở máy khác:** “Ca này đã đóng.”
 - **1c. Đang làm ở cửa hàng khác với ca đang mở:** vẫn đóng được, để không bị kẹt.
-- **5a. Tự xác nhận ca của mình:** *(dự kiến)* từ chối.
+- **2a. Chưa nhập số đếm hoặc nhập sai:** ca vẫn mở.
+- **4a. Tự xác nhận ca của mình:** từ chối, trừ chủ (QĐ-04).
+- **4b. Ca ngoài phạm vi:** không hiện trong danh sách và bị từ chối.
+- **4c. Hai người cùng xác nhận:** chỉ một người được.
+- **4d. Ca đóng trước khi có đếm két:** hiện “Chưa đếm”, không tính là thiếu.
 - **A. Quên đóng ca:** hôm sau không mở được ca mới cho tới khi đóng ca cũ. Cách xử lý chính thức chưa chốt, xem [mục 10](#phat-hien).
 
-**Ví dụ (dự kiến):** đầu ca 1.000.000đ, thu tiền mặt 3.000.000đ, đếm được 3.950.000đ. Hệ thống ghi thiếu 50.000đ và chờ quản lý xác nhận.
-**Liên quan:** `CaLamViec::dong`. Kiểm thử: `CaLamTest`, `CaLamManHinhTest`.
+**Ví dụ:** đầu ca 1.000.000đ, thu tiền mặt 3.000.000đ, đếm được 3.950.000đ. Hệ thống ghi thiếu 50.000đ và chờ quản lý xác nhận.
+**Liên quan:** `CaLamViec::dong`, `CaLamViec::xacNhan`. Kiểm thử: `DemKetTest`, `CaLamTest`, `CaLamManHinhTest`.
 
 <a id="uc-413"></a>
 ### UC-413 · Nhận tiền thu hộ vào ca
@@ -3550,7 +3553,7 @@ stateDiagram-v2
     state "Ca làm" as ca {
         [*] --> dang_mo : UC-401 mở ca
         dang_mo --> da_dong : UC-412 đóng ca
-        da_dong --> da_xac_nhan : UC-412 quản lý xác nhận (dự kiến)
+        da_dong --> da_xac_nhan : UC-412 quản lý xác nhận
     }
     state "Đánh giá" as dg {
         [*] --> dg_cho_duyet : UC-704 khách gửi

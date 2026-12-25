@@ -38,3 +38,21 @@ Trang quản trị MUST cho người được bán hàng mở ca với tiền đ
 #### Scenario: Ca ở cửa hàng khác
 - **WHEN** đang có ca mở ở cửa hàng A01 mà chuyển sang làm ở A02
 - **THEN** trang nói ca đang mở ở A01 và cho đóng
+
+### Requirement: Đếm két khi đóng ca
+Đóng ca MUST nhận số tiền đếm được (số nguyên từ 0) và lưu số tiền dự kiến bằng tiền đầu ca cộng mọi khoản tiền mặt và thu hộ đã gắn ca. Ca không có số đếm MUST hiện "chưa đếm", không coi là 0.
+
+#### Scenario: Thiếu tiền
+- **WHEN** đầu ca 1.000.000đ, thu tiền mặt 3.000.000đ, đếm được 3.950.000đ
+- **THEN** ca lưu dự kiến 4.000.000đ, hiện thiếu 50.000đ và chờ xác nhận
+
+### Requirement: Quản lý xác nhận ca
+Người duyệt được theo quy tắc duyệt chung MUST xác nhận được ca đã đóng trong phạm vi của mình, mỗi ca một lần. Người của ca MUST NOT tự xác nhận, trừ chủ. Danh sách MUST NOT hiện ca ngoài phạm vi.
+
+#### Scenario: Quản lý cửa hàng khác
+- **WHEN** quản lý cửa hàng khác mở danh sách hoặc yêu cầu xác nhận ca
+- **THEN** không thấy ca và bị từ chối
+
+#### Scenario: Xác nhận hai lần
+- **WHEN** hai quản lý xác nhận cùng một ca cùng lúc
+- **THEN** một người được, người kia bị báo ca đã xác nhận

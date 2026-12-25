@@ -4,6 +4,7 @@ namespace App\Modules\BanTaiQuay\Models;
 
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\TienIch;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -20,6 +21,12 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property int $tien_dau_ca
  * @property CarbonInterface $mo_luc
  * @property CarbonInterface|null $dong_luc
+ * @property int|null $tien_mat_du_kien
+ * @property int|null $tien_mat_dem_duoc trong = chua dem (ca dong truoc the QUAY-12)
+ * @property string|null $ghi_chu
+ * @property int|null $nguoi_xac_nhan_id
+ * @property CarbonInterface|null $xac_nhan_luc
+ * @property-read User $thuNgan
  * @property-read OrgUnit $donVi
  */
 #[Fillable(['don_vi_id', 'thu_ngan_id', 'tien_dau_ca', 'mo_luc'])]
@@ -31,7 +38,7 @@ class CaLam extends Model
 
     protected function casts(): array
     {
-        return ['don_vi_id' => 'integer', 'thu_ngan_id' => 'integer', 'tien_dau_ca' => 'integer', 'mo_luc' => 'datetime', 'dong_luc' => 'datetime'];
+        return ['don_vi_id' => 'integer', 'thu_ngan_id' => 'integer', 'tien_dau_ca' => 'integer', 'mo_luc' => 'datetime', 'dong_luc' => 'datetime', 'tien_mat_du_kien' => 'integer', 'tien_mat_dem_duoc' => 'integer', 'xac_nhan_luc' => 'datetime'];
     }
 
     /** @return BelongsTo<OrgUnit, $this> */
@@ -46,8 +53,19 @@ class CaLam extends Model
         return $this->belongsTo(User::class, 'thu_ngan_id');
     }
 
+    /** Cau noi thua thieu; dung chung cho man hinh dem ket va danh sach cho xac nhan. */
+    public static function chenhLech(?int $duKien, ?int $demDuoc): string
+    {
+        if ($duKien === null || $demDuoc === null) {
+            return 'Chưa đếm';
+        }
+        $lech = $demDuoc - $duKien;
+
+        return $lech === 0 ? 'Khớp' : ($lech < 0 ? 'Thiếu ' : 'Thừa ').TienIch::tien(abs($lech));
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
-        return LogOptions::defaults()->logOnly(['don_vi_id', 'thu_ngan_id', 'tien_dau_ca', 'mo_luc', 'dong_luc'])->logOnlyDirty()->dontLogEmptyChanges();
+        return LogOptions::defaults()->logOnly(['don_vi_id', 'thu_ngan_id', 'tien_dau_ca', 'mo_luc', 'dong_luc', 'tien_mat_du_kien', 'tien_mat_dem_duoc', 'ghi_chu', 'nguoi_xac_nhan_id', 'xac_nhan_luc'])->logOnlyDirty()->dontLogEmptyChanges();
     }
 }
