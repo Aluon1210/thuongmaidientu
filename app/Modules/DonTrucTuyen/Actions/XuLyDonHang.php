@@ -85,6 +85,8 @@ class XuLyDonHang
                 ->where(['thu_ngan_id' => $don->nguoi_giao_id, 'don_vi_id' => $don->don_vi_id])
                 ->whereNull('dong_luc')
                 ->orderByDesc('mo_luc')
+                // Khoa: ca dang dong thi cho, roi khong gan tien vao ca da chot so du kien.
+                ->lockForUpdate()
                 ->value('id'));
 
             $don->forceFill(['trang_thai' => 'hoan_thanh', 'hoan_thanh_luc' => now()])->save();

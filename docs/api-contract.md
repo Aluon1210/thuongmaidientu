@@ -667,3 +667,13 @@ Xem trước, không ghi gì. `$dong` là `[dong_goc_id => số lượng trả]`
 - Hoàn tiền mặt trước, rồi khoản khác theo thứ tự đã thu; mỗi hình thức không quá số đã thu.
 - Lỗi theo khóa: `ly_do`, `dong`, `don`, `ca`. Không có quyền bán: `AuthorizationException`.
 - `HuyDonTaiQuay::huy` từ chối đơn trả và đơn đã có trả hàng.
+
+### QUAY-12 · Đếm két và xác nhận ca
+
+#### `CaLamViec::dong(User $nguoi, int $ca, mixed $demDuoc, ?string $ghiChu = null): CaLam`
+
+Lưu `tien_mat_du_kien` (đầu ca + khoản `da_thanh_toan` của ca thuộc `GhiThanhToan::TRONG_KET`), `tien_mat_dem_duoc`, `ghi_chu`. Lỗi theo khóa: `tien_mat_dem_duoc`, `ghi_chu`, `ca`; ca của người khác: `AuthorizationException`. `duKien(CaLam): int` để xem trước.
+
+#### `CaLamViec::xacNhan(User $quanLy, int $ca): CaLam`
+
+Theo `QuyTacDuyet` (thu ngân của ca không tự xác nhận, trừ chủ): sai thì `AuthorizationException`. Ca chưa đóng hoặc đã xác nhận: lỗi khóa `ca`. `tien_mat_dem_duoc` trống nghĩa là chưa đếm.
