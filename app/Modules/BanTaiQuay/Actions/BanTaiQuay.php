@@ -11,7 +11,7 @@ use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\KhachHang\Actions\KhachTheoSo;
 use App\Modules\ThanhToan\Actions\GhiThanhToan;
-use App\Support\SoDienThoai;
+use App\Modules\Nen\Support\SoDienThoai;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
