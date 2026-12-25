@@ -12,6 +12,7 @@ use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
+use App\Modules\ThanhToan\Actions\GhiThanhToan;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -35,7 +36,7 @@ class XuLyDonHang
     /** Ly do khach chon khi tu huy; duoc de trong. */
     public const LY_DO_KHACH = ['Đặt nhầm món hoặc số lượng', 'Muốn đổi địa chỉ hoặc người nhận', 'Không muốn mua nữa'];
 
-    public function __construct(private GhiKho $kho, private KhoCuaDon $khoDon) {}
+    public function __construct(private GhiKho $kho, private KhoCuaDon $khoDon, private GhiThanhToan $thanhToan) {}
 
     /**
      * Nhan vien dang lam viec co phan cong tai dung cua hang nay.
@@ -77,20 +78,12 @@ class XuLyDonHang
             $this->ghiSeri($don, $seri);
             $this->khoDon->ghiBaoHanh($don);
 
-            DB::table('thanh_toan')
-                ->where(['don_hang_id' => $don->id, 'hinh_thuc' => 'thu_ho', 'trang_thai' => 'cho_thanh_toan'])
-                ->update([
-                    'trang_thai' => 'da_thanh_toan',
-                    'nguoi_thu_id' => $don->nguoi_giao_id,
-                    'thanh_toan_luc' => now(),
-                    // Chua co man hinh ca nen thuong de trong.
-                    'ca_lam_id' => DB::table('ca_lam')
-                        ->where(['thu_ngan_id' => $don->nguoi_giao_id, 'don_vi_id' => $don->don_vi_id])
-                        ->whereNull('dong_luc')
-                        ->orderByDesc('mo_luc')
-                        ->value('id'),
-                    'updated_at' => now(),
-                ]);
+            $this->thanhToan->daThuHo($don->id, $don->nguoi_giao_id, DB::table('ca_lam')
+                // Chua co man hinh ca nen thuong de trong.
+                ->where(['thu_ngan_id' => $don->nguoi_giao_id, 'don_vi_id' => $don->don_vi_id])
+                ->whereNull('dong_luc')
+                ->orderByDesc('mo_luc')
+                ->value('id'));
 
             $don->forceFill(['trang_thai' => 'hoan_thanh', 'hoan_thanh_luc' => now()]);
         });
@@ -104,7 +97,7 @@ class XuLyDonHang
         $lyDo = $this->lyDo($lyDo);
         $this->thucHien($don, $nguoi, 'dang_giao', 'giao_that_bai', 'Giao không thành', function (DonHang $don) use ($nguoi, $lyDo): void {
             $this->khoDon->nhapLai($don, $nguoi);
-            $this->boThuTien($don);
+            $this->thanhToan->boChoThu($don->id);
             $don->forceFill(['trang_thai' => 'giao_that_bai', 'ly_do_huy' => $lyDo]);
         });
     }
@@ -191,7 +184,7 @@ class XuLyDonHang
     private function ghiHuy(User $nguoi, string $lyDo): Closure
     {
         return function (DonHang $don) use ($nguoi, $lyDo): void {
-            $this->boThuTien($don);
+            $this->thanhToan->boChoThu($don->id);
             $don->forceFill(['trang_thai' => 'da_huy', 'ly_do_huy' => $lyDo, 'huy_luc' => now(), 'nguoi_huy_id' => $nguoi->id]);
         };
     }
@@ -310,13 +303,6 @@ class XuLyDonHang
             }
             $dong->forceFill(['so_seri' => $so === '' ? null : $so])->save();
         }
-    }
-
-    private function boThuTien(DonHang $don): void
-    {
-        DB::table('thanh_toan')
-            ->where(['don_hang_id' => $don->id, 'trang_thai' => 'cho_thanh_toan'])
-            ->update(['trang_thai' => 'that_bai', 'updated_at' => now()]);
     }
 
     private function lyDo(string $lyDo): string

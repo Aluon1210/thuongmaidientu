@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\KhachHang\Actions\KhachTheoSo;
+use App\Modules\ThanhToan\Actions\GhiThanhToan;
 use App\Settings\BusinessSettings;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -119,13 +120,7 @@ class DatHang
             }
         }
 
-        DB::table('thanh_toan')->insert([
-            'don_hang_id' => $don,
-            'hinh_thuc' => 'thu_ho',
-            'trang_thai' => 'cho_thanh_toan',
-            'so_tien' => $tong,
-            ...$moc,
-        ]);
+        app(GhiThanhToan::class)->choThuHo($don, $tong);
 
         return $don;
     }

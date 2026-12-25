@@ -36,7 +36,7 @@ class XacNhanDonCungLucTest extends TestCase
 
         $soLanLoi = 0;
         DB::listen(function (QueryExecuted $cau) use (&$soLanLoi): void {
-            if ($soLanLoi === 0 && str_starts_with($cau->sql, 'update "ton_kho"')) {
+            if ($soLanLoi === 0 && preg_match('/^update [`"]ton_kho[`"]/', $cau->sql) === 1) {
                 $soLanLoi++;
                 throw new PDOException("Record has changed since last read in table 'ton_kho'");
             }

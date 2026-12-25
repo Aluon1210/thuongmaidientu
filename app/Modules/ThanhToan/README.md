@@ -14,6 +14,6 @@ Lớp mới đặt trong `App\Modules\ThanhToan`. Cách dùng chung cho mọi m�
 - [UC-510](../../../docs/ca-su-dung.md#uc-510) Ghi đã giao, đã thu tiền, phần ghi đã thu
 - [UC-516](../../../docs/ca-su-dung.md#uc-516) Hoàn tiền đơn đã trả trước (chưa làm)
 
-## Mã đang chạy thuộc mô-đun này
+## Mã
 
-Chưa có lớp riêng. Bảng `thanh_toan` đang được ghi thẳng trong `app/Actions/DatHang.php` và `app/Actions/XuLyDonHang.php`. Tách ra thành một thẻ riêng sau khi `DonTrucTuyen` dời xong; thẻ QUAY-03 và WEB-03 viết thẳng vào đây.
+`Actions/GhiThanhToan`.

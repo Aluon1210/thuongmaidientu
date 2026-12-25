@@ -4,13 +4,12 @@ Trang mua hàng, giỏ, đặt hàng, đơn đã mua, cửa hàng xử lý đơn
 
 Lớp mới đặt trong `App\Modules\DonTrucTuyen`. Cách dùng chung cho mọi mô-đun: [README](../README.md).
 
-**Bảng được ghi:** `don_hang`, `chi_tiet_don_hang`, `thanh_toan`.
+**Bảng được ghi:** `don_hang`, `chi_tiet_don_hang`.
 
 ## Ca sử dụng
 
 - [UC-501](../../../docs/ca-su-dung.md#uc-501) Xem, tìm và lọc hàng
 - [UC-502](../../../docs/ca-su-dung.md#uc-502) Xem một sản phẩm
-- [UC-503](../../../docs/ca-su-dung.md#uc-503) Đăng ký tài khoản
 - [UC-504](../../../docs/ca-su-dung.md#uc-504) Quản lý giỏ hàng
 - [UC-505](../../../docs/ca-su-dung.md#uc-505) Đặt hàng, trả khi nhận
 - [UC-506](../../../docs/ca-su-dung.md#uc-506) Đặt hàng, trả trước bằng QR (chưa làm)
