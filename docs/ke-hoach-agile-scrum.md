@@ -197,6 +197,8 @@ Chưa có câu duyệt ở bước 6 thì không viết mã, kể cả khi công
 
 **Bảng đang dùng:** [Khởi Nghiệp · Agile + Scrum](https://trello.com/b/8NucHDJC), chế độ riêng tư, nhập ngày 23/12/2026. Bảng có 108 thẻ: 80 hạng mục, 20 quyết định chưa chốt, 5 mốc và 3 thẻ hướng dẫn. Mỗi hạng mục có danh sách "Việc con" và "Nghiệm thu".
 
+**Từ 24/12/2026 bảng xếp theo module:** cột "MODULE" có 16 thẻ, mỗi thẻ mô tả một module và các phần của nó; tên thẻ việc có dạng `[Module] MÃ · Việc phải làm (điểm) · Đợt`, nhãn màu là module; cột "Quyết định cần chốt" đổi tên thành "Việc của chủ". Bản gốc nội dung thẻ là [phieu-viec.md](phieu-viec.md), ranh giới trong mã ở [phan-he.md](phan-he.md).
+
 Trello và tệp Excel không tự nối với nhau. Xem hằng ngày thì chỉ cần Trello; phiên điều phối cập nhật trạng thái vào trang Product Backlog của tệp Excel mỗi khi gộp xong một thẻ.
 
 **Khi cần dựng lại bảng từ đầu,** dùng tệp [trello-agile-scrum.xlsx](trello-agile-scrum.xlsx) và làm theo các bước dưới đây. Không nhập lại vào bảng đang dùng, vì sẽ sinh thẻ trùng.
@@ -281,13 +283,13 @@ Cột "Gợi ý" là đề xuất của kế hoạch, chưa phải quyết đị
 | **QĐ-10** | Mua thử mẫu máy in nào? | Chủ | Trước đợt 4, để có máy sau Tết | Một máy in mạng LAN, dòng Epson ePOS hoặc Star WebPRNT | QUAY-05 |
 | **QĐ-11** | Hủy đơn đã thu tiền: duyệt tại máy hay duyệt sau, được hủy tới khi nào? | Chủ | Trước đợt 5 | PIN tại máy, chỉ khi ca còn mở; sau đó dùng trả hàng | QUAY-08 |
 | **QĐ-12** | Trả hàng trong bao nhiêu ngày, ở cửa hàng nào, hoàn bằng gì? | Chủ | Trước đợt 6 | Tại cửa hàng đã bán, hoàn từ ca đang mở; số ngày do chủ đặt | QUAY-10 |
-| **QĐ-13** | Dùng nhà cung cấp QR nào? | Chủ | Trong đợt 5 | Chọn bên có báo nhận tiền tự động và môi trường thử | QUAY-15, WEB-03 |
-| **QĐ-14** | Dùng nhà cung cấp hóa đơn điện tử nào? | Chủ, kế toán | Trong đợt 5 | Bên kế toán đang dùng, nếu có kết nối phần mềm | HD-01 |
+| **QĐ-13** | Tiền QR vào tài khoản công ty nào, ngân hàng báo tiền vào bằng cách nào? | Chủ | Trong đợt 5 | Mã QR tự viết, không thuê dịch vụ (chủ chốt 24/12/2026). Cần tài khoản để chạy thật; viết mã trước được | QUAY-15 (chạy thật), QUAY-16 (mức tự động) |
+| **QĐ-14** | Được nối thẳng cơ quan thuế không, hay phải ký với bên truyền? | Chủ, kế toán | Trong đợt 5 | Tự viết phần lập, lưu, gửi lại; đường gửi theo khoản 3 Điều 16 Nghị định 254/2026/NĐ-CP | HD-01 (phần nối thật) |
 | **QĐ-15** | Cửa hàng nào chạy thử đầu tiên? | Chủ | Trước đợt 8 | Cửa hàng ít đơn, quản lý nhiệt tình | VH-07 |
 | **QĐ-16** | Thông tin công ty và danh sách chuỗi, vùng, cửa hàng, kho? | Chủ | Trước đợt 8 | Gửi một bảng: mã, tên, loại, thuộc đơn vị, điện thoại, địa chỉ, tọa độ | VH-03 |
 | **QĐ-17** | Máy chủ, tên miền, nơi sao lưu bên ngoài? | Chủ | Trước đợt 8 | Máy chủ và nơi sao lưu ở hai nhà cung cấp khác nhau | VH-01, VH-02 |
 | **QĐ-18** | Mốc chi tiêu cho hạng Bạc, Vàng, Kim cương? | Chủ | Trước đợt 9 | Tạm giữ 5, 20, 50 triệu; xem lại sau ba tháng | KH-04 |
-| **QĐ-19** | Dùng nhà cung cấp tin nhắn nào? | Chủ | Trong đợt 9 | Hỏi thời gian đăng ký tên người gửi trước khi chọn | WEB-07 |
+| **QĐ-19** | Số điện thoại nào của công ty nhận tin xác minh của khách? | Chủ | Trong đợt 9 | Tự viết, không mua dịch vụ tin nhắn (chủ chốt 24/12/2026); khách nhắn mã tới số này | WEB-07 (chạy thật) |
 | **QĐ-20** | Lấy vị trí khách bằng cách nào? | Chủ | Trước đợt 11 | Cho khách chọn tỉnh, phường và bấm "dùng vị trí của tôi" | WEB-08 |
 | **QĐ-21** | Đơn QR trực tuyến chưa trả thì giữ bao lâu? Đã trả mà hủy thì hoàn thế nào? | Chủ | Trước đợt 11 | Hết hạn sau 15 phút, không giữ hàng; hoàn tay, có người duyệt | WEB-03 |
 | **QĐ-22** | Mười câu còn lại về chỉ tiêu và hoa hồng ([mục 11.4](nghiep-vu.md#114-câu-hỏi-cần-chốt-kèm-gợi-ý)) | Chủ | Trước đợt 12 | Theo gợi ý trong mục đó | BC-01, BC-02, BC-03, BC-07 đến BC-10 |
@@ -473,7 +475,7 @@ Mùng 1 là 06/02/2027. Không xếp việc. Việc nên khởi động trước
 - [ ] **HD-03 · Điều chỉnh khi trả hàng hoặc hủy** (3 điểm công; cần HD-02, QUAY-10)
   - Đơn trả và đơn hủy tạo hóa đơn điều chỉnh theo cách kế toán xác nhận.
 
-**Trình diễn:** khách quét QR thật với số tiền nhỏ, máy tự báo, hóa đơn tra được trên trang của nhà cung cấp.
+**Trình diễn:** khách quét QR thật với số tiền nhỏ, máy tự báo, hóa đơn điện tử tra cứu được.
 
 ### Đợt 8 · Lên máy chủ thật (08/03 – 14/03/2027) · 21 điểm công · Mốc C
 

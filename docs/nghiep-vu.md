@@ -195,7 +195,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 ### 6.2 Thanh toán
 
 - Tiền mặt, chuyển khoản hoặc QR, thẻ, ví điện tử. Một đơn trả được bằng nhiều cách (ví dụ một phần tiền mặt, một phần QR).
-- **QR tự xác nhận:** khách quét là màn hình thu ngân tự báo "Đã nhận tiền". Nhà cung cấp dịch vụ QR (PayOS, VietQR…) chọn khi làm giai đoạn này.
+- **QR tự viết** (chủ chốt 24/12/2026): phần mềm tự sinh mã QR chuyển khoản, không thuê dịch vụ. Xác nhận tiền đã về có hai mức: người thu nhập mã giao dịch rồi bấm "Đã nhận tiền", dùng được với mọi ngân hàng; và mức tự động, màn hình tự báo khi ngân hàng của công ty gửi thông báo tới phần mềm (thẻ QUAY-15, QUAY-16).
 - **Quy tắc bắt buộc:** mã QR luôn do hệ thống sinh ra theo từng đơn (đúng số tiền, mã đơn trong nội dung) và chuyển vào **tài khoản của doanh nghiệp**. Không bao giờ cho nhân viên đưa mã QR tài khoản cá nhân.
 
 ### 6.3 Giảm giá, hủy, đổi trả
@@ -371,8 +371,8 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 
 - **Chỉ xuất khi khách yêu cầu.** Thông tin người mua (tên, mã số thuế, địa chỉ, email) nhập lúc xuất.
 - **Công ty kê khai thuế theo phương pháp khấu trừ**, nên hóa đơn ghi thuế suất từng món. Mỗi dòng đơn lưu lại thuế suất lúc bán, nên hóa đơn xuất sau vẫn đúng thuế suất của ngày bán.
-- Nhà cung cấp (VNPT, Viettel, MISA…) chọn khi làm giai đoạn 6.
-- **Cần kế toán xác nhận:** doanh nghiệp có bắt buộc xuất hóa đơn điện tử cho mọi lần bán không. Nếu có, phần này chuyển lên giai đoạn 4; dữ liệu đã thiết kế không phải sửa.
+- **Tự viết** phần lập, lưu, gửi lại, tra cứu, thay thế hóa đơn (chủ chốt 24/12/2026). Đường gửi lên cơ quan thuế chỉ được nối thẳng khi có bình quân từ 1 triệu hóa đơn mỗi tháng, hoặc theo mô hình công ty mẹ – con có dữ liệu hóa đơn tập trung; còn lại phải qua tổ chức cung cấp dịch vụ hóa đơn (khoản 3 Điều 16 [Nghị định 254/2026/NĐ-CP](https://vbpl.vn/van-ban/chi-tiet/37c68630-8037-11f1-b45e-3127ba599b1c)). Chờ trả lời ở thẻ QĐ-14.
+- **Mâu thuẫn cần kế toán xác nhận (QĐ-01):** dòng "chỉ xuất khi khách yêu cầu" ở trên có thể sai luật. Nghị định 254/2026 (điểm c khoản 1 Điều 6) xếp bán lẻ trực tiếp cho người tiêu dùng vào diện dùng hóa đơn điện tử từ máy tính tiền; đã đăng ký loại có mã hoặc không mã thì không bắt buộc đăng ký thêm. Phiếu HD-02 làm theo hướng mọi lần bán đều có hóa đơn. Nếu có, phần này chuyển lên giai đoạn 4; dữ liệu đã thiết kế không phải sửa.
 
 ---
 
@@ -499,9 +499,9 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 
 | Chủ đề | Cần chốt | Khi nào cần |
 |---|---|---|
-| Nhà cung cấp QR | PayOS, VietQR hay dịch vụ khác | Giai đoạn 4 |
+| Tài khoản nhận tiền QR | Tài khoản công ty nào; ngân hàng báo tiền vào bằng cách nào (QĐ-13) | Giai đoạn 4 |
 | Máy in hóa đơn | Mẫu máy cụ thể (Epson ePOS / Star WebPRNT) để thử | Giai đoạn 4 |
-| Hóa đơn điện tử | Nhà cung cấp | Giai đoạn 6 |
+| Hóa đơn điện tử | Nối thẳng cơ quan thuế được không, hay ký với bên truyền (QĐ-14) | Giai đoạn 6 |
 | Thuế suất | Kế toán xác nhận thuế suất của từng nhóm mặt hàng (mặc định `10`, hàng giảm thuế `8`) | Giai đoạn 2, khi nhập sản phẩm |
 | Hóa đơn điện tử bắt buộc | Kế toán xác nhận có phải xuất cho mọi lần bán không | Trước giai đoạn 4 |
 | Số điện thoại khách | Chuẩn hóa trước khi lưu (chỉ giữ chữ số, đầu 0) | Giai đoạn 4 |

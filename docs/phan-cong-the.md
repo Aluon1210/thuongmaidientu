@@ -3,6 +3,10 @@
 **Lập ngày:** 23/12/2026 · **Trạng thái:** bản đầu đã lưu vào `main` (`4b9f05c`)
 **Nguồn:** [bảng Trello](https://trello.com/b/8NucHDJC), đọc ngày 23/12/2026. Mô tả, danh sách việc và tiến độ của thẻ xem trên Trello; tệp này chỉ giữ thứ tự và người làm. Cách làm một thẻ: mục "Quy trình một thẻ" trong [CLAUDE.md](../CLAUDE.md).
 
+> **Đề xuất 24/12/2026, chờ chủ duyệt:** mỗi người giữ trọn vài module, làm từ máy chủ đến giao diện. Xem [bảng chia người](phieu-viec.md#3-chia-việc-cho-nhiều-người). Trello đã xếp lại theo module; riêng **người phụ trách** thì bảng dưới đây còn hiệu lực cho đến khi chủ đồng ý.
+>
+> **Đã đổi 24/12/2026 (chủ chốt: tự viết được thì không thuê dịch vụ):** QUAY-15, QUAY-16, WEB-07, HD-01, HD-02 không còn chờ chọn nhà cung cấp; phần chờ mới ghi trong [phiếu việc](phieu-viec.md) và trên thẻ. Cột "Quyết định đang chặn" bên dưới của các thẻ này đã cũ.
+
 | Con | Việc | Nhánh | Thư mục | Địa chỉ chạy thử |
 |---|---|---|---|---|
 | **Con 1** | Giao diện quản trị, gồm cả màn hình bán tại quầy | `admin-dashboards` | `C:\xampp\htdocs\khoinghiep-con1` | `http://khoinghiep-con1.test` |
