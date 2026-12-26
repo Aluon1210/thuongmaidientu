@@ -6,12 +6,12 @@ main > section + section { margin-top: 96px; }
 .dau-trang { position: sticky; top: 0; z-index: 20; background: rgb(255 255 255 / .94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--vien); }
 .dau-trang__hang { display: flex; align-items: center; gap: 20px; height: 72px; }
 .logo { font-family: var(--chu-tieu-de); font-size: 30px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
-.logo span { color: var(--cam); }
+.logo span { color: var(--cherry); }
 .logo--sang { color: #fff; }
 
 .vi-tri { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 12px; cursor: pointer; }
 .vi-tri:hover { background: var(--giay); }
-.vi-tri .bt { color: var(--cam); }
+.vi-tri .bt { color: var(--cherry); }
 .vi-tri__chu { display: grid; line-height: 1.2; }
 .vi-tri small { font-size: 12px; color: var(--muc-3); }
 .vi-tri select { border: 0; background: none; padding: 0 18px 0 0; font-weight: 600; font-size: 14px; appearance: none; cursor: pointer;
@@ -30,7 +30,7 @@ main > section + section { margin-top: 96px; }
 .dau-trang__lien-ket a:hover { background: var(--giay); }
 .gio__so { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--muc); color: #fff; font-size: 12px; display: grid; place-items: center; font-weight: 600; }
 .gio__so.nhay { animation: nhay .35s ease; }
-@keyframes nhay { 50% { transform: scale(1.25); background: var(--cam); } }
+@keyframes nhay { 50% { transform: scale(1.25); background: var(--muc); } }
 
 .danh-muc-ngang { display: flex; gap: 28px; height: 44px; align-items: center; overflow-x: auto; scrollbar-width: none; font-size: 14px; color: var(--muc-2); }
 .danh-muc-ngang a { white-space: nowrap; }
@@ -88,7 +88,7 @@ main > section + section { margin-top: 96px; }
 .cong-tac__nut::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .2); transition: transform .2s cubic-bezier(.3,.7,.4,1); }
 .cong-tac input:checked + .cong-tac__nut { background: var(--xanh); }
 .cong-tac input:checked + .cong-tac__nut::after { transform: translateX(16px); }
-.cong-tac input:focus-visible + .cong-tac__nut { outline: 2px solid var(--cam); outline-offset: 2px; }
+.cong-tac input:focus-visible + .cong-tac__nut { outline: 2px solid #425466; outline-offset: 2px; }
 
 .loc { display: flex; gap: 8px; margin-top: 28px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 .loc button { height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--vien-dam); background: transparent; font-size: 14px; font-weight: 500; white-space: nowrap; }
@@ -176,10 +176,10 @@ main > section + section { margin-top: 96px; }
 .ds-cua-hang li[hidden] { display: none; }
 .ds-cua-hang h3 { font-size: 16px; }
 .ds-cua-hang p { font-size: 13px; color: var(--muc-3); }
-.ds-cua-hang a { font-size: 14px; font-weight: 600; color: var(--cam); white-space: nowrap; }
+.ds-cua-hang a { font-size: 14px; font-weight: 600; color: var(--muc); white-space: nowrap; }
 .ds-cua-hang a:hover { text-decoration: underline; }
 .ma { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--giay); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.ma-b { background: var(--cam-nhat); color: var(--cam-dam); }
+.ma-b { background: var(--nen-trung-tinh); color: var(--muc); }
 .truc-bac-nam { margin: 0; padding: 24px; background: var(--mat); border: 1px solid var(--vien); border-radius: 24px; position: sticky; top: 140px; }
 .truc-bac-nam svg { width: 100%; max-height: 440px; margin-inline: auto; }
 .nut-tp circle { fill: var(--muc); stroke: var(--mat); stroke-width: 4; transition: fill .2s; }

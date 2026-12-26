@@ -53,6 +53,8 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->brandLogo(fn (): View => view('filament.brand-logo'))
+            ->darkModeBrandLogo(fn (): View => view('filament.brand-logo-dark'))
             // Khong bat ->login(): trang dang nhap rieng cua Filament bo qua xac thuc hai lop cua Fortify.
             // Chua dang nhap thi ve route('login').
             // Tao/sua ban ghi trong mot transaction: vd tao nhan vien ma phan cong bi tu choi
@@ -66,7 +68,7 @@ class AdminPanelProvider extends PanelProvider
                     ->url(fn (): string => route('profile.edit')),
             ])
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::Gray,
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverResources(in: app_path('Modules/KhachHang/Filament/Resources'), for: 'App\Modules\KhachHang\Filament\Resources')

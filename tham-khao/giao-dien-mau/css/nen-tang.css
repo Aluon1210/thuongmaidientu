@@ -8,9 +8,10 @@
   --muc-3: #6b717b;
   --vien: #e3e1da;
   --vien-dam: #cfccc3;
-  --cam: #c2410c;
-  --cam-dam: #9a3412;
-  --cam-nhat: #fff1e8;
+  --nut-trung-tinh: #343a40;
+  --nut-trung-tinh-hover: #252a31;
+  --nen-trung-tinh: #f1f2f4;
+  --cherry: #a9566a;
   --xanh: #1e7f4f;
   --xanh-nhat: #e5f2ea;
   --vang: #92590a;
@@ -49,7 +50,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .so { font-variant-numeric: tabular-nums; }
 .an-chu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-:focus-visible { outline: 2px solid var(--cam); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 2px solid #425466; outline-offset: 2px; border-radius: 6px; }
 
 .bt { width: 20px; height: 20px; flex: none; }
 .bt-nho { width: 16px; height: 16px; flex: none; }
@@ -61,8 +62,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   transition: background-color .15s ease, border-color .15s ease, transform .1s ease;
 }
 .nut:active { transform: scale(.98); }
-.nut-chinh { background: var(--cam); color: #fff; }
-.nut-chinh:hover { background: var(--cam-dam); }
+.nut-chinh { background: var(--nut-trung-tinh); color: #fff; }
+.nut-chinh:hover { background: var(--nut-trung-tinh-hover); }
 .nut-vien { background: var(--mat); border-color: var(--vien-dam); }
 .nut-vien:hover { border-color: var(--muc); }
 .nut-toi { background: var(--muc); color: #fff; }
