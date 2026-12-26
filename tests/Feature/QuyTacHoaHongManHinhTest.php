@@ -3,10 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\NhomHang;
+use App\Models\SanPham;
 use App\Modules\BaoCao\Filament\Pages\DatQuyTacHoaHong;
 use App\Modules\BaoCao\Models\QuyTacHoaHong;
+use App\Modules\BaoCao\Support\KieuHoaHong;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
+use Carbon\CarbonImmutable;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;
@@ -51,5 +54,30 @@ class QuyTacHoaHongManHinhTest extends TestCase
         $quanLy = $this->nguoi('ql.a01@example.com', 'A01');
 
         $this->actingAs($quanLy)->get(DatQuyTacHoaHong::getUrl())->assertForbidden();
+    }
+
+    public function test_nhom_con_hien_muc_ke_thua_tu_nhom_cha(): void
+    {
+        $chu = $this->nguoi('chu@example.com', 'DN');
+        $cha = NhomHang::query()->create(['ten' => 'Cha man hinh']);
+        $con = NhomHang::query()->create(['ten' => 'Con man hinh', 'nhom_cha_id' => $cha->id]);
+        QuyTacHoaHong::dat($chu, $cha, null, KieuHoaHong::PhanTram, 500, CarbonImmutable::now('Asia/Ho_Chi_Minh'));
+
+        Livewire::actingAs($chu)->test(DatQuyTacHoaHong::class)
+            ->set('tableRecordsPerPage', 'all')
+            ->assertSee('5,00% (theo Cha man hinh)');
+    }
+
+    public function test_hop_dat_rieng_cho_san_pham_hien_dung_muc_dang_ap_dung(): void
+    {
+        $chu = $this->nguoi('chu@example.com', 'DN');
+        $nhom = NhomHang::query()->firstOrFail();
+        $sanPham = SanPham::query()->create(['ten' => 'SP man hinh', 'duong_dan' => 'sp-man-hinh', 'nhom_hang_id' => $nhom->id]);
+        QuyTacHoaHong::dat($chu, $nhom, null, KieuHoaHong::PhanTram, 500, CarbonImmutable::now('Asia/Ho_Chi_Minh'));
+
+        Livewire::actingAs($chu)->test(DatQuyTacHoaHong::class)
+            ->call('mountAction', 'dat_san_pham', [], ['table' => true])
+            ->setActionData(['san_pham_id' => $sanPham->id])
+            ->assertMountedActionModalSee('5,00% (theo nhóm '.$nhom->ten.')');
     }
 }

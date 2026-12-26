@@ -33,6 +33,7 @@ class QuyTacHoaHongTest extends TestCase
     {
         parent::setUp();
         $this->seed([RoleSeeder::class, DemoOrgSeeder::class, DemoSanPhamSeeder::class]);
+        $this->travelTo('2026-01-01 05:00:00');
     }
 
     private function chu(): User
@@ -99,14 +100,35 @@ class QuyTacHoaHongTest extends TestCase
         QuyTacHoaHong::dat($this->chu(), $nhom, null, KieuHoaHong::SoTien, -1, CarbonImmutable::parse('2026-01-01'));
     }
 
-    public function test_trung_doi_tuong_va_ngay_ap_dung_bi_tu_choi(): void
+    public function test_so_tien_vuot_tran_bi_tu_choi(): void
     {
         $nhom = NhomHang::query()->firstOrFail();
-        QuyTacHoaHong::dat($this->chu(), $nhom, null, KieuHoaHong::PhanTram, 500, CarbonImmutable::parse('2026-01-01'));
 
         $this->expectException(InvalidArgumentException::class);
 
-        QuyTacHoaHong::dat($this->chu(), $nhom, null, KieuHoaHong::SoTien, 1_000, CarbonImmutable::parse('2026-01-01'));
+        QuyTacHoaHong::dat($this->chu(), $nhom, null, KieuHoaHong::SoTien, 1_000_000_001, CarbonImmutable::parse('2026-01-01'));
+    }
+
+    public function test_ngay_ap_dung_da_qua_bi_tu_choi(): void
+    {
+        $nhom = NhomHang::query()->firstOrFail();
+
+        $this->expectException(InvalidArgumentException::class);
+
+        QuyTacHoaHong::dat($this->chu(), $nhom, null, KieuHoaHong::PhanTram, 500, CarbonImmutable::parse('2025-12-31'));
+    }
+
+    public function test_dat_lai_cung_doi_tuong_va_ngay_thi_sua_muc(): void
+    {
+        $nhom = NhomHang::query()->firstOrFail();
+        $daDat = QuyTacHoaHong::dat($this->chu(), $nhom, null, KieuHoaHong::PhanTram, 5_000, CarbonImmutable::parse('2026-01-01'));
+
+        $daSua = QuyTacHoaHong::dat($this->chu(), $nhom, null, KieuHoaHong::SoTien, 1_000, CarbonImmutable::parse('2026-01-01'));
+
+        $this->assertSame($daDat->id, $daSua->id, 'Phai sua lai dong cu, khong tao dong moi.');
+        $this->assertSame(1, QuyTacHoaHong::query()->count());
+        $this->assertSame(KieuHoaHong::SoTien, $daSua->fresh()->kieu);
+        $this->assertSame(1_000, $daSua->fresh()->muc);
     }
 
     public function test_san_pham_thang_nhom_hang(): void
@@ -157,5 +179,14 @@ class QuyTacHoaHongTest extends TestCase
         $mucHomNay = QuyTacHoaHong::mucCho($sanPham, $homNay);
 
         $this->assertSame(500, $mucHomNay->muc, 'Quy tac tuong lai chua co hieu luc hom nay.');
+    }
+
+    public function test_xoa_nhom_hang_trong_co_quy_tac_van_xoa_duoc(): void
+    {
+        $nhom = NhomHang::query()->create(['ten' => 'Nhom se xoa']);
+        QuyTacHoaHong::dat($this->chu(), $nhom, null, KieuHoaHong::PhanTram, 500, CarbonImmutable::parse('2026-01-01'));
+
+        $this->assertTrue($nhom->delete());
+        $this->assertSame(0, QuyTacHoaHong::query()->where('nhom_hang_id', $nhom->id)->count());
     }
 }

@@ -14,6 +14,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Component;
@@ -69,9 +70,18 @@ class DatQuyTacHoaHong extends Page implements HasTable
                 TextColumn::make('ten')->label('Nhóm hàng')
                     ->description(fn (NhomHang $record): ?string => $record->cha?->ten),
                 TextColumn::make('hien_hanh')->label('Mức hôm nay')
-                    ->state(fn (NhomHang $record): string => self::moTa(QuyTacHoaHong::hienHanhVaSapToi($record)['hien_hanh'])),
+                    ->state(function (NhomHang $record): string {
+                        $ketQua = QuyTacHoaHong::hienHanhKeThuaChoNhom($record);
+                        if ($ketQua === null) {
+                            return 'Chưa đặt';
+                        }
+
+                        $vanBan = self::moTa($ketQua['quy_tac']);
+
+                        return $ketQua['nguon']->id === $record->id ? $vanBan : $vanBan.' (theo '.$ketQua['nguon']->ten.')';
+                    }),
                 TextColumn::make('sap_toi')->label('Mức sắp tới')
-                    ->state(fn (NhomHang $record): string => self::moTa(QuyTacHoaHong::hienHanhVaSapToi($record)['sap_toi'])),
+                    ->state(fn (NhomHang $record): string => self::moTa(QuyTacHoaHong::sapToi($record))),
             ])
             ->recordActions([$this->dat()])
             ->headerActions([$this->datChoSanPham()]);
@@ -93,10 +103,27 @@ class DatQuyTacHoaHong extends Page implements HasTable
         return Action::make('dat_san_pham')->label('Đặt riêng cho sản phẩm')->icon(Heroicon::OutlinedTag)
             ->modalSubmitActionLabel('Lưu')
             ->schema([
-                Select::make('san_pham_id')->label('Sản phẩm')->searchable()
+                Select::make('san_pham_id')->label('Sản phẩm')->searchable()->live()
                     ->getSearchResultsUsing(fn (string $search): array => SanPham::query()->where('ten', 'like', "%{$search}%")->limit(50)->pluck('ten', 'id')->all())
                     ->getOptionLabelUsing(fn (int $value): ?string => SanPham::query()->find($value)?->ten)
                     ->required(),
+                TextEntry::make('muc_dang_ap_dung')->label('Mức đang áp dụng')
+                    ->state(function (Get $get): string {
+                        $sanPham = filled($get('san_pham_id')) ? SanPham::query()->where('id', $get('san_pham_id'))->first() : null;
+                        if ($sanPham === null) {
+                            return 'Chọn sản phẩm để xem mức đang áp dụng.';
+                        }
+
+                        $ketQua = QuyTacHoaHong::nguonMucCho($sanPham, self::homNay());
+                        if ($ketQua === null) {
+                            return 'Chưa có quy tắc nào áp dụng.';
+                        }
+
+                        $vanBan = self::moTa($ketQua['quy_tac']);
+
+                        return $ketQua['quy_tac']->san_pham_id !== null ? $vanBan : $vanBan.' (theo nhóm '.$ketQua['nguon'].')';
+                    })
+                    ->visible(fn (Get $get): bool => filled($get('san_pham_id'))),
                 ...self::truongMuc(),
             ])
             ->action(function (array $data): void {
@@ -115,7 +142,7 @@ class DatQuyTacHoaHong extends Page implements HasTable
             TextInput::make('phan_tram')->label('Phần trăm')->numeric()->minValue(0)->maxValue(100)->step(0.01)->suffix('%')
                 ->visible(fn (Get $get): bool => $get('kieu') !== KieuHoaHong::SoTien->value)
                 ->required(fn (Get $get): bool => $get('kieu') !== KieuHoaHong::SoTien->value),
-            TextInput::make('so_tien')->label('Số tiền')->integer()->minValue(0)->suffix('đ')
+            TextInput::make('so_tien')->label('Số tiền')->integer()->minValue(0)->maxValue(1_000_000_000)->suffix('đ')
                 ->visible(fn (Get $get): bool => $get('kieu') === KieuHoaHong::SoTien->value)
                 ->required(fn (Get $get): bool => $get('kieu') === KieuHoaHong::SoTien->value),
             DatePicker::make('ap_dung_tu')->label('Áp dụng từ ngày')->default(self::homNay()->toDateString())

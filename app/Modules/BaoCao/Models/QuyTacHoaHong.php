@@ -12,13 +12,12 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Cache;
 use InvalidArgumentException;
 
 /**
  * Mot muc hoa hong gan voi dung mot nhom_hang_id HOAC san_pham_id, co hieu luc tu ap_dung_tu
- * (gio Viet Nam). Chi them dong moi, khong sua/xoa dong da toi ngay ap dung (BC-07): doi muc la
- * them dong moi tu ngay sau, so da tinh cho cac don truoc do khong doi.
+ * (gio Viet Nam). Quy tac tu hom nay tro di con sua duoc (ghi de cung dong); quy tac da qua
+ * ngay ap dung thi khong sua/xoa, doi muc la them dong moi tu ngay sau, so da tinh khong doi.
  *
  * @property int $id
  * @property int|null $nhom_hang_id
@@ -36,16 +35,9 @@ class QuyTacHoaHong extends Model
 {
     private const GIO = 'Asia/Ho_Chi_Minh';
 
-    private const KHOA_BO_NHO = 'bc07_quy_tac_hoa_hong_tat_ca';
-
-    private const KHOA_BO_NHO_NHOM_CHA = 'bc07_quy_tac_hoa_hong_nhom_cha';
+    private const SO_TIEN_TOI_DA = 1_000_000_000;
 
     protected $table = 'quy_tac_hoa_hong';
-
-    protected static function booted(): void
-    {
-        static::created(fn () => Cache::store('array')->forget(self::KHOA_BO_NHO));
-    }
 
     protected function casts(): array
     {
@@ -75,9 +67,10 @@ class QuyTacHoaHong extends Model
     }
 
     /**
-     * Dat mot quy tac moi. Chi Chu dat duoc; dung mot trong hai doi tuong; muc phai hop le theo
-     * kieu (0-10000 phan van cho phan tram, khong am cho so tien); trung doi tuong va ngay ap
-     * dung thi co so du lieu tu choi (chi muc khong trung).
+     * Dat mot quy tac. Chi Chu dat duoc; dung mot trong hai doi tuong; muc phai hop le theo kieu;
+     * ngay ap dung khong duoc o qua khu. Trung doi tuong va ngay ap dung thi SUA muc dong cu
+     * (ngay ap dung do da chan khong o qua khu nen dong cu chac chan chua toi hoac dung hom nay,
+     * sua duoc) thay vi bao loi trung, de chu go nham thi sua lai duoc ngay.
      *
      * @throws AuthorizationException
      * @throws InvalidArgumentException
@@ -95,9 +88,18 @@ class QuyTacHoaHong extends Model
         self::kiemMuc($kieu, $muc);
 
         $ngayApDung = $apDungTu->setTimezone(self::GIO)->toDateString();
+        $homNay = CarbonImmutable::now(self::GIO)->toDateString();
 
-        if (self::query()->where('nhom_hang_id', $nhomHang?->id)->where('san_pham_id', $sanPham?->id)->where('ap_dung_tu', $ngayApDung)->exists()) {
-            throw new InvalidArgumentException('Đã có quy tắc cho đối tượng này vào đúng ngày áp dụng đó.');
+        if ($ngayApDung < $homNay) {
+            throw new InvalidArgumentException('Ngày áp dụng không được ở quá khứ.');
+        }
+
+        $quyTacCu = self::query()->where('nhom_hang_id', $nhomHang?->id)->where('san_pham_id', $sanPham?->id)->where('ap_dung_tu', $ngayApDung)->first();
+
+        if ($quyTacCu !== null) {
+            $quyTacCu->update(['kieu' => $kieu, 'muc' => $muc]);
+
+            return $quyTacCu;
         }
 
         return self::create([
@@ -112,38 +114,54 @@ class QuyTacHoaHong extends Model
 
     /**
      * Muc ap dung cho mot san pham tai mot ngay: uu tien quy tac rieng cua san pham, roi nhom
-     * hang chua no, roi lan luot nhom cha; khong co thi muc 0. Nap toan bo quy tac va chuoi nhom
-     * cha vao kho nho tien trinh o lan goi dau (hai truy van), cac lan sau chi tra mang: BC-08
-     * goi ham nay cho tung dong don nen khong duoc dong mot chum truy van cho moi san pham.
+     * hang chua no, roi lan luot nhom cha; khong co thi muc 0. BC-08 goi ham nay cho tung dong
+     * don nen chi dung dung hai truy van (xem timQuyTac()), khong nap ca bang vao bo nho tien
+     * trinh — gia tri cu se con tro neu doi muc giua luc mot tien trinh hang doi dang chay.
      */
     public static function mucCho(SanPham $sanPham, CarbonImmutable $ngay): MucHoaHong
     {
-        $ngayVN = $ngay->setTimezone(self::GIO)->toDateString();
-        $theoDoiTuong = self::boNhoTatCa();
+        $ketQua = self::timQuyTac($sanPham, $ngay->setTimezone(self::GIO)->toDateString());
 
-        if ($muc = self::ungVien($theoDoiTuong, 'sp:'.$sanPham->id, $ngayVN)) {
-            return $muc;
-        }
-
-        $nhomChaCua = self::boNhoNhomCha();
-        $nhomId = $sanPham->nhom_hang_id;
-        while ($nhomId !== null) {
-            if ($muc = self::ungVien($theoDoiTuong, 'nh:'.$nhomId, $ngayVN)) {
-                return $muc;
-            }
-            $nhomId = $nhomChaCua[$nhomId] ?? null;
-        }
-
-        return MucHoaHong::khong();
+        return $ketQua === null ? MucHoaHong::khong() : new MucHoaHong($ketQua['quy_tac']->kieu, $ketQua['quy_tac']->muc);
     }
 
     /**
-     * Muc dang ap dung hom nay va muc sap toi (quy tac gan nhat trong tuong lai, neu co) cho
-     * mot nhom hang hoac san pham, de man hinh dat quy tac hien thi.
+     * Nhu mucCho() nhung kem ten doi tuong da cho ra muc do (san pham hoac nhom hang), de man
+     * hinh dat quy tac hien ro nguon khi chon mot san pham.
      *
-     * @return array{hien_hanh: ?self, sap_toi: ?self}
+     * @return array{quy_tac: self, nguon: string}|null
      */
-    public static function hienHanhVaSapToi(NhomHang|SanPham $doiTuong): array
+    public static function nguonMucCho(SanPham $sanPham, CarbonImmutable $ngay): ?array
+    {
+        return self::timQuyTac($sanPham, $ngay->setTimezone(self::GIO)->toDateString());
+    }
+
+    /**
+     * Muc hom nay cho mot nhom hang, ke thua tu nhom cha khi nhom nay chua dat; tra ve ca quy
+     * tac va nhom da dat de man hinh ghi ro nguon. Chi dung cho man hinh (bang nhom hang nho),
+     * khong phai duong di nong cua BC-08 nen khong ngai di tung nhom cha mot.
+     *
+     * @return array{quy_tac: self, nguon: NhomHang}|null
+     */
+    public static function hienHanhKeThuaChoNhom(NhomHang $nhom): ?array
+    {
+        $homNay = CarbonImmutable::now(self::GIO)->toDateString();
+
+        for ($hienTai = $nhom; $hienTai !== null; $hienTai = $hienTai->cha) {
+            $quyTac = self::query()->where('nhom_hang_id', $hienTai->id)->where('ap_dung_tu', '<=', $homNay)->orderByDesc('ap_dung_tu')->first();
+            if ($quyTac !== null) {
+                return ['quy_tac' => $quyTac, 'nguon' => $hienTai];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Muc sap toi (quy tac rieng cua nhom hang hoac san pham nay, chua tinh ke thua) co ngay ap
+     * dung o tuong lai, neu co, de man hinh dat quy tac hien thi.
+     */
+    public static function sapToi(NhomHang|SanPham $doiTuong): ?self
     {
         $homNay = CarbonImmutable::now(self::GIO)->toDateString();
 
@@ -151,56 +169,66 @@ class QuyTacHoaHong extends Model
             ? self::query()->where('nhom_hang_id', $doiTuong->id)
             : self::query()->where('san_pham_id', $doiTuong->id);
 
-        return [
-            'hien_hanh' => (clone $query)->where('ap_dung_tu', '<=', $homNay)->orderByDesc('ap_dung_tu')->first(),
-            'sap_toi' => (clone $query)->where('ap_dung_tu', '>', $homNay)->orderBy('ap_dung_tu')->first(),
-        ];
+        return $query->where('ap_dung_tu', '>', $homNay)->orderBy('ap_dung_tu')->first();
     }
 
     private static function kiemMuc(KieuHoaHong $kieu, int $muc): void
     {
         $hopLe = match ($kieu) {
             KieuHoaHong::PhanTram => $muc >= 0 && $muc <= 10_000,
-            KieuHoaHong::SoTien => $muc >= 0,
+            KieuHoaHong::SoTien => $muc >= 0 && $muc <= self::SO_TIEN_TOI_DA,
         };
 
         if (! $hopLe) {
             throw new InvalidArgumentException(match ($kieu) {
                 KieuHoaHong::PhanTram => 'Phần trăm phải từ 0 đến 100.',
-                KieuHoaHong::SoTien => 'Số tiền không được âm.',
+                KieuHoaHong::SoTien => 'Số tiền phải từ 0 đến '.number_format(self::SO_TIEN_TOI_DA, 0, ',', '.').'.',
             });
         }
     }
 
-    /** @param array<string, list<self>> $theoDoiTuong */
-    private static function ungVien(array $theoDoiTuong, string $khoa, string $ngayVN): ?MucHoaHong
+    /**
+     * Mot cau lay cap nhom va nhom cha (ca bang nhom_hang, de co ten dung luon), mot cau lay
+     * quy tac cua san pham va cac nhom lien quan; roi chon theo thu tu san pham truoc, nhom gan
+     * nhat sau, trong cung doi tuong lay ngay ap dung moi nhat khong sau ngay hoi.
+     *
+     * @return array{quy_tac: self, nguon: string}|null
+     */
+    private static function timQuyTac(SanPham $sanPham, string $ngayVN): ?array
     {
-        foreach ($theoDoiTuong[$khoa] ?? [] as $quyTac) {
-            if ($quyTac->ap_dung_tu->toDateString() <= $ngayVN) {
-                return new MucHoaHong($quyTac->kieu, $quyTac->muc);
+        $nhomTheoId = NhomHang::query()->get(['id', 'nhom_cha_id', 'ten'])->keyBy('id');
+
+        $chuoiNhom = [];
+        $nhomId = $sanPham->nhom_hang_id;
+        while ($nhomId !== null) {
+            $chuoiNhom[] = $nhomId;
+            $nhomId = $nhomTheoId[$nhomId]->nhom_cha_id ?? null;
+        }
+
+        $ungVien = self::query()
+            ->where(fn ($q) => $q->where('san_pham_id', $sanPham->id)
+                ->when($chuoiNhom !== [], fn ($q2) => $q2->orWhereIn('nhom_hang_id', $chuoiNhom)))
+            ->where('ap_dung_tu', '<=', $ngayVN)
+            ->get();
+
+        $theoKhoa = [];
+        foreach ($ungVien as $quyTac) {
+            $khoa = $quyTac->san_pham_id !== null ? 'sp' : 'nh:'.$quyTac->nhom_hang_id;
+            if (! isset($theoKhoa[$khoa]) || $quyTac->ap_dung_tu->gt($theoKhoa[$khoa]->ap_dung_tu)) {
+                $theoKhoa[$khoa] = $quyTac;
+            }
+        }
+
+        if (isset($theoKhoa['sp'])) {
+            return ['quy_tac' => $theoKhoa['sp'], 'nguon' => $sanPham->ten];
+        }
+
+        foreach ($chuoiNhom as $id) {
+            if (isset($theoKhoa['nh:'.$id])) {
+                return ['quy_tac' => $theoKhoa['nh:'.$id], 'nguon' => $nhomTheoId[$id]->ten ?? ''];
             }
         }
 
         return null;
-    }
-
-    /** @return array<string, list<self>> moi doi tuong da sap xep moi nhat truoc */
-    private static function boNhoTatCa(): array
-    {
-        return Cache::store('array')->rememberForever(self::KHOA_BO_NHO, function (): array {
-            $gom = [];
-            foreach (self::query()->orderByDesc('ap_dung_tu')->get() as $quyTac) {
-                $khoa = $quyTac->san_pham_id !== null ? 'sp:'.$quyTac->san_pham_id : 'nh:'.$quyTac->nhom_hang_id;
-                $gom[$khoa][] = $quyTac;
-            }
-
-            return $gom;
-        });
-    }
-
-    /** @return array<int, int|null> nhom_hang_id => nhom_cha_id */
-    private static function boNhoNhomCha(): array
-    {
-        return Cache::store('array')->rememberForever(self::KHOA_BO_NHO_NHOM_CHA, fn (): array => NhomHang::query()->pluck('nhom_cha_id', 'id')->all());
     }
 }

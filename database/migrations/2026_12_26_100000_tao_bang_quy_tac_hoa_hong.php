@@ -6,42 +6,18 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * BC-07: moi dong gan voi dung mot nhom_hang_id HOAC san_pham_id. SQLite (kiem thu) khong
- * ALTER TABLE them duoc rang buoc CHECK sau khi tao bang nhu MariaDB, nen phai viet CREATE TABLE
- * rieng co san CHECK ngay tu dau cho nhanh do.
+ * BC-07: moi dong gan voi dung mot nhom_hang_id HOAC san_pham_id. SQLite khong ALTER TABLE them
+ * duoc rang buoc CHECK sau khi tao bang nhu MariaDB, nen tren SQLite QuyTacHoaHong::dat() tu
+ * chan dieu nay o tang ung dung; CHECK chi them khi chay tren MariaDB.
  */
 return new class extends Migration
 {
     public function up(): void
     {
-        if (DB::getDriverName() === 'sqlite') {
-            DB::statement(<<<'SQL'
-                create table quy_tac_hoa_hong (
-                    id integer primary key autoincrement,
-                    nhom_hang_id integer null references nhom_hang(id),
-                    san_pham_id integer null references san_pham(id),
-                    nhom_hang_id_khoa integer as (coalesce(nhom_hang_id, 0)) virtual,
-                    san_pham_id_khoa integer as (coalesce(san_pham_id, 0)) virtual,
-                    kieu varchar(20) not null,
-                    muc integer unsigned not null,
-                    ap_dung_tu date not null,
-                    nguoi_dat_id integer not null references users(id),
-                    created_at datetime null,
-                    updated_at datetime null,
-                    check ((nhom_hang_id is null) != (san_pham_id is null))
-                )
-                SQL);
-            DB::statement('create unique index quy_tac_hoa_hong_khong_trung on quy_tac_hoa_hong (nhom_hang_id_khoa, san_pham_id_khoa, ap_dung_tu)');
-            DB::statement('create index quy_tac_hoa_hong_nhom_hang_id_ap_dung_tu_index on quy_tac_hoa_hong (nhom_hang_id, ap_dung_tu)');
-            DB::statement('create index quy_tac_hoa_hong_san_pham_id_ap_dung_tu_index on quy_tac_hoa_hong (san_pham_id, ap_dung_tu)');
-
-            return;
-        }
-
         Schema::create('quy_tac_hoa_hong', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('nhom_hang_id')->nullable()->constrained('nhom_hang');
-            $table->foreignId('san_pham_id')->nullable()->constrained('san_pham');
+            $table->foreignId('nhom_hang_id')->nullable()->constrained('nhom_hang')->cascadeOnDelete();
+            $table->foreignId('san_pham_id')->nullable()->constrained('san_pham')->cascadeOnDelete();
             // Cot ao de ep khong trung: MariaDB coi hai NULL la khac nhau trong chi muc khong trung.
             $table->unsignedBigInteger('nhom_hang_id_khoa')->virtualAs('coalesce(nhom_hang_id, 0)');
             $table->unsignedBigInteger('san_pham_id_khoa')->virtualAs('coalesce(san_pham_id, 0)');
@@ -58,7 +34,9 @@ return new class extends Migration
             $table->index(['san_pham_id', 'ap_dung_tu']);
         });
 
-        DB::statement('alter table quy_tac_hoa_hong add constraint quy_tac_hoa_hong_dung_mot_doi_tuong check ((nhom_hang_id is null) != (san_pham_id is null))');
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement('alter table quy_tac_hoa_hong add constraint quy_tac_hoa_hong_dung_mot_doi_tuong check ((nhom_hang_id is null) != (san_pham_id is null))');
+        }
     }
 
     public function down(): void
