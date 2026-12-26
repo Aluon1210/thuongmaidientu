@@ -4,6 +4,28 @@
 name: khoinghiep
 
 services:
+  libretranslate:
+    image: libretranslate/libretranslate:v1.11.0
+    profiles: ["dich"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5005:5000"
+    environment:
+      LT_LOAD_ONLY: vi,en,fr,id,cs,de,es,it,nl,pt,th,ja,ko,zh,zt
+      LT_DISABLE_WEB_UI: "true"
+      LT_DISABLE_FILES_TRANSLATION: "true"
+      LT_CHAR_LIMIT: "4000"
+      LT_BATCH_LIMIT: "30"
+      LT_THREADS: "2"
+    volumes:
+      - dich-models:/home/libretranslate/.local
+    healthcheck:
+      test: ["CMD", "./venv/bin/python", "scripts/healthcheck.py"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 10m
+
   mariadb:
     image: mariadb:11.8
     restart: unless-stopped
@@ -68,6 +90,7 @@ services:
       - "127.0.0.1:8025:8025"
 
 volumes:
+  dich-models:
   mariadb-data:
   redis-data:
   meili-data:

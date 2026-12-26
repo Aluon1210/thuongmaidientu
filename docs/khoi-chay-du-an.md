@@ -69,6 +69,16 @@ Dừng các dịch vụ Docker khi không dùng:
 docker compose stop
 ```
 
+### Dịch tự động (tùy chọn)
+
+Bộ chọn ngôn ngữ dùng LibreTranslate `v1.11.0` chạy trên máy, nhóm Docker riêng `dich`, nên `docker compose up` thường không bật nó.
+
+- Bật: `docker compose --profile dich up -d libretranslate`. Lần đầu tải 15 ngôn ngữ, khoảng 3,0 GB, mất vài phút; `/health` trả `{"status":"ok"}` là xong.
+- Dừng riêng: `docker compose stop libretranslate`. Mô hình nằm ở ổ `dich-models`, dừng hay xóa dịch vụ vẫn còn; chỉ `docker compose down -v` mới xóa.
+- Bật cho trang web: đặt `NGON_NGU_BAT=true` trong `.env`. Để `false` là tắt hẳn, trang chỉ hiện tiếng Việt và không gọi mạng. `NGON_NGU_DIA_CHI` chỉ nhận địa chỉ nội bộ (`localhost`, `libretranslate` hoặc IP riêng); địa chỉ công cộng bị từ chối.
+- Đo ngày 27/12/2026: dịch vụ dùng khoảng 2,3 GB RAM khi đã nạp mô hình; mỗi đợt hai câu mất 1–9 giây tùy ngôn ngữ (chậm nhất tiếng Indonesia). Máy 16 GB đang chạy nhiều phiên thì nên tắt khi không thử.
+- Bộ dịch đọc sai số tiền (`199.000đ` thành `19`). Trình duyệt tách số, tiền, mã, email, đường dẫn ra trước khi gửi; vùng nào cần giữ nguyên thêm `translate="no"` hoặc `data-dinh-danh`.
+
 ## 4. Địa chỉ
 
 | Trang | Địa chỉ |

@@ -2,13 +2,20 @@
 
 use App\Modules\BanTaiQuay\Http\Controllers\HoaDonController;
 use App\Modules\KhachHang\Http\Controllers\NgungNhanThuController;
+use App\Modules\Nen\Http\Controllers\NgonNguController;
 use App\Modules\Nen\Http\Controllers\SwitchActiveOrgUnitController;
+use App\Modules\Nen\Http\Middleware\KiemTraYeuCauDich;
 use App\Modules\Nen\Http\Middleware\SetActiveOrgUnit;
 use App\Modules\NoiDung\Http\Controllers\MayTimKiemController;
 use App\Modules\NoiDung\Http\Controllers\TinTucController;
 use Illuminate\Support\Facades\Route;
 
 Route::livewire('/', 'pages::trang-chu')->name('home');
+
+Route::middleware([KiemTraYeuCauDich::class, 'throttle:dich-ngon-ngu'])->group(function () {
+    Route::get('ngon-ngu', [NgonNguController::class, 'danhSach'])->name('ngon-ngu.danh-sach');
+    Route::post('ngon-ngu/dich', [NgonNguController::class, 'dich'])->name('ngon-ngu.dich');
+});
 
 // Trang cua hang cong khai: danh muc, bo loc, sap xep. Du lieu doc qua App\Modules\DonTrucTuyen\Support\DanhMucWeb.
 Route::livewire('cua-hang', 'pages::cua-hang')->name('cua-hang');

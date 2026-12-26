@@ -1,0 +1,30 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { tachNoiDung, ghepNoiDung } from '../../resources/js/ngon-ngu-noi-dung.js';
+
+test('giu so tien, ma chung tu, email va khoang trang', () => {
+    const original = '  Đơn DH123456: 1.250.000 ₫, gửi tới a@example.com.  ';
+    const parts = tachNoiDung(original);
+    const map = new Map([['Đơn', 'Order'], [', gửi tới', ', send to']]);
+    assert.equal(ghepNoiDung(parts, text => map.get(text)), '  Order DH123456: 1.250.000 ₫, send to a@example.com.  ');
+    assert.equal(ghepNoiDung(parts, () => undefined), original);
+});
+
+test('doan dai duoc chia va ghep lai nguyen ven', () => {
+    const original = 'Nội dung 😀 '.repeat(400);
+    const parts = tachNoiDung(original);
+    assert.ok(parts.every(part => Array.from(part.text).length <= 900));
+    assert.equal(ghepNoiDung(parts, () => undefined), original);
+});
+
+test('giu duong dan va so luong', () => {
+    const original = 'Có 12 món ở https://example.com/a?b=2';
+    assert.equal(ghepNoiDung(tachNoiDung(original), text => ({ Có: 'Have', 'món ở': 'items at' })[text]), 'Have 12 items at https://example.com/a?b=2');
+});
+
+test('giu ky hieu dong sau so tien nhung khong nuot chu dong', () => {
+    const giu = text => tachNoiDung(text).filter(part => part.keep).map(part => part.raw);
+    assert.deepEqual(giu('giá 199.000đ.'), ['199.000đ', '.']);
+    assert.deepEqual(giu('199.000 đ/tháng'), ['199.000 đ']);
+    assert.deepEqual(giu('Còn 5 đồng'), ['5']);
+});

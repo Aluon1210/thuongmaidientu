@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bản mẫu bộ chọn ngôn ngữ</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100svh; color: #25272c; background: #dceffc; font: 14px/1.5 system-ui, sans-serif; }
+        button { font: inherit; }
+        .thanh-tren { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 76px; padding: 16px clamp(16px, 4vw, 56px); border-bottom: 1px solid #c4d6e3; background: #f1f8fd; }
+        .nhan-mau { font-weight: 600; letter-spacing: -.02em; }
+        .bo-chon { position: relative; flex-shrink: 0; }
+        .nut-chon { display: flex; align-items: center; gap: 7px; min-height: 36px; padding: 6px 11px; border: 1px solid #adbfce; border-radius: 22px; color: #25272c; background: #eaf0f5; cursor: pointer; }
+        .nut-chon[aria-expanded="true"] { box-shadow: 0 0 0 3px #cde3ff; }
+        .nut-chon svg { width: 18px; height: 18px; }
+        .nut-chon .mui-ten { width: 12px; height: 12px; transition: transform .15s; }
+        .nut-chon[aria-expanded="false"] .mui-ten { transform: rotate(180deg); }
+        .bang-chon { position: absolute; z-index: 10; top: calc(100% + 10px); right: 0; width: min(280px, calc(100vw - 32px)); padding: 6px; background: white; border: 1px solid #e9edf1; border-radius: 16px; box-shadow: 0 16px 36px #234a7426, 0 3px 8px #234a740d; }
+        .danh-sach { max-height: min(398px, calc(100svh - 105px)); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #cdd3da transparent; }
+        .lua-chon { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 8px 10px; border: 0; border-radius: 9px; text-align: left; color: #36383d; background: transparent; cursor: pointer; }
+        .lua-chon:hover { background: #f3f5f7; }
+        .lua-chon[aria-checked="true"] { color: #0964e8; background: #e4f2ff; font-weight: 550; }
+        .ten { flex: 1; line-height: 1.35; }
+        .ma { flex-shrink: 0; padding: 0 5px; border: 1px solid #e1e4e9; border-radius: 5px; background: #f5f6f8; color: #626773; font-size: 10px; line-height: 16px; letter-spacing: .03em; }
+        [aria-checked="true"] .ma { background: #d0e7ff; color: #0964e8; border-color: #a9d0ff; }
+        .dau-tich { width: 15px; height: 15px; visibility: hidden; flex-shrink: 0; }
+        [aria-checked="true"] .dau-tich { visibility: visible; }
+        .phan-cach { height: 1px; margin: 7px 10px; background: #e7e9ed; }
+        button:focus-visible { outline: 2px solid #1769dd; outline-offset: -2px; }
+        main { min-height: calc(100svh - 76px); padding: 80px clamp(20px, 8vw, 120px); background: radial-gradient(ellipse at 15% 60%, #77b7ec8c, transparent 55%), radial-gradient(ellipse at 85% 10%, #ffffffc9, transparent 65%); }
+        .ghi-chu { max-width: 420px; padding: 24px; border: 1px solid #ffffffc4; border-radius: 20px; background: #ffffffa6; }
+        .nhan { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: #53677a; }
+        h1 { margin: 12px 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; letter-spacing: -.04em; }
+        p { color: #526271; }
+        .trang-thai { margin-bottom: 0; color: #285581; font-size: 13px; }
+        @media (max-width: 600px) { main { padding-top: 470px; } .nhan-mau { font-size: 13px; } }
+        @media (prefers-reduced-motion: reduce) { .mui-ten { transition: none !important; } }
+    </style>
+</head>
+<body>
+    <header class="thanh-tren">
+        <span class="nhan-mau">Khởi Nghiệp · Bản mẫu</span>
+        <div class="bo-chon">
+            <button class="nut-chon" id="nut-chon" aria-haspopup="menu" aria-expanded="true" aria-controls="danh-sach" aria-label="Chọn ngôn ngữ, hiện tại: Tiếng Việt (Việt Nam)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 5h12M9 2v3M5 5c1 5 4 8 8 10M13 5c-1 5-5 9-10 11M14 21l4-11 4 11M15.5 17h5"/></svg>
+                <span id="ma-hien-tai">VI</span>
+                <svg class="mui-ten" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m3 7 3-3 3 3"/></svg>
+            </button>
+            <div class="bang-chon" id="bang-chon">
+                <div class="danh-sach" id="danh-sach" role="menu" aria-label="Ngôn ngữ hiển thị"></div>
+            </div>
+        </div>
+    </header>
+    <main>
+        <section class="ghi-chu">
+            <span class="nhan">Bản mẫu tương tác</span>
+            <h1>Chọn ngôn ngữ<br>theo cách bạn quen.</h1>
+            <p>Danh sách dùng tên bản địa, mã ngắn và dấu tích. Tiếng Việt là mặc định. Lựa chọn được nhớ trên trình duyệt này.</p>
+            <p>Đây là bản mẫu bộ chọn theo ảnh tham khảo; chưa kết nối dịch tự động hoặc thay đổi ngôn ngữ của ứng dụng.</p>
+            <p class="trang-thai" id="trang-thai" role="status" aria-live="polite"></p>
+        </section>
+    </main>
+    <script>
+        // Du lieu minh hoa giao dien, chua phai danh sach ngon ngu dich duoc ho tro.
+        const ngonNgu = [
+            ['vi', 'Tiếng Việt (Việt Nam)', 'VI'],
+            ['en-US', 'English (United States)', 'EN'],
+            ['fr-FR', 'Français (France)', 'FR'],
+            ['id', 'Bahasa Indonesia (Indonesia)', 'ID'],
+            ['cs', 'Čeština (Česko)', 'CS'],
+            ['de', 'Deutsch (Deutschland)', 'DE'],
+            ['en-CA', 'English (Canada)', 'EN–CA'],
+            ['en-GB', 'English (United Kingdom)', 'EN–GB'],
+            ['es-ES', 'Español (España)', 'ES'],
+            ['es-MX', 'Español (México)', 'ES–MX'],
+            ['it', 'Italiano (Italia)', 'IT'],
+            ['nl', 'Nederlands (Nederland)', 'NL'],
+            ['pt-BR', 'Português (Brasil)', 'PT–BR'],
+            ['th', 'ไทย (ประเทศไทย)', 'TH'],
+            ['ja', '日本語 (日本)', 'JA'],
+            ['ko', '한국어 (대한민국)', 'KO'],
+            ['zh-CN', '简体中文 (中国)', 'ZH–CN'],
+            ['zh-TW', '繁體中文 (台灣)', 'ZH–TW'],
+        ];
+        const nutChon = document.getElementById('nut-chon');
+        const bangChon = document.getElementById('bang-chon');
+        const danhSach = document.getElementById('danh-sach');
+        const khoaLuu = 'ban_mau_bo_chon_ngon_ngu';
+        let hienTai = 'vi';
+        try {
+            const daLuu = localStorage.getItem(khoaLuu);
+            if (ngonNgu.some(([ma]) => ma === daLuu)) hienTai = daLuu;
+        } catch {}
+        ngonNgu.forEach(([ma, ten, nhan], viTri) => {
+            if (viTri === 3) {
+                const vach = document.createElement('div');
+                vach.className = 'phan-cach';
+                vach.setAttribute('role', 'separator');
+                danhSach.append(vach);
+            }
+            const nut = document.createElement('button');
+            nut.className = 'lua-chon';
+            nut.type = 'button';
+            nut.setAttribute('role', 'menuitemradio');
+            nut.setAttribute('aria-checked', 'false');
+            nut.dataset.ma = ma;
+            nut.innerHTML = '<span class="ten"></span><svg class="dau-tich" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 8 3 3 7-7"/></svg><span class="ma" aria-hidden="true"></span>';
+            nut.querySelector('.ten').textContent = ten;
+            nut.querySelector('.ten').lang = ma;
+            nut.querySelector('.ma').textContent = nhan;
+            nut.addEventListener('click', () => {
+                hienTai = ma;
+                try { localStorage.setItem(khoaLuu, ma); } catch {}
+                capNhat();
+                dong(true);
+            });
+            danhSach.append(nut);
+        });
+        const cacNut = [...danhSach.querySelectorAll('button')];
+        function capNhat() {
+            const [, ten, nhan] = ngonNgu.find(([ma]) => ma === hienTai);
+            document.getElementById('ma-hien-tai').textContent = nhan;
+            nutChon.setAttribute('aria-label', `Chọn ngôn ngữ, hiện tại: ${ten}`);
+            document.getElementById('trang-thai').textContent = `Đang chọn: ${ten}`;
+            cacNut.forEach(nut => {
+                const duocChon = nut.dataset.ma === hienTai;
+                nut.setAttribute('aria-checked', String(duocChon));
+                nut.tabIndex = -1;
+            });
+        }
+        function mo(chuyenTieuDiem = true) {
+            bangChon.hidden = false;
+            nutChon.setAttribute('aria-expanded', 'true');
+            if (chuyenTieuDiem) cacNut.find(nut => nut.dataset.ma === hienTai).focus();
+        }
+        function dong(traTieuDiem = false) {
+            bangChon.hidden = true;
+            nutChon.setAttribute('aria-expanded', 'false');
+            if (traTieuDiem) nutChon.focus();
+        }
+        nutChon.addEventListener('click', () => bangChon.hidden ? mo() : dong());
+        nutChon.addEventListener('keydown', suKien => {
+            if (['ArrowDown', 'ArrowUp'].includes(suKien.key)) {
+                suKien.preventDefault();
+                mo();
+            }
+        });
+        danhSach.addEventListener('keydown', suKien => {
+            const viTri = cacNut.indexOf(document.activeElement);
+            let tiep = viTri;
+            if (suKien.key === 'ArrowDown') tiep = (viTri + 1) % cacNut.length;
+            else if (suKien.key === 'ArrowUp') tiep = (viTri - 1 + cacNut.length) % cacNut.length;
+            else if (suKien.key === 'Home') tiep = 0;
+            else if (suKien.key === 'End') tiep = cacNut.length - 1;
+            else return;
+            suKien.preventDefault();
+            cacNut[tiep].focus();
+        });
+        document.addEventListener('keydown', suKien => {
+            if (suKien.key === 'Escape' && !bangChon.hidden) dong(true);
+        });
+        document.addEventListener('click', suKien => {
+            if (!suKien.target.closest('.bo-chon')) dong();
+        });
+        document.addEventListener('focusin', suKien => {
+            if (!suKien.target.closest('.bo-chon')) dong();
+        });
+        capNhat();
+    </script>
+</body>
+</html>

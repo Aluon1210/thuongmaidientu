@@ -88,6 +88,7 @@
             </flux:dropdown>
         </flux:header>
 
+        <div class="nn--tai-khoan"><x-chon-ngon-ngu /></div>
         {{ $slot }}
 
         @persist('toast')

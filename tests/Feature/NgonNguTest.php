@@ -1,0 +1,178 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Modules\Nen\Support\DichTuDong;
+use Illuminate\Http\Client\Factory;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+class NgonNguTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['ngon-ngu.bat' => true, 'ngon-ngu.dia_chi' => 'http://127.0.0.1:5005']);
+        Cache::flush();
+        $this->giaLap();
+    }
+
+    /** Thay toan bo gia lap: Laravel dung gia lap khop dau tien nen khong the chong them. */
+    private function giaLap(array $rieng = []): void
+    {
+        Http::swap(new Factory);
+        Http::preventStrayRequests();
+        Http::fake($rieng + [
+            '*/languages' => Http::response([
+                ['code' => 'vi', 'targets' => ['en', 'fr', 'zt']],
+                ['code' => 'en', 'targets' => ['vi', 'fr']],
+            ]),
+            '*/translate' => Http::response(['translatedText' => ['Add to cart']]),
+        ]);
+    }
+
+    private function duLieu(array $them = []): array
+    {
+        return array_replace([
+            'ngon_ngu_nguon' => 'vi', 'ngon_ngu' => 'en',
+            'doan' => [['ma' => 'd0', 'noi_dung' => 'Thêm vào giỏ hàng']],
+        ], $them);
+    }
+
+    public function test_chi_cong_bo_ngon_ngu_co_mo_hinh_va_anh_xa_phon_the(): void
+    {
+        $this->getJson('/ngon-ngu')->assertOk()->assertJsonPath('san_sang', true)
+            ->assertJsonPath('ngon_ngu.0.ma', 'vi')->assertJsonCount(4, 'ngon_ngu')
+            ->assertJsonPath('ngon_ngu.3.ma', 'zh-Hant');
+    }
+
+    public function test_tat_tinh_nang_khong_goi_mang(): void
+    {
+        config(['ngon-ngu.bat' => false]);
+        $this->getJson('/ngon-ngu')->assertOk()->assertJsonPath('san_sang', false)->assertJsonCount(1, 'ngon_ngu');
+        $this->postJson('/ngon-ngu/dich', $this->duLieu())->assertStatus(503);
+        Http::assertNothingSent();
+    }
+
+    public function test_dich_thanh_cong_cho_khach_va_khong_luu_phan_hoi_o_trinh_duyet(): void
+    {
+        $this->postJson('/ngon-ngu/dich', $this->duLieu())->assertOk()
+            ->assertJsonPath('ban_dich.0.noi_dung', 'Add to cart')
+            ->assertHeader('Cache-Control', 'no-store, private');
+        Http::assertSent(fn ($request): bool => str_ends_with($request->url(), '/translate')
+            && $request['format'] === 'text' && $request['source'] === 'vi');
+    }
+
+    public function test_ve_ngon_ngu_nguon_khong_goi_dich_ke_ca_khi_tat(): void
+    {
+        config(['ngon-ngu.bat' => false]);
+        $this->postJson('/ngon-ngu/dich', $this->duLieu(['ngon_ngu' => 'vi']))->assertOk()
+            ->assertJsonPath('ban_dich.0.noi_dung', 'Thêm vào giỏ hàng');
+        Http::assertNothingSent();
+    }
+
+    public function test_tu_choi_ma_ngon_ngu_la_va_ma_doan_trung(): void
+    {
+        $this->postJson('/ngon-ngu/dich', $this->duLieu(['ngon_ngu' => '../../en']))->assertUnprocessable();
+        $this->postJson('/ngon-ngu/dich', $this->duLieu(['doan' => [
+            ['ma' => 'd0', 'noi_dung' => 'Một'], ['ma' => 'd0', 'noi_dung' => 'Hai'],
+        ]]))->assertUnprocessable();
+        Http::assertNothingSent();
+    }
+
+    public function test_tu_choi_du_lieu_sai_kieu_rong_va_qua_dai(): void
+    {
+        foreach ([null, 'chu', [], [['ma' => 'a', 'noi_dung' => ['sai']]], [['ma' => 'a', 'noi_dung' => str_repeat('a', 1001)]]] as $doan) {
+            $this->postJson('/ngon-ngu/dich', $this->duLieu(['doan' => $doan]))->assertUnprocessable();
+        }
+        $doan = array_map(fn ($i): array => ['ma' => 'd'.$i, 'noi_dung' => str_repeat('a', 900)], range(1, 5));
+        $this->postJson('/ngon-ngu/dich', $this->duLieu(['doan' => $doan]))->assertUnprocessable();
+        Http::assertNothingSent();
+    }
+
+    public function test_gioi_han_than_yeu_cau(): void
+    {
+        $this->postJson('/ngon-ngu/dich', $this->duLieu(['khong_dung' => str_repeat('a', 70000)]))->assertStatus(413);
+        Http::assertNothingSent();
+    }
+
+    public function test_tu_choi_ngon_ngu_chua_co_duong_dich(): void
+    {
+        $this->postJson('/ngon-ngu/dich', $this->duLieu(['ngon_ngu' => 'ja']))->assertUnprocessable();
+        Http::assertNotSent(fn ($request): bool => str_ends_with($request->url(), '/translate'));
+    }
+
+    public function test_loai_trung_va_dung_lai_bo_nho_dem(): void
+    {
+        $doan = [['ma' => 'a', 'noi_dung' => 'Thêm vào giỏ hàng'], ['ma' => 'b', 'noi_dung' => 'Thêm vào giỏ hàng']];
+        $dich = app(DichTuDong::class);
+        $ketQua = $dich->dich($doan, 'vi', 'en', 'phien-1');
+        $this->assertSame(['a', 'b'], array_column($ketQua, 'ma'));
+        $this->assertSame(['Add to cart', 'Add to cart'], array_column($ketQua, 'noi_dung'));
+        $dich->dich($doan, 'vi', 'en', 'phien-1');
+        Http::assertSentCount(2);
+        Http::assertSent(fn ($request): bool => str_ends_with($request->url(), '/translate') && count($request['q']) === 1);
+    }
+
+    public function test_cach_ly_noi_dung_theo_ngu_canh(): void
+    {
+        $dich = app(DichTuDong::class);
+        foreach (['phien-1-nguoi-1-donvi-1', 'phien-2-nguoi-1-donvi-1', 'phien-1-nguoi-2-donvi-1', 'phien-1-nguoi-1-donvi-2'] as $nguCanh) {
+            $dich->dich($this->duLieu()['doan'], 'vi', 'en', $nguCanh);
+        }
+        Http::assertSentCount(5);
+    }
+
+    public function test_khong_vuot_so_cho_dich_dong_thoi(): void
+    {
+        $cho0 = Cache::lock('dich:cho:0', 30);
+        $cho1 = Cache::lock('dich:cho:1', 30);
+        $cho0->get();
+        $cho1->get();
+        $this->postJson('/ngon-ngu/dich', $this->duLieu())->assertStatus(429)->assertHeader('Retry-After', '5');
+        Http::assertNotSent(fn ($request): bool => str_ends_with($request->url(), '/translate'));
+        $cho0->release();
+        $cho1->release();
+        $this->postJson('/ngon-ngu/dich', $this->duLieu())->assertOk();
+    }
+
+    public function test_tra_loi_khi_phan_hoi_dich_thieu_hoac_sai(): void
+    {
+        $this->giaLap(['*/translate' => Http::response(['translatedText' => []])]);
+        $this->postJson('/ngon-ngu/dich', $this->duLieu())->assertStatus(502);
+        $this->assertTrue(Cache::lock('dich:cho:0', 30)->get());
+    }
+
+    public function test_mat_ket_noi_khong_tiet_lo_dia_chi_noi_bo(): void
+    {
+        $this->giaLap(['*' => Http::failedConnection()]);
+        $this->getJson('/ngon-ngu')->assertOk()->assertJsonPath('san_sang', false);
+        $this->postJson('/ngon-ngu/dich', $this->duLieu())->assertStatus(503)->assertDontSee('127.0.0.1:5005');
+    }
+
+    public function test_khong_goi_dich_vu_cong_cong_hoac_theo_chuyen_huong(): void
+    {
+        config(['ngon-ngu.dia_chi' => 'https://libretranslate.com']);
+        $this->getJson('/ngon-ngu')->assertJsonPath('san_sang', false);
+        Http::assertNothingSent();
+        config(['ngon-ngu.dia_chi' => 'http://127.0.0.1:5005']);
+        $this->giaLap(['*/languages' => Http::response('', 302, ['Location' => 'https://libretranslate.com'])]);
+        $this->getJson('/ngon-ngu')->assertJsonPath('san_sang', false);
+        Http::assertSentCount(1);
+    }
+
+    public function test_gioi_han_tan_suat(): void
+    {
+        config(['ngon-ngu.yeu_cau_ip' => 1]);
+        $this->getJson('/ngon-ngu')->assertOk();
+        $this->getJson('/ngon-ngu')->assertStatus(429);
+    }
+
+    public function test_yeu_cau_dich_phai_co_ma_chong_gia_mao(): void
+    {
+        $this->app->instance('env', 'local');
+        $this->postJson('/ngon-ngu/dich', $this->duLieu())->assertStatus(419);
+        Http::assertNothingSent();
+    }
+}

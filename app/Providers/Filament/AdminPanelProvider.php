@@ -110,6 +110,8 @@ class AdminPanelProvider extends PanelProvider
                 SetActiveOrgUnit::class,
             ], isPersistent: true)
             ->renderHook(PanelsRenderHook::GLOBAL_SEARCH_BEFORE, fn (): View|string => self::activeUnitSwitcher())
+            ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): View => view('components.chon-ngon-ngu'))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): View => view('partials.ngon-ngu'))
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): View => view('filament.bai-viet-assets'))
             ->navigationGroups(['Bán hàng', 'Hàng hóa', 'Kho', 'Tổ chức', 'Báo cáo', 'Hệ thống'])
             ->plugins([

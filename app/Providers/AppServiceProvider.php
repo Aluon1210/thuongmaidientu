@@ -27,14 +27,17 @@ use App\Modules\NoiDung\Models\ChuyenMuc;
 use App\Modules\NoiDung\Models\DanhGia;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\EloquentUserProvider;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Hashing\Hasher;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use RuntimeException;
@@ -62,6 +65,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        RateLimiter::for('dich-ngon-ngu', fn (Request $request): array => [
+            Limit::perMinute((int) config('ngon-ngu.yeu_cau_phien'))->by('dich-phien:'.$request->session()->getId()),
+            Limit::perMinute((int) config('ngon-ngu.yeu_cau_ip'))->by('dich-ip:'.$request->ip()),
+        ]);
 
         // Ten ngan cho quan he da hinh cua danh muc. User, OrgUnit giu nguyen ten lop cu lam khoa
         // (NM-09 dot 2): model_has_roles, notifications, activity_log dang luu "App\Models\User"/

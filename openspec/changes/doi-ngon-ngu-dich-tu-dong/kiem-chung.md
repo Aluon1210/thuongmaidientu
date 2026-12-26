@@ -1,0 +1,49 @@
+# Tiến độ triển khai ngày 26/12/2026
+
+## Đã thực hiện
+
+- Ghi phê duyệt thiết kế theo lời nhắn “thực hiên cho tôi”.
+- Thêm dịch vụ LibreTranslate `v1.11.0`, nhóm Docker `dich`, cổng `127.0.0.1:5005`, nơi lưu mô hình riêng.
+- Khởi động Docker đã cài bằng `docker desktop start`, rồi chạy `docker compose --profile dich up -d libretranslate`.
+- Nhật ký dịch vụ xác nhận 15 ngôn ngữ, 30 mô hình. Thư mục mô hình khoảng 3,0 GB. Yêu cầu `/health` trả `{"status":"ok"}`. Chưa thử chất lượng và thời gian dịch từng ngôn ngữ.
+- Thêm cấu hình, bộ xử lý dịch, xác thực đầu vào, bộ điều khiển, đường dẫn, giới hạn tần suất, giới hạn đồng thời và bộ nhớ đệm theo ngữ cảnh.
+- Thêm bộ chọn vào cửa hàng, xác thực, tài khoản và Filament; thêm xử lý văn bản JavaScript, giữ bản gốc và phối hợp các điểm cập nhật Livewire.
+- Tạo kiểm thử PHP và kiểm thử JavaScript. Chưa hoàn tất đánh dấu vùng định danh trên các màn hình hiện có và nghiệm thu trình duyệt thật.
+
+## Kết quả đã có
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| `docker compose --profile dich config --quiet` | Đạt |
+| `npm run build` | Đạt; có cảnh báo thư viện phông tùy chọn sẵn có |
+| `node --test tests/JavaScript/ngon-ngu.test.mjs` | 3 kiểm thử đạt |
+| `php vendor/bin/phpstan analyse --memory-limit=1G --no-progress` | Lần chạy cuối báo đạt, 0 lỗi |
+| `php artisan test --compact --filter=NgonNguTest` | Chưa chạy được tới kiểm thử: cấu hình thư hiện có gây lỗi khởi động |
+
+## Vướng mắc còn lại
+
+Ban đầu `.env` có giá trị `MAIL_PASSWORD` chứa khoảng trắng nhưng thiếu dấu nháy. Đã thêm dấu nháy, giữ nguyên giá trị và không đưa giá trị vào hồ sơ. Sau đó ứng dụng bị thư viện sao lưu từ chối một cấu hình địa chỉ email ở dạng tên kèm địa chỉ trong ngoặc nhọn; cần xác định và sửa đúng cấu hình trước khi kiểm thử tiếp.
+
+Bộ duyệt tự động của công cụ sau đó báo không gian làm việc hết tín dụng, nên lệnh đọc cấu hình thư và kiểm tra các vùng định danh không được thực hiện. Đây là lỗi không thể hoàn tất việc duyệt lệnh, không phải kết luận lệnh không an toàn. Không thử vượt qua kiểm tra này. Cần khôi phục tín dụng công cụ để tiếp tục thực thi và kiểm chứng.
+
+Tính năng có cấu hình mặc định tắt. Chưa đặt `NGON_NGU_BAT=true` trong `.env`; chưa tuyên bố hoàn thành, chưa lưu trữ hồ sơ và chưa triển khai lên máy chủ thật. Dịch vụ LibreTranslate cục bộ đã khởi động vẫn đang chạy.
+
+## Phần cần tiếp tục
+
+1. Xác định và sửa định dạng cấu hình email đang chặn khởi động, không in thông tin bí mật.
+2. Chạy kiểm thử PHP mới và sửa lỗi thực tế; hoàn thiện đánh dấu các vùng dữ liệu cần giữ nguyên.
+3. Thử dịch thật cho từng ngôn ngữ, đo thời gian và tài nguyên; hoàn thiện tài liệu vận hành và hợp đồng.
+4. Kiểm tra giao diện thật, các cập nhật Livewire, quyền theo đơn vị và biểu mẫu đang nhập; sửa các lỗi phát hiện.
+5. Chạy bộ kiểm tra chung, cập nhật tiến độ đúng bằng chứng và chỉ bật tính năng khi nghiệm thu đạt.
+
+# Tiến độ ngày 27/12/2026
+
+- Lỗi khởi động do cấu hình thư đã hết; `php artisan test --filter=NgonNguTest` chạy được.
+- Hai bài trượt do bài kiểm thử: giả lập trong `setUp` khớp trước giả lập riêng. Thêm hàm `giaLap()` thay toàn bộ giả lập. Kết quả 16/16 đạt, 56 khẳng định.
+- Dịch thật Việt → 14 ngôn ngữ đều trả kết quả, mỗi đợt hai câu 1,1–8,9 giây; dịch vụ dùng 2,3 GB RAM. Chất lượng câu ngắn còn kém (tiếng Đức giữ nguyên tiếng Anh, tiếng Trung giản thể sai nghĩa "giỏ hàng").
+- Bộ dịch làm hỏng số tiền (`199.000đ` thành `19`). Phát hiện bộ tách JS để chữ `đ` lọt ra gửi dịch vì `\b` của JavaScript chỉ tính chữ ASCII; sửa thành `đ(?!\p{L})`, thêm kiểm thử. `node --test tests/JavaScript/` 4/4 đạt.
+- Ghi tài liệu vận hành ở `docs/khoi-chay-du-an.md` và hợp đồng ở `docs/api-contract.md`.
+
+## Bước tiếp
+
+Mục 3.2–3.5 và nhóm 4: đánh dấu vùng giữ nguyên trên các trang, thử trình duyệt thật, Livewire, quyền đơn vị. Cờ `NGON_NGU_BAT` vẫn tắt.

@@ -15,6 +15,7 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link rel="stylesheet" href="https://fonts.bunny.net/css?family=be-vietnam-pro:400,500,600,700|bricolage-grotesque:500,600,700&display=swap">
     @vite('resources/css/cua-hang.css')
+    @include('partials.ngon-ngu')
 </head>
 <body>
     @include('partials.cua-hang-bieu-tuong')

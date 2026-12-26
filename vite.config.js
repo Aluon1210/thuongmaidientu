@@ -10,6 +10,8 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/css/cua-hang.css',
                 'resources/js/app.js',
+                'resources/js/ngon-ngu.js',
+                'resources/css/ngon-ngu.css',
                 'resources/js/passkeys.js',
                 'resources/js/filament/keo-tha-khoi.js',
                 'resources/css/filament/bai-viet.css',

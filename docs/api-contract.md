@@ -677,3 +677,20 @@ Lưu `tien_mat_du_kien` (đầu ca + khoản `da_thanh_toan` của ca thuộc `G
 #### `CaLamViec::xacNhan(User $quanLy, int $ca): CaLam`
 
 Theo `QuyTacDuyet` (thu ngân của ca không tự xác nhận, trừ chủ): sai thì `AuthorizationException`. Ca chưa đóng hoặc đã xác nhận: lỗi khóa `ca`. `tien_mat_dem_duoc` trống nghĩa là chưa đếm.
+
+### Đổi ngôn ngữ · Dịch tự động
+
+**Trạng thái:** đã giao, 27/12/2026. Nơi gọi: `resources/js/ngon-ngu.js` (bộ chọn ở cửa hàng, xác thực, tài khoản, Filament).
+
+Hai đường dẫn công khai, không cần đăng nhập, qua lớp kiểm tra `KiemTraYeuCauDich` (thân yêu cầu quá `ngon-ngu.so_byte` = 64 KB thì `413`; mọi phản hồi có `Cache-Control: no-store, private`) và giới hạn `throttle:dich-ngon-ngu` (30 lần/phút mỗi phiên, 120 lần/phút mỗi IP, vượt thì `429`). Xử lý ở `App\Modules\Nen\Support\DichTuDong`.
+
+#### `GET /ngon-ngu` (`ngon-ngu.danh-sach`)
+
+- **Kết quả `200`:** `{"san_sang": bool, "ngon_ngu": [{"ma", "ten", "nhan"}]}`. Chỉ liệt kê ngôn ngữ bộ dịch có mô hình từ tiếng Việt; `vi` luôn đứng đầu. Tắt cờ, mất kết nối hoặc địa chỉ không phải nội bộ thì vẫn `200` với `san_sang: false` và chỉ có `vi`.
+
+#### `POST /ngon-ngu/dich` (`ngon-ngu.dich`)
+
+- **Đầu vào:** `ngon_ngu_nguon`, `ngon_ngu` (mã trong `config/ngon-ngu.php`, `zh-Hant` ứng với mã dịch `zt`); `doan`: 1–30 phần tử `{"ma", "noi_dung"}`, `ma` không trùng, chỉ chữ số, `-`, `_`, tối đa 64; `noi_dung` tối đa 1.000 ký tự, tổng 4.000. Cần mã chống giả mạo (`X-CSRF-TOKEN`).
+- **Kết quả `200`:** `{"ngon_ngu": "<mã>", "ban_dich": [{"ma", "noi_dung"}]}` cùng thứ tự đầu vào. Nguồn trùng đích thì trả lại nguyên văn, không gọi bộ dịch. Bản dịch lưu đệm 1 giờ theo phiên, người dùng và đơn vị đang chọn, không dùng chung giữa các tài khoản.
+- **Lỗi:** `419` thiếu mã chống giả mạo; `422` sai đầu vào hoặc ngôn ngữ chưa có mô hình; `429` quá giới hạn hoặc quá 2 lượt dịch cùng lúc (`Retry-After: 5`); `502` bộ dịch trả thiếu hoặc sai bản dịch; `503` tắt cờ, chưa cấu hình địa chỉ nội bộ hoặc mất kết nối. Câu lỗi tiếng Việt, không lộ địa chỉ bộ dịch; không theo chuyển hướng.
+
