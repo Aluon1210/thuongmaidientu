@@ -4,7 +4,7 @@ Bảng tổng quan, xếp hạng, doanh số theo người bán, chỉ tiêu, ho
 
 Lớp mới đặt trong `App\Modules\BaoCao`. Cách dùng chung cho mọi mô-đun: [README](../README.md).
 
-**Bảng được ghi:** `chi_tieu_thang`.
+**Bảng được ghi:** `chi_tieu_thang`, `quy_tac_hoa_hong`.
 
 ## Ca sử dụng
 
