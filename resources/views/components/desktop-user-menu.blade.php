@@ -13,8 +13,8 @@
                 :initials="auth()->user()->initials()"
             />
             <div class="grid flex-1 text-start text-sm leading-tight">
-                <flux:heading class="truncate">{{ auth()->user()->name }}</flux:heading>
-                <flux:text class="truncate">{{ auth()->user()->email }}</flux:text>
+                <flux:heading class="truncate" translate="no">{{ auth()->user()->name }}</flux:heading>
+                <flux:text class="truncate" translate="no">{{ auth()->user()->email }}</flux:text>
             </div>
         </div>
         <flux:menu.separator />

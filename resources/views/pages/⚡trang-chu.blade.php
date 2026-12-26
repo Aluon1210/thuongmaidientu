@@ -137,7 +137,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
                                 @endphp
                                 <li wire:key="gan-{{ $c->id }}">
                                     <i @class(['cham', 'cham-xanh' => $con, 'cham-xam' => ! $con])></i>
-                                    <span>{{ $c->name }}</span>
+                                    <span translate="no">{{ $c->name }}</span>
                                     <span class="phu so">{{ $km === null ? '' : number_format($km, 1, ',', '').' km' }}</span>
                                     <b>{{ $con ? 'Còn' : 'Hết' }}</b>
                                 </li>
@@ -198,7 +198,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
                     <dl>
                         <div><dt>Trên trang web</dt><dd class="so">{{ $gia($noiBat['gia']) }}</dd></div>
                         @foreach ($noiSoGia as $c)
-                            <div wire:key="gia-{{ $c->id }}"><dt>{{ $c->name }}</dt><dd class="so">{{ $gia($noiBat['gia']) }}</dd></div>
+                            <div wire:key="gia-{{ $c->id }}"><dt translate="no">{{ $c->name }}</dt><dd class="so">{{ $gia($noiBat['gia']) }}</dd></div>
                         @endforeach
                     </dl>
                 </div>
@@ -239,11 +239,11 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
                         <li wire:key="ch-{{ $c->id }}">
                             <b class="ma">{{ $c->code }}</b>
                             <div>
-                                <h3>{{ $c->name }}</h3>
+                                <h3 translate="no">{{ $c->name }}</h3>
                                 <p class="phu">{{ implode(' · ', array_filter([$c->address, $c->phone])) }}</p>
                             </div>
                             @if ($c->latitude !== null && $c->longitude !== null)
-                                <a class="chu-lien-ket" href="https://www.google.com/maps/search/?api=1&query={{ (float) $c->latitude }},{{ (float) $c->longitude }}" target="_blank" rel="noopener" aria-label="Chỉ đường đến {{ $c->name }}, mở trang mới">Chỉ đường</a>
+                                <a class="chu-lien-ket" href="https://www.google.com/maps/search/?api=1&query={{ (float) $c->latitude }},{{ (float) $c->longitude }}" target="_blank" rel="noopener" >Chỉ đường<span class="an-chu"> đến <span translate="no">{{ $c->name }}</span>, mở trang mới</span></a>
                             @endif
                         </li>
                     @endforeach

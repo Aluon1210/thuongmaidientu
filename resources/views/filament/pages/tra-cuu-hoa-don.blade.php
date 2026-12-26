@@ -27,7 +27,7 @@
                     <li style="display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center">
                         <strong style="flex: 1 1 14rem">{{ $mon['ten'] }} × {{ $mon['so_luong'] }}</strong>
                         @if ($mon['so_seri'])
-                            <span style="overflow-wrap: anywhere">Sê-ri: {{ $mon['so_seri'] }}</span>
+                            <span style="overflow-wrap: anywhere">Sê-ri: <span translate="no">{{ $mon['so_seri'] }}</span></span>
                         @endif
                         @if ($mon['da_tra'] > 0)
                             <x-filament::badge color="warning">Đã trả {{ $mon['da_tra'] }}</x-filament::badge>

@@ -56,7 +56,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Bảng công của tôi')] class ext
                                 @endphp
                                 <tr wire:key="luot-{{ $l->id }}">
                                     <td data-nhan="Ngày" class="so">{{ $ngayVao }}</td>
-                                    <td data-nhan="Nơi làm">{{ $l->donVi->name }}</td>
+                                    <td data-nhan="Nơi làm" translate="no">{{ $l->donVi->name }}</td>
                                     <td data-nhan="Vào" class="so">{{ BangCong::luc($l->vao_luc, 'H:i') }}</td>
                                     <td data-nhan="Về" class="so">{{ $l->ra_luc ? BangCong::luc($l->ra_luc, $ngayVe === $ngayVao ? 'H:i' : 'H:i d/m') : 'Chưa tan' }}</td>
                                     <td data-nhan="Số giờ" class="so">{{ $l->ra_luc ? BangCong::gio($l->soPhut()) : '—' }}</td>

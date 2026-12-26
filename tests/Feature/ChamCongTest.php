@@ -38,14 +38,14 @@ class ChamCongTest extends TestCase
     {
         $thuNgan = $this->nguoi('thungan.a01@example.com', 'A01');
 
-        $trang = Livewire::actingAs($thuNgan)->test('pages::tai-khoan')->assertSee('Vào làm ở Cửa hàng A01')
+        $trang = Livewire::actingAs($thuNgan)->test('pages::tai-khoan')->assertSeeInOrder(['Vào làm ở', 'Cửa hàng A01'])
             ->call('vaoLam')->assertHasNoErrors()->assertSee('Đã vào làm ở Cửa hàng A01 - Hoàn Kiếm lúc 08:00.')->assertSee('Tan làm')->assertDontSee('Vào làm ở');
 
         $trang->call('vaoLam')->assertHasErrors('cham_cong')->assertSee('Bạn đang làm ở Cửa hàng A01 - Hoàn Kiếm từ 08:00 24/12.');
         $this->assertSame(1, Luot::query()->count());
 
         $this->travelTo('2026-12-24 10:00:00');
-        $trang->call('tanLam')->assertHasNoErrors()->assertSee('Lượt này 9 giờ.')->assertSee('Vào làm ở Cửa hàng A01');
+        $trang->call('tanLam')->assertHasNoErrors()->assertSee('Lượt này 9 giờ.')->assertSee(['Vào làm ở', 'Cửa hàng A01']);
         $trang->call('tanLam')->assertHasErrors('cham_cong');
 
         $luot = Luot::query()->sole();

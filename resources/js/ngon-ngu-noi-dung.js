@@ -1,5 +1,5 @@
 // Tach du lieu dinh danh va so khoi phan chu duoc phep dich.
-const GIU_NGUYEN = /(https?:\/\/[^\s]+|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\b[A-Z]{1,8}[-_]?\d[A-Za-z0-9._/-]*\b|\d[\d.,:/-]*(?:\s?(?:₫|đ(?!\p{L})|VND\b|USD\b|%|GB\b|TB\b))?)/gu;
+const GIU_NGUYEN = /(https?:\/\/[^\s]+|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\b[A-Z]{1,8}[-_]?\d[A-Za-z0-9._/-]*\b|\d[\d.,:/-]*(?:\s?(?:₫|%|(?:đ|VND|USD|mAh|MB|GB|TB|mm|cm|kg|ml|Hz|W|g|m)(?!\p{L})))?)/gu;
 
 export function tachNoiDung(text) {
     const parts = [];

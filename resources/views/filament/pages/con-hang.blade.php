@@ -50,7 +50,7 @@
                     @if ($cuaHang['km'] !== null && ! $cuaHang['la_noi_dang_lam'])
                         <span>Cách {{ number_format($cuaHang['km'], 1, ',', '.') }} km</span>
                     @endif
-                    <span>{{ $cuaHang['dia_chi'] ?: 'Chưa có địa chỉ' }}</span>
+                    @if ($cuaHang['dia_chi'])<span translate="no">{{ $cuaHang['dia_chi'] }}</span>@else<span>Chưa có địa chỉ</span>@endif
                     @if ($cuaHang['dien_thoai'])
                         <x-filament::link :href="'tel:'.$cuaHang['dien_thoai']" icon="heroicon-o-phone">{{ $cuaHang['dien_thoai'] }}</x-filament::link>
                     @else

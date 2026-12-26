@@ -44,6 +44,18 @@ Tính năng có cấu hình mặc định tắt. Chưa đặt `NGON_NGU_BAT=true
 - Bộ dịch làm hỏng số tiền (`199.000đ` thành `19`). Phát hiện bộ tách JS để chữ `đ` lọt ra gửi dịch vì `\b` của JavaScript chỉ tính chữ ASCII; sửa thành `đ(?!\p{L})`, thêm kiểm thử. `node --test tests/JavaScript/` 4/4 đạt.
 - Ghi tài liệu vận hành ở `docs/khoi-chay-du-an.md` và hợp đồng ở `docs/api-contract.md`.
 
-## Bước tiếp
+## Bước tiếp (cũ)
 
 Mục 3.2–3.5 và nhóm 4: đánh dấu vùng giữ nguyên trên các trang, thử trình duyệt thật, Livewire, quyền đơn vị. Cờ `NGON_NGU_BAT` vẫn tắt.
+
+# Mục 3.3, ngày 27/12/2026
+
+- Đánh dấu `translate="no"` ở 38 chỗ xuất họ tên, đơn vị, email, số điện thoại, địa chỉ, sê-ri, mã nhân viên, tên thương hiệu trên cửa hàng, tài khoản, xác thực và các trang Filament tự viết. Nhãn trợ năng có tên riêng chuyển thành chữ ẩn bên trong liên kết để phần chữ vẫn dịch được.
+- Cột và mục Filament: quy tắc chung theo tên cột trong `AppServiceProvider`; cột `ten` của khách hàng và nhà cung cấp đánh dấu riêng.
+- Bộ tách JS giữ thêm đơn vị đo đi liền số (`40mm`, `5000 mAh`, `128GB`) mà không nuốt chữ (`5 món`, `2 giờ`); bỏ qua thanh gỡ lỗi `.phpdebugbar`.
+- Thử trên trình duyệt thật ở trang sản phẩm, nạp bản đã build, giả lập hai đường dẫn dịch trong trang (không bật cờ trong `.env` dùng chung): bốn ô nhập giữ nguyên giá trị; 0 vùng giữ nguyên bị dịch; không đoạn nào chứa số, tên cửa hàng hay đơn vị đo được gửi đi. Chưa thử trang quản trị trên trình duyệt vì chưa đăng nhập; thay bằng kiểm thử dựng bảng khách hàng.
+- Kiểm thử: `NgonNguTest` 18/18, `KhachHangManHinhTest` 7/7, 20 nhóm cửa hàng, tài khoản, quầy, ca, chấm công, quyền đơn vị 177 bài và nhóm xác thực 20 bài đạt sau khi sửa ba bài tìm nguyên câu có tên đơn vị; `node --test tests/JavaScript/` 5/5; PHPStan trọn bộ 0 lỗi; Pint đạt; `npm run build` đạt.
+
+## Bước tiếp
+
+Mục 3.2, 3.4, 3.5 và nhóm 4. Câu hỏi mở: tên sản phẩm (thường là thương hiệu và mẫu máy như "Apple Watch SE") hiện vẫn được dịch như nội dung dữ liệu.

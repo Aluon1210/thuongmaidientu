@@ -31,9 +31,9 @@
             @if (! $gan)
                 Tạm hết hàng ở mọi cửa hàng
             @elseif ($giaoDuoc)
-                Còn ở {{ $gan['ten'] }} · {{ number_format($gan['km'], 1, ',', '') }} km
+                Còn ở <span translate="no">{{ $gan['ten'] }}</span> · {{ number_format($gan['km'], 1, ',', '') }} km
             @elseif ($gan['km'] === null)
-                Còn ở {{ $gan['ten'] }}
+                Còn ở <span translate="no">{{ $gan['ten'] }}</span>
             @else
                 Hết quanh bạn · còn ở {{ $gan['ten'] }}
             @endif

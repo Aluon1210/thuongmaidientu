@@ -1,6 +1,6 @@
 import { tachNoiDung, ghepNoiDung } from './ngon-ngu-noi-dung';
 
-const SKIP = 'script,style,noscript,template,svg,canvas,code,pre,textarea,input,[contenteditable]:not([contenteditable="false"]),[translate="no"],.notranslate,[data-ngon-ngu],.tiptap,.ProseMirror,.fi-fo-rich-editor,.fi-fo-code-editor,.fi-fo-markdown-editor,.logo,.so,[data-dinh-danh],#phpdebugbar';
+const SKIP = 'script,style,noscript,template,svg,canvas,code,pre,textarea,input,[contenteditable]:not([contenteditable="false"]),[translate="no"],.notranslate,[data-ngon-ngu],.tiptap,.ProseMirror,.fi-fo-rich-editor,.fi-fo-code-editor,.fi-fo-markdown-editor,.logo,.so,[data-dinh-danh],#phpdebugbar,.phpdebugbar';
 const ATTRIBUTES = ['placeholder', 'title', 'aria-label', 'alt'];
 const STORAGE = 'khoinghiep_ngon_ngu';
 const COPY = {

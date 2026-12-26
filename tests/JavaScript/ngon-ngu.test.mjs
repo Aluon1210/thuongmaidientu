@@ -28,3 +28,11 @@ test('giu ky hieu dong sau so tien nhung khong nuot chu dong', () => {
     assert.deepEqual(giu('199.000 đ/tháng'), ['199.000 đ']);
     assert.deepEqual(giu('Còn 5 đồng'), ['5']);
 });
+
+test('giu don vi do di lien so nhung khong nuot chu', () => {
+    const giu = text => tachNoiDung(text).filter(part => part.keep).map(part => part.raw);
+    assert.deepEqual(giu('Apple Watch SE 3 GPS 40mm'), ['3', '40mm']);
+    assert.deepEqual(giu('Pin 5000 mAh, 128GB'), ['5000 mAh', ', ', '128GB']);
+    assert.deepEqual(giu('Có 5 món'), ['5']);
+    assert.deepEqual(giu('Còn 2 giờ'), ['2']);
+});

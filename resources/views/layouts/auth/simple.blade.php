@@ -16,7 +16,7 @@
         <div class="flex min-h-svh flex-col items-center justify-center gap-6 p-4 md:p-10">
             <x-chon-ngon-ngu />
             {{-- Tai lai ca trang (khong wire:navigate) vi trang cua hang dung bo kieu khac. --}}
-            <a href="{{ route('home') }}" class="text-4xl font-bold tracking-tight" style="font-family: 'Bricolage Grotesque', 'Be Vietnam Pro', sans-serif">{{ config('app.name', 'Laravel') }}<span class="text-[#A9566A]">.</span></a>
+            <a href="{{ route('home') }}" class="text-4xl font-bold tracking-tight" translate="no" style="font-family: 'Bricolage Grotesque', 'Be Vietnam Pro', sans-serif">{{ config('app.name', 'Laravel') }}<span class="text-[#A9566A]">.</span></a>
             <main class="w-full max-w-md rounded-[20px] border border-[#e5e5ea] bg-white p-6 md:p-8">
                 <div class="flex flex-col gap-6">
                     {{ $slot }}

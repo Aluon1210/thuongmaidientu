@@ -8,7 +8,7 @@
     <x-filament::dropdown placement="bottom-end">
         <x-slot name="trigger">
             <x-filament::button color="gray" size="sm" icon="heroicon-o-building-storefront" outlined>
-                {{ $active->orgUnit->name }} · {{ $active->role->label() }}
+                <span translate="no">{{ $active->orgUnit->name }}</span> · {{ $active->role->label() }}
             </x-filament::button>
         </x-slot>
 
@@ -23,7 +23,7 @@
                     :icon="$assignment->org_unit_id === $activeId ? 'heroicon-m-check' : 'heroicon-m-building-storefront'"
                     :color="$assignment->org_unit_id === $activeId ? 'primary' : 'gray'"
                 >
-                    {{ $assignment->orgUnit->name }} · {{ $assignment->role->label() }}
+                    <span translate="no">{{ $assignment->orgUnit->name }}</span> · {{ $assignment->role->label() }}
                 </x-filament::dropdown.list.item>
             @endforeach
         </x-filament::dropdown.list>

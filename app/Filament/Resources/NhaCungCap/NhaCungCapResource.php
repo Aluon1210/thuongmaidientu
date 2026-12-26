@@ -78,7 +78,7 @@ class NhaCungCapResource extends Resource
             ->modifyQueryUsing(fn (Builder $query): Builder => self::xemCongNo() ? $query->scopes('kemCongNo') : $query)
             ->columns([
                 // Giu be rong toi thieu de ten khong bi bop thanh moi dong mot tu tren dien thoai.
-                TextColumn::make('ten')->label('Tên')->searchable()->sortable()->wrap()->extraCellAttributes(['style' => 'min-width: 11rem']),
+                TextColumn::make('ten')->label('Tên')->extraAttributes(['translate' => 'no'])->searchable()->sortable()->wrap()->extraCellAttributes(['style' => 'min-width: 11rem']),
                 TextColumn::make('so_dien_thoai')->label('Số điện thoại')->searchable()->placeholder('—'),
                 TextColumn::make('dia_chi')->label('Địa chỉ')->placeholder('—')->wrap()->visibleFrom('md'),
                 TextColumn::make('ma_so_thue')->label('Mã số thuế')->placeholder('—')->visibleFrom('lg'),

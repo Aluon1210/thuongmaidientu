@@ -76,7 +76,7 @@ class KhachHangResource extends Resource
                 default => KhachHang::KHONG_THAY,
             })
             ->columns([
-                TextColumn::make('ten')->label('Tên')->wrap(),
+                TextColumn::make('ten')->label('Tên')->wrap()->extraAttributes(['translate' => 'no']),
                 TextColumn::make('so_dien_thoai')->label('Số điện thoại')
                     ->searchable(query: fn (Builder $query, string $search): Builder => $query->scopes(['timSo' => [$search]])),
                 TextColumn::make('dia_chi')->label('Địa chỉ')->placeholder('—')->wrap()->visibleFrom('md'),

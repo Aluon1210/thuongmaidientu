@@ -57,6 +57,16 @@ class KhachHangManHinhTest extends TestCase
         $this->assertFalse(KhachHangResource::canGloballySearch());
     }
 
+    public function test_ten_va_so_dien_thoai_khach_khong_bi_dich_tu_dong(): void
+    {
+        $this->mua($this->chung, 'A01');
+        $this->actingAs($this->lamViec('ql.a01@example.com', 'A01'));
+
+        $html = Livewire::test(ListKhachHang::class)->html();
+        $this->assertMatchesRegularExpression('/translate="no"[^>]*>\\s*(<[^>]+>\\s*)*Khách Chung/u', $html);
+        $this->assertMatchesRegularExpression('/translate="no"[^>]*>\\s*(<[^>]+>\\s*)*0912/u', $html);
+    }
+
     public function test_ngoai_pham_vi_khong_tim_thay_va_thieu_quyen_bi_tu_choi(): void
     {
         $this->mua($this->noiKhac, 'B01');

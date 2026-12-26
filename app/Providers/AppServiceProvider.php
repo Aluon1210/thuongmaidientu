@@ -26,6 +26,8 @@ use App\Modules\NoiDung\Models\BinhLuan;
 use App\Modules\NoiDung\Models\ChuyenMuc;
 use App\Modules\NoiDung\Models\DanhGia;
 use Carbon\CarbonImmutable;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Tables\Columns\TextColumn;
 use Illuminate\Auth\EloquentUserProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
@@ -44,6 +46,9 @@ use RuntimeException;
 
 class AppServiceProvider extends ServiceProvider
 {
+    /** Cot Filament co gia tri la ten rieng, lien he hoac ma: giu nguyen khi dich tu dong. */
+    public const COT_GIU_NGUYEN = '/(^|\\.)(id|name|code|ho_ten|ten_nguoi_nhan|so_dien_thoai\\w*|phone|email|dia_chi\\w*|address|so_seri|imei|ma_\\w+|ip_\\w+|tai_khoan|chung_tu)$/';
+
     /**
      * Register any application services.
      */
@@ -70,6 +75,15 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute((int) config('ngon-ngu.yeu_cau_phien'))->by('dich-phien:'.$request->session()->getId()),
             Limit::perMinute((int) config('ngon-ngu.yeu_cau_ip'))->by('dich-ip:'.$request->ip()),
         ]);
+
+        // Bo dich bo qua ten nguoi, don vi, lien he va ma; nhan dien theo ten cot.
+        $giuNguyen = function (TextColumn|TextEntry $o): void {
+            if (preg_match(self::COT_GIU_NGUYEN, $o->getName())) {
+                $o->extraAttributes(['translate' => 'no'], merge: true);
+            }
+        };
+        TextColumn::configureUsing($giuNguyen);
+        TextEntry::configureUsing($giuNguyen);
 
         // Ten ngan cho quan he da hinh cua danh muc. User, OrgUnit giu nguyen ten lop cu lam khoa
         // (NM-09 dot 2): model_has_roles, notifications, activity_log dang luu "App\Models\User"/

@@ -1,6 +1,6 @@
 {{-- Ten, email nguoi gui va o bay; dung chung cho danh gia va binh luan. Thanh phan can co: ho_ten, email, trang_web. --}}
 @auth
-    <p>Gửi với tên <b>{{ auth()->user()->name }}</b></p>
+    <p>Gửi với tên <b translate="no">{{ auth()->user()->name }}</b></p>
 @else
     @foreach ([['ho_ten', 'Họ tên', 'name', 'text', 100], ['email', 'Email', 'email', 'email', 255]] as [$o, $nhan, $tuDien, $loai, $toiDa])
         <label class="o">

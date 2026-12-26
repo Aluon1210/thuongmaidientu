@@ -134,7 +134,7 @@ new #[Title('Profile settings')] class extends Component {
         @if (Auth::user()->ma_nhan_vien)
             <div class="my-6 w-full space-y-2" data-test="staff-profile">
                 <flux:heading>Hồ sơ nhân viên</flux:heading>
-                <flux:text>Mã nhân viên: <span class="font-medium">{{ Auth::user()->ma_nhan_vien }}</span></flux:text>
+                <flux:text>Mã nhân viên: <span class="font-medium" translate="no">{{ Auth::user()->ma_nhan_vien }}</span></flux:text>
                 <flux:text>Số CCCD: <span class="font-medium">{{ Auth::user()->so_cccd ?? 'Chưa có' }}</span></flux:text>
                 <flux:text>Ngày cấp: <span class="font-medium">{{ Auth::user()->ngay_cap_cccd?->format('d/m/Y') ?? 'Chưa có' }}</span></flux:text>
                 <flux:text>Nơi cấp: <span class="font-medium">{{ Auth::user()->noi_cap_cccd ?? 'Chưa có' }}</span></flux:text>

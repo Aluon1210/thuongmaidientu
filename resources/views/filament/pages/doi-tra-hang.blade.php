@@ -42,7 +42,7 @@
                         @foreach ($dong as $m)
                             <label wire:key="dong-{{ $m['id'] }}" style="display: flex; flex-wrap: wrap; gap: .25rem 1rem; justify-content: space-between; align-items: center">
                                 <span style="flex: 1 1 12rem">
-                                    {{ $m['ten'] }}@if ($m['so_seri']) · {{ $m['so_seri'] }} @endif
+                                    {{ $m['ten'] }}@if ($m['so_seri']) · <span translate="no">{{ $m['so_seri'] }}</span> @endif
                                     <span style="display: block">{{ \App\Modules\Nen\Support\TienIch::tien($m['don_gia']) }} · còn trả được {{ $m['con'] }}</span>
                                 </span>
                                 @if ($m['con'] > 0)

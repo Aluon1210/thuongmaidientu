@@ -148,19 +148,19 @@ new #[Layout('layouts::cua-hang')] #[Title('Tài khoản')] class extends Compon
                     <p>Mã nhân viên: <b class="so">{{ $nguoi->ma_nhan_vien }}</b></p>
                     <ul class="phu">
                         @foreach ($nguoi->assignments()->with('orgUnit', 'role')->get() as $pc)
-                            <li>{{ $pc->orgUnit?->name }} · {{ $pc->role?->label() }}@if ($pc->org_unit_id === $nguoi->activeUnit()?->id) (đang làm) @endif</li>
+                            <li><span translate="no">{{ $pc->orgUnit?->name }}</span> · {{ $pc->role?->label() }}@if ($pc->org_unit_id === $nguoi->activeUnit()?->id) (đang làm) @endif</li>
                         @endforeach
                     </ul>
 
                     <div class="tk-cham">
                         @if ($dangLam)
-                            <p>Đang làm ở <b>{{ $dangLam->donVi->name }}</b> từ <b class="so">{{ BangCong::luc($dangLam->vao_luc, 'H:i d/m') }}</b></p>
+                            <p>Đang làm ở <b translate="no">{{ $dangLam->donVi->name }}</b> từ <b class="so">{{ BangCong::luc($dangLam->vao_luc, 'H:i d/m') }}</b></p>
                             @if (BangCong::luc($dangLam->vao_luc, 'Y-m-d') !== BangCong::luc(now(), 'Y-m-d'))
                                 <p class="phu">Lượt này mở từ hôm trước. Nếu bạn quên tan làm, bấm "Tan làm" rồi báo quản lý sửa giờ.</p>
                             @endif
                             <button type="button" class="nut nut-toi" wire:click="tanLam" wire:loading.attr="disabled">Tan làm</button>
                         @elseif ($noiLam)
-                            <button type="button" class="nut nut-chinh" wire:click="vaoLam" wire:loading.attr="disabled">Vào làm ở {{ $noiLam->name }}</button>
+                            <button type="button" class="nut nut-chinh" wire:click="vaoLam" wire:loading.attr="disabled">Vào làm ở <span translate="no">{{ $noiLam->name }}</span></button>
                         @endif
                         @error('cham_cong') <small class="loi" role="alert">{{ $message }}</small> @enderror
                         <a class="chu-lien-ket" href="{{ route('cham-cong') }}">Xem bảng công tháng</a>

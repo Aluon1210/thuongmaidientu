@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\DichTuDong;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Tables\Columns\TextColumn;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -174,5 +177,22 @@ class NgonNguTest extends TestCase
         $this->app->instance('env', 'local');
         $this->postJson('/ngon-ngu/dich', $this->duLieu())->assertStatus(419);
         Http::assertNothingSent();
+    }
+
+    public function test_cot_filament_ten_nguoi_lien_he_va_ma_giu_nguyen(): void
+    {
+        foreach (['name', 'nguoiTao.name', 'donVi.name', 'so_dien_thoai_nhan', 'email', 'dia_chi_giao', 'ma_nhan_vien', 'so_seri', 'code'] as $cot) {
+            $this->assertSame('no', TextColumn::make($cot)->getExtraAttributes()['translate'] ?? null, $cot);
+        }
+        $this->assertSame('no', TextEntry::make('ho_ten')->getExtraAttributes()['translate'] ?? null);
+        foreach (['ten', 'sanPham.ten', 'trang_thai', 'ghi_chu', 'so_luong', 'tong_tien'] as $cot) {
+            $this->assertArrayNotHasKey('translate', TextColumn::make($cot)->getExtraAttributes(), $cot);
+        }
+    }
+
+    public function test_ten_nguoi_gui_duoc_danh_dau_giu_nguyen(): void
+    {
+        $this->actingAs(new User(['name' => 'Nguyễn Văn An']));
+        $this->assertStringContainsString('<b translate="no">Nguyễn Văn An</b>', view('partials.nguoi-gui')->render());
     }
 }

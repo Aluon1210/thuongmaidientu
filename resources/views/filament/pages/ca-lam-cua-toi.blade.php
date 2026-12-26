@@ -12,7 +12,7 @@
             <x-filament::section heading="Đang trong ca">
                 <dl style="display: grid; grid-template-columns: auto 1fr; gap: .5rem 1rem; margin-bottom: 1.5rem">
                     <dt>Cửa hàng</dt>
-                    <dd style="font-weight: 600">{{ $ca->donVi->name }}</dd>
+                    <dd style="font-weight: 600" translate="no">{{ $ca->donVi->name }}</dd>
                     <dt>Mở lúc</dt>
                     <dd style="font-weight: 600">{{ $ca->mo_luc->timezone(\App\Filament\Resources\SanPham\Schemas\SanPhamForm::MUI_GIO)->format('H:i d/m/Y') }}</dd>
                     <dt>Tiền đầu ca</dt>
@@ -21,7 +21,7 @@
 
                 @if ($ca->don_vi_id !== $cuaHang?->id)
                     <p role="status" style="margin-bottom: 1rem; font-weight: 600">
-                        Ca này mở ở {{ $ca->donVi->name }}, không phải nơi bạn đang làm. Muốn mở ca ở nơi khác thì đóng ca này trước.
+                        Ca này mở ở <span translate="no">{{ $ca->donVi->name }}</span>, không phải nơi bạn đang làm. Muốn mở ca ở nơi khác thì đóng ca này trước.
                     </p>
                 @endif
 
@@ -67,7 +67,7 @@
         @if ($thuHo->isNotEmpty())
             <x-filament::section heading="Tiền thu hộ chưa vào ca">
                 @if ($ca?->don_vi_id !== $cuaHang->id)
-                    <p role="status" style="margin-bottom: .75rem">Mở ca ở {{ $cuaHang->name }} rồi mới nhận được.</p>
+                    <p role="status" style="margin-bottom: .75rem">Mở ca ở <span translate="no">{{ $cuaHang->name }}</span> rồi mới nhận được.</p>
                 @endif
                 <ul style="display: flex; flex-direction: column; gap: 1rem">
                     @foreach ($thuHo as $k)

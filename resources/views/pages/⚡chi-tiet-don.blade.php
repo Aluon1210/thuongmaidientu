@@ -97,7 +97,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Compone
                         <li wire:key="dong-{{ $d->id }}">
                             <div>
                                 <b>{{ $d->ten_hang }}</b>
-                                @if ($d->so_seri) <span class="phu">Số sê-ri: {{ $d->so_seri }}</span> @endif
+                                @if ($d->so_seri) <span class="phu">Số sê-ri: <span translate="no">{{ $d->so_seri }}</span></span> @endif
                                 @if ($d->bao_hanh_den) <span class="phu">Bảo hành đến {{ Carbon::parse($d->bao_hanh_den)->format('d/m/Y') }}</span> @endif
                             </div>
                             <span class="so">{{ $d->so_luong }} × {{ TienIch::tien($d->don_gia) }}</span>
@@ -117,8 +117,8 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Compone
             @if ($don->kenh === 'truc_tuyen' && (int) $don->nguoi_tao_id === auth()->id())
                 <section class="the" aria-label="Người nhận">
                     <h2>Người nhận</h2>
-                    <p>{{ $don->ten_nguoi_nhan }} · <span class="so">{{ $don->so_dien_thoai_nhan }}</span></p>
-                    <p>{{ $don->dia_chi_giao }}</p>
+                    <p><span translate="no">{{ $don->ten_nguoi_nhan }}</span> · <span class="so">{{ $don->so_dien_thoai_nhan }}</span></p>
+                    <p translate="no">{{ $don->dia_chi_giao }}</p>
                     @if ($don->ghi_chu) <p class="phu">Ghi chú: {{ $don->ghi_chu }}</p> @endif
                 </section>
             @endif

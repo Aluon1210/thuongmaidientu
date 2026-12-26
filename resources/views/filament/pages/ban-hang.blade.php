@@ -55,11 +55,11 @@
             style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 1.5rem; align-items: start"
         >
             <div style="display: flex; flex-direction: column; gap: 1rem; min-width: 0">
-                <p style="font-weight: 600">{{ $cuaHang->name }}</p>
+                <p style="font-weight: 600" translate="no">{{ $cuaHang->name }}</p>
 
                 @if (! $ca || $ca->don_vi_id !== $cuaHang->id)
                     <p role="status" style="font-weight: 600; color: var(--warning-600)">
-                        {{ $ca ? 'Ca đang mở ở '.$ca->donVi->name.', không phải nơi bạn đang làm.' : 'Bạn chưa mở ca.' }}
+                        @if ($ca) Ca đang mở ở <span translate="no">{{ $ca->donVi->name }}</span>, không phải nơi bạn đang làm. @else Bạn chưa mở ca. @endif
                         <x-filament::link :href="\App\Modules\BanTaiQuay\Filament\Pages\CaLamCuaToi::getUrl()">Sang Ca làm</x-filament::link>
                     </p>
                 @endif

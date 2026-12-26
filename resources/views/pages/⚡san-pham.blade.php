@@ -298,9 +298,9 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
                         @if (! $gan)
                             Tạm hết hàng ở mọi cửa hàng
                         @elseif ($giaoDuoc)
-                            Còn ở {{ $gan['ten'] }} · {{ number_format($gan['km'], 1, ',', '') }} km
+                            Còn ở <span translate="no">{{ $gan['ten'] }}</span> · {{ number_format($gan['km'], 1, ',', '') }} km
                         @elseif ($gan['km'] === null)
-                            Còn ở {{ $gan['ten'] }}
+                            Còn ở <span translate="no">{{ $gan['ten'] }}</span>
                         @else
                             Hết quanh bạn · còn ở {{ $gan['ten'] }}
                         @endif
@@ -321,15 +321,15 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
                     <ul class="ct-kho">
                         @foreach ($cuaHang as ['c' => $c, 'km' => $km, 'con' => $con])
                             <li wire:key="kho-{{ $c->id }}">
-                                <b>{{ $c->name }}</b>
+                                <b translate="no">{{ $c->name }}</b>
                                 <span @class(['sp__con', 'con-xanh' => $con, 'con-xam' => ! $con])>{{ $con ? 'Còn' : 'Hết' }}</span>
                                 <span class="phu">{{ implode(' · ', array_filter([$km === null ? null : number_format($km, 1, ',', '.').' km', $c->address])) }}</span>
                                 <span class="ct-kho__lien-ket">
                                     @if ($c->phone)
-                                        <a class="chu-lien-ket" href="tel:{{ preg_replace('/[^0-9+]/', '', $c->phone) }}" aria-label="Gọi {{ $c->name }}, {{ $c->phone }}">{{ $c->phone }}</a>
+                                        <a class="chu-lien-ket" translate="no" href="tel:{{ preg_replace('/[^0-9+]/', '', $c->phone) }}" aria-label="Gọi {{ $c->name }}, {{ $c->phone }}">{{ $c->phone }}</a>
                                     @endif
                                     @if ($c->latitude !== null && $c->longitude !== null)
-                                        <a class="chu-lien-ket" href="https://www.google.com/maps/search/?api=1&query={{ (float) $c->latitude }},{{ (float) $c->longitude }}" target="_blank" rel="noopener" aria-label="Chỉ đường đến {{ $c->name }}, mở trang mới">Chỉ đường</a>
+                                        <a class="chu-lien-ket" href="https://www.google.com/maps/search/?api=1&query={{ (float) $c->latitude }},{{ (float) $c->longitude }}" target="_blank" rel="noopener" >Chỉ đường<span class="an-chu"> đến <span translate="no">{{ $c->name }}</span>, mở trang mới</span></a>
                                     @endif
                                 </span>
                             </li>
@@ -412,7 +412,7 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
                         <ul class="ct-danh-gia">
                             @foreach ($ct['danhGia'] as $d)
                                 <li>
-                                    <p><b>{{ $d->ho_ten }}</b> · <span class="ct-sao" aria-hidden="true">{{ str_repeat('★', (int) $d->so_sao) }}</span><span class="an-chu">{{ $d->so_sao }} trên 5 sao</span></p>
+                                    <p><b translate="no">{{ $d->ho_ten }}</b> · <span class="ct-sao" aria-hidden="true">{{ str_repeat('★', (int) $d->so_sao) }}</span><span class="an-chu">{{ $d->so_sao }} trên 5 sao</span></p>
                                     @if ($d->noi_dung)
                                         <p class="ct-mo-ta">{{ $d->noi_dung }}</p>
                                     @endif

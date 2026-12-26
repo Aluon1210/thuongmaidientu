@@ -18,7 +18,7 @@
             @endif
             <h1>{{ $bai->tieu_de }}</h1>
             <p class="bai__phu">
-                @if ($bai->nguoiViet)<span>{{ $bai->nguoiViet->name }}</span>@endif
+                @if ($bai->nguoiViet)<span translate="no">{{ $bai->nguoiViet->name }}</span>@endif
                 @if ($bai->dang_luc)
                     <span>Đăng: <time class="so" datetime="{{ $bai->dang_luc->toIso8601String() }}">{{ \App\Modules\Nen\Support\TienIch::ngay((string) $bai->dang_luc) }}</time></span>
                 @endif

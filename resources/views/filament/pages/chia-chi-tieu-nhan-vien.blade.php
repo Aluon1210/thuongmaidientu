@@ -4,7 +4,7 @@
         <x-filament::input.wrapper>
             <x-filament::input.select wire:model.live="donVi">
                 @foreach ($this->dsCuaHang() as $donVi)
-                    <option value="{{ $donVi->id }}">{{ $donVi->name }}</option>
+                    <option value="{{ $donVi->id }}" translate="no">{{ $donVi->name }}</option>
                 @endforeach
             </x-filament::input.select>
         </x-filament::input.wrapper>

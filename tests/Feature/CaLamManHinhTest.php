@@ -89,7 +89,7 @@ class CaLamManHinhTest extends TestCase
         $ca = CaLam::query()->sole();
 
         $this->trang('thungan.a01@example.com', 'A02')
-            ->assertSee(['Ca này mở ở Cửa hàng A01', 'không phải nơi bạn đang làm'])
+            ->assertSeeInOrder(['Ca này mở ở', 'Cửa hàng A01', 'không phải nơi bạn đang làm'])
             ->assertDontSeeHtml('wire:submit="mo"')
             ->set('demDuoc', '1000')
             ->callAction($this->dongCa($ca->id))

@@ -11,7 +11,7 @@
 
 <aside class="tk-cot the">
     <div>
-        <h2>{{ $nguoi->name }}</h2>
+        <h2 translate="no">{{ $nguoi->name }}</h2>
         @if ($so) <p class="so">{{ $so }}</p> @endif
         @if ($diem?->so_lan)
             <p class="tk-diem">Tổng điểm tích lũy: <b class="so">{{ number_format((int) $diem->tong, 0, ',', '.') }}</b> điểm</p>

@@ -80,7 +80,7 @@ new class extends Component {
         <ul class="ct-danh-gia">
             @foreach ($this->danhSach as $b)
                 <li wire:key="binh-luan-{{ $b->id }}">
-                    <p><b>{{ $b->ho_ten }}</b></p>
+                    <p><b translate="no">{{ $b->ho_ten }}</b></p>
                     <p class="ct-mo-ta">{{ $b->noi_dung }}</p>
                     <span class="phu">{{ \App\Modules\Nen\Support\TienIch::ngay((string) $b->created_at) }}</span>
                     @if ($b->tra_loi)

@@ -3,7 +3,7 @@
         @if (! $cuaHang)
             <p role="status" style="font-weight: 600">{{ $lyDo }}</p>
         @else
-            <p style="font-weight: 600">{{ $cuaHang->name }}</p>
+            <p style="font-weight: 600" translate="no">{{ $cuaHang->name }}</p>
 
             @forelse ($don as $d)
                 <x-filament::section wire:key="don-{{ $d->id }}">

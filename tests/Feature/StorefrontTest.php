@@ -157,7 +157,7 @@ class StorefrontTest extends TestCase
         $this->assertNull($this->sanPham(self::IPHONE)['gan']['km']);
 
         $this->get(route('cua-hang', ['q' => 'iphone 17 256gb']))
-            ->assertSee('Còn ở Cửa hàng')
+            ->assertSeeText('Còn ở Cửa hàng')
             ->assertDontSee(' km</p>', false)
             ->assertDontSee('themVaoGio', false);
     }
