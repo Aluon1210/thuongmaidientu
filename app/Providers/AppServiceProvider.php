@@ -16,6 +16,7 @@ use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\HoaDonVanHanh\Support\DuongTruyenHoaDon;
 use App\Modules\HoaDonVanHanh\Support\DuongTruyenHoaDonGiaLap;
+use App\Modules\KhachHang\Actions\GuiThuTriAn;
 use App\Modules\KhachHang\Actions\TichDiem;
 use App\Modules\KhachHang\Models\KhachHang;
 use App\Modules\Nen\Models\OrgUnit;
@@ -81,6 +82,8 @@ class AppServiceProvider extends ServiceProvider
         }
 
         Event::listen(DonHoanThanh::class, TichDiem::class);
+        // Dang ky sau TichDiem: thu tri an doc so diem vua cong.
+        Event::listen(DonHoanThanh::class, GuiThuTriAn::class);
         Event::listen(DonDaHuy::class, [TichDiem::class, 'thuHoi']);
 
         // Moi lan tim nguoi dung de dang nhap (mat khau, passkey, "ghi nho", phien dang mo) deu bo qua tai khoan da tat.

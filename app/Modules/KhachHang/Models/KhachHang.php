@@ -6,6 +6,7 @@ use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\SoDienThoai;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -26,8 +27,10 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property string|null $email
  * @property string|null $dia_chi
  * @property string|null $ghi_chu
+ * @property CarbonImmutable|null $ngay_sinh
+ * @property CarbonImmutable|null $ngung_nhan_thu_at
  */
-#[Fillable(['ten', 'so_dien_thoai', 'email', 'dia_chi', 'ghi_chu'])]
+#[Fillable(['ten', 'so_dien_thoai', 'email', 'dia_chi', 'ghi_chu', 'ngay_sinh'])]
 class KhachHang extends Model
 {
     use LogsActivity;
@@ -36,6 +39,12 @@ class KhachHang extends Model
     public const KHONG_THAY = 'Không tìm thấy khách trong phạm vi của bạn.';
 
     protected $table = 'khach_hang';
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['ngay_sinh' => 'date', 'ngung_nhan_thu_at' => 'datetime'];
+    }
 
     protected static function booted(): void
     {

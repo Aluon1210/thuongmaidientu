@@ -87,10 +87,12 @@ class TaiKhoanKhachTest extends TestCase
         $trang = $this->guiMa($khach);
 
         $trang->set('ma', $this->maDaGui())->call('xacNhan')->assertHasNoErrors()->assertSee('Đã xác minh');
-        $trang->set('so_dien_thoai', self::SO)->set('dia_chi', '1 Cầu Giấy')->call('luu')->assertHasNoErrors();
+        $trang->set('so_dien_thoai', self::SO)->set('dia_chi', '1 Cầu Giấy')->assertSee('Ngày sinh')
+            ->set('ngay_sinh', now()->addDay()->format('Y-m-d'))->call('luu')->assertHasErrors('ngay_sinh')
+            ->set('ngay_sinh', '1990-05-01')->call('luu')->assertHasNoErrors();
 
         $dong = DB::table('khach_hang')->sole();
-        $this->assertSame([self::SO, $khach->id, '1 Cầu Giấy'], [$dong->so_dien_thoai, (int) $dong->tai_khoan_id, $dong->dia_chi]);
+        $this->assertSame([self::SO, $khach->id, '1 Cầu Giấy', '1990-05-01'], [$dong->so_dien_thoai, (int) $dong->tai_khoan_id, $dong->dia_chi, $dong->ngay_sinh]);
     }
 
     public function test_sai_nam_lan_thi_ma_bi_huy(): void

@@ -30,6 +30,9 @@ new #[Layout('layouts::cua-hang')] #[Title('Tài khoản')] class extends Compon
 
     public string $dia_chi = '';
 
+    /** Chi co khi da lien ket khach hang (da xac minh so). */
+    public string $ngay_sinh = '';
+
     public string $so = '';
 
     /** Ma tren hoa don mua tai quay, chi can khi so da co ho so. */
@@ -48,6 +51,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Tài khoản')] class extends Compon
         $this->so_dien_thoai = Auth::user()->so_dien_thoai ?? $this->khach->so_dien_thoai ?? '';
         $this->dia_chi = Auth::user()->dia_chi ?? $this->khach->dia_chi ?? '';
         $this->so = $this->khach ? '' : $this->so_dien_thoai;
+        $this->ngay_sinh = (string) ($this->khach->ngay_sinh ?? '');
     }
 
     /** Khach hang da lien ket, tuc la da xac minh so dien thoai. */
@@ -91,8 +95,10 @@ new #[Layout('layouts::cua-hang')] #[Title('Tài khoản')] class extends Compon
         Auth::user()->capNhatThongTin(Arr::except($duLieu, 'current_password'));
         $this->reset('current_password');
         if ($this->khach) {
+            $ngaySinh = $this->validate(['ngay_sinh' => ['nullable', 'date_format:Y-m-d', 'before:today', 'after:1900-01-01']])['ngay_sinh'];
             DB::table('khach_hang')->where('id', $this->khach->id)
-                ->update(['ten' => $duLieu['name'], 'dia_chi' => $duLieu['dia_chi'], 'updated_at' => now()]);
+                ->update(['ten' => $duLieu['name'], 'dia_chi' => $duLieu['dia_chi'], 'ngay_sinh' => $ngaySinh ?: null, 'updated_at' => now()]);
+            unset($this->khach);
         }
         $this->thongBao = 'Đã lưu thông tin.';
     }
@@ -212,6 +218,13 @@ new #[Layout('layouts::cua-hang')] #[Title('Tài khoản')] class extends Compon
                     <input type="text" wire:model="dia_chi" autocomplete="street-address" maxlength="255" @error('dia_chi') aria-invalid="true" @enderror>
                     @error('dia_chi') <small class="loi" role="alert">{{ $message }}</small> @enderror
                 </label>
+                @if ($this->khach)
+                    <label class="o">
+                        <span>Ngày sinh (để nhận thư chúc mừng)</span>
+                        <input type="date" wire:model="ngay_sinh" autocomplete="bday" max="{{ now()->subDay()->format('Y-m-d') }}" @error('ngay_sinh') aria-invalid="true" @enderror>
+                        @error('ngay_sinh') <small class="loi" role="alert">{{ $message }}</small> @enderror
+                    </label>
+                @endif
                 <button type="submit" class="nut nut-chinh" wire:loading.attr="disabled">Lưu</button>
             </form>
 

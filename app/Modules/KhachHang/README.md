@@ -4,7 +4,7 @@ Hồ sơ khách theo số điện thoại, xác minh số, lịch sử mua, đi�
 
 Lớp mới đặt trong `App\Modules\KhachHang`. Cách dùng chung cho mọi mô-đun: [README](../README.md).
 
-**Bảng được ghi:** `khach_hang`, `lich_su_diem`.
+**Bảng được ghi:** `khach_hang`, `lich_su_diem`, `thu_da_gui`.
 
 ## Ca sử dụng
 

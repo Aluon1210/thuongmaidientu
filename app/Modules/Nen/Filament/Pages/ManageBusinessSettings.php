@@ -156,6 +156,13 @@ class ManageBusinessSettings extends SettingsPage
                             ->minValue(0)
                             ->suffix('đ')
                             ->required(),
+                        TextInput::make('moc_diem_tri_an')
+                            ->label('Gửi thư tri ân khi khách đạt mốc điểm')
+                            ->helperText('Các mốc cách nhau dấu phẩy, ví dụ 1000, 5000, 10000. Mỗi mốc mỗi khách nhận một thư. Để trống là không gửi.')
+                            ->regex('/^\s*(\d+\s*(,\s*\d+\s*)*)?$/')
+                            ->validationMessages(['regex' => 'Chỉ gõ số và dấu phẩy.'])
+                            ->maxLength(255)
+                            ->columnSpanFull(),
                     ]),
 
                 Section::make('Hạng thành viên')

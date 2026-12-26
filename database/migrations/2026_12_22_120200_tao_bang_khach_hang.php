@@ -20,6 +20,9 @@ return new class extends Migration
             $table->string('email')->nullable();
             $table->string('dia_chi')->nullable();
             $table->text('ghi_chu')->nullable();
+            // Thu tri an (sinh nhat, dat moc diem, cam on mua hang). Khach bam lien ket cuoi thu thi ghi thoi diem ngung.
+            $table->date('ngay_sinh')->nullable();
+            $table->timestamp('ngung_nhan_thu_at')->nullable();
             $table->timestamps();
         });
     }

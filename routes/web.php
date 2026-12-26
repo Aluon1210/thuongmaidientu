@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\BanTaiQuay\Http\Controllers\HoaDonController;
+use App\Modules\KhachHang\Http\Controllers\NgungNhanThuController;
 use App\Modules\Nen\Http\Controllers\SwitchActiveOrgUnitController;
 use App\Modules\Nen\Http\Middleware\SetActiveOrgUnit;
 use App\Modules\NoiDung\Http\Controllers\MayTimKiemController;
@@ -19,6 +20,12 @@ Route::livewire('gio-hang', 'pages::gio-hang')->name('gio-hang');
 // May tim kiem (the ND-05).
 Route::get('sitemap.xml', [MayTimKiemController::class, 'soDo'])->name('so-do-trang');
 Route::get('robots.txt', [MayTimKiemController::class, 'robots'])->name('robots');
+
+// Lien ket cuoi thu tri an (GuiThuTriAn), co chu ky nen khong can dang nhap.
+Route::middleware('signed')->controller(NgungNhanThuController::class)->group(function () {
+    Route::get('ngung-nhan-thu/{khach}', 'hoi')->whereNumber('khach')->name('thu.ngung-nhan');
+    Route::post('ngung-nhan-thu/{khach}', 'ngung')->whereNumber('khach');
+});
 
 // Tin tuc (the ND-03): trang chi doc, du lieu qua App\Modules\NoiDung\Support\TinTuc.
 Route::get('admin/bai-viet/{baiViet}/xem-truoc', [TinTucController::class, 'xemTruoc'])

@@ -11,6 +11,7 @@ use App\Modules\Nen\Models\User;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
@@ -93,6 +94,8 @@ class KhachHangResource extends Resource
                     ? 'Khách đã có tài khoản trên trang web. Khách tự xác minh số mới trong tài khoản của mình.'
                     : null),
             TextInput::make('email')->label('Email')->email()->maxLength(255),
+            DatePicker::make('ngay_sinh')->label('Ngày sinh')->native(false)->displayFormat('d/m/Y')->maxDate(now())
+                ->helperText('Dùng để gửi thư chúc mừng sinh nhật.'),
             TextInput::make('dia_chi')->label('Địa chỉ')->maxLength(255),
             Textarea::make('ghi_chu')->label('Ghi chú')->rows(3)->maxLength(1000),
         ]);
@@ -107,6 +110,8 @@ class KhachHangResource extends Resource
                 TextEntry::make('diem')->label('Điểm')->state(fn (KhachHang $record): int => $record->diem())->numeric(thousandsSeparator: '.')->weight('bold')
                     ->color(fn (int $state): ?string => $state < 0 ? 'danger' : null)
                     ->helperText(fn (KhachHang $record): ?string => $record->diem() < 0 ? 'Âm vì khách đã tiêu điểm của đơn bị hủy hoặc hàng trả lại. Điểm tích sau sẽ bù vào.' : null),
+                TextEntry::make('ngay_sinh')->label('Ngày sinh')->date('d/m/Y')->placeholder('—'),
+                TextEntry::make('ngung_nhan_thu_at')->label('Thư tri ân')->state(fn (KhachHang $record): string => $record->ngung_nhan_thu_at === null ? 'Đang nhận' : 'Đã ngừng nhận'),
                 TextEntry::make('dia_chi')->label('Địa chỉ')->placeholder('—'),
                 TextEntry::make('ghi_chu')->label('Ghi chú')->placeholder('—'),
                 TextEntry::make('tai_khoan')->label('Tài khoản trang web')->state(fn (KhachHang $record): string => $record->tai_khoan_id === null ? 'Chưa có' : 'Đã có'),

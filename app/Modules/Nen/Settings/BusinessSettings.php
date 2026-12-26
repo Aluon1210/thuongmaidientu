@@ -45,6 +45,18 @@ class BusinessSettings extends Settings
 
     public int $tier_diamond_spend;
 
+    /** Cac moc diem gui thu tri an, vi du "1000, 5000". Trong la khong gui. */
+    public string $moc_diem_tri_an = '';
+
+    /** @return list<int> cac moc tang dan, bo so khong hop le */
+    public function mocDiem(): array
+    {
+        $moc = array_values(array_unique(array_filter(array_map('intval', explode(',', $this->moc_diem_tri_an)), fn (int $so): bool => $so > 0)));
+        sort($moc);
+
+        return $moc;
+    }
+
     public static function dangNhanDon(): bool
     {
         return app(self::class)->nhan_don_truc_tuyen;
