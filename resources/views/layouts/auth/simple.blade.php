@@ -11,11 +11,11 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     {{-- Khong dung @fluxAppearance: cac trang dang nhap luon nen sang cung mau voi trang cua hang. --}}
-    <body class="min-h-screen antialiased text-[#15181e] bg-[#f4f3ef]" style="font-family: 'Be Vietnam Pro', system-ui, sans-serif; --color-accent: #343a40; --color-accent-content: #252a31; --color-accent-foreground: #fff">
+    <body class="min-h-screen antialiased text-[#1d1d1f] bg-white" style="font-family: 'Be Vietnam Pro', system-ui, sans-serif; --color-accent: #a9566a; --color-accent-content: #873d52; --color-accent-foreground: #fff">
         <div class="flex min-h-svh flex-col items-center justify-center gap-6 p-4 md:p-10">
             {{-- Tai lai ca trang (khong wire:navigate) vi trang cua hang dung bo kieu khac. --}}
             <a href="{{ route('home') }}" class="text-4xl font-bold tracking-tight" style="font-family: 'Bricolage Grotesque', 'Be Vietnam Pro', sans-serif">{{ config('app.name', 'Laravel') }}<span class="text-[#A9566A]">.</span></a>
-            <main class="w-full max-w-md rounded-[20px] border border-[#e3e1da] bg-white p-6 md:p-8">
+            <main class="w-full max-w-md rounded-[20px] border border-[#e5e5ea] bg-white p-6 md:p-8">
                 <div class="flex flex-col gap-6">
                     {{ $slot }}
                 </div>

@@ -1,17 +1,17 @@
 /* Nen tang dung chung: bien mau, chu, nut, bieu tuong. Trang chu va trang quan tri cung dung. */
 :root {
-  --giay: #f4f3ef;
+  --giay: #f5f5f7;
   --mat: #ffffff;
-  --mat-2: #faf9f6;
-  --muc: #15181e;
-  --muc-2: #565c66;
-  --muc-3: #6b717b;
-  --vien: #e3e1da;
-  --vien-dam: #cfccc3;
-  --nut-trung-tinh: #343a40;
-  --nut-trung-tinh-hover: #252a31;
-  --nen-trung-tinh: #f1f2f4;
+  --mat-2: #fafafa;
+  --muc: #1d1d1f;
+  --muc-2: #6e6e73;
+  --muc-3: #6e6e73;
+  --vien: #e5e5ea;
+  --vien-dam: #d2d2d7;
+  --nen-trung-tinh: #f5f5f7;
   --cherry: #a9566a;
+  --cherry-dam: #873d52;
+  --cherry-nhat: #fbf3f5;
   --xanh: #1e7f4f;
   --xanh-nhat: #e5f2ea;
   --vang: #92590a;
@@ -37,7 +37,7 @@ body {
   font-size: 15px;
   line-height: 1.55;
   color: var(--muc);
-  background: var(--giay);
+  background: var(--mat);
   -webkit-font-smoothing: antialiased;
 }
 img, svg { display: block; max-width: 100%; }
@@ -50,7 +50,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .so { font-variant-numeric: tabular-nums; }
 .an-chu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-:focus-visible { outline: 2px solid #425466; outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--cherry); outline-offset: 2px; border-radius: 6px; }
 
 .bt { width: 20px; height: 20px; flex: none; }
 .bt-nho { width: 16px; height: 16px; flex: none; }
@@ -62,8 +62,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   transition: background-color .15s ease, border-color .15s ease, transform .1s ease;
 }
 .nut:active { transform: scale(.98); }
-.nut-chinh { background: var(--nut-trung-tinh); color: #fff; }
-.nut-chinh:hover { background: var(--nut-trung-tinh-hover); }
+.nut-chinh { background: var(--cherry); color: #fff; }
+.nut-chinh:hover { background: var(--cherry-dam); }
 .nut-vien { background: var(--mat); border-color: var(--vien-dam); }
 .nut-vien:hover { border-color: var(--muc); }
 .nut-toi { background: var(--muc); color: #fff; }

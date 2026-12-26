@@ -23,15 +23,16 @@
     --color-zinc-900: #171717;
     --color-zinc-950: #0a0a0a;
 
-    --color-accent: var(--color-neutral-800);
-    --color-accent-content: var(--color-neutral-800);
+    /* Cherry lam mau nhan, nhu trang ban hang va Filament. */
+    --color-accent: #a9566a;
+    --color-accent-content: #873d52;
     --color-accent-foreground: var(--color-white);
 }
 
 @layer theme {
     .dark {
-        --color-accent: var(--color-white);
-        --color-accent-content: var(--color-white);
+        --color-accent: #e2b6c0;
+        --color-accent-content: #e2b6c0;
         --color-accent-foreground: var(--color-neutral-800);
     }
 }

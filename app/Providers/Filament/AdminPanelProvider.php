@@ -14,7 +14,6 @@ use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Colors\Color;
 use Filament\Support\Icons\Heroicon;
 use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
@@ -68,7 +67,15 @@ class AdminPanelProvider extends PanelProvider
                     ->url(fn (): string => route('profile.edit')),
             ])
             ->colors([
-                'primary' => Color::Gray,
+                // Cherry lam mau nhan (spec nhan-dien-mau-sac): 600 = #a9566a, 700 = #873d52. 500 dat toi de nut chinh chon
+                // nen 600 chu trang (ButtonComponentColorMap). Tu dat vi Color::hex
+                // sinh bang mau qua tuoi so voi Cherry tram.
+                'primary' => [
+                    50 => 'oklch(0.977 0.009 6)', 100 => 'oklch(0.95 0.02 6)', 200 => 'oklch(0.905 0.038 6)',
+                    300 => 'oklch(0.84 0.06 6)', 400 => 'oklch(0.753 0.085 6)', 500 => 'oklch(0.575 0.11 6)',
+                    600 => 'oklch(0.5585 0.1104 6)', 700 => 'oklch(0.4631 0.1035 4.1)', 800 => 'oklch(0.4 0.09 4)',
+                    900 => 'oklch(0.35 0.075 4)', 950 => 'oklch(0.25 0.055 4)',
+                ],
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverResources(in: app_path('Modules/KhachHang/Filament/Resources'), for: 'App\Modules\KhachHang\Filament\Resources')

@@ -2,23 +2,23 @@
 
 ## Purpose
 
-Quy định cách phối màu nhất quán, nhẹ nhàng cho trang bán hàng và trang quản trị. Sắc Cherry được dùng như chi tiết nhận diện có chọn lọc, không lấn át nội dung, dữ liệu hay màu biểu đạt trạng thái.
+Quy định cách phối màu nhất quán cho trang bán hàng và trang quản trị theo hướng của Apple: nền trắng, chữ gần đen, một màu nhấn duy nhất là Cherry trầm cho những gì bấm được hoặc đang được chọn. Chốt ngày 26/12/2026, thay quyết định trước đó chỉ dùng Cherry cho dấu chấm thương hiệu.
 
 ## Requirements
 
-### Requirement: Màu Cherry chỉ tạo điểm nhấn giới hạn
+### Requirement: Nền trắng, Cherry là màu nhấn cho thao tác
 
-Giao diện trang bán hàng và trang quản trị MUST dùng sắc Cherry trầm cho một số chi tiết nhận diện nhỏ đã chọn, trên nền và thành phần trung tính. MUST NOT dùng Cherry làm màu phủ diện rộng, màu nền của toàn bộ điều hướng, hoặc màu mặc định cho mọi nút và liên kết.
+Trang bán hàng và trang quản trị MUST dùng nền trắng (`#FFFFFF`), khối phụ xám rất nhạt (`#F5F5F7`) và chữ gần đen (`#1D1D1F`). Cherry trầm `#A9566A` (rê chuột hoặc nhấn: `#873D52`) MUST là màu của nút chính, liên kết chữ, mục đang chọn, ô đánh dấu và lấy nét bàn phím. MUST NOT dùng Cherry cho nền diện rộng, tiêu đề, giá tiền hoặc chữ thường không bấm được.
 
 #### Scenario: Khách xem trang bán hàng
 
-- **WHEN** khách mở trang chủ, danh sách hoặc chi tiết sản phẩm
-- **THEN** phần lớn giao diện vẫn trung tính và chỉ một vài chi tiết như dấu nhận diện nhỏ, biểu tượng hành động hoặc nét chỉ mục được nhấn bằng Cherry
+- **WHEN** khách mở trang chủ, danh sách, chi tiết sản phẩm hoặc giỏ hàng
+- **THEN** nền trang trắng, nút chính như "Thêm vào giỏ" và mục đang chọn màu Cherry, còn giá và tiêu đề màu chữ chính
 
 #### Scenario: Nhân viên làm việc trong trang quản trị
 
 - **WHEN** nhân viên mở một màn hình quản trị
-- **THEN** các vùng điều hướng, bảng dữ liệu và nút thông thường giữ màu trung tính; Cherry chỉ xuất hiện ở chi tiết nhận diện hoặc tương tác được chọn
+- **THEN** nút chính, công tắc, mục menu đang mở và liên kết dùng Cherry; bảng dữ liệu và nền giữ màu trắng, xám; nút xóa vẫn đỏ
 
 ### Requirement: Màu trạng thái giữ ý nghĩa riêng
 
@@ -31,7 +31,7 @@ Màu thành công, cảnh báo, lỗi, còn hàng và hết hàng MUST tiếp t�
 
 ### Requirement: Màu chữ và điều khiển đủ độ tương phản
 
-Các tổ hợp màu chữ, biểu tượng, nền và đường viền có chức năng MUST đủ tương phản để nhận biết; trạng thái lấy nét bàn phím MUST vẫn rõ ràng mà không phụ thuộc vào Cherry.
+Các tổ hợp màu chữ, biểu tượng, nền và đường viền có chức năng MUST đủ tương phản để nhận biết; trạng thái lấy nét bàn phím MUST vẫn rõ ràng (viền Cherry 2px, 4,97:1 trên trắng).
 
 #### Scenario: Đọc nội dung và thao tác bằng bàn phím
 

@@ -11,7 +11,7 @@
 .qt-nhom a { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: 10px; font-size: 14px; color: var(--muc-2); font-weight: 500; }
 .qt-nhom a:hover { background: rgb(21 24 30 / .05); color: var(--muc); }
 .qt-nhom a[aria-current="page"] { background: var(--mat); color: var(--muc); box-shadow: 0 1px 2px rgb(21 24 30 / .08), 0 0 0 1px var(--vien); }
-.qt-nhom a[aria-current="page"] .bt { color: var(--muc); }
+.qt-nhom a[aria-current="page"] .bt { color: var(--cherry); }
 .qt-nhom .bt { width: 18px; height: 18px; }
 .qt-nhom a .dem { margin-left: auto; min-width: 22px; height: 20px; padding: 0 7px; border-radius: 999px; background: var(--muc-2); color: #fff; font-size: 12px; font-weight: 600; display: grid; place-items: center; }
 .qt-nhom a .sau { margin-left: auto; font-size: 11px; color: var(--muc-3); font-weight: 500; }
@@ -56,7 +56,7 @@
 .qt-dau p { margin-top: 4px; color: var(--muc-2); }
 .doan { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--mat); border: 1px solid var(--vien); }
 .doan button { white-space: nowrap; height: 34px; padding: 0 14px; border: 0; border-radius: 9px; background: none; font-size: 14px; font-weight: 500; color: var(--muc-2); }
-.doan button[aria-pressed="true"] { background: var(--muc); color: #fff; }
+.doan button[aria-pressed="true"] { background: var(--cherry); color: #fff; }
 
 .luoi { display: grid; gap: 20px; }
 .luoi-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
