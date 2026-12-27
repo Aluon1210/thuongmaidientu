@@ -16,6 +16,7 @@ use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Settings\BusinessSettings;
 use App\Modules\Nen\Support\SoDienThoai;
 use App\Modules\Nen\Support\TienIch;
+use App\Modules\ThanhToan\Actions\DoiChieuTienVe;
 use App\Modules\ThanhToan\Actions\GhiThanhToan;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
@@ -33,6 +34,7 @@ class BanTaiQuay
         private KhachTheoSo $khach,
         private GhiThanhToan $thanhToan,
         private DoiDiem $doiDiem,
+        private DoiChieuTienVe $doiChieu,
     ) {}
 
     /**
@@ -83,7 +85,7 @@ class BanTaiQuay
     /**
      * Goi hai lan voi cung du lieu se ra hai don: noi goi tu chan bam lap.
      *
-     * @param  array{gio: array<int, int>, tong_da_xem: int, khoan_tra: list<array{hinh_thuc?: mixed, so_tien?: mixed}>, nguoi_ban_id: mixed, giam_gia?: mixed, kieu_giam?: string, ly_do_giam_gia?: string|null, so_diem?: mixed, so_dien_thoai?: string|null, ten_khach?: string|null, seri?: array<int, array<int, string|null>>}  $duLieu
+     * @param  array{gio: array<int, int>, tong_da_xem: int, khoan_tra: list<array{hinh_thuc?: mixed, so_tien?: mixed}>, nguoi_ban_id: mixed, giam_gia?: mixed, kieu_giam?: string, ly_do_giam_gia?: string|null, so_diem?: mixed, so_dien_thoai?: string|null, ten_khach?: string|null, seri?: array<int, array<int, string|null>>, ma_ck?: string|null}  $duLieu
      *
      * @throws AuthorizationException
      * @throws ValidationException
@@ -163,8 +165,24 @@ class BanTaiQuay
             }
 
             $this->khoDon->truTon($don, $thuNgan);
+            // Chuyen khoan chi tinh khi tien da ve (QUAY-16): moi khoan ve mot dong thanh_toan co ma giao dich.
+            $chuyenKhoan = 0;
             foreach ($khoan as [$hinhThuc, $soTien]) {
-                $this->thanhToan->taiQuay($don->id, $hinhThuc, $soTien, $ca->id, $thuNgan->id);
+                if ($hinhThuc === 'chuyen_khoan') {
+                    $chuyenKhoan += $soTien;
+                } else {
+                    $this->thanhToan->taiQuay($don->id, $hinhThuc, $soTien, $ca->id, $thuNgan->id);
+                }
+            }
+            if ($chuyenKhoan > 0) {
+                $ma = (string) ($duLieu['ma_ck'] ?? '');
+                $ve = $ma === '' ? 0 : $this->doiChieu->ganDon($ma, $chuyenKhoan, $don->id);
+                if (is_int($ve)) {
+                    $this->tuChoi('khoan_tra', 'Tiền chuyển khoản đã về '.TienIch::tien($ve).', cần đúng '.TienIch::tien($chuyenKhoan).'.');
+                }
+                foreach ($ve as $v) {
+                    $this->thanhToan->taiQuay($don->id, 'chuyen_khoan', $v->so_tien, $ca->id, $thuNgan->id, $v->ma_giao_dich);
+                }
             }
             $this->khoDon->ghiBaoHanh($don);
             DonHoanThanh::dispatch($don->id);

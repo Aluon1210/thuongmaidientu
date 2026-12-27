@@ -9,6 +9,7 @@ use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\Role;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Settings\BusinessSettings;
+use App\Modules\ThanhToan\Actions\DoiChieuTienVe;
 use App\Modules\ThanhToan\Support\MaQrChuyenKhoan;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
@@ -125,6 +126,7 @@ class MaQrChuyenKhoanTest extends TestCase
         }
         $this->assertSame([], $man->set('khoanKhac.0.so_tien', '300000')->set('khoanKhac.0.hinh_thuc', 'the_ngan_hang')->viewData('maQr'));
 
+        app(DoiChieuTienVe::class)->nhan(300_000, $ma, 'FT0001');
         $man->set('khoanKhac.0.hinh_thuc', 'chuyen_khoan')->call('thuTien', 500_000)->assertHasNoErrors();
         $don = (int) DB::table('don_hang')->where('kenh', 'tai_quay')->value('id');
         $dong = DB::table('activity_log')->where('event', 'chuyen_khoan')->sole();

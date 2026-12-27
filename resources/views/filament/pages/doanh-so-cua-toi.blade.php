@@ -43,6 +43,11 @@
         @endif
     </p>
 
+    <p role="status">
+        Hoa hồng tạm tính tháng này: <b>{{ number_format($this->hoaHongThangNay(), 0, ',', '.') }}đ</b>.
+        Có thể giảm khi khách trả hàng.
+    </p>
+
     @php($chiTieuCuaHang = $this->chiTieuCuaHangDangQuanLy())
     @if ($chiTieuCuaHang !== null)
         <p role="status">

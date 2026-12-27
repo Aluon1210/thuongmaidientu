@@ -88,6 +88,7 @@ class AdminPanelProvider extends PanelProvider
             ->discoverPages(in: app_path('Modules/BanTaiQuay/Filament/Pages'), for: 'App\Modules\BanTaiQuay\Filament\Pages')
             ->discoverPages(in: app_path('Modules/BaoCao/Filament/Pages'), for: 'App\Modules\BaoCao\Filament\Pages')
             ->discoverPages(in: app_path('Modules/Nen/Filament/Pages'), for: 'App\Modules\Nen\Filament\Pages')
+            ->discoverPages(in: app_path('Modules/ThanhToan/Filament/Pages'), for: 'App\Modules\ThanhToan\Filament\Pages')
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->discoverWidgets(in: app_path('Modules/BaoCao/Filament/Widgets'), for: 'App\Modules\BaoCao\Filament\Widgets')
             ->widgets([

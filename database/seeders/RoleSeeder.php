@@ -36,6 +36,7 @@ class RoleSeeder extends Seeder
         'ViewAny:BienDongKho', 'View:BienDongKho',
         'ViewAny:PhieuKiemKe', 'View:PhieuKiemKe',
         'ViewAny:PhieuChuyenKho', 'View:PhieuChuyenKho',
+        'XuLy:TienVe',
     ];
 
     /**

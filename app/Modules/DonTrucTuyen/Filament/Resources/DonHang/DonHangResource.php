@@ -128,7 +128,8 @@ class DonHangResource extends Resource
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => DonCuaKhach::TRANG_THAI[$state] ?? $state)
                     ->color(fn (string $state): string => self::MAU[$state] ?? 'gray'),
-                TextEntry::make('tong_tien')->label('Thu khi giao')->formatStateUsing($tien)->weight('bold'),
+                TextEntry::make('tong_tien')->label('Thu khi giao')->weight('bold')
+                    ->formatStateUsing(fn (int $state, DonHang $record): string => $record->daTraTruoc() > 0 ? '0đ (đã trả trước '.TienIch::tien($state).')' : TienIch::tien($state)),
                 TextEntry::make('donVi.name')->label('Cửa hàng'),
                 $luc('created_at', 'Đặt lúc'),
                 TextEntry::make('nguoiGiao.name')->label('Người giao')->visible(fn (DonHang $record): bool => $record->nguoi_giao_id !== null),

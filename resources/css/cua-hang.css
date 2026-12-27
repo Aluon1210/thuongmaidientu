@@ -297,6 +297,14 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .tong { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 15px; }
 .tong b { font-size: 22px; }
 .hop-bao { margin-top: 16px; padding: 12px 16px; border-radius: var(--r-2); background: var(--xanh-nhat); color: var(--xanh); font-weight: 500; }
+.chon-tra { display: grid; gap: 4px; border: 0; padding: 0; margin: 0; font-size: 14px; }
+.chon-tra legend { font-weight: 500; margin-bottom: 4px; }
+.chon-tra label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.bieu-mau .chon-tra input { width: 20px; height: 20px; flex: none; }
+.tra-qr { display: grid; gap: 12px; justify-items: center; text-align: center; }
+.tra-qr img { width: min(240px, 100%); height: auto; }
+.tra-qr dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; text-align: left; overflow-wrap: anywhere; }
+.tra-qr dd { margin: 0; font-weight: 600; }
 .hop-bao[role="alert"] { background: color-mix(in srgb, var(--do) 8%, var(--mat)); color: var(--do); }
 .lien-ket-ds { display: flex; flex-wrap: wrap; gap: 8px; }
 .chu-lien-ket { color: var(--cherry); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
@@ -489,8 +497,8 @@ body:has(.ct-dinh) .chan-trang { padding-bottom: 96px; }
 .tk-chep { padding: 2px 10px; border: 1px solid var(--vien-dam); border-radius: 999px; background: var(--mat); font-size: 12px; }
 .tk-trang-thai { font-size: 14px; text-align: right; color: var(--muc-2); }
 .tk-trang-thai--hoan_thanh { color: var(--xanh); }
-.tk-trang-thai--cho_xac_nhan, .tk-trang-thai--dang_giao { color: var(--vang); }
-.tk-trang-thai--da_huy, .tk-trang-thai--giao_that_bai { color: var(--do); }
+.tk-trang-thai--cho_tra_tien, .tk-trang-thai--cho_xac_nhan, .tk-trang-thai--dang_giao { color: var(--vang); }
+.tk-trang-thai--het_han, .tk-trang-thai--da_huy, .tk-trang-thai--giao_that_bai { color: var(--do); }
 .tk-don__mon { display: flex; gap: 14px; align-items: start; }
 .tk-don__anh { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 12px; background: var(--giay); color: var(--muc-3); }
 .tk-don__anh img { width: 100%; height: 100%; object-fit: contain; }

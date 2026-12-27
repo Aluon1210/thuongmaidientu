@@ -25,6 +25,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Chan IP va ghi luot truy cap. Dat sau hai lop tren de trang 403 van co header bao mat.
         $middleware->append(GiamSatTruyCap::class);
 
+        // Ngan hang goi vao, khong co ma CSRF; BaoTienVeController kiem chu ky.
+        $middleware->validateCsrfTokens(except: ['tien-ve/thong-bao']);
+
         // Doi mat khau thi moi phien dang mo o may khac bi dang xuat.
         $middleware->authenticateSessions();
 

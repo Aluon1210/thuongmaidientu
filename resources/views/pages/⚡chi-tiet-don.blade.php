@@ -1,6 +1,8 @@
 <?php
 
+use App\Modules\DonTrucTuyen\Actions\ChotDonChoTraTien;
 use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
+use App\Modules\ThanhToan\Support\MaQrChuyenKhoan;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use Illuminate\Support\Carbon;
@@ -43,6 +45,15 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Compone
             ->get(['id', 'ten_hang', 'so_luong', 'don_gia', 'bao_hanh_den', 'so_seri']);
     }
 
+    /** Trang tu hoi lai khi dang cho tien: qua han thi dong don ngay, khong doi lich chay. */
+    public function kiemTra(ChotDonChoTraTien $chot): void
+    {
+        if ($this->don->trang_thai === 'cho_tra_tien') {
+            $chot->chot($this->don->id);
+            unset($this->don);
+        }
+    }
+
     public function huy(XuLyDonHang $xuLy): void
     {
         // $this->don tra 404 voi don cua nguoi khac.
@@ -81,8 +92,47 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Compone
             <span class="dau-nhom__so">{{ $don->don_goc_id ? 'Trả hàng' : DonCuaKhach::TRANG_THAI[$don->trang_thai] ?? $don->trang_thai }}</span>
         </div>
 
-            @if (session('da_dat'))
-                <p class="hop-bao" role="status">Đã đặt hàng. {{ $don->cua_hang }} sẽ giao đơn này; bạn trả {{ TienIch::tien($don->tong_tien) }} khi nhận.</p>
+            @php
+                $donHang = DonHang::query()->findOrFail($don->id);
+                $daTra = $don->kenh === 'truc_tuyen' ? $donHang->daTraTruoc() : 0;
+                $cuaToi = (int) $don->nguoi_tao_id === auth()->id();
+            @endphp
+
+            @if (session('da_dat') && ! in_array($don->trang_thai, DonHang::CHUA_TRA, true))
+                <p class="hop-bao" role="status">Đã đặt hàng. {{ $don->cua_hang }} sẽ giao đơn này; {{ $daTra ? 'bạn đã trả đủ, không trả thêm khi nhận.' : 'bạn trả '.TienIch::tien($don->tong_tien).' khi nhận.' }}</p>
+            @endif
+
+            @if ($don->trang_thai === 'cho_tra_tien' && $cuaToi)
+                <section class="the tra-qr" aria-label="Trả tiền bằng QR" wire:poll.5s="kiemTra">
+                    <h2>Quét mã để trả {{ TienIch::tien($don->tong_tien) }}</h2>
+                    @if ($tk = MaQrChuyenKhoan::taiKhoan())
+                        <img src="{{ MaQrChuyenKhoan::anh(MaQrChuyenKhoan::noiDung((int) $don->tong_tien, $donHang->ma())) }}" alt="Mã QR chuyển khoản đơn {{ $donHang->ma() }}" width="240" height="240">
+                        <dl>
+                            <dt>Ngân hàng</dt><dd>{{ $tk['ngan_hang'] }}</dd>
+                            <dt>Số tài khoản</dt><dd class="so">{{ $tk['so'] }}</dd>
+                            <dt>Chủ tài khoản</dt><dd translate="no">{{ $tk['chu'] }}</dd>
+                            <dt>Số tiền</dt><dd class="so">{{ TienIch::tien($don->tong_tien) }}</dd>
+                            <dt>Nội dung</dt><dd class="so" translate="no">{{ $donHang->ma() }}</dd>
+                        </dl>
+                    @else
+                        <p class="loi" role="alert">Chưa lấy được tài khoản nhận tiền. Đừng chuyển; đặt lại và chọn trả khi nhận hàng.</p>
+                    @endif
+                    <p wire:ignore x-data="{ het: Date.now() + {{ max(0, (int) now()->diffInSeconds($donHang->hanTra())) }} * 1000, con: '' }"
+                        x-init="const dem = () => { const g = Math.max(0, Math.round((het - Date.now()) / 1000)); con = Math.floor(g / 60) + ':' + String(g % 60).padStart(2, '0') }; dem(); setInterval(dem, 1000)">
+                        Còn <b class="so" x-text="con" role="timer"></b> để chuyển. Giữ đúng nội dung; trang tự cập nhật khi tiền về.
+                    </p>
+                    <p class="phu">Hàng chưa được giữ cho bạn tới khi tiền về.</p>
+                </section>
+            @elseif ($don->trang_thai === 'het_han')
+                <p class="hop-bao" role="alert">Đơn đã hết hạn trả tiền. Đừng chuyển khoản cho đơn này; nếu đã chuyển, cửa hàng sẽ liên hệ trả lại. <a class="chu-lien-ket" href="{{ route('cua-hang') }}">Đặt lại</a></p>
+            @elseif ($daTra)
+                <p class="hop-bao" role="status">
+                    @if (in_array($don->trang_thai, ['da_huy', 'giao_that_bai'], true))
+                        Bạn đã trả {{ TienIch::tien($daTra) }}. {{ $donHang->choHoan() ? 'Cửa hàng sẽ chuyển trả lại bạn.' : 'Khoản này đã được chuyển trả.' }}
+                    @else
+                        Đã nhận {{ TienIch::tien($daTra) }} chuyển khoản.
+                    @endif
+                </p>
             @endif
 
             @if ($vuaHuy)
