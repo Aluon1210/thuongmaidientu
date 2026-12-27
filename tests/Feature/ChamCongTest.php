@@ -12,13 +12,16 @@ use App\Modules\Nen\Support\BangCong;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\RoleSeeder;
+use Filament\Actions\Exports\Models\Export;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
+use ZipArchive;
 
 /**
  * Cham cong: vao lam, tan lam, bang cong thang, quan ly sua gio. Hai may cung bam: xem GhiKhoCungLucTest.
@@ -107,7 +110,7 @@ class ChamCongTest extends TestCase
         $luot = $this->luot($thuNgan->id, '2026-12-23 01:00:00', null);
         $quanLy = $this->nguoi('ql.a01@example.com', 'A01');
 
-        Livewire::actingAs($quanLy)->test(BangCongNhanVien::class)->assertCanSeeTableRecords([$luot])->assertSee('Chưa tan')
+        Livewire::actingAs($quanLy)->withQueryParams(['nhan-vien' => $thuNgan->id])->test(BangCongNhanVien::class)->assertCanSeeTableRecords([$luot])->assertSee('Chưa tan')
             ->callAction(TestAction::make('suaGio')->table($luot), ['vao_luc' => '2026-12-23 08:00', 'ra_luc' => '2026-12-23 07:00', 'ly_do' => 'Quên bấm tan làm'])
             ->assertHasFormErrors(['ra_luc'])
             ->setActionData(['ra_luc' => '2026-12-23 17:30'])->callMountedAction()->assertHasNoFormErrors();
@@ -158,10 +161,12 @@ class ChamCongTest extends TestCase
 
         $this->actingAs($quanLy)->get(BangCongNhanVien::getUrl(['nhan-vien' => $a01->nhan_vien_id]))->assertOk()->assertSee('1 ngày')->assertDontSee('Người B02');
         $this->get(BangCongNhanVien::getUrl(['nhan-vien' => $nguoiB->id]))->assertForbidden();
-        Livewire::test(BangCongNhanVien::class)->assertCanSeeTableRecords([$a01, $cuaQuanLy])->assertCanNotSeeTableRecords([$b02])
+        Livewire::withQueryParams(['nhan-vien' => $a01->nhan_vien_id])->test(BangCongNhanVien::class)
+            ->assertCanSeeTableRecords([$a01])->assertCanNotSeeTableRecords([$b02, $cuaQuanLy])
             ->assertActionVisible(TestAction::make('suaGio')->table($a01))
-            ->assertActionHidden(TestAction::make('suaGio')->table($cuaQuanLy))
             ->set('nhanVien', (string) $nguoiB->id)->assertForbidden();
+        Livewire::withQueryParams(['nhan-vien' => $quanLy->id])->test(BangCongNhanVien::class)
+            ->assertActionHidden(TestAction::make('suaGio')->table($cuaQuanLy));
 
         foreach ([[$quanLy, $b02], [$quanLy, $cuaQuanLy], [$this->nguoi('thungan.a01@example.com', 'A01'), $a01], [$this->nguoi('ql.a01@example.com', 'A02'), $a01]] as [$ai, $luot]) {
             try {
@@ -183,11 +188,56 @@ class ChamCongTest extends TestCase
         $chu = $this->nguoi('chu@example.com');
         $cuaChu = $this->luot($chu->id, '2026-12-23 01:00:00', null);
 
-        Livewire::actingAs($chu)->test(BangCongNhanVien::class)->assertCanSeeTableRecords([$luot, $cuaChu])
-            ->set('nhanVien', (string) $daNghi->id)->assertOk()->assertCanNotSeeTableRecords([$cuaChu])->assertSee('9 giờ');
+        Livewire::actingAs($chu)->withQueryParams(['nhan-vien' => $daNghi->id])->test(BangCongNhanVien::class)
+            ->assertOk()->assertCanSeeTableRecords([$luot])->assertCanNotSeeTableRecords([$cuaChu])->assertSee('9 giờ');
 
         $this->expectException(AuthorizationException::class);
         app(ChamCong::class)->sua($chu, $cuaChu->id, CarbonImmutable::parse('2026-12-23 01:00'), CarbonImmutable::parse('2026-12-23 09:00'), 'Tự sửa');
+    }
+
+    public function test_bang_ca_cua_hang_khop_chi_tiet_va_xuat_excel(): void
+    {
+        Storage::fake('local');
+        $thuNgan = $this->nguoi('thungan.a01@example.com', 'A01');
+        $this->luot($thuNgan->id, '2026-12-22 01:00:00', '2026-12-22 05:30:00');
+        $sua = $this->luot($thuNgan->id, '2026-12-23 01:00:00', '2026-12-23 09:00:00');
+        $this->luot($thuNgan->id, '2026-12-23 10:00:00', null);
+        $quanLy = $this->nguoi('ql.a01@example.com', 'A01');
+        app(ChamCong::class)->sua($quanLy, $sua->id, CarbonImmutable::parse('2026-12-23 01:00'), CarbonImmutable::parse('2026-12-23 09:30'), 'Quên bấm');
+
+        $cong = BangCong::cuaHang($this->donVi('A01'), '2026-12');
+        $this->assertSame(['so_ngay' => 2, 'so_phut' => 270 + 510, 'chua_tan' => 1, 'da_sua' => 1], $cong[$thuNgan->id]);
+        $this->assertSame(BangCong::thang($thuNgan->id, '2026-12')['so_phut'], $cong[$thuNgan->id]['so_phut']);
+        $this->assertSame(0, $cong[$quanLy->id]['so_ngay']);
+
+        $trang = Livewire::actingAs($quanLy)->test(BangCongNhanVien::class)
+            ->assertCanSeeTableRecords([$thuNgan, $quanLy])->assertSee('13 giờ')
+            ->callAction(TestAction::make('export')->table())->assertHasNoFormErrors();
+        $xuat = Export::query()->sole();
+        $this->assertSame([count($cong), count($cong)], [$xuat->total_rows, $xuat->successful_rows]);
+        $noiDung = collect(Storage::disk($xuat->file_disk)->allFiles())
+            ->first(fn (string $t): bool => str_ends_with($t, '.xlsx'));
+        $tep = new ZipArchive;
+        $tep->open(Storage::disk($xuat->file_disk)->path($noiDung));
+        $xml = $tep->getFromName('xl/worksheets/sheet1.xml').$tep->getFromName('xl/sharedStrings.xml');
+        $tep->close();
+        $this->assertStringContainsString('13 giờ', $xml);
+        $this->assertStringContainsString('<v>780</v>', $xml);
+
+        $trang->set('thang', '2026-10')->assertSee('Chưa có công')->assertCanNotSeeTableRecords([$thuNgan]);
+    }
+
+    public function test_quan_ly_cua_hang_khac_khong_thay_va_khong_mo_duoc(): void
+    {
+        $thuNgan = $this->nguoi('thungan.a01@example.com', 'A01');
+        $this->luot($thuNgan->id, '2026-12-23 01:00:00', '2026-12-23 10:00:00');
+        $a02 = User::factory()->create();
+        $a02->assignments()->create(['org_unit_id' => $this->donVi('A02'), 'role_id' => DB::table('roles')->where('name', 'Quản lý')->value('id')]);
+        $a02->workAt(OrgUnit::query()->where('code', 'A02')->firstOrFail());
+
+        Livewire::actingAs($a02)->test(BangCongNhanVien::class)->assertCanNotSeeTableRecords([$thuNgan])
+            ->set('cuaHang', (string) $this->donVi('A01'))->assertForbidden();
+        $this->get(BangCongNhanVien::getUrl(['cua-hang' => $this->donVi('A01')]))->assertForbidden();
     }
 
     private function assertTuChoi(string $chua, callable $viec): void
