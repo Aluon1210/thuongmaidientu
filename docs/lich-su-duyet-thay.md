@@ -148,3 +148,11 @@ Mỗi dòng là một việc. Chỉ thêm dòng mới, không sửa dòng cũ.
 | 16:30 | Đẩy lên GitHub | Đẩy nốt tệp Excel (bản lưu lúc chủ đang mở, đã bỏ đường dẫn thư mục riêng trong tệp) và ba nhánh của các con cho bằng main | Chủ nhắn, nguyên văn: "Đẩy lên hết"; ba nhánh không có mã nào ngoài main | Excel: `git revert` lần lưu này |
 | 16:45 | Gộp | Bản nâng cấp công cụ CI của Dependabot: setup-php và setup-node 7.2.0, chỉ đổi `.github/workflows/tests.yml` | Chủ nhắn, nguyên văn: "Gộp luôn"; mã phiên bản khớp với nhà phát hành; 505 kiểm thử, 486 đạt, 19 bỏ qua; Pint, PHPStan, build đạt | `git revert -m 1 a581f98` |
 | 19:40 | Sửa lỗi | Ô quét phiếu nhập rơi lượt (ghi lúc 08:14): tái hiện 5 lần cùng mã chỉ ghi 2, ba mã khác nhau quét liền chỉ còn 1 dòng. Ô quét thôi gắn với dữ liệu biểu mẫu, mỗi lượt là một lời gọi riêng | Chủ bấm chọn "Sửa lỗi quét"; thử lại trên trình duyệt với SQLite riêng: 5/5, đủ ba dòng, 10 lần dồn cộng đủ 10. 496 kiểm thử đạt, 19 bỏ qua; Pint, PHPStan đạt. Chưa thử máy quét thật | `git revert` phiên bản sửa |
+
+## 27/12/2026 tối (chủ đi ngủ, giao phiên điều phối duyệt thay)
+
+Lời chủ, nguyên văn: "BẠN PHÊ DUYỆT THAYY TÔI VÀ KHÔNG ĐỘNGG ĐẾN CƠ SỞ DỮ LIỆU , NẾU CÓ ĐỤNG THÌ GHI CHÚ LẠI".
+
+| Giờ | Việc | Nội dung | Căn cứ | Cách quay lui |
+|---|---|---|---|---|
+| 22:40 | Giao việc | KHO-16 dự trù nhập, KHO-18 thủ kho và quản lý vùng tạo sản phẩm, sửa lỗi Hồ sơ và nút chọn đơn vị 375px, sửa lỗi duyệt đánh giá đè nhau và lỗi 404; mỗi việc một phiên Sonnet, nhánh riêng. Dặn: không chạy `migrate`, `db:seed` trên cơ sở dữ liệu chung | Lời chủ ở trên; các thẻ không chờ thẻ hay QĐ nào | Dừng phiên con |
