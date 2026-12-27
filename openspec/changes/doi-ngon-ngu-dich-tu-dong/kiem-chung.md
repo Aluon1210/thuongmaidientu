@@ -131,6 +131,16 @@ Thử trên trình duyệt với khối nội dung chèn ngoài vùng Livewire �
 
 Ghi chú: nội dung chèn vào trong vùng Livewire bị Livewire thay khi thành phần cập nhật; đây là cách Livewire quản lý trang, không phải lỗi của bộ dịch.
 
-## Bước tiếp
+## Bước tiếp (cũ)
 
 Mục 3.5 và nhóm 4. Câu hỏi mở: tên sản phẩm có giữ nguyên không; có đánh dấu tên đơn vị trong các thông báo dựng bằng PHP không.
+
+# Mục 3.5, ngày 27/12/2026
+
+- Rà các bố cục: cửa hàng, tin tức, tài khoản khách dùng `layouts/cua-hang` và đều có `x-dau-trang` (11 trang); xác thực dùng `layouts/auth/simple`; cài đặt dùng `layouts/app/sidebar`; Filament nạp qua hai móc trong `AdminPanelProvider`. Hóa đơn in cố ý không nạp. `layouts/app/header`, `layouts/auth/card`, `layouts/auth/split` nạp tài nguyên nhưng không có bộ chọn và không trang nào dùng.
+- Thêm `tests/Feature/NgonNguTichHopTest.php`: `/`, `/cua-hang`, `/login`, `/tai-khoan`, `/settings/profile`, `/admin` mỗi trang có đúng một thẻ cấu hình, một bộ chọn, một thẻ nạp `ngon-ngu.js`; tắt cờ thì không có gì. 2/2 đạt, 42 khẳng định.
+- Ghi bảng nơi nạp và cách thêm vùng giữ nguyên vào `docs/khoi-chay-du-an.md`.
+
+## Bước tiếp
+
+Nhóm 4 (nghiệm thu liên thông). Câu hỏi mở: tên sản phẩm có giữ nguyên không; có đánh dấu tên đơn vị trong các thông báo dựng bằng PHP không.

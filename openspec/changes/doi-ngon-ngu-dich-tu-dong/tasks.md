@@ -20,7 +20,7 @@
 - [x] 3.2 Viết bộ thu thập văn bản, chia đợt, bảo toàn nguồn và áp bản dịch dạng chữ; kiểm thử nội dung lồng nhau, đoạn dài, khoảng trắng, phản hồi giống HTML, nhãn trộn số và chuyển ngôn ngữ liên tục.
 - [x] 3.3 Đánh dấu các giá trị cần giữ nguyên ở các trang bị tác động: mã, tiền, số lượng, định danh, liên hệ, vùng soạn và điều khiển nhập; kiểm thử thay đổi ngôn ngữ không làm khác giá trị nhập hoặc dữ liệu gửi lên.
 - [x] 3.4 Tích hợp các điểm móc Livewire, theo dõi thay đổi Alpine, hộp thoại và thông báo; kiểm thử cập nhật toàn phần/từng phần, điều hướng, nội dung mới thay bản cũ, phản hồi đến muộn và không tạo vòng lặp dịch.
-- [ ] 3.5 Nạp bộ chọn và tài nguyên đúng một lần ở cửa hàng, xác thực, tài khoản và Filament; kiểm tra các điểm vào thực tế, đồng thời cập nhật tài liệu vị trí tích hợp và cách thêm vùng giữ nguyên.
+- [x] 3.5 Nạp bộ chọn và tài nguyên đúng một lần ở cửa hàng, xác thực, tài khoản và Filament; kiểm tra các điểm vào thực tế, đồng thời cập nhật tài liệu vị trí tích hợp và cách thêm vùng giữ nguyên.
 
 ## 4. Nghiệm thu liên thông
 

@@ -79,6 +79,26 @@ Bộ chọn ngôn ngữ dùng LibreTranslate `v1.11.0` chạy trên máy, nhóm 
 - Đo ngày 27/12/2026: dịch vụ dùng khoảng 2,3 GB RAM khi đã nạp mô hình; mỗi đợt hai câu mất 1–9 giây tùy ngôn ngữ (chậm nhất tiếng Indonesia). Máy 16 GB đang chạy nhiều phiên thì nên tắt khi không thử.
 - Bộ dịch đọc sai số tiền (`199.000đ` thành `19`). Trình duyệt tách số, tiền, mã, email, đường dẫn ra trước khi gửi; vùng nào cần giữ nguyên thêm `translate="no"` hoặc `data-dinh-danh`. Cột và mục Filament có tên như `name`, `*.name`, `so_dien_thoai`, `email`, `dia_chi*`, `ma_*`, `so_seri` tự được đánh dấu (`AppServiceProvider::COT_GIU_NGUYEN`); cột `ten` của khách hàng, nhà cung cấp đánh dấu riêng vì sản phẩm cũng dùng tên cột này.
 
+**Nơi nạp bộ chọn.** Tài nguyên (`partials/ngon-ngu.blade.php`: thẻ `meta` cấu hình và `resources/js/ngon-ngu.js`) và bộ chọn (`components/chon-ngon-ngu.blade.php`) chỉ xuất hiện khi `NGON_NGU_BAT=true`. Kiểm thử `NgonNguTichHopTest` giữ mỗi điểm vào nạp đúng một lần.
+
+| Loại trang | Tài nguyên | Bộ chọn |
+|---|---|---|
+| Cửa hàng, tin tức, tài khoản khách (`layouts/cua-hang`) | `layouts/cua-hang.blade.php` | `components/dau-trang.blade.php` |
+| Đăng nhập, đăng ký, quên mật khẩu (`layouts/auth/simple`) | `layouts/auth/simple.blade.php` | cùng tệp |
+| Cài đặt tài khoản (`layouts/app/sidebar`) | `partials/head.blade.php` | `layouts/app/sidebar.blade.php` |
+| Trang quản trị Filament | móc `HEAD_END` trong `AdminPanelProvider` | móc `USER_MENU_BEFORE` |
+
+Hóa đơn in (`filament/hoa-don.blade.php`) cố ý không nạp: hóa đơn luôn là tiếng Việt. Trang mới phải dùng một trong các bố cục trên. `layouts/app/header`, `layouts/auth/card`, `layouts/auth/split` có nạp tài nguyên nhưng không có bộ chọn; hiện không trang nào dùng, dùng thì thêm `<x-chon-ngon-ngu />`.
+
+**Thêm vùng giữ nguyên.** Bộ dịch chỉ đổi chữ hiển thị, không đụng giá trị ô nhập, `textarea`, vùng soạn thảo, `code`, `pre`, logo, ảnh đại diện Filament. Khi xuất họ tên, tên đơn vị, tên thương hiệu, email, số điện thoại, địa chỉ, sê-ri, mã:
+
+- Cả phần tử chỉ chứa giá trị: thêm thuộc tính, ví dụ `<b translate="no">{{ $khach->ten }}</b>`.
+- Giá trị nằm giữa câu: bọc riêng giá trị để phần chữ vẫn dịch được, ví dụ `Còn ở <span translate="no">{{ $cuaHang->name }}</span>`.
+- Thuộc tính `aria-label`, `title`, `alt` được dịch cả câu, không bọc được: đưa tên vào chữ ẩn trong phần tử (`<span class="an-chu"> đến <span translate="no">…</span></span>`) thay cho `aria-label`.
+- Tiêu đề Filament dựng bằng chuỗi: dùng `HtmlString` có `<span translate="no">` quanh `e($ten)`.
+- Cột Filament mới có tên ngoài quy tắc chung: thêm `->extraAttributes(['translate' => 'no'])`.
+- Số, tiền (`₫`, `đ`), phần trăm, đơn vị đo liền số, mã dạng `DH000123`, email, đường dẫn tự được giữ, không cần đánh dấu.
+
 ## 4. Địa chỉ
 
 | Trang | Địa chỉ |
