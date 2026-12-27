@@ -7,6 +7,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class DichTuDong
@@ -15,6 +16,34 @@ class DichTuDong
     public function cauHinh(): array
     {
         return config('ngon-ngu.ngon_ngu');
+    }
+
+    /**
+     * Bang dich chu giao dien cua mot ngon ngu; null khi ma la, la tieng Viet hoac chua co tep.
+     *
+     * @return array{noi_dung: string, bang: array<string, string>}|null
+     */
+    public function bang(string $ma): ?array
+    {
+        if ($ma === 'vi' || ! array_key_exists($ma, $this->cauHinh())) {
+            return null;
+        }
+        $tep = config('ngon-ngu.thu_muc_bang').DIRECTORY_SEPARATOR.$ma.'.json';
+        if (! is_file($tep)) {
+            return null;
+        }
+        $noiDung = (string) file_get_contents($tep);
+        $bang = json_decode($noiDung, true, 2, JSON_THROW_ON_ERROR);
+        if (! is_array($bang) || ($bang !== [] && array_is_list($bang))) {
+            throw new RuntimeException("Bang dich {$ma}.json phai la doi tuong chu tieng Viet -> ban dich.");
+        }
+        foreach ($bang as $goc => $dich) {
+            if (! is_string($goc) || trim($goc) === '' || ! is_string($dich) || trim($dich) === '') {
+                throw new RuntimeException("Bang dich {$ma}.json co muc rong hoac khong phai chu.");
+            }
+        }
+
+        return ['noi_dung' => $noiDung, 'bang' => $bang];
     }
 
     /** @return array{san_sang: bool, ngon_ngu: list<array{ma: string, ten: string, nhan: string}>} */

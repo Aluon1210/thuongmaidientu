@@ -16,6 +16,9 @@ Route::middleware([KiemTraYeuCauDich::class, 'throttle:dich-ngon-ngu'])->group(f
     Route::get('ngon-ngu', [NgonNguController::class, 'danhSach'])->name('ngon-ngu.danh-sach');
     Route::post('ngon-ngu/dich', [NgonNguController::class, 'dich'])->name('ngon-ngu.dich');
 });
+// Ngoai nhom tren vi KiemTraYeuCauDich dat no-store; bang dich la noi dung chung, duoc luu dem.
+Route::get('ngon-ngu/bang/{ma}', [NgonNguController::class, 'bang'])->middleware('throttle:dich-ngon-ngu')
+    ->where('ma', '[a-zA-Z-]{2,10}')->name('ngon-ngu.bang');
 
 // Trang cua hang cong khai: danh muc, bo loc, sap xep. Du lieu doc qua App\Modules\DonTrucTuyen\Support\DanhMucWeb.
 Route::livewire('cua-hang', 'pages::cua-hang')->name('cua-hang');

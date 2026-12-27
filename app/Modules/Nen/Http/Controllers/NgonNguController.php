@@ -6,12 +6,28 @@ use App\Modules\Nen\Http\Middleware\SetActiveOrgUnit;
 use App\Modules\Nen\Http\Requests\DichNgonNguRequest;
 use App\Modules\Nen\Support\DichTuDong;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class NgonNguController extends Controller
 {
     public function danhSach(DichTuDong $dich): JsonResponse
     {
         return response()->json($dich->danhSach());
+    }
+
+    public function bang(Request $request, string $ma, DichTuDong $dich): JsonResponse
+    {
+        $bang = $dich->bang($ma);
+        abort_if($bang === null, 404);
+
+        // Bang khong chua du lieu nguoi dung: cho trinh duyet luu dem, hoi lai bang ETag theo noi dung tep.
+        $phanHoi = response()->json(['ngon_ngu' => $ma, 'bang' => (object) $bang['bang']])
+            ->setEtag(hash('sha256', $bang['noi_dung']))
+            ->setPublic()
+            ->setMaxAge(300);
+        $phanHoi->isNotModified($request);
+
+        return $phanHoi;
     }
 
     public function dich(DichNgonNguRequest $request, DichTuDong $dich): JsonResponse

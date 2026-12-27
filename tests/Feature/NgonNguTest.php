@@ -195,4 +195,61 @@ class NgonNguTest extends TestCase
         $this->actingAs(new User(['name' => 'Nguyễn Văn An']));
         $this->assertStringContainsString('<b translate="no">Nguyễn Văn An</b>', view('partials.nguoi-gui')->render());
     }
+
+    private function thuMucBang(array $tep): string
+    {
+        $thuMuc = sys_get_temp_dir().DIRECTORY_SEPARATOR.'bang-dich-'.uniqid();
+        mkdir($thuMuc);
+        foreach ($tep as $ten => $noiDung) {
+            file_put_contents($thuMuc.DIRECTORY_SEPARATOR.$ten, $noiDung);
+        }
+        config(['ngon-ngu.thu_muc_bang' => $thuMuc]);
+        $this->beforeApplicationDestroyed(function () use ($thuMuc): void {
+            array_map('unlink', glob($thuMuc.DIRECTORY_SEPARATOR.'*'));
+            rmdir($thuMuc);
+        });
+
+        return $thuMuc;
+    }
+
+    public function test_tra_bang_dich_duoc_luu_dem_chung_va_hoi_lai_bang_etag(): void
+    {
+        $noiDung = json_encode(['Giỏ hàng' => 'Cart', 'Thêm vào giỏ' => 'Add to cart'], JSON_UNESCAPED_UNICODE);
+        $this->thuMucBang(['en.json' => $noiDung, 'zh-Hant.json' => '{}']);
+
+        $phanHoi = $this->getJson('/ngon-ngu/bang/en')->assertOk()
+            ->assertExactJson(['ngon_ngu' => 'en', 'bang' => ['Giỏ hàng' => 'Cart', 'Thêm vào giỏ' => 'Add to cart']]);
+        $etag = $phanHoi->headers->get('ETag');
+        $this->assertSame('"'.hash('sha256', $noiDung).'"', $etag);
+        $this->assertStringContainsString('public', (string) $phanHoi->headers->get('Cache-Control'));
+        $this->assertStringContainsString('max-age=300', (string) $phanHoi->headers->get('Cache-Control'));
+        $this->assertStringNotContainsString('no-store', (string) $phanHoi->headers->get('Cache-Control'));
+
+        $this->getJson('/ngon-ngu/bang/en', ['If-None-Match' => $etag])->assertStatus(304)->assertContent('');
+        // Bang rong van la doi tuong JSON, khong thanh mang.
+        $this->getJson('/ngon-ngu/bang/zh-Hant')->assertOk()->assertContent('{"ngon_ngu":"zh-Hant","bang":{}}');
+        Http::assertNothingSent();
+    }
+
+    public function test_bang_dich_tra_404_cho_ma_la_tieng_viet_hoac_chua_co_tep(): void
+    {
+        $this->thuMucBang(['vi.json' => '{"a":"b"}', 'xx.json' => '{"a":"b"}']);
+        foreach (['fr', 'vi', 'xx', '..', 'en%2F..%2Fvi'] as $ma) {
+            $this->get('/ngon-ngu/bang/'.$ma)->assertNotFound();
+        }
+    }
+
+    public function test_tep_bang_dich_sai_dinh_dang_bao_loi(): void
+    {
+        $this->withoutExceptionHandling();
+        foreach (['["Cart"]', '{"Giỏ hàng": ""}', '{"Giỏ hàng": {"x": "y"}}', '{khong hop le'] as $noiDung) {
+            $this->thuMucBang(['en.json' => $noiDung]);
+            try {
+                $this->get('/ngon-ngu/bang/en');
+                $this->fail('Phai bao loi voi: '.$noiDung);
+            } catch (\RuntimeException|\JsonException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
 }

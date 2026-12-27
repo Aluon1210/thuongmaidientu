@@ -90,6 +90,8 @@ Bộ chọn ngôn ngữ dùng LibreTranslate `v1.11.0` chạy trên máy, nhóm 
 
 Hóa đơn in (`filament/hoa-don.blade.php`) cố ý không nạp: hóa đơn luôn là tiếng Việt. Trang mới phải dùng một trong các bố cục trên. `layouts/app/header`, `layouts/auth/card`, `layouts/auth/split` có nạp tài nguyên nhưng không có bộ chọn; hiện không trang nào dùng, dùng thì thêm `<x-chon-ngon-ngu />`.
 
+**Bảng dịch chữ giao diện.** Mỗi ngôn ngữ một tệp `lang/giao-dien/<mã>.json` (mã như trong `config/ngon-ngu.php`, ví dụ `en.json`, `zh-Hant.json`). Tệp là một đối tượng JSON phẳng: khóa là chữ tiếng Việt đúng như hiện trên trang, đã gộp nhiều khoảng trắng thành một và bỏ khoảng trắng đầu cuối; giá trị là bản dịch, không rỗng, không lồng đối tượng. Ví dụ `{"Giỏ hàng": "Cart", "Thêm vào giỏ": "Add to cart"}`. Trình duyệt lấy qua `GET /ngon-ngu/bang/<mã>`; tệp sai định dạng làm đường dẫn báo lỗi `500`.
+
 **Thêm vùng giữ nguyên.** Bộ dịch chỉ đổi chữ hiển thị, không đụng giá trị ô nhập, `textarea`, vùng soạn thảo, `code`, `pre`, logo, ảnh đại diện Filament. Khi xuất họ tên, tên đơn vị, tên thương hiệu, email, số điện thoại, địa chỉ, sê-ri, mã:
 
 - Cả phần tử chỉ chứa giá trị: thêm thuộc tính, ví dụ `<b translate="no">{{ $khach->ten }}</b>`.

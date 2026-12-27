@@ -688,6 +688,14 @@ Hai đường dẫn công khai, không cần đăng nhập, qua lớp kiểm tra
 
 - **Kết quả `200`:** `{"san_sang": bool, "ngon_ngu": [{"ma", "ten", "nhan"}]}`. Chỉ liệt kê ngôn ngữ bộ dịch có mô hình từ tiếng Việt; `vi` luôn đứng đầu. Tắt cờ, mất kết nối hoặc địa chỉ không phải nội bộ thì vẫn `200` với `san_sang: false` và chỉ có `vi`.
 
+#### `GET /ngon-ngu/bang/{ma}` (`ngon-ngu.bang`)
+
+- **Dùng để:** lấy bảng dịch chữ giao diện soạn sẵn của một ngôn ngữ (quyết định 5 trong `design.md` của `doi-ngon-ngu-dich-tu-dong`). Công khai, không cần đăng nhập; nằm ngoài nhóm `KiemTraYeuCauDich`, chỉ qua `throttle:dich-ngon-ngu`.
+- **Tham số:** `ma` là mã trong `config/ngon-ngu.php`, khác `vi`.
+- **Kết quả `200`:** `{"ngon_ngu": "<mã>", "bang": {"<chữ tiếng Việt>": "<bản dịch>"}}`; bảng rỗng vẫn là đối tượng `{}`. Có `ETag` (SHA-256 nội dung tệp) và `Cache-Control: max-age=300, public`; gửi lại `If-None-Match` trùng thì nhận `304` không có thân.
+- **Lỗi:** `404` khi mã lạ, là `vi` hoặc chưa có tệp bảng. Tệp sai định dạng ném lỗi máy chủ (`500`) để phát hiện khi soạn bảng, không trả bảng hỏng.
+- **Dữ liệu:** đọc `config('ngon-ngu.thu_muc_bang')`, mặc định `lang/giao-dien/<mã>.json`; không chứa dữ liệu người dùng.
+
 #### `POST /ngon-ngu/dich` (`ngon-ngu.dich`)
 
 - **Đầu vào:** `ngon_ngu_nguon`, `ngon_ngu` (mã trong `config/ngon-ngu.php`, `zh-Hant` ứng với mã dịch `zt`); `doan`: 1–30 phần tử `{"ma", "noi_dung"}`, `ma` không trùng, chỉ chữ số, `-`, `_`, tối đa 64; `noi_dung` tối đa 1.000 ký tự, tổng 4.000. Cần mã chống giả mạo (`X-CSRF-TOKEN`).

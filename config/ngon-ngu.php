@@ -14,6 +14,8 @@ return [
     'yeu_cau_ip' => 120,
     'dong_thoi' => 2,
     'thoi_gian_dem' => 3600,
+    // Bang dich chu giao dien soan san: <thu_muc_bang>/<ma>.json, khoa la chu tieng Viet da gop khoang trang.
+    'thu_muc_bang' => lang_path('giao-dien'),
     'ngon_ngu' => [
         'vi' => ['ten' => 'Tiếng Việt', 'nhan' => 'VI', 'ma_dich' => 'vi'],
         'en' => ['ten' => 'English', 'nhan' => 'EN', 'ma_dich' => 'en'],

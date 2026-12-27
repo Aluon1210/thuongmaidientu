@@ -201,6 +201,14 @@ Người yêu cầu chọn kết hợp bảng dịch soạn sẵn cho chữ giao
 
 Hai câu hỏi mở trước đây được giải quyết theo hướng này: tên sản phẩm và các thông báo có chèn tên đơn vị là chữ ngắn không có trong bảng nên giữ tiếng Việt.
 
+## Mục 5.1: tệp bảng và đường dẫn trả bảng
+
+- `config('ngon-ngu.thu_muc_bang')` mặc định `lang/giao-dien`; `DichTuDong::bang()` đọc `<mã>.json`, chỉ nhận mã có trong cấu hình và khác `vi`, kiểm tra tệp là đối tượng phẳng chữ → chữ không rỗng, sai thì ném lỗi.
+- `GET /ngon-ngu/bang/{ma}` (`ngon-ngu.bang`) nằm ngoài nhóm `KiemTraYeuCauDich` (lớp này đặt `no-store`), vẫn qua `throttle:dich-ngon-ngu`; trả `ETag` SHA-256, `Cache-Control: max-age=300, public`, `304` khi `If-None-Match` khớp.
+- Kiểm thử mới trong `NgonNguTest`: `200` kèm nội dung đúng, `ETag`, lưu đệm chung, `304` không thân, bảng rỗng ra `{}`, không gọi dịch vụ dịch; `404` cho `fr` (chưa có tệp), `vi`, `xx` (có tệp nhưng ngoài cấu hình), `..`, `en%2F..%2Fvi`; tệp sai định dạng (mảng, giá trị rỗng, lồng, JSON hỏng) đều báo lỗi. Thư mục bảng trong kiểm thử là thư mục tạm, không đụng `lang/`.
+- Kết quả: `NgonNguTest` + `NgonNguTichHopTest` 23/23 đạt, 135 khẳng định; Pint đạt; PHPStan toàn bộ 0 lỗi. Hợp đồng ghi ở `docs/api-contract.md`, định dạng tệp ở `docs/khoi-chay-du-an.md`.
+- Chưa có tệp bảng thật nào: mọi ngôn ngữ đang trả `404` cho tới mục 5.4.
+
 ## Bước tiếp
 
-Nhóm 5: mục 5.1 (tệp bảng và đường dẫn `GET /ngon-ngu/bang/{ma}`), rồi 5.2–5.4; 5.5 do chủ duyệt; sau đó nghiệm thu nhóm 4.
+Mục 5.2 (JavaScript tra bảng trước, chữ ngắn thiếu bảng giữ tiếng Việt), rồi 5.3–5.4; 5.5 do chủ duyệt; sau đó nghiệm thu nhóm 4.
