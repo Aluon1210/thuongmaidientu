@@ -1,6 +1,7 @@
 import { tachNoiDung, ghepNoiDung } from './ngon-ngu-noi-dung';
 
-const SKIP = 'script,style,noscript,template,svg,canvas,code,pre,textarea,input,[contenteditable]:not([contenteditable="false"]),[translate="no"],.notranslate,[data-ngon-ngu],.tiptap,.ProseMirror,.fi-fo-rich-editor,.fi-fo-code-editor,.fi-fo-markdown-editor,.logo,[data-dinh-danh],#phpdebugbar,.phpdebugbar';
+// Anh dai dien Filament co alt chua ten nguoi nen bo qua ca phan tu.
+const SKIP = 'script,style,noscript,template,svg,canvas,code,pre,textarea,input,[contenteditable]:not([contenteditable="false"]),[translate="no"],.notranslate,[data-ngon-ngu],.tiptap,.ProseMirror,.fi-fo-rich-editor,.fi-fo-code-editor,.fi-fo-markdown-editor,.logo,[data-dinh-danh],.fi-avatar,#phpdebugbar,.phpdebugbar';
 const ATTRIBUTES = ['placeholder', 'title', 'aria-label', 'alt'];
 const STORAGE = 'khoinghiep_ngon_ngu';
 const COPY = {

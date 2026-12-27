@@ -49,7 +49,7 @@ class CaLamManHinhTest extends TestCase
         $this->travelTo('2026-12-24 01:05:00');
 
         $trang = $this->trang('thungan.a01@example.com', 'A01')
-            ->assertSee('Mở ca ở Cửa hàng A01')
+            ->assertSee(['Mở ca ở', 'Cửa hàng A01'])
             ->set('tienDauCa', '500.000')
             ->call('mo')
             ->assertHasNoErrors()
@@ -60,7 +60,7 @@ class CaLamManHinhTest extends TestCase
 
         $trang->set('demDuoc', '500.000')->mountAction($this->dongCa($ca->id))->assertMountedActionModalSee('Đóng ca?');
         $this->assertNull($ca->refresh()->dong_luc);
-        $trang->callMountedAction()->assertNotified('Đã đóng ca.')->assertSee('Mở ca ở Cửa hàng A01');
+        $trang->callMountedAction()->assertNotified('Đã đóng ca.')->assertSee(['Mở ca ở', 'Cửa hàng A01']);
         $this->assertNotNull($ca->refresh()->dong_luc);
 
         $trang->callAction($this->dongCa($ca->id));
@@ -93,7 +93,7 @@ class CaLamManHinhTest extends TestCase
             ->assertDontSeeHtml('wire:submit="mo"')
             ->set('demDuoc', '1000')
             ->callAction($this->dongCa($ca->id))
-            ->assertSee('Mở ca ở Cửa hàng A02');
+            ->assertSee(['Mở ca ở', 'Cửa hàng A02']);
         $this->assertNotNull($ca->refresh()->dong_luc);
     }
 

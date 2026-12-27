@@ -83,6 +83,30 @@ Kiểm thử: `node --test tests/JavaScript/` 5/5, `NgonNguTest` 18/18, `npm run
 
 Chưa đánh dấu xong mục 3.4: chưa thử thông báo và hộp thoại của Filament trên trình duyệt vì trình duyệt chưa đăng nhập; chưa thử cập nhật từng mảnh (dự án chưa dùng island). Sẽ thử trong mục 4.2.
 
-## Bước tiếp
+## Bước tiếp (cũ)
 
 Thử thông báo, hộp thoại Filament khi có phiên đăng nhập; sau đó mục 3.2, 3.5 và nhóm 4. Câu hỏi mở: tên sản phẩm có giữ nguyên không.
+
+# Mục 3.4 phần Filament, ngày 27/12/2026
+
+Đăng nhập tài khoản thu ngân B01 trong trình duyệt của ứng dụng (tài khoản này không có quyền xem khách hàng nên thử ở Đơn trực tuyến và Ca làm). Không thao tác ghi dữ liệu.
+
+| Tình huống | Kết quả |
+| --- | --- |
+| Bảng Đơn trực tuyến, bấm thẻ "Tất cả" | Không chữ nào chớp về tiếng Việt |
+| Gõ ô tìm kiếm của bảng | Giá trị gõ giữ nguyên; chữ cũ không chớp; 3 đoạn chữ mới được dịch sau khoảng 0,3 giây; đứng yên 2,5 giây: 0 yêu cầu |
+| Mở khung trượt "Thông báo" | Chữ trong khung được dịch |
+| Thông báo Filament tạo bằng `FilamentNotification` | Chữ được dịch, giữ nguyên `DH000123` và `1.250.000 ₫`; không lặp dịch |
+
+Lỗi tìm thấy và đã sửa:
+
+- Ảnh đại diện Filament có `alt` "Ảnh đại diện của <tên người>" bị gửi dịch: thêm `.fi-avatar` vào danh sách bỏ qua.
+- Tiêu đề khung "Mở ca ở <cửa hàng>" ở trang Ca làm dựng bằng nối chuỗi: chuyển sang `HtmlString` có `translate="no"` quanh tên; sửa ba khẳng định của `CaLamManHinhTest` tìm nguyên câu.
+
+Còn lại, ngoài phạm vi 3.4: tên cửa hàng nối trong chuỗi PHP ở thông báo `ChuongQuay`, `XuLyDonHang`, `NhacKiemKe`, `ViewDonHang`, lý do ở `DonTrongCa` và lời báo vào làm ở trang tài khoản vẫn được dịch máy cùng câu. Đây là tên đơn vị, chỉ ảnh hưởng hiển thị.
+
+Kiểm thử: `CaLamManHinhTest` 4/4, `NgonNguTest` 18/18, `node --test tests/JavaScript/` 5/5, `npm run build` đạt.
+
+## Bước tiếp
+
+Mục 3.2, 3.5 và nhóm 4. Câu hỏi mở: tên sản phẩm có giữ nguyên không; có đánh dấu tên đơn vị trong các thông báo dựng bằng PHP không.

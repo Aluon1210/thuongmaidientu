@@ -46,7 +46,8 @@
                 </div>
             </x-filament::section>
         @elseif ($cuaHang)
-            <x-filament::section :heading="'Mở ca ở '.$cuaHang->name">
+            @php($tieuDeMoCa = new \Illuminate\Support\HtmlString('Mở ca ở <span translate="no">'.e($cuaHang->name).'</span>'))
+            <x-filament::section :heading="$tieuDeMoCa">
                 <form wire:submit="mo" style="display: flex; flex-direction: column; gap: 1rem">
                     <div>
                         <label for="tien-dau-ca">Tiền đầu ca (đồng)</label>
