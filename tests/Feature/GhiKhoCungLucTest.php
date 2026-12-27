@@ -74,6 +74,21 @@ class GhiKhoCungLucTest extends TestCase
         $this->assertSame($tonDau + $tong, $this->ton($ma, $bienThe));
     }
 
+    public function test_hai_nguoi_cung_tu_choi_mot_don_thi_chi_mot_lan_co_tac_dung(): void
+    {
+        DB::table('ton_kho')->insert(['don_vi_id' => $this->donVi('A01'), 'bien_the_id' => $this->op, 'so_luong' => 5, 'gia_von_binh_quan' => 500]);
+        $don = $this->don('A02', [[$this->op, 1]]);
+        $viec = ['tu-choi', $don->id, $this->nhanVien('chu@example.com')->id, $this->donVi('A02')];
+
+        $ketQua = $this->chayCungLuc('A02', $this->op, [$viec, $viec]);
+
+        sort($ketQua);
+        $this->assertStringContainsString('đã được chuyển', $ketQua[0]);
+        $this->assertSame('xong', $ketQua[1]);
+        $this->assertSame([$this->donVi('A01'), 'cho_xac_nhan'], [(int) $don->refresh()->don_vi_id, $don->trang_thai]);
+        $this->assertCount(1, XuLyDonHang::lanTuChoi($don));
+    }
+
     public function test_hai_may_cung_ban_cai_cuoi_thi_mot_may_bi_tu_choi(): void
     {
         DB::table('ton_kho')->where(['don_vi_id' => $this->donVi('A02'), 'bien_the_id' => $this->op])->update(['so_luong' => 1]);

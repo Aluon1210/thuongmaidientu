@@ -158,6 +158,11 @@ class ViewDonHang extends ViewRecord
                     fn (XuLyDonHang $xuLy, DonHang $don, User $nguoi, array $data) => $xuLy->chuyen($don, $nguoi, (int) ($data['don_vi_id'] ?? 0)),
                     fn (DonHang $don): string => 'Đã chuyển đơn cho '.$don->donVi->name.'.',
                 )),
+            DonHangResource::hopTuChoi($this->thaoTac('tuChoi', 'cho_xac_nhan'))
+                ->action($this->chay(
+                    fn (XuLyDonHang $xuLy, DonHang $don, User $nguoi, array $data) => $xuLy->tuChoiNhan($don, $nguoi, $data['ly_do']),
+                    fn (DonHang $don): string => DonHangResource::daTuChoi($don),
+                )),
             $this->thaoTac('huy', 'cho_xac_nhan')
                 ->label('Hủy đơn')
                 ->modalSubmitActionLabel('Hủy đơn')
