@@ -744,3 +744,11 @@ Hai đường dẫn công khai, không cần đăng nhập, qua lớp kiểm tra
 - **Kết quả `200`:** `{"ngon_ngu": "<mã>", "ban_dich": [{"ma", "noi_dung"}]}` cùng thứ tự đầu vào. Nguồn trùng đích thì trả lại nguyên văn, không gọi bộ dịch. Bản dịch lưu đệm 1 giờ theo phiên, người dùng và đơn vị đang chọn, không dùng chung giữa các tài khoản.
 - **Lỗi:** `419` thiếu mã chống giả mạo; `422` sai đầu vào hoặc ngôn ngữ chưa có mô hình; `429` quá giới hạn hoặc quá 2 lượt dịch cùng lúc (`Retry-After: 5`); `502` bộ dịch trả thiếu hoặc sai bản dịch; `503` tắt cờ, chưa cấu hình địa chỉ nội bộ hoặc mất kết nối. Câu lỗi tiếng Việt, không lộ địa chỉ bộ dịch; không theo chuyển hướng.
 
+### BC-12 · Kỳ theo tuần, số bán theo biến thể, giá trị tồn
+
+**Trạng thái:** đã xong, 27/12/2026. Lớp `App\Modules\BaoCao\Support\BaoCaoBanHang`. Các hàm chỉ đọc và **không tự kiểm tra quyền hay phạm vi**: nơi gọi phải lọc đơn vị trước.
+
+- **`KY`:** thêm `tuan-nay` (từ 0 giờ thứ Hai, giờ Việt Nam) và `tuan-truoc`. Mọi bộ lọc dùng chung (bảng tổng quan, xếp hạng cửa hàng, doanh số nhân viên, doanh số của tôi) có cả hai.
+- **`banTheoBienThe(Builder $donHoanThanh): Builder`** — cột `bien_the_id`, `da_ban`, `tien_hang`; hàng trả đã trừ. Có thể có dòng `da_ban` bằng 0 hoặc âm, nơi gọi tự bỏ. Không có đơn thì rỗng. KHO-16 gọi: `banTheoBienThe(donHoanThanhTrongKhoang($tu, $den)->where('don_hang.don_vi_id', $cuaHang))`, `$tu`, `$den` là giờ UTC.
+- **`giaTriTon(Builder $donVi): array{gia_von, gia_ban}`** — `$donVi` từ `phamVi($user, $loc)->select('org_units.id')`; giá bán là giá hiện tại của biến thể. Không có tồn thì cả hai bằng 0.
+- **Kiểm thử:** `TongQuanTest`.

@@ -3,7 +3,6 @@
 namespace App\Modules\BaoCao\Filament\Widgets;
 
 use App\Filament\Pages\PhieuChoDuyet;
-use App\Models\TonKho;
 use App\Modules\BaoCao\Filament\Pages\XepHangCuaHang;
 use App\Modules\BaoCao\Filament\Widgets\Concerns\ThuocTongQuan;
 use App\Modules\BaoCao\Support\BaoCaoBanHang;
@@ -127,11 +126,9 @@ class SoLieuTongQuan extends StatsOverviewWidget
 
     private function oGiaTriTon(): Stat
     {
-        $tonKho = (int) TonKho::query()->whereIn('don_vi_id', $this->donViTinhSo())
-            ->selectRaw('coalesce(sum(so_luong * gia_von_binh_quan), 0) as gia_tri')
-            ->value('gia_tri');
+        $ton = BaoCaoBanHang::giaTriTon($this->donViTinhSo());
 
-        return Stat::make('Giá trị tồn kho', TienIch::tien($tonKho))
-            ->description('Theo giá vốn bình quân, hiện tại');
+        return Stat::make('Giá trị tồn kho', TienIch::tien($ton['gia_von']))
+            ->description('Theo giá vốn bình quân, hiện tại · Theo giá bán: '.TienIch::tien($ton['gia_ban']));
     }
 }

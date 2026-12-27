@@ -46,11 +46,9 @@ class HangBanChay extends TableWidget
     /** @return Builder<BienThe> */
     private function truyVan(): Builder
     {
-        $ban = BaoCaoBanHang::donHoanThanh($this->loc())
-            ->whereIn('don_hang.don_vi_id', $this->donViTinhSo())
-            ->join('chi_tiet_don_hang', 'chi_tiet_don_hang.don_hang_id', '=', 'don_hang.id')
-            ->groupBy('chi_tiet_don_hang.bien_the_id')
-            ->selectRaw('chi_tiet_don_hang.bien_the_id, sum(chi_tiet_don_hang.so_luong) as da_ban, sum(chi_tiet_don_hang.so_luong * chi_tiet_don_hang.don_gia) as tien_hang');
+        $ban = BaoCaoBanHang::banTheoBienThe(
+            BaoCaoBanHang::donHoanThanh($this->loc())->whereIn('don_hang.don_vi_id', $this->donViTinhSo()),
+        );
 
         return BienThe::query()
             ->joinSub($ban, 'ban', 'ban.bien_the_id', '=', 'bien_the.id')
