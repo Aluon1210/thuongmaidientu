@@ -298,6 +298,8 @@ Khi nâng cấp tạm dừng ghi bài trong lúc chạy tệp và bổ sung dữ
 
 Tệp `2026_12_25_130000_tao_bang_chi_tieu_thang` tạo `chi_tieu_thang`: `thang` (ngày đầu tháng, giờ Việt Nam), `don_vi_id` tới `org_units`, `nhan_vien_id` tới `users` (trống = chỉ tiêu của cả cửa hàng; có giá trị = phần chia riêng cho nhân viên đó tại cửa hàng này). Không trùng theo ba cột `thang`, `don_vi_id`, `nhan_vien_id`; vì MariaDB không chặn hai dòng `nhan_vien_id` trống trùng nhau trong chỉ mục không trùng, bảng thêm cột ảo `nhan_vien_id_khoa` (`coalesce(nhan_vien_id, 0)`) và đặt chỉ mục không trùng trên ba cột `thang`, `don_vi_id`, `nhan_vien_id_khoa`. Đặt và chia chỉ tiêu, cùng cách tính % đạt, nằm trong `BaoCaoBanHang` (BC-02).
 
+Tệp `2026_12_27_100000_tao_bang_hoa_hong` tạo `hoa_hong` (BC-08): một dòng cho mỗi dòng đơn và mỗi `loai` (`ban`, `tra_hang`, `huy_don`), gồm `don_hang_id`, `chi_tiet_don_hang_id`, `nguoi_ban_id`, `don_vi_id`, `kieu`, `muc` (chép lúc tính), `so_luong`, `co_so` (tiền thực thu của dòng), `so_tien` (hoa hồng), `ghi_nhan_luc` (quyết định tháng). `co_so` và `so_tien` âm ở trả hàng và hủy. Không trùng theo `chi_tiet_don_hang_id`, `loai`. Chỉ đơn tại quầy có người bán; ghi bởi `TinhHoaHong`, tính bù bằng `hoa-hong:tinh-bu`.
+
 ## 5. Tra cứu đơn để bảo hành và xuất hóa đơn
 
 | Nhân viên nhập | Đường tra | Chỉ mục |

@@ -4,7 +4,9 @@ Bảng tổng quan, xếp hạng, doanh số theo người bán, chỉ tiêu, ho
 
 Lớp mới đặt trong `App\Modules\BaoCao`. Cách dùng chung cho mọi mô-đun: [README](../README.md).
 
-**Bảng được ghi:** `chi_tieu_thang`, `quy_tac_hoa_hong`.
+**Bảng được ghi:** `chi_tieu_thang`, `quy_tac_hoa_hong`, `hoa_hong`.
+
+Hoa hồng: `Actions\TinhHoaHong` nghe `DonHoanThanh`, `DonDaHuy`; `DoiNguoiBan` gọi để chuyển người bán. Tính bù: `php artisan hoa-hong:tinh-bu`.
 
 ## Ca sử dụng
 
