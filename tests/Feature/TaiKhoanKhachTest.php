@@ -33,7 +33,7 @@ class TaiKhoanKhachTest extends TestCase
 
     public function test_chua_dang_nhap_bi_dua_toi_dang_nhap(): void
     {
-        foreach ([route('tai-khoan'), route('don-hang'), route('don-hang.xem', 1)] as $duongDan) {
+        foreach ([route('tai-khoan'), route('thanh-vien'), route('don-hang'), route('don-hang.xem', 1)] as $duongDan) {
             $this->get($duongDan)->assertRedirect(route('login'));
         }
     }
@@ -316,7 +316,7 @@ class TaiKhoanKhachTest extends TestCase
             ->assertSee('Từ 23/12/2025 - 23/12/2026');
     }
 
-    public function test_the_don_hien_mon_dau_so_mon_con_lai_va_an_diem_khi_chua_co(): void
+    public function test_the_don_hien_mon_dau_so_mon_con_lai_va_diem_nam_o_the_thanh_vien(): void
     {
         $khach = User::factory()->create();
         $khachHang = DB::table('khach_hang')->insertGetId(['so_dien_thoai' => self::SO, 'ten' => 'An', 'tai_khoan_id' => $khach->id]);

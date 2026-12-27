@@ -510,7 +510,7 @@ flowchart LR
 | [UC-604](#uc-604) | Tra cứu, sửa hồ sơ khách | Quản lý, Chủ | Đã có | |
 | [UC-605](#uc-605) | Tích điểm và thu hồi điểm | Hệ thống | Một phần | KH-02, KH-05 |
 | [UC-606](#uc-606) | Đổi điểm thành tiền tại quầy | Thu ngân | Đã có | |
-| [UC-607](#uc-607) | Xem hạng thành viên và điểm | Khách có tài khoản, Thu ngân | Một phần | KH-04 |
+| [UC-607](#uc-607) | Xem hạng thành viên và điểm | Khách có tài khoản, Thu ngân | Đã có | KH-04 |
 
 ### Nhóm 7 · Nội dung trang web
 
@@ -2754,14 +2754,14 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Một phần (KH-04): hạng hiện ở hộp thu tiền và hồ sơ khách trong quản trị (`KhachHang::hang()`); trang tài khoản khách chưa hiện hạng |
+| **Trạng thái** | Đã có (KH-04): hạng hiện ở hộp thu tiền, hồ sơ khách trong quản trị và trang tài khoản khách (`KhachHang::hang()`) |
 | **Tác nhân** | Khách có tài khoản; Thu ngân lúc thu tiền |
-| **Vào từ** | `/tai-khoan`; hộp thu tiền |
+| **Vào từ** | `/tai-khoan`, `/tai-khoan/thanh-vien`; hộp thu tiền |
 | **Điều kiện trước** | Khách đã xác minh số điện thoại (với trang web) |
 | **Kết quả** | Biết hạng, điểm, còn thiếu bao nhiêu để lên hạng |
 | **Khi thất bại** | Không áp dụng, chỉ xem |
 
-**Luồng chính (dự kiến)**
+**Luồng chính**
 
 1. Hệ thống cộng tiền các đơn hoàn thành trong 12 tháng gần nhất, trừ hàng trả.
 2. Hệ thống so với mốc ở Cài đặt: Bạc 5 triệu, Vàng 20 triệu, Kim cương 50 triệu.

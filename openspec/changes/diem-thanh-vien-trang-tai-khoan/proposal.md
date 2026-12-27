@@ -2,7 +2,7 @@
 
 ## Why
 
-Khách không thấy điểm trên trang Thông tin của tôi dù đã có cấu trúc dữ liệu khách hàng thân thiết. Khảo sát cơ sở dữ liệu hiện tại cho thấy bảng `lich_su_diem` rỗng và tài khoản được phản ánh chưa liên kết với khách hàng. Thành phần cột tài khoản chỉ hiện điểm khi có ít nhất một dòng sổ điểm. Cách ẩn này khiến người dùng không biết cần xác minh số hoặc chưa có lịch sử.
+Khách không thấy điểm và hạng trong tài khoản. Điểm (KH-02, KH-03, KH-05) và hạng (KH-04, phần quầy và quản trị) đã chạy, nhưng cột tài khoản chỉ hiện điểm khi sổ có ít nhất một dòng, và trang khách chưa hiện hạng. Cách ẩn này khiến người dùng không biết cần xác minh số hoặc chưa có lịch sử.
 
 ## What Changes
 
@@ -11,7 +11,7 @@ Khách không thấy điểm trên trang Thông tin của tôi dù đã có cấ
 - Có lịch sử cộng, trừ điểm với bộ lọc và phân trang.
 - Khi chưa xác minh số, hiển thị trạng thái cần xác minh và dẫn tới biểu mẫu hiện có.
 - Giữ màu cam đất, kiểu chữ và thành phần của trang hiện tại. Tham khảo cách chia thông tin của CellphoneS và Quà Tặng VIP.
-- Phạm vi đề xuất này là tra cứu dữ liệu. Luồng tự cộng điểm khi hoàn thành đơn và dùng điểm khi thanh toán chưa được triển khai trong mã đã khảo sát. Hai luồng này cần thiết kế riêng, gồm xử lý gọi lặp và trả hàng, trước khi hứa quyền lợi cho khách.
+- Phạm vi là tra cứu dữ liệu. Cộng điểm, đổi điểm tại quầy, thu hồi điểm đã có theo đặc tả `khach-hang-than-thiet` và không đổi.
 
 ## Năng lực
 
