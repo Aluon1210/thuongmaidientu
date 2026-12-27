@@ -4,7 +4,9 @@ namespace App\Filament\Resources\PhieuChuyenKho\Pages;
 
 use App\Filament\Resources\PhieuChuyenKho\Pages\Concerns\LuuChuyenKho;
 use App\Filament\Resources\PhieuChuyenKho\PhieuChuyenKhoResource;
+use App\Filament\Resources\PhieuNhapHang\PhieuNhapHangResource;
 use App\Models\PhieuChuyenKho;
+use App\Models\TonKho;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\CreateRecord;
 
@@ -15,6 +17,37 @@ class CreatePhieuChuyenKho extends CreateRecord
     protected static string $resource = PhieuChuyenKhoResource::class;
 
     protected static bool $canCreateAnother = false;
+
+    /**
+     * Mo tu khoi "Het va sap het hang": ?den=&hang=&so= dien san noi nhan, mat hang, so luong; nap
+     * san noi gui con nhieu hang nhat. Chi la goi y, luu van qua ChuyenKho kiem tra pham vi va ton.
+     */
+    protected function fillForm(): void
+    {
+        $this->callHook('beforeFill');
+
+        $den = filter_var(request()->query('den'), FILTER_VALIDATE_INT);
+        $hang = filter_var(request()->query('hang'), FILTER_VALIDATE_INT);
+
+        if ($den === false || $hang === false) {
+            $this->form->fill();
+        } else {
+            $this->form->fill([
+                'tu_don_vi_id' => TonKho::query()->where('bien_the_id', $hang)->where('so_luong', '>', 0)
+                    ->where('don_vi_id', '<>', $den)
+                    ->whereIn('don_vi_id', array_keys(PhieuNhapHangResource::noiNhan()))
+                    ->orderByDesc('so_luong')
+                    ->value('don_vi_id'),
+                'den_don_vi_id' => $den,
+                'dong' => [[
+                    'bien_the_id' => $hang,
+                    'so_luong' => min(1_000_000, max(1, (int) filter_var(request()->query('so'), FILTER_VALIDATE_INT))),
+                ]],
+            ]);
+        }
+
+        $this->callHook('afterFill');
+    }
 
     protected function getCreateFormAction(): Action
     {
