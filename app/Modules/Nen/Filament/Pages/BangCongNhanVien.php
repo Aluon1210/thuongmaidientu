@@ -3,12 +3,17 @@
 namespace App\Modules\Nen\Filament\Pages;
 
 use App\Modules\Nen\Actions\ChamCong as NghiepVu;
+use App\Modules\Nen\Enums\OrgUnitType;
+use App\Modules\Nen\Filament\Exports\BangCongExporter;
 use App\Modules\Nen\Models\ChamCong;
+use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\BangCong;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
+use Filament\Actions\ExportAction;
+use Filament\Actions\Exports\Enums\ExportFormat;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
@@ -18,13 +23,15 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Url;
 use UnitEnum;
 
 /**
- * Bang cong cua nhan vien trong pham vi dang lam viec, kem sua gio.
+ * Bang cong trong pham vi dang lam viec. Chua chon nhan vien: tong thang cua ca cua hang (VH-12).
+ * Da chon: tung luot cua nguoi do, kem sua gio.
  */
 class BangCongNhanVien extends Page implements HasTable
 {
@@ -45,9 +52,16 @@ class BangCongNhanVien extends Page implements HasTable
     #[Url]
     public string $thang = '';
 
-    /** Trong = moi nhan vien trong pham vi. */
+    /** Trong = bang tong ca cua hang. */
     #[Url(as: 'nhan-vien')]
     public string $nhanVien = '';
+
+    /** Trong = cua hang dau tien trong pham vi. */
+    #[Url(as: 'cua-hang')]
+    public string $cuaHang = '';
+
+    /** @var array<int, array{so_ngay: int, so_phut: int, chua_tan: int, da_sua: int}>|null */
+    private ?array $congCuaHang = null;
 
     public static function canAccess(): bool
     {
@@ -61,10 +75,29 @@ class BangCongNhanVien extends Page implements HasTable
 
     public function updated(string $o): void
     {
-        if (in_array($o, ['thang', 'nhanVien'], true)) {
-            $this->thang = BangCong::chuanThang($this->thang);
-            $this->resetPage();
+        if (! in_array($o, ['thang', 'nhanVien', 'cuaHang'], true)) {
+            return;
         }
+
+        $this->thang = BangCong::chuanThang($this->thang);
+        $this->congCuaHang = null;
+        $this->resetPage();
+
+        // Hai che do co bo cot khac nhau: tai lai trang de bang dung lai tu dau.
+        if ($o === 'nhanVien') {
+            $this->redirect(static::getUrl(array_filter([
+                'thang' => $this->thang,
+                'nhan-vien' => $this->nhanVien === '' ? null : $this->maNhanVien(),
+                'cua-hang' => $this->cuaHang,
+            ])));
+        }
+    }
+
+    /** @return array<int, string> cua hang trong pham vi dang lam viec */
+    public function dsCuaHang(): array
+    {
+        return OrgUnit::queryVisibleTo(self::nguoi())->where('type', OrgUnitType::Store->value)
+            ->orderBy('name')->pluck('name', 'id')->all();
     }
 
     /** @return array<int, string> nguoi trong pham vi, ke ca nguoi da nghi neu la chu */
@@ -87,10 +120,14 @@ class BangCongNhanVien extends Page implements HasTable
 
     public function table(Table $table): Table
     {
+        if ($this->nhanVien === '') {
+            return $this->bangCuaHang($table);
+        }
+
         return $table
             ->query(fn () => ChamCong::query()->trongPhamVi(self::nguoi())->with(['donVi', 'nhanVien'])
                 ->whereBetween('vao_luc', BangCong::khoang($this->thang))
-                ->when($this->nhanVien !== '', fn ($q) => $q->where('nhan_vien_id', $this->maNhanVien())))
+                ->where('nhan_vien_id', $this->maNhanVien()))
             ->defaultSort('vao_luc', 'desc')
             ->stackedOnMobile()
             ->emptyStateHeading('Tháng này chưa có lượt chấm công.')
@@ -105,6 +142,71 @@ class BangCongNhanVien extends Page implements HasTable
                     ->formatStateUsing(fn (ChamCong $record): string => $record->ip_vao.($record->ip_ra === null ? '' : ' / '.$record->ip_ra)),
             ])
             ->recordActions([$this->suaGio()]);
+    }
+
+    private function bangCuaHang(Table $table): Table
+    {
+        return $table
+            ->query(function (): Builder {
+                $cong = $this->congCuaHang();
+                $coCong = collect($cong)->contains(fn (array $c): bool => $c['so_phut'] > 0 || $c['so_ngay'] > 0 || $c['chua_tan'] > 0);
+
+                return User::query()->whereKey($coCong ? array_keys($cong) : []);
+            })
+            ->defaultSort('name')
+            ->stackedOnMobile()
+            ->emptyStateHeading('Chưa có công')
+            ->recordUrl(fn (User $record): string => static::getUrl(['thang' => $this->thang, 'nhan-vien' => $record->id, 'cua-hang' => $this->maCuaHang()]))
+            ->columns([
+                TextColumn::make('name')->label('Nhân viên')->description(fn (User $record): ?string => $record->ma_nhan_vien)->sortable(),
+                $this->cotCong('so_ngay', 'Số ngày công'),
+                $this->cotCong('so_phut', 'Tổng giờ')->formatStateUsing(fn (mixed $state): string => BangCong::gio((int) $state)),
+                $this->cotCong('chua_tan', 'Lượt chưa tan'),
+                $this->cotCong('da_sua', 'Lượt đã sửa'),
+            ])
+            ->headerActions([
+                ExportAction::make()->label('Xuất Excel')->modelLabel('bảng công')->pluralModelLabel('bảng công')
+                    ->exporter(BangCongExporter::class)
+                    ->formats([ExportFormat::Xlsx])
+                    ->columnMapping(false)
+                    ->options(fn (): array => ['donVi' => $this->maCuaHang(), 'thang' => $this->thang])
+                    ->fileName(fn (): string => 'bang-cong-'.$this->thang)
+                    ->visible(fn (): bool => self::canAccess())
+                    ->before(function (ExportAction $action): void {
+                        if (! $this->getFilteredTableQuery()?->exists()) {
+                            Notification::make()->warning()->title('Chưa có công để xuất.')->send();
+                            $action->halt();
+                        }
+                    }),
+            ]);
+    }
+
+    private function cotCong(string $ten, string $nhan): TextColumn
+    {
+        return TextColumn::make($ten)->label($nhan)->alignEnd()
+            ->state(fn (User $record): int => $this->congCuaHang()[$record->id][$ten]);
+    }
+
+    /** @return array<int, array{so_ngay: int, so_phut: int, chua_tan: int, da_sua: int}> */
+    private function congCuaHang(): array
+    {
+        $donVi = $this->maCuaHang();
+
+        return $this->congCuaHang ??= $donVi === null ? [] : BangCong::cuaHang($donVi, $this->thang);
+    }
+
+    /** Ma tren duong dan do nguoi dung go: ngoai pham vi thi tu choi. */
+    private function maCuaHang(): ?int
+    {
+        $ds = $this->dsCuaHang();
+
+        if ($this->cuaHang === '') {
+            return array_key_first($ds);
+        }
+
+        abort_unless(array_key_exists((int) $this->cuaHang, $ds), 403);
+
+        return (int) $this->cuaHang;
     }
 
     private function suaGio(): Action
