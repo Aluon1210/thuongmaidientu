@@ -4,6 +4,7 @@ namespace App\Modules\DonTrucTuyen\Notifications;
 
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\GuiThu;
 use App\Modules\Nen\Support\TienIch;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -47,10 +48,10 @@ class ThuTinhTrangDon extends Notification implements ShouldQueue
                 return;
             }
 
-            User::query()
+            $khach = User::query()
                 ->whereIn('id', DonHang::query()->whereKey($donHangId)->where('kenh', 'truc_tuyen')->select('nguoi_tao_id'))
-                ->first()
-                ?->notify(new self($donHangId, $trangThai));
+                ->get();
+            GuiThu::toi($khach, new self($donHangId, $trangThai));
         });
     }
 

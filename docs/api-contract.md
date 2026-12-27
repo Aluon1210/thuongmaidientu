@@ -68,6 +68,28 @@ Xếp theo thứ tự thẻ trong [phan-cong-the.md](phan-cong-the.md).
 - **Nơi gọi:** `XuLyDonHang` (xác nhận giao, giao không thành), `NhapTonDauKy`.
 - **Kiểm thử:** `GhiKhoTest`, `GhiKhoCungLucTest` (MariaDB).
 
+### NM-11 · Gửi thư dùng chung
+
+**Trạng thái:** đã giao, 27/12/2026. Phần nội bộ của máy chủ (`App\Modules\Nen\Support\GuiThu`). Mã xác minh số điện thoại (`MaXacMinhSo`) không dùng hàm này vì lỗi gửi phải hiện ra màn hình.
+
+#### `GuiThu::toi(User|string|iterable $nguoiNhan, Notification&ShouldQueue $thu): int`
+
+- **Dùng để:** gửi một thư cho một người, một địa chỉ hoặc danh sách trộn hai loại.
+- **Quyền và phạm vi:** không kiểm; nơi gọi chịu trách nhiệm chọn đúng người nhận.
+- **Tham số:** `$thu` phải `implements ShouldQueue`. Nếu trong danh sách có địa chỉ thư thì `toMail()` không được đòi tham số kiểu `User`. Số lần thử lại (`tries`, `backoff`) đặt trên lớp thư.
+- **Kết quả:** số thư đã đưa vào hàng đợi. Gọi trong giao dịch thì là số thư **sẽ** gửi khi giao dịch xong.
+- **Lỗi:** không ném. Hàng đợi hoặc máy chủ thư hỏng thì ghi nhật ký.
+- **Dữ liệu trống:** bỏ qua người đã nghỉ (`is_active` = false), địa chỉ trống hoặc sai dạng; không còn ai thì trả 0.
+- **Ghi vào:** bảng `jobs`, sau khi giao dịch xong; giao dịch quay lui thì không có thư.
+- **Gửi trùng:** một địa chỉ (không phân biệt hoa thường) chỉ nhận một thư **trong một lần gọi**. Chống trùng giữa các lần gọi là việc của nơi gọi (đổi trạng thái có khóa, hoặc bảng `thu_da_gui`).
+- **Nơi gọi:** `ThuTinhTrangDon::gui`, `GuiThuTriAn`; sau này WEB-12.
+- **Kiểm thử:** `GuiThuTest`.
+
+#### `GuiThu::choCuaHang(int $donVi, string $quyen, Notification&ShouldQueue $thu): int`
+
+- **Dùng để:** gửi cho nhân viên đang làm ở đúng cửa hàng `$donVi` có quyền `$quyen` (ví dụ `XuLyDonHang::QUYEN`); không ai có quyền thì gửi chủ. Cách chọn người giống chuông `XuLyDonHang::baoCuaHang`.
+- **Kết quả, lỗi, gửi trùng:** như `toi`.
+
 ### NM-07 · Quy tắc duyệt dùng chung
 
 **Trạng thái:** đã giao, 23/12/2026. Phần nội bộ của máy chủ: giao diện không gọi thẳng. Quyền: `Duyet:ChungTu` (vai trò mẫu Quản lý).
