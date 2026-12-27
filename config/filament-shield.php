@@ -17,6 +17,7 @@ use App\Modules\BaoCao\Filament\Widgets\DoanhThuTheoNgay;
 use App\Modules\BaoCao\Filament\Widgets\HangBanChay;
 use App\Modules\BaoCao\Filament\Widgets\HangSapHet;
 use App\Modules\BaoCao\Filament\Widgets\SoLieuTongQuan;
+use App\Modules\HoaDonVanHanh\Filament\Pages\HoaDonChuaGui;
 use App\Modules\KhachHang\Filament\Resources\KhachHang\KhachHangResource;
 use App\Modules\Nen\Filament\Pages\BangCongNhanVien;
 use App\Modules\Nen\Filament\Pages\GiamSatTruyCap;
@@ -282,6 +283,8 @@ return [
             TraCuuBaoHanh::class,
             // Dung quyen View:SoQuy o muc custom_permissions (QUAY-17).
             SoQuyTienMat::class,
+            // Dung quyen XuLy:HoaDon o muc custom_permissions (HD-02).
+            HoaDonChuaGui::class,
         ],
     ],
 
@@ -334,6 +337,7 @@ return [
         'Duyet:ChungTu' => 'Duyệt phiếu kho, giảm giá, hủy đơn',
         'ChamCong:Sua' => 'Xem bảng công và sửa giờ chấm công của nhân viên',
         'XuLy:TienVe' => 'Xem và xử lý tiền chuyển khoản chưa khớp đơn (chỉ ở đơn vị gốc)',
+        'XuLy:HoaDon' => 'Xem hóa đơn điện tử chưa gửi được và gửi lại',
         'View:TongQuan' => 'Xem bảng tổng quan (gồm lãi gộp)',
         'View:DoanhSoTheoNguoiBan' => 'Xem doanh số từng nhân viên',
         'Dat:ChiTieuThang' => 'Đặt và chia chỉ tiêu doanh số tháng',

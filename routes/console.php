@@ -3,6 +3,7 @@
 use App\Modules\BaoCao\Actions\TinhHoaHong;
 use App\Modules\DonTrucTuyen\Actions\ChotDonChoTraTien;
 use App\Modules\DonTrucTuyen\Actions\NhacDonCho;
+use App\Modules\HoaDonVanHanh\Actions\LapHoaDon;
 use App\Modules\KhachHang\Actions\GuiThuTriAn;
 use App\Modules\KhachHang\Actions\TichDiem;
 use App\Modules\Nen\Models\LenhChanIp;
@@ -37,6 +38,12 @@ Artisan::command('thu:sinh-nhat', function (GuiThuTriAn $thu) {
 })->purpose('Gui thu chuc mung sinh nhat khach; chay lai trong ngay khong gui trung');
 
 Schedule::command('don-hang:nhac-cho')->everyFiveMinutes();
+
+Artisan::command('hoa-don:gui-sot', function (LapHoaDon $lap) {
+    $this->info($lap->guiSot().' hoa don gui duoc.');
+})->purpose('Gui not hoa don dien tu con sot; chay lai khong ra hoa don moi');
+// Cuoi ngay (HD-02).
+Schedule::command('hoa-don:gui-sot')->dailyAt('23:00')->timezone(NhacKiemKe::GIO);
 
 Artisan::command('don-hang:het-han-qr', function (ChotDonChoTraTien $chot) {
     $this->info($chot->quetQuaHan().' don qua han tra tien.');

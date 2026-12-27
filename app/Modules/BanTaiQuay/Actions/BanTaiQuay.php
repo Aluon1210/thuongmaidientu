@@ -10,6 +10,7 @@ use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
 use App\Modules\DonTrucTuyen\Events\DonHoanThanh;
 use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
+use App\Modules\HoaDonVanHanh\Actions\LapHoaDon;
 use App\Modules\KhachHang\Actions\DoiDiem;
 use App\Modules\KhachHang\Actions\KhachTheoSo;
 use App\Modules\Nen\Models\User;
@@ -35,6 +36,7 @@ class BanTaiQuay
         private GhiThanhToan $thanhToan,
         private DoiDiem $doiDiem,
         private DoiChieuTienVe $doiChieu,
+        private LapHoaDon $hoaDon,
     ) {}
 
     /**
@@ -85,7 +87,7 @@ class BanTaiQuay
     /**
      * Goi hai lan voi cung du lieu se ra hai don: noi goi tu chan bam lap.
      *
-     * @param  array{gio: array<int, int>, tong_da_xem: int, khoan_tra: list<array{hinh_thuc?: mixed, so_tien?: mixed}>, nguoi_ban_id: mixed, giam_gia?: mixed, kieu_giam?: string, ly_do_giam_gia?: string|null, so_diem?: mixed, so_dien_thoai?: string|null, ten_khach?: string|null, seri?: array<int, array<int, string|null>>, ma_ck?: string|null}  $duLieu
+     * @param  array{gio: array<int, int>, tong_da_xem: int, khoan_tra: list<array{hinh_thuc?: mixed, so_tien?: mixed}>, nguoi_ban_id: mixed, giam_gia?: mixed, kieu_giam?: string, ly_do_giam_gia?: string|null, so_diem?: mixed, so_dien_thoai?: string|null, ten_khach?: string|null, seri?: array<int, array<int, string|null>>, ma_ck?: string|null, nguoi_mua?: array<array-key, mixed>}  $duLieu
      *
      * @throws AuthorizationException
      * @throws ValidationException
@@ -185,6 +187,8 @@ class BanTaiQuay
                 }
             }
             $this->khoDon->ghiBaoHanh($don);
+            // Truoc su kien: lop nghe gui hoa don doc thong tin nguoi mua (HD-02).
+            $this->hoaDon->ghiNguoiMua($don->id, $duLieu['nguoi_mua'] ?? []);
             DonHoanThanh::dispatch($don->id);
 
             return $don;

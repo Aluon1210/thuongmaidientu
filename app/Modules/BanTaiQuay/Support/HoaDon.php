@@ -7,6 +7,7 @@ use App\Modules\BanTaiQuay\Actions\CaLamViec;
 use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Support\TraCuuHoaDon;
+use App\Modules\HoaDonVanHanh\Models\HoaDonDienTu;
 use App\Modules\Nen\Models\User;
 use App\Modules\ThanhToan\Actions\GhiThanhToan;
 use Illuminate\Database\Eloquent\Builder;
@@ -82,6 +83,8 @@ class HoaDon
             // So tren duong dan: khong du tra phan tien mat da luu thi khong in.
             'dua' => ! $daHuy && $tienMat > 0 && $dua !== null && $dua >= $tienMat ? $dua : null,
             'thoi' => (int) $dua - $tienMat,
+            // Don lap truoc HD-02 khong co dong nao: khong in gi.
+            'hoaDonDienTu' => HoaDonDienTu::query()->where('don_hang_id', $don->id)->first(),
             ...self::maVach($don->ma()),
         ];
     }

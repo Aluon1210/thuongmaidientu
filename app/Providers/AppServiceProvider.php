@@ -16,6 +16,7 @@ use App\Modules\DonTrucTuyen\Events\DonDaHuy;
 use App\Modules\DonTrucTuyen\Events\DonHoanThanh;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
+use App\Modules\HoaDonVanHanh\Listeners\LapHoaDonKhiDonXong;
 use App\Modules\HoaDonVanHanh\Support\DuongTruyenHoaDon;
 use App\Modules\HoaDonVanHanh\Support\DuongTruyenHoaDonGiaLap;
 use App\Modules\KhachHang\Actions\GuiThuTriAn;
@@ -112,6 +113,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(DonDaHuy::class, [TichDiem::class, 'thuHoi']);
         Event::listen(DonHoanThanh::class, TinhHoaHong::class);
         Event::listen(DonDaHuy::class, [TinhHoaHong::class, 'huy']);
+        Event::listen(DonHoanThanh::class, LapHoaDonKhiDonXong::class);
         Event::listen(TienDaVe::class, ChotDonChoTraTien::class);
 
         // Moi lan tim nguoi dung de dang nhap (mat khau, passkey, "ghi nho", phien dang mo) deu bo qua tai khoan da tat.

@@ -33,6 +33,21 @@
         </x-filament::input.wrapper>
         @error('ten_khach') <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
     </div>
+    {{-- Nguoi mua tren hoa don dien tu (HD-02). wire:ignore.self giu muc dang mo khi man hinh ve lai. --}}
+    <details wire:ignore.self @if ($errors->has('nguoi_mua.*')) open @endif>
+        <summary style="cursor: pointer">Người mua lấy hóa đơn (không bắt buộc)</summary>
+        <div style="display: flex; flex-direction: column; gap: .5rem; margin-top: .5rem">
+            @foreach (['ten' => ['Tên người mua hoặc công ty', 'text', 255], 'ma_so_thue' => ['Mã số thuế', 'text', 20], 'dia_chi' => ['Địa chỉ', 'text', 255], 'email' => ['Email nhận hóa đơn', 'email', 255]] as $o => [$nhan, $loai, $dai])
+                <div>
+                    <label for="nguoi-mua-{{ $o }}">{{ $nhan }}</label>
+                    <x-filament::input.wrapper :valid="! $errors->has('nguoi_mua.'.$o)">
+                        <x-filament::input id="nguoi-mua-{{ $o }}" type="{{ $loai }}" wire:model="nguoiMua.{{ $o }}" maxlength="{{ $dai }}" autocomplete="off" />
+                    </x-filament::input.wrapper>
+                    @error('nguoi_mua.'.$o) <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
+                </div>
+            @endforeach
+        </div>
+    </details>
     <div>
         <label for="nguoi-ban">Người bán</label>
         <x-filament::input.wrapper :valid="! $errors->has('nguoi_ban_id')">
