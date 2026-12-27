@@ -6,6 +6,7 @@ use App\Modules\BaoCao\Models\ChiTieuThang;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
@@ -23,7 +24,7 @@ final class BaoCaoBanHang
 
     public const QUYEN_DAT_CHI_TIEU_THANG = 'Dat:ChiTieuThang';
 
-    public const KY = ['thang-nay' => 'Tháng này', 'thang-truoc' => 'Tháng trước', 'khac' => 'Khoảng ngày'];
+    public const KY = ['tuan-nay' => 'Tuần này', 'tuan-truoc' => 'Tuần trước', 'thang-nay' => 'Tháng này', 'thang-truoc' => 'Tháng trước', 'khac' => 'Khoảng ngày'];
 
     private const GIO = 'Asia/Ho_Chi_Minh';
 
@@ -68,6 +69,38 @@ final class BaoCaoBanHang
             ->where('don_hang.trang_thai', 'hoan_thanh')
             ->where('don_hang.hoan_thanh_luc', '>=', $tu)
             ->where('don_hang.hoan_thanh_luc', '<', $den);
+    }
+
+    /**
+     * So ban va tien hang (chua tru giam gia tren don) tung bien the; dong tra hang co so luong am nen
+     * da tru hang tra. Dung cho bang hang ban chay va du tru nhap hang (KHO-16).
+     *
+     * @param  Builder  $donHoanThanh  tu donHoanThanh()/donHoanThanhTrongKhoang(), da loc pham vi; khong doi query goc
+     * @return Builder cot bien_the_id, da_ban, tien_hang
+     */
+    public static function banTheoBienThe(Builder $donHoanThanh): Builder
+    {
+        return (clone $donHoanThanh)
+            ->join('chi_tiet_don_hang', 'chi_tiet_don_hang.don_hang_id', '=', 'don_hang.id')
+            ->groupBy('chi_tiet_don_hang.bien_the_id')
+            ->selectRaw('chi_tiet_don_hang.bien_the_id, sum(chi_tiet_don_hang.so_luong) as da_ban, sum(chi_tiet_don_hang.so_luong * chi_tiet_don_hang.don_gia) as tien_hang');
+    }
+
+    /**
+     * Gia tri ton hien tai cua cac don vi: theo gia von binh quan va theo gia ban hien tai cua bien the.
+     *
+     * @param  EloquentBuilder<OrgUnit>  $donVi  tu phamVi(), chi lay cot id
+     * @return array{gia_von: int, gia_ban: int}
+     */
+    public static function giaTriTon(EloquentBuilder $donVi): array
+    {
+        $tong = DB::table('ton_kho')
+            ->join('bien_the', 'bien_the.id', '=', 'ton_kho.bien_the_id')
+            ->whereIn('ton_kho.don_vi_id', $donVi)
+            ->selectRaw('coalesce(sum(ton_kho.so_luong * ton_kho.gia_von_binh_quan), 0) as gia_von, coalesce(sum(ton_kho.so_luong * bien_the.gia_ban), 0) as gia_ban')
+            ->first();
+
+        return ['gia_von' => (int) $tong->gia_von, 'gia_ban' => (int) $tong->gia_ban];
     }
 
     /**
@@ -231,12 +264,15 @@ final class BaoCaoBanHang
     private static function khoangThoiGian(array $loc): array
     {
         $thangNay = CarbonImmutable::now(self::GIO)->startOfMonth();
+        $tuanNay = CarbonImmutable::now(self::GIO)->startOfWeek(CarbonInterface::MONDAY);
         // Bo loc nam tren duong dan: ngay viet sai thi coi nhu de trong.
         $ngay = fn (mixed $giaTri): ?CarbonImmutable => is_string($giaTri) && filled($giaTri)
             ? rescue(fn () => CarbonImmutable::parse($giaTri, self::GIO)->startOfDay(), null, false)
             : null;
 
         [$tu, $den] = match ($loc['ky'] ?? 'thang-nay') {
+            'tuan-nay' => [$tuanNay, $tuanNay->addWeek()],
+            'tuan-truoc' => [$tuanNay->subWeek(), $tuanNay],
             'thang-truoc' => [$thangNay->subMonth(), $thangNay],
             'khac' => [
                 $ngay($loc['tu'] ?? null) ?? $thangNay->setDate(2000, 1, 1),

@@ -278,6 +278,44 @@ class TongQuanTest extends TestCase
         $this->assertCount(10, Livewire::test(HangBanChay::class)->instance()->getTableRecords());
     }
 
+    /** BC-12: tuan bat dau 0 gio thu Hai gio Viet Nam (dong ho: thu Tu 23/12, tuan nay tu 21/12). */
+    public function test_ky_tuan_dung_ranh_gioi_thu_hai_va_tru_hang_tra(): void
+    {
+        $may = $this->bienThe('May');
+        // 23:59 Chu nhat 20/12 va 00:01 thu Hai 21/12 gio VN.
+        $this->don('A01', 100_000, '2026-12-20 16:59:00', [[$may, 1, 0, 100_000]]);
+        $goc = $this->don('A01', 500_000, '2026-12-20 17:01:00', [[$may, 5, 0, 100_000]]);
+        $this->don('A01', -200_000, '2026-12-22 03:00:00', [[$may, -2, 0, 100_000]], donGoc: $goc);
+        // Thu Hai 14/12 00:00 la dau tuan truoc; 13/12 23:59 thi truoc nua.
+        $this->don('A01', 700_000, '2026-12-13 17:00:00', [[$may, 7, 0, 100_000]]);
+        $this->don('A01', 900_000, '2026-12-13 16:59:00', [[$may, 9, 0, 100_000]]);
+        $this->don('A02', 4_000_000, '2026-12-22 03:00:00', [[$may, 40, 0, 100_000]]);
+        $this->lamViec('ql.a01@example.com', 'A01');
+
+        foreach (['tuan-nay' => [3, '300.000đ'], 'tuan-truoc' => [8, '800.000đ']] as $ky => [$daBan, $doanhThu]) {
+            $this->assertSoLieu(['Doanh thu' => $doanhThu, 'Đơn bán' => $ky === 'tuan-nay' ? '1' : '2'], ['ky' => $ky]);
+            Livewire::test(HangBanChay::class, ['pageFilters' => ['ky' => $ky]])
+                ->assertCountTableRecords(1)
+                ->assertTableColumnStateSet('da_ban', $daBan, BienThe::query()->findOrFail($may));
+        }
+    }
+
+    /** BC-12: o ton kho ghi ca gia von va gia ban hien tai, chi trong pham vi nguoi xem. */
+    public function test_gia_tri_ton_theo_gia_von_va_gia_ban(): void
+    {
+        $may = $this->bienThe('May');
+        DB::table('bien_the')->where('id', $may)->update(['gia_ban' => 1_000_000]);
+        $this->ton('A01', $may, 3, 0, 700_000);
+        $this->ton('A02', $may, 50, 0, 700_000);
+        $this->lamViec('ql.a01@example.com', 'A01');
+
+        foreach ([[], ['ky' => 'tuan-truoc']] as $loc) {
+            $this->assertSoLieu(['Giá trị tồn kho' => '2.100.000đ'], $loc)->assertSee('Theo giá bán: 3.000.000đ');
+        }
+        // Loc sang cua hang khac thi khong ra so nao.
+        $this->assertSoLieu(['Giá trị tồn kho' => '0đ'], ['don_vi_id' => $this->unit('A02')->id])->assertSee('Theo giá bán: 0đ');
+    }
+
     public function test_doanh_thu_theo_chuoi(): void
     {
         $this->banMoiCuaHang();
