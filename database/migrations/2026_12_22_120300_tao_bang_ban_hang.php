@@ -32,6 +32,27 @@ return new class extends Migration
             $table->index(['thu_ngan_id', 'dong_luc']);
         });
 
+        // Phieu thu, chi, nop tien mat ngoai ban hang (QUAY-17). Loai: thu, chi, nop_ve_cong_ty.
+        // Trang thai: cho_duyet, da_duyet, tu_choi. Chi phieu da_duyet doi tien trong ket; duyet_luc la luc tien doi.
+        Schema::create('phieu_thu_chi', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('don_vi_id')->constrained('org_units');
+            $table->foreignId('ca_lam_id')->constrained('ca_lam');
+            $table->string('loai', 20);
+            $table->bigInteger('so_tien');
+            $table->string('ly_do');
+            $table->string('trang_thai', 20);
+            $table->foreignId('nguoi_lap_id')->constrained('users');
+            $table->foreignId('nguoi_duyet_id')->nullable()->constrained('users');
+            $table->timestamp('duyet_luc')->nullable();
+            // Sinh khi mo bieu mau: bam lap hai lan chi ra mot phieu.
+            $table->uuid('ma_lap')->unique();
+            $table->timestamps();
+
+            $table->index(['ca_lam_id', 'trang_thai']);
+            $table->index(['don_vi_id', 'trang_thai']);
+        });
+
         // Trang thai: cho_xac_nhan, dang_giao, hoan_thanh, giao_that_bai, da_huy. Kenh: tai_quay, truc_tuyen.
         Schema::create('don_hang', function (Blueprint $table) {
             $table->id();
@@ -126,6 +147,7 @@ return new class extends Migration
         Schema::dropIfExists('thanh_toan');
         Schema::dropIfExists('chi_tiet_don_hang');
         Schema::dropIfExists('don_hang');
+        Schema::dropIfExists('phieu_thu_chi');
         Schema::dropIfExists('ca_lam');
     }
 };

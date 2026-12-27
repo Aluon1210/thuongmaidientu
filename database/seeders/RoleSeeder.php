@@ -37,6 +37,7 @@ class RoleSeeder extends Seeder
         'ViewAny:PhieuKiemKe', 'View:PhieuKiemKe',
         'ViewAny:PhieuChuyenKho', 'View:PhieuChuyenKho',
         'XuLy:TienVe',
+        'View:SoQuy',
     ];
 
     /**
@@ -53,6 +54,7 @@ class RoleSeeder extends Seeder
             'View:XepHangCuaHang', 'View:TongQuan', 'View:DoanhSoTheoNguoiBan', 'Dat:ChiTieuThang',
             'ViewAny:DonHang', 'View:DonHang', 'XuLy:DonHang', 'TraCuu:DonHang', 'BanTaiQuay:DonHang',
             'Duyet:ChungTu',
+            'Lap:PhieuThuChi',
             'ChamCong:Sua',
             'ChonHang:SanPham',
             'ViewAny:KhachHang', 'View:KhachHang', 'Update:KhachHang',
