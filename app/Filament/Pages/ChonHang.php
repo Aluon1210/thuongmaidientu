@@ -163,7 +163,7 @@ class ChonHang extends Page implements HasTable
         }
     }
 
-    /** @param  array<int, int|string>  $bienThe */
+    /** @param  array<int, int>  $bienThe */
     private function duaVaoCuaHang(array $bienThe): void
     {
         try {
