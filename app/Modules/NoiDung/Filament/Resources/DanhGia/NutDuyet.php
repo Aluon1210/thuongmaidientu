@@ -3,6 +3,7 @@
 namespace App\Modules\NoiDung\Filament\Resources\DanhGia;
 
 use Filament\Actions\Action;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Nut tren dong gui kem trang thai luc ve bang. Filament doc lai ban ghi moi lan bam nen neu khong gui kem
@@ -14,6 +15,6 @@ class NutDuyet extends Action
     {
         $banGhi = $this->getRecord(withDefault: false);
 
-        return is_object($banGhi) ? ['thay' => $banGhi->trang_thai] : parent::getInvokedArguments();
+        return $banGhi instanceof Model ? ['thay' => $banGhi->getAttribute('trang_thai')] : parent::getInvokedArguments();
     }
 }

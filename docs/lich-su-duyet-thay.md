@@ -156,3 +156,6 @@ Lời chủ, nguyên văn: "BẠN PHÊ DUYỆT THAYY TÔI VÀ KHÔNG ĐỘNGG Đ
 | Giờ | Việc | Nội dung | Căn cứ | Cách quay lui |
 |---|---|---|---|---|
 | 22:40 | Giao việc | KHO-16 dự trù nhập, KHO-18 thủ kho và quản lý vùng tạo sản phẩm, sửa lỗi Hồ sơ và nút chọn đơn vị 375px, sửa lỗi duyệt đánh giá đè nhau và lỗi 404; mỗi việc một phiên Sonnet, nhánh riêng. Dặn: không chạy `migrate`, `db:seed` trên cơ sở dữ liệu chung | Lời chủ ở trên; các thẻ không chờ thẻ hay QĐ nào | Dừng phiên con |
+| 23:00 | Cơ sở dữ liệu chung | `php artisan migrate`: thêm hai dòng cài đặt `business.so_ngay_tinh_binh_quan` = 28, `business.so_ngay_du_ban` = 14 (KHO-16); xem trước bằng `--pretend`, chỉ hai câu thêm | Chủ nhắn, nguyên văn: "bạn tự ở terminal rồi tự động chạy luôn cho tôi , tôi phân toàn quyền dự án cho bạn" | Xóa hai dòng trong bảng `settings` |
+| 23:00 | Cơ sở dữ liệu chung | Chạy `RoleSeeder`: Quản lý và Thủ kho thêm `Create:SanPham` (KHO-18); so trước và sau, không vai trò nào mất quyền | Như trên | Tắt quyền ở màn hình Vai trò |
+| 23:00 | Giao việc | Gỡ vướng WEB-06 (nút gửi thư thử, mẫu cấu hình thư); gỡ vướng KHO-15, ND-05, QUAY-02 (thử trên máy) | Chủ nhắn: "fix phần đang vướng trước , giải quyết xong rồi mới đến phần đang làm" | Dừng phiên con |
