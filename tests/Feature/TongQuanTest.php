@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\PhieuChoDuyet;
+use App\Filament\Resources\PhieuChuyenKho\PhieuChuyenKhoResource;
 use App\Models\BienThe;
 use App\Models\TonKho;
 use App\Modules\BaoCao\Filament\Pages\TongQuan;
@@ -12,6 +13,7 @@ use App\Modules\BaoCao\Filament\Widgets\DoanhThuTheoNgay;
 use App\Modules\BaoCao\Filament\Widgets\HangBanChay;
 use App\Modules\BaoCao\Filament\Widgets\HangSapHet;
 use App\Modules\BaoCao\Filament\Widgets\SoLieuTongQuan;
+use App\Modules\BaoCao\Filament\Widgets\SoSanhCuaHang;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\Role;
 use App\Modules\Nen\Models\User;
@@ -308,6 +310,68 @@ class TongQuanTest extends TestCase
         $this->assertTrue(HangBanChay::canView());
     }
 
+    /** Quan ly tu hai cua hang tro len so sanh duoc cac cua hang; quan ly mot cua hang, chu, ke toan thi khong. */
+    public function test_quan_ly_khu_vuc_so_sanh_cua_hang(): void
+    {
+        $this->banMoiCuaHang();
+        $may = $this->bienThe('May');
+        // A01: them mot don thang nay va mot don ky truoc (11/2) de co % va trung binh moi don.
+        $this->don('A01', 3_000, '2026-12-13 03:00:00', [[$may, 1, 0]]);
+        $this->don('A01', 2_000, '2026-11-20 03:00:00', [[$may, 1, 0]]);
+        $this->don('A02', 5, null, trangThai: 'cho_xac_nhan', kenh: 'truc_tuyen');
+        $a01 = $this->unit('A01');
+        $a02 = $this->unit('A02');
+
+        $this->lamViec('ql.mienbac@example.com', 'A-MB');
+        $this->assertTrue(SoSanhCuaHang::canView());
+        Livewire::test(SoSanhCuaHang::class)
+            ->assertCanSeeTableRecords([$a02, $a01], inOrder: true)
+            ->assertCanNotSeeTableRecords([$this->unit('A11'), $this->unit('B01')])
+            ->assertTableColumnStateSet('doanh_thu', 4_000, $a01)
+            ->assertTableColumnStateSet('so_don', 2, $a01)
+            ->assertTableColumnStateSet('moi_don', '2.000đ', $a01)
+            ->assertTableColumnStateSet('so_ky_truoc', 100, $a01)
+            ->assertTableColumnStateSet('so_ky_truoc', null, $a02)
+            ->assertTableColumnStateSet('don_cho', 1, $a02);
+        // Loc mot cua hang thi chi con cua hang do.
+        Livewire::test(SoSanhCuaHang::class, ['pageFilters' => ['don_vi_id' => $a01->id]])->assertCanSeeTableRecords([$a01])->assertCountTableRecords(1);
+
+        // Tinh va chuoi cung la khu vuc.
+        $this->lamViec('ql.hanoi@example.com', 'T-HN');
+        Livewire::test(SoSanhCuaHang::class)->assertCountTableRecords(3)->assertCanNotSeeTableRecords([$this->unit('A11'), $this->unit('B01')]);
+        $this->lamViec('ql.chuoia@example.com', 'A');
+        $this->assertFalse(HangBanChay::canView());
+
+        foreach ([['ql.a01@example.com', 'A01'], ['chu@example.com', 'DN'], ['ketoan@example.com', 'DN'], ['thukho.a01@example.com', 'A01']] as [$email, $ma]) {
+            $this->lamViec($email, $ma);
+            $this->assertFalse(SoSanhCuaHang::canView(), $email);
+            Livewire::test(SoSanhCuaHang::class)->assertForbidden();
+        }
+    }
+
+    /** Quan ly khu vuc thay hang con o noi khac trong khu vuc va mo phieu chuyen kho dien san; quan ly cua hang thi khong. */
+    public function test_hang_sap_het_cua_khu_vuc_co_noi_khac_con_va_nut_chuyen(): void
+    {
+        $may = $this->bienThe('May');
+        $tonA01 = $this->ton('A01', $may, 1, 5);
+        $this->ton('A02', $may, 7, 0);
+        // A11 nam ngoai Mien Bac: khong tinh.
+        $this->ton('A11', $may, 100, 0);
+
+        $this->lamViec('ql.mienbac@example.com', 'A-MB');
+        Livewire::test(HangSapHet::class)
+            ->assertTableColumnVisible('noi_khac_con')
+            ->assertTableColumnStateSet('noi_khac_con', 7, $tonA01)
+            ->assertTableActionVisible('chuyen', $tonA01)
+            ->assertSeeHtml(e(PhieuChuyenKhoResource::getUrl('create', ['den' => $this->unit('A01')->id, 'hang' => $may, 'so' => 4])));
+
+        $this->lamViec('ql.a01@example.com', 'A01');
+        Livewire::test(HangSapHet::class)
+            ->assertCanSeeTableRecords([$tonA01])
+            ->assertTableColumnHidden('noi_khac_con')
+            ->assertTableActionHidden('chuyen', $tonA01);
+    }
+
     /** @return array<string, array{string, string, list<string>, list<class-string>}> */
     public static function bangTheoVaiTro(): array
     {
@@ -317,6 +381,8 @@ class TongQuanTest extends TestCase
         return [
             'chu' => ['chu@example.com', 'DN', [...$tien, ...$cho, 'Chờ duyệt', 'Giá trị tồn kho'], self::THANH_PHAN],
             'quan ly' => ['ql.a01@example.com', 'A01', [...$cho, 'Chờ duyệt', ...$tien, 'Giá trị tồn kho'], [SoLieuTongQuan::class, DoanhThuTheoNgay::class, HangBanChay::class, HangSapHet::class]],
+            // Quan ly khu vuc: tien truoc, khong ton kho, khong ban chay.
+            'quan ly vung' => ['ql.mienbac@example.com', 'A-MB', [...$tien, ...$cho, 'Chờ duyệt'], [SoLieuTongQuan::class, DoanhThuTheoNgay::class, HangSapHet::class]],
             'ke toan' => ['ketoan@example.com', 'DN', [...$tien, ...$cho, 'Giá trị tồn kho'], self::THANH_PHAN],
             'thu ngan' => ['thungan.a01@example.com', 'A01', $cho, [SoLieuTongQuan::class]],
             'thu kho' => ['thukho.a01@example.com', 'A01', [], [HangSapHet::class]],
@@ -425,11 +491,14 @@ class TongQuanTest extends TestCase
     {
         $xep = fn (): array => array_values(array_map(
             fn (string $lop): array => [$lop, app($lop)->getColumnSpan()],
-            array_filter(array_intersect(Filament::getWidgets(), self::THANH_PHAN), fn (string $lop): bool => $lop::canView()),
+            array_filter(array_intersect(Filament::getWidgets(), [...self::THANH_PHAN, SoSanhCuaHang::class]), fn (string $lop): bool => $lop::canView()),
         ));
 
         $this->lamViec('ql.a01@example.com', 'A01');
         $this->assertSame([[SoLieuTongQuan::class, 'full'], [DoanhThuTheoNgay::class, 'full'], [HangSapHet::class, 'full'], [HangBanChay::class, 'full']], $xep());
+
+        $this->lamViec('ql.mienbac@example.com', 'A-MB');
+        $this->assertSame([[SoLieuTongQuan::class, 'full'], [DoanhThuTheoNgay::class, 'full'], [SoSanhCuaHang::class, 'full'], [HangSapHet::class, 'full']], $xep());
 
         $this->lamViec('ketoan@example.com', 'DN');
         $this->assertSame([[SoLieuTongQuan::class, 'full'], [DoanhThuTheoNgay::class, 'full'], [DoanhThuTheoChuoi::class, 'full'], [HangBanChay::class, 1], [HangSapHet::class, 1]], $xep());
