@@ -230,6 +230,20 @@ Hai câu hỏi mở trước đây được giải quyết theo hướng này: t
   - LibreTranslate thật đang chạy: `dich_may` của `en` là `true`, chỉ gửi đoạn 23 âm tiết, trạng thái `xong`.
 - Hệ quả: trên máy dùng chung, cờ `NGON_NGU_BAT` đang bật nhưng chưa có tệp bảng nào, nên bộ chọn hiện chỉ còn tiếng Việt cho tới mục 5.4.
 
+## Mục 5.4: công cụ, gom chữ, soạn bảng 14 ngôn ngữ
+
+- Công cụ: `await __khoiNghiepNgonNgu.thieuBang('<mã>')` trong bảng điều khiển trình duyệt; duyệt mọi nút chữ và thuộc tính trình bày (cả phần đang ẩn), đọc bản gốc đã ghi nhận chứ không đọc chữ đã dịch, trả các phần chữ ngắn nguồn `vi` chưa có trong bảng. Không gửi gì lên máy chủ.
+- Gom chữ (27/12/2026), trên trình duyệt trong ứng dụng, tài khoản nhân viên đang đăng nhập sẵn:
+  - Mở từng trang trong khung ẩn rồi gọi công cụ: `/`, `/cua-hang`, `/gio-hang`, 2 trang sản phẩm, `/tin-tuc`, `/tai-khoan`, `/tai-khoan/don-hang`, `/tai-khoan/cham-cong`, `/settings/profile`, `/settings/appearance`, `/settings/security`, `/dashboard` và 44 trang quản trị không tham số (tài khoản nhân viên mở được 10, còn lại `403`).
+  - Trang khách `/login`, `/register`, `/forgot-password`: lấy HTML bằng `fetch(..., { credentials: 'omit' })`, nạp vào khung `srcdoc`; không đăng xuất, không dùng mật khẩu.
+  - Bổ sung cho các trang quản trị bị chặn: trích chuỗi tiếng Việt ngắn trong mã PHP của `app/` thuộc Filament và `Providers` (571 chuỗi), cùng tệp tiếng Việt dùng chung của Filament (bỏ thanh công cụ soạn thảo, chỉnh ảnh, lưới, bảng màu, nhập/xuất).
+  - Lọc bỏ: tên tỉnh, tên sản phẩm, tên nhân viên, các mảnh có tên sản phẩm ("Thêm iPhone"), chữ tiếng Anh của thanh gỡ lỗi và của Filament.
+- Bảng: `lang/giao-dien/<mã>.json` cho 14 ngôn ngữ (en, fr, id, cs, de, es, it, nl, pt, th, ja, ko, zh, zh-Hant), mỗi tệp 863 mục, cùng bộ khóa, do Claude soạn. Gồm cả màu sản phẩm thường gặp (Đen, Trắng, Bạc, Cam vũ trụ…) và tên danh mục (Điện thoại, Phụ kiện, Tạp hóa…). 11 khóa có số hoặc mã ban đầu không bao giờ khớp (ví dụ "Thuộc tính 1") đã thay bằng phần chữ tương ứng.
+- Kiểm thử: JavaScript 11/11 (thêm kiểm tra bảng thật: đủ 14 tệp, cùng bộ khóa, không giá trị rỗng, mọi khóa tra được); `NgonNguTest` + `NgonNguTichHopTest` 26/26 (thêm `test_bang_dich_that_doc_duoc_cho_moi_ngon_ngu_cau_hinh`: mọi mã trong cấu hình đọc được bảng, `GET /ngon-ngu` có đủ 15 mục).
+- Trình duyệt, tiếng Anh, bảng thật: `/cua-hang` dịch điều hướng, danh mục, bộ lọc, nhãn thẻ sản phẩm; `thieuBang('en')` chỉ còn tên tỉnh, tên sản phẩm, "Giao được đến phường Cầu Giấy" (có tên phường) và chữ của thanh gỡ lỗi. `/admin/don-hang` dịch hết, chỉ còn tên nhân viên.
+- Phát hiện, chưa sửa (ngoài mục này): ô chọn sắp xếp ở `/cua-hang` vẫn hiện "Gần bạn nhất" vì `visible()` coi `option` trong `select` đóng là không hiện nên không dịch; phần đã có trong bảng.
+- Giới hạn: 34 trang quản trị chỉ được gom qua mã nguồn, chưa mở thật; hộp thoại, thông báo và trạng thái chỉ hiện khi thao tác chưa được duyệt hết. Bảng chưa được chủ duyệt (mục 5.5).
+
 ## Bước tiếp
 
-Mục 5.4 (công cụ liệt kê chữ thiếu bảng, gom chữ giao diện, soạn bảng 14 ngôn ngữ); 5.5 do chủ duyệt; sau đó nghiệm thu nhóm 4.
+Mục 5.5: chủ duyệt bảng dịch. Sau đó nghiệm thu nhóm 4.

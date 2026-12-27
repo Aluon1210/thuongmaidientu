@@ -1,4 +1,4 @@
-import { tachNoiDung, ghepNoiDung, cachDich } from './ngon-ngu-noi-dung';
+import { tachNoiDung, ghepNoiDung, cachDich, khoaBang } from './ngon-ngu-noi-dung';
 
 // Anh dai dien Filament co alt chua ten nguoi nen bo qua ca phan tu.
 const SKIP = 'script,style,noscript,template,svg,canvas,code,pre,textarea,input,[contenteditable]:not([contenteditable="false"]),[translate="no"],.notranslate,[data-ngon-ngu],.tiptap,.ProseMirror,.fi-fo-rich-editor,.fi-fo-code-editor,.fi-fo-markdown-editor,.logo,[data-dinh-danh],.fi-avatar,#phpdebugbar,.phpdebugbar';
@@ -338,6 +338,34 @@ class NgonNgu {
                 .finally(() => this.tableLoading.delete(language)));
         }
         await this.tableLoading.get(language);
+    }
+
+    // Cong cu cho nguoi soan bang: goi tu bang dieu khien trinh duyet,
+    // await __khoiNghiepNgonNgu.thieuBang('en'). Duyet ca chu dang an, khong gui gi len may chu.
+    async thieuBang(language = this.selected === 'vi' ? 'en' : this.selected) {
+        if (!this.config) return [];
+        await this.loadTable(language);
+        const bang = this.tables.get(language) || {};
+        const out = new Set();
+        // Doc ban goc da ghi nhan, khong doc chu da dich tren trang.
+        const original = (node, attr = '') => {
+            const entry = this.records.get(node)?.get(attr);
+            return entry && this.read(entry) === entry.last ? entry.original : (attr ? node.getAttribute(attr) : node.nodeValue);
+        };
+        const add = (text, el, check = el) => {
+            if (!text || !check || check.closest(SKIP) || this.sourceFor(el) !== 'vi') return;
+            for (const part of tachNoiDung(text)) {
+                if (!part.keep && cachDich(part.text, bang).cach === 'giu') out.add(khoaBang(part.text));
+            }
+        };
+        const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (walk.nextNode()) add(original(walk.currentNode), walk.currentNode.parentElement);
+        document.body.querySelectorAll(ATTRIBUTES.map(attr => `[${attr}]`).join(',')).forEach(el => {
+            // O nhap nam trong SKIP nhung chu goi y cua no van duoc dich.
+            const check = el.matches('input,textarea') ? el.parentElement : el;
+            ATTRIBUTES.forEach(attr => add(original(el, attr), el, check));
+        });
+        return [...out].sort((a, b) => a.localeCompare(b, 'vi'));
     }
 
     // Bang chi co khoa tieng Viet nen chi dung cho doan nguon la tieng Viet.
