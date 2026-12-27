@@ -3,7 +3,9 @@
 namespace App\Modules\ThanhToan\Actions;
 
 use App\Modules\Nen\Models\User;
+use App\Modules\ThanhToan\Events\TienDaVe;
 use App\Modules\ThanhToan\Models\TienVe;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Cache;
@@ -15,7 +17,7 @@ use LogicException;
 
 /**
  * Noi duy nhat ghi bang tien_ve (the QUAY-16): ghi nhan, doi chieu va danh dau da xu ly.
- * Khong kiem quyen: noi goi lam. Khong tu hoan thanh don.
+ * Khong kiem quyen: noi goi lam. Khong tu hoan thanh don; phat TienDaVe de don web tu chot.
  */
 class DoiChieuTienVe
 {
@@ -39,7 +41,7 @@ class DoiChieuTienVe
         }
 
         try {
-            return TienVe::query()->create([
+            $khoan = TienVe::query()->create([
                 'so_tien' => $soTien,
                 'noi_dung' => Str::limit($noiDung, 500, ''),
                 'ma_giao_dich' => $maGiaoDich,
@@ -59,6 +61,12 @@ class DoiChieuTienVe
 
             return $cu;
         }
+
+        if ($khoan->ma_tham_chieu !== null) {
+            TienDaVe::dispatch($khoan->id);
+        }
+
+        return $khoan;
     }
 
     /** Ma tam cua gio (TQ...) hoac ma don (DH...) trong noi dung; ngan hang co the them chu truoc sau. */
@@ -76,15 +84,16 @@ class DoiChieuTienVe
     /**
      * Gan cac khoan cua ma vao don va ghi thanh_toan. Phai nam trong giao dich tao don.
      *
+     * @param  CarbonInterface|null  $den  chi lay khoan nhan khong sau luc nay
      * @return list<TienVe>|int cac khoan da gan; neu tong khong khop thi tra ve tong dang co va khong gan
      */
-    public function ganDon(string $maThamChieu, int $phaiVe, int $don): array|int
+    public function ganDon(string $maThamChieu, int $phaiVe, int $don, ?CarbonInterface $den = null): array|int
     {
         if (DB::transactionLevel() === 0) {
             throw new LogicException('DoiChieuTienVe::ganDon phai nam trong giao dich.');
         }
 
-        $khoan = $this->cho($maThamChieu)->lockForUpdate()->orderBy('id')->get();
+        $khoan = $this->cho($maThamChieu)->when($den, fn (Builder $q) => $q->where('nhan_luc', '<=', $den))->lockForUpdate()->orderBy('id')->get();
         $tong = (int) $khoan->sum('so_tien');
         if ($tong !== $phaiVe) {
             return $tong;
@@ -121,6 +130,16 @@ class DoiChieuTienVe
     {
         if ($khoan->ma_tham_chieu === null) {
             return 'Nội dung không có mã';
+        }
+        if (str_starts_with($khoan->ma_tham_chieu, 'DH')) {
+            $don = DB::table('don_hang')->where(['id' => (int) substr($khoan->ma_tham_chieu, 2), 'kenh' => 'truc_tuyen'])->first(['trang_thai', 'tong_tien']);
+            if ($don !== null) {
+                return match ($don->trang_thai) {
+                    'cho_tra_tien' => 'Lệch số tiền, đơn trên web cần '.number_format((int) $don->tong_tien, 0, ',', '.').'đ',
+                    'het_han' => 'Tiền về sau khi đơn hết hạn, cần trả lại khách',
+                    default => 'Đơn đã xử lý, khoản này chuyển thừa',
+                };
+            }
         }
         $cho = Cache::get('ck-cho:'.$khoan->ma_tham_chieu);
         if ($cho === null) {

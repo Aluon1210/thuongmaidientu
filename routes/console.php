@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\BaoCao\Actions\TinhHoaHong;
+use App\Modules\DonTrucTuyen\Actions\ChotDonChoTraTien;
 use App\Modules\DonTrucTuyen\Actions\NhacDonCho;
 use App\Modules\KhachHang\Actions\GuiThuTriAn;
 use App\Modules\KhachHang\Actions\TichDiem;
@@ -36,6 +37,11 @@ Artisan::command('thu:sinh-nhat', function (GuiThuTriAn $thu) {
 })->purpose('Gui thu chuc mung sinh nhat khach; chay lai trong ngay khong gui trung');
 
 Schedule::command('don-hang:nhac-cho')->everyFiveMinutes();
+
+Artisan::command('don-hang:het-han-qr', function (ChotDonChoTraTien $chot) {
+    $this->info($chot->quetQuaHan().' don qua han tra tien.');
+})->purpose('Dong don tra bang QR da qua 15 phut');
+Schedule::command('don-hang:het-han-qr')->everyMinute();
 
 // Moi gio tu 8 den 20 gio: lan dau gui, cac lan sau bu khach vua them ngay sinh hoac thu loi hang doi.
 Schedule::command('thu:sinh-nhat')->hourly()->between('8:00', '20:00')->timezone(NhacKiemKe::GIO);

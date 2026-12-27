@@ -116,10 +116,12 @@ class ViewDonHang extends ViewRecord
                 ])
                 ->action($this->chay(fn (XuLyDonHang $xuLy, DonHang $don, User $nguoi, array $data) => $xuLy->xacNhan($don, $nguoi, (int) $data['nguoi_giao_id'], $data['seri'] ?? []), 'Đã chuyển sang đang giao.')),
             $this->thaoTac('hoanThanh', 'dang_giao')
-                ->label('Đã giao, đã thu tiền')
-                ->modalSubmitActionLabel('Đã giao, đã thu tiền')
+                ->label(fn (DonHang $record): string => $record->daTraTruoc() > 0 ? 'Đã giao (đã trả trước)' : 'Đã giao, đã thu tiền')
+                ->modalSubmitActionLabel(fn (DonHang $record): string => $record->daTraTruoc() > 0 ? 'Đã giao' : 'Đã giao, đã thu tiền')
                 ->icon(Heroicon::OutlinedCheckCircle)
-                ->modalDescription(fn (DonHang $record): string => 'Xác nhận đã giao hàng và thu đủ '.TienIch::tien($record->tong_tien).' từ khách.')
+                ->modalDescription(fn (DonHang $record): string => $record->daTraTruoc() > 0
+                    ? 'Xác nhận đã giao hàng. Khách đã trả trước, không thu thêm.'
+                    : 'Xác nhận đã giao hàng và thu đủ '.TienIch::tien($record->tong_tien).' từ khách.')
                 ->fillForm(fn (DonHang $record): array => ['seri' => $record->chiTiet->pluck('so_seri', 'id')->all()])
                 ->schema(fn (DonHang $record): array => $this->oSeri($record))
                 ->action($this->chay(fn (XuLyDonHang $xuLy, DonHang $don, User $nguoi, array $data) => $xuLy->hoanThanh($don, $nguoi, $data['seri'] ?? []), 'Đơn đã hoàn thành.')),

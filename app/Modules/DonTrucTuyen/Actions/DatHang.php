@@ -11,6 +11,7 @@ use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Settings\BusinessSettings;
 use App\Modules\Nen\Support\TienIch;
 use App\Modules\ThanhToan\Actions\GhiThanhToan;
+use App\Modules\ThanhToan\Support\MaQrChuyenKhoan;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +21,8 @@ use Throwable;
 /**
  * Tao don truc tuyen thu ho tu gio hang (thiet ke: mua-hang-va-tai-khoan-khach).
  * Gia, gia von, thue suat doc lai tu co so du lieu. Khong tru ton kho: cua hang xac nhan moi tru.
- * Dat xong thi bao cua hang duoc gan va gui thu cho khach.
+ * Dat xong thi bao cua hang duoc gan va gui thu cho khach. Tra bang QR (the WEB-03) thi doi tien ve
+ * (ChotDonChoTraTien) roi moi bao.
  */
 class DatHang
 {
@@ -29,12 +31,17 @@ class DatHang
      * @param  array{ten: string, so_dien_thoai: string, dia_chi: string, ghi_chu?: string|null}  $nguoiNhan
      * @param  float  $viDo  Toa do phuong khach chon, KHONG phai dia chi nha.
      * @param  int  $tongDaXem  Tong tien khach dang thay; khac gia hien tai thi khong tao don.
+     * @param  bool  $traQr  tra truoc bang QR chuyen khoan
      * @return int id don hang
      *
      * @throws ValidationException
      */
-    public function handle(User $khach, array $gio, float $viDo, float $kinhDo, array $nguoiNhan, int $tongDaXem): int
+    public function handle(User $khach, array $gio, float $viDo, float $kinhDo, array $nguoiNhan, int $tongDaXem, bool $traQr = false): int
     {
+        if ($traQr && MaQrChuyenKhoan::taiKhoan() === null) {
+            $this->tuChoi('Cửa hàng chưa nhận chuyển khoản. Chọn trả khi nhận hàng.');
+        }
+
         if (! BusinessSettings::dangNhanDon()) {
             $this->tuChoi(BusinessSettings::TAM_NGUNG);
         }
@@ -50,11 +57,15 @@ class DatHang
         }
 
         try {
-            $don = DB::transaction(fn (): int => $this->tao($khach, $gio, $viDo, $kinhDo, $nguoiNhan, $tongDaXem));
+            $don = DB::transaction(fn (): int => $this->tao($khach, $gio, $viDo, $kinhDo, $nguoiNhan, $tongDaXem, $traQr));
         } catch (Throwable $e) {
             $khoa->release();
 
             throw $e;
+        }
+
+        if ($traQr) {
+            return $don;
         }
 
         // Don da luu: loi thong bao chi ghi nhat ky, khong lam hong viec dat hang.
@@ -68,7 +79,7 @@ class DatHang
      * @param  array<int, int>  $gio
      * @param  array{ten: string, so_dien_thoai: string, dia_chi: string, ghi_chu?: string|null}  $nguoiNhan
      */
-    private function tao(User $khach, array $gio, float $viDo, float $kinhDo, array $nguoiNhan, int $tongDaXem): int
+    private function tao(User $khach, array $gio, float $viDo, float $kinhDo, array $nguoiNhan, int $tongDaXem, bool $traQr): int
     {
         $bienThe = DanhMucWeb::bienTheDangBan()->whereIn('bien_the.id', array_keys($gio))->get()->keyBy('id');
         if ($bienThe->count() !== count($gio)) {
@@ -89,7 +100,7 @@ class DatHang
 
         $don = DB::table('don_hang')->insertGetId([
             'kenh' => 'truc_tuyen',
-            'trang_thai' => 'cho_xac_nhan',
+            'trang_thai' => $traQr ? 'cho_tra_tien' : 'cho_xac_nhan',
             'don_vi_id' => $donVi,
             'khach_hang_id' => $this->khachHang($khach, $nguoiNhan),
             'nguoi_tao_id' => $khach->id,
@@ -122,7 +133,9 @@ class DatHang
             }
         }
 
-        app(GhiThanhToan::class)->choThuHo($don, $tong);
+        if (! $traQr) {
+            app(GhiThanhToan::class)->choThuHo($don, $tong);
+        }
 
         return $don;
     }

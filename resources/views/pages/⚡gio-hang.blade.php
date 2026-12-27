@@ -1,6 +1,8 @@
 <?php
 
 use App\Modules\DonTrucTuyen\Actions\DatHang;
+use App\Modules\DonTrucTuyen\Models\DonHang;
+use App\Modules\ThanhToan\Support\MaQrChuyenKhoan;
 use App\Modules\Nen\Settings\BusinessSettings;
 use App\Modules\DonTrucTuyen\Support\GioHang;
 use App\Modules\DonTrucTuyen\Support\NoiGiao;
@@ -22,6 +24,8 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
     public string $dia_chi = '';
 
     public string $ghi_chu = '';
+
+    public string $cachTra = 'khi_nhan';
 
     /** Tong tien dang hien cho khach, de khong dat voi gia da doi. */
     #[Locked]
@@ -92,7 +96,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
         unset($this->gio);
         // Ve lai trang se hien tong moi nhat, nen lan bam sau dung tong do.
         $this->tongDaXem = $this->gio['tong'];
-        $don = $datHang->handle($user, GioHang::lay(), $noi['vi_do'], $noi['kinh_do'], $nguoiNhan, $daXem);
+        $don = $datHang->handle($user, GioHang::lay(), $noi['vi_do'], $noi['kinh_do'], $nguoiNhan, $daXem, $this->cachTra === 'qr');
 
         GioHang::xoaHet();
         session()->flash('da_dat', true);
@@ -159,7 +163,16 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
                     @endif
 
                     <p class="tong"><span>Tạm tính</span><b class="so">{{ number_format($gio['tong'], 0, ',', '.') }}đ</b></p>
-                    <p class="phu">Thanh toán khi nhận hàng. Giá đã gồm thuế GTGT.</p>
+                    @if (auth()->user()?->hasVerifiedEmail() && MaQrChuyenKhoan::taiKhoan())
+                        <fieldset class="chon-tra">
+                            <legend>Cách trả tiền</legend>
+                            <label><input type="radio" wire:model="cachTra" value="khi_nhan"> Trả khi nhận hàng</label>
+                            <label><input type="radio" wire:model="cachTra" value="qr"> Chuyển khoản QR trước ({{ DonHang::PHUT_CHO_TRA }} phút để trả)</label>
+                        </fieldset>
+                        <p class="phu">Giá đã gồm thuế GTGT.</p>
+                    @else
+                        <p class="phu">Thanh toán khi nhận hàng. Giá đã gồm thuế GTGT.</p>
+                    @endif
 
                     @error('dat_hang') <p class="loi" role="alert">{{ $message }}</p> @enderror
 

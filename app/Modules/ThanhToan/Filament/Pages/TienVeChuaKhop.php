@@ -10,6 +10,7 @@ use App\Modules\ThanhToan\Models\TienVe;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
@@ -18,6 +19,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use UnitEnum;
 
 /**
@@ -46,6 +48,32 @@ class TienVeChuaKhop extends Page implements HasTable
 
         return $nguoi !== null && $nguoi->can(DoiChieuTienVe::QUYEN)
             && $nguoi->activeUnit() !== null && $nguoi->activeUnit()->parent_id === null;
+    }
+
+    protected function getHeaderActions(): array
+    {
+        // Chua noi ngan hang (QD-13) thi ke toan xem sao ke roi nhap tay; don web co ma trung se tu chot.
+        return [
+            Action::make('nhapTien')->label('Nhập tiền đã về')
+                ->modalSubmitActionLabel('Ghi nhận')
+                ->schema([
+                    TextInput::make('so_tien')->label('Số tiền (đ)')->integer()->minValue(1)->required()->inputMode('numeric'),
+                    TextInput::make('noi_dung')->label('Nội dung chuyển khoản')->required()->maxLength(500)->helperText('Chép đúng như sao kê, có mã đơn.'),
+                    TextInput::make('ma_giao_dich')->label('Mã giao dịch ngân hàng')->required()->maxLength(100),
+                ])
+                ->action(function (array $data, Action $action): void {
+                    abort_unless(self::canAccess(), 403);
+                    /** @var User $nguoi */
+                    $nguoi = Auth::user();
+                    try {
+                        app(DoiChieuTienVe::class)->nhan((int) $data['so_tien'], $data['noi_dung'], $data['ma_giao_dich'], $nguoi);
+                    } catch (ValidationException $loi) {
+                        Notification::make()->danger()->title(collect($loi->errors())->flatten()->first())->send();
+                        $action->halt();
+                    }
+                    Notification::make()->success()->title('Đã ghi nhận khoản tiền.')->send();
+                }),
+        ];
     }
 
     public function table(Table $table): Table
