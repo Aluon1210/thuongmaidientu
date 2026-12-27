@@ -5,13 +5,12 @@ namespace App\Modules\KhachHang\Actions;
 use App\Modules\DonTrucTuyen\Events\DonHoanThanh;
 use App\Modules\KhachHang\Notifications\ThuTriAn;
 use App\Modules\Nen\Settings\BusinessSettings;
+use App\Modules\Nen\Support\GuiThu;
 use App\Modules\Nen\Support\TienIch;
 use App\Support\NhacKiemKe;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Notification;
-use Throwable;
 
 /**
  * Gui thu tri an. Khach khong co email hoac da bam ngung nhan thi bo qua.
@@ -85,13 +84,11 @@ class GuiThuTriAn
                     if ($email === null || ! $this->ghi($k->id, ThuTriAn::SINH_NHAT, (string) $hom->year)) {
                         continue;
                     }
-                    try {
-                        $this->gui($email, $k->id, ThuTriAn::SINH_NHAT);
+                    if ($this->gui($email, $k->id, ThuTriAn::SINH_NHAT)) {
                         $soThu++;
-                    } catch (Throwable $loi) {
-                        // Hang doi hong: xoa dau da gui de lan chay sau trong ngay gui lai.
+                    } else {
+                        // Hang doi hong hoac dia chi sai dang: xoa dau da gui de lan chay sau trong ngay gui lai.
                         DB::table('thu_da_gui')->where(['khach_hang_id' => $k->id, 'loai' => ThuTriAn::SINH_NHAT, 'khoa' => (string) $hom->year])->delete();
-                        report($loi);
                     }
                 }
             }, 'khach_hang.id', 'id');
@@ -123,8 +120,8 @@ class GuiThuTriAn
     }
 
     /** @param  array<string, int|string>  $chiTiet */
-    private function gui(string $email, int $khachHangId, string $loai, array $chiTiet = []): void
+    private function gui(string $email, int $khachHangId, string $loai, array $chiTiet = []): bool
     {
-        Notification::route('mail', $email)->notify(new ThuTriAn($khachHangId, $loai, $chiTiet));
+        return GuiThu::toi($email, new ThuTriAn($khachHangId, $loai, $chiTiet)) === 1;
     }
 }
