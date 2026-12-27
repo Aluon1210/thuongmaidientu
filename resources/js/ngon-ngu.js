@@ -118,6 +118,7 @@ class NgonNgu {
             const body = await response.json();
             if (generation !== this.generation) return;
             this.available = new Set(body.ngon_ngu.map(item => item.ma));
+            this.machine = new Set(body.ngon_ngu.filter(item => item.dich_may).map(item => item.ma));
             this.languagesLoaded = true;
             if (!body.san_sang) this.status = 'loi';
             else if (!this.available.has(this.selected)) this.select('vi');
@@ -390,6 +391,8 @@ class NgonNgu {
                 // Da co ban dich (bang hoac may) hoac chu ngan thieu bang: khong gui di.
                 const cach = this.lookup(entry.source, part.text);
                 if (cach.dich !== undefined || cach.cach === 'giu') continue;
+                // Khong co dich may cho ngon ngu nay: doan dai giu tieng Viet, bao chua dich het.
+                if (!this.machine?.has(this.selected)) { this.failed.add(key); continue; }
                 if (source && source !== entry.source) continue;
                 const length = Array.from(part.text).length;
                 if (pending.size >= 30 || size + length > 4000) continue;

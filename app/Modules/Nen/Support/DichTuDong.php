@@ -46,7 +46,7 @@ class DichTuDong
         return ['noi_dung' => $noiDung, 'bang' => $bang];
     }
 
-    /** @return array{san_sang: bool, ngon_ngu: list<array{ma: string, ten: string, nhan: string}>} */
+    /** @return array{san_sang: bool, ngon_ngu: list<array{ma: string, ten: string, nhan: string, dich_may: bool}>} */
     public function danhSach(): array
     {
         $cap = [];
@@ -58,10 +58,13 @@ class DichTuDong
             }
         }
 
+        // Chon duoc khi co bang dich giao dien; thieu dich may chi lam doan dai giu tieng Viet.
         $ketQua = [];
         foreach ($this->cauHinh() as $ma => $ngonNgu) {
-            if ($ma === 'vi' || in_array($ngonNgu['ma_dich'], $cap['vi'] ?? [], true)) {
-                $ketQua[] = ['ma' => $ma, 'ten' => $ngonNgu['ten'], 'nhan' => $ngonNgu['nhan']];
+            $coBang = $ma !== 'vi' && config('ngon-ngu.bat') && is_file(config('ngon-ngu.thu_muc_bang').DIRECTORY_SEPARATOR.$ma.'.json');
+            if ($ma === 'vi' || $coBang) {
+                $ketQua[] = ['ma' => $ma, 'ten' => $ngonNgu['ten'], 'nhan' => $ngonNgu['nhan'],
+                    'dich_may' => $ma !== 'vi' && in_array($ngonNgu['ma_dich'], $cap['vi'] ?? [], true)];
             }
         }
 

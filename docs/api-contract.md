@@ -686,7 +686,7 @@ Hai đường dẫn công khai, không cần đăng nhập, qua lớp kiểm tra
 
 #### `GET /ngon-ngu` (`ngon-ngu.danh-sach`)
 
-- **Kết quả `200`:** `{"san_sang": bool, "ngon_ngu": [{"ma", "ten", "nhan"}]}`. Chỉ liệt kê ngôn ngữ bộ dịch có mô hình từ tiếng Việt; `vi` luôn đứng đầu. Tắt cờ, mất kết nối hoặc địa chỉ không phải nội bộ thì vẫn `200` với `san_sang: false` và chỉ có `vi`.
+- **Kết quả `200`:** `{"san_sang": bool, "ngon_ngu": [{"ma", "ten", "nhan", "dich_may"}]}`. Liệt kê `vi` (luôn đứng đầu) và các ngôn ngữ trong cấu hình có tệp bảng dịch `lang/giao-dien/<mã>.json`. `dich_may` cho biết bộ dịch có mô hình từ tiếng Việt sang ngôn ngữ đó; `false` thì trang chỉ dịch nhãn theo bảng, đoạn dài giữ tiếng Việt. Mất kết nối hoặc địa chỉ không phải nội bộ: vẫn liệt kê ngôn ngữ có bảng, với `dich_may: false`. Tắt cờ hoặc chưa có bảng nào: chỉ có `vi`, `san_sang: false`.
 
 #### `GET /ngon-ngu/bang/{ma}` (`ngon-ngu.bang`)
 

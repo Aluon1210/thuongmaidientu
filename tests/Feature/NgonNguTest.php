@@ -19,6 +19,8 @@ class NgonNguTest extends TestCase
         config(['ngon-ngu.bat' => true, 'ngon-ngu.dia_chi' => 'http://127.0.0.1:5005']);
         Cache::flush();
         $this->giaLap();
+        // Mac dinh co bang cho en, fr, zh-Hant de khong phu thuoc thu muc lang/ dung chung.
+        $this->thuMucBang(['en.json' => '{}', 'fr.json' => '{}', 'zh-Hant.json' => '{}']);
     }
 
     /** Thay toan bo gia lap: Laravel dung gia lap khop dau tien nen khong the chong them. */
@@ -43,11 +45,32 @@ class NgonNguTest extends TestCase
         ], $them);
     }
 
-    public function test_chi_cong_bo_ngon_ngu_co_mo_hinh_va_anh_xa_phon_the(): void
+    public function test_chi_cong_bo_ngon_ngu_co_bang_dich_va_anh_xa_phon_the(): void
     {
+        // ja co bang nhung dich vu khong co mo hinh; de co mo hinh nhung chua co bang.
+        $this->thuMucBang(['en.json' => '{}', 'fr.json' => '{}', 'zh-Hant.json' => '{}', 'ja.json' => '{}', 'xx.json' => '{}']);
+        $this->giaLap(['*/languages' => Http::response([['code' => 'vi', 'targets' => ['en', 'fr', 'zt', 'de']]])]);
+        $phanHoi = $this->getJson('/ngon-ngu')->assertOk()->assertJsonPath('san_sang', true);
+        $this->assertSame(
+            ['vi' => false, 'en' => true, 'fr' => true, 'ja' => false, 'zh-Hant' => true],
+            collect($phanHoi->json('ngon_ngu'))->pluck('dich_may', 'ma')->all(),
+        );
+    }
+
+    public function test_may_dich_tat_ngon_ngu_co_bang_van_chon_duoc_va_tra_bang(): void
+    {
+        $this->thuMucBang(['en.json' => '{"Giỏ hàng": "Cart"}']);
+        $this->giaLap(['*' => Http::failedConnection()]);
         $this->getJson('/ngon-ngu')->assertOk()->assertJsonPath('san_sang', true)
-            ->assertJsonPath('ngon_ngu.0.ma', 'vi')->assertJsonCount(4, 'ngon_ngu')
-            ->assertJsonPath('ngon_ngu.3.ma', 'zh-Hant');
+            ->assertJsonPath('ngon_ngu.1', ['ma' => 'en', 'ten' => 'English', 'nhan' => 'EN', 'dich_may' => false]);
+        $this->getJson('/ngon-ngu/bang/en')->assertOk()->assertJsonPath('bang', ['Giỏ hàng' => 'Cart']);
+        $this->postJson('/ngon-ngu/dich', $this->duLieu())->assertStatus(503);
+    }
+
+    public function test_chua_co_bang_nao_chi_con_tieng_viet(): void
+    {
+        $this->thuMucBang([]);
+        $this->getJson('/ngon-ngu')->assertOk()->assertJsonPath('san_sang', false)->assertJsonCount(1, 'ngon_ngu');
     }
 
     public function test_tat_tinh_nang_khong_goi_mang(): void
@@ -150,18 +173,18 @@ class NgonNguTest extends TestCase
     public function test_mat_ket_noi_khong_tiet_lo_dia_chi_noi_bo(): void
     {
         $this->giaLap(['*' => Http::failedConnection()]);
-        $this->getJson('/ngon-ngu')->assertOk()->assertJsonPath('san_sang', false);
+        $this->getJson('/ngon-ngu')->assertOk()->assertDontSee('127.0.0.1:5005')->assertJsonPath('ngon_ngu.1.dich_may', false);
         $this->postJson('/ngon-ngu/dich', $this->duLieu())->assertStatus(503)->assertDontSee('127.0.0.1:5005');
     }
 
     public function test_khong_goi_dich_vu_cong_cong_hoac_theo_chuyen_huong(): void
     {
         config(['ngon-ngu.dia_chi' => 'https://libretranslate.com']);
-        $this->getJson('/ngon-ngu')->assertJsonPath('san_sang', false);
+        $this->getJson('/ngon-ngu')->assertJsonPath('ngon_ngu.1.dich_may', false);
         Http::assertNothingSent();
         config(['ngon-ngu.dia_chi' => 'http://127.0.0.1:5005']);
         $this->giaLap(['*/languages' => Http::response('', 302, ['Location' => 'https://libretranslate.com'])]);
-        $this->getJson('/ngon-ngu')->assertJsonPath('san_sang', false);
+        $this->getJson('/ngon-ngu')->assertJsonPath('ngon_ngu.1.dich_may', false);
         Http::assertSentCount(1);
     }
 

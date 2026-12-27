@@ -220,6 +220,16 @@ Hai câu hỏi mở trước đây được giải quyết theo hướng này: t
   - Giả lập lỗi mạng khi tải bảng `de`: tải một lần, cuộn trang không tải lại, trạng thái không báo lỗi; chọn ngôn ngữ khác rồi chọn lại `de` thì tải lại.
 - Ghi nhận: "Giỏ hàng", "Tin tức" ở đầu trang ẩn ở chiều rộng khi thử nên không được dịch. Đây là cách cũ (chỉ dịch chữ đang thấy), không phải lỗi của mục này.
 
+## Mục 5.3: danh sách ngôn ngữ dựa trên bảng dịch
+
+- `DichTuDong::danhSach()`: khi cờ bật, liệt kê `vi` và các mã trong cấu hình có tệp `<thu_muc_bang>/<mã>.json`; mỗi mục thêm `dich_may` (có cặp Việt → mã trong `/languages`). Mất kết nối hoặc địa chỉ không nội bộ chỉ làm `dich_may: false`. Cờ tắt hoặc chưa có bảng: chỉ `vi`.
+- `ngon-ngu.js`: ghi tập `machine` từ danh sách; ngôn ngữ không có dịch máy thì đoạn dài không gửi đi, được tính là chưa dịch, trạng thái `mot_phan` và hiện nút thử lại. Nút thử lại tải lại danh sách như cũ.
+- Kiểm thử máy chủ: `NgonNguTest` thêm 2 và sửa 4 (setUp dùng thư mục bảng tạm cho `en`, `fr`, `zh-Hant`); `test_chi_cong_bo_ngon_ngu_co_bang_dich_va_anh_xa_phon_the` (ja có bảng không có mô hình → `dich_may: false`; de có mô hình không có bảng → không liệt kê; `xx` ngoài cấu hình → không liệt kê), `test_may_dich_tat_ngon_ngu_co_bang_van_chon_duoc_va_tra_bang`, `test_chua_co_bang_nao_chi_con_tieng_viet`. `NgonNguTest` + `NgonNguTichHopTest` 25/25.
+- Trình duyệt, `/cua-hang`, bảng tạm `en.json` 2 mục (đã xóa):
+  - Giả lập danh sách trả `dich_may: false`: "Trang chủ" thành "Home", đoạn dài giữ tiếng Việt, trạng thái `mot_phan`, nút thử lại hiện, chọn `en` vẫn được, không có yêu cầu `POST /ngon-ngu/dich` kể cả sau khi bấm thử lại; quay về `vi` khôi phục bản gốc.
+  - LibreTranslate thật đang chạy: `dich_may` của `en` là `true`, chỉ gửi đoạn 23 âm tiết, trạng thái `xong`.
+- Hệ quả: trên máy dùng chung, cờ `NGON_NGU_BAT` đang bật nhưng chưa có tệp bảng nào, nên bộ chọn hiện chỉ còn tiếng Việt cho tới mục 5.4.
+
 ## Bước tiếp
 
-Mục 5.3 (danh sách ngôn ngữ dựa trên bảng), rồi 5.4; 5.5 do chủ duyệt; sau đó nghiệm thu nhóm 4.
+Mục 5.4 (công cụ liệt kê chữ thiếu bảng, gom chữ giao diện, soạn bảng 14 ngôn ngữ); 5.5 do chủ duyệt; sau đó nghiệm thu nhóm 4.
