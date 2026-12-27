@@ -379,6 +379,10 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
         </x-slot:duoi>
     </x-dau-trang>
 
+    @if (session('khong_con_ban'))
+        <p class="hop-bao" role="alert">{{ session('khong_con_ban') }}</p>
+    @endif
+
     <main class="khung trang">
         <nav class="duong-dan" aria-label="Vị trí trang">
             <ol>
