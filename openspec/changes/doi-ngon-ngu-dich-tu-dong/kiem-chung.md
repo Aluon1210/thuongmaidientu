@@ -56,6 +56,33 @@ Mục 3.2–3.5 và nhóm 4: đánh dấu vùng giữ nguyên trên các trang, 
 - Thử trên trình duyệt thật ở trang sản phẩm, nạp bản đã build, giả lập hai đường dẫn dịch trong trang (không bật cờ trong `.env` dùng chung): bốn ô nhập giữ nguyên giá trị; 0 vùng giữ nguyên bị dịch; không đoạn nào chứa số, tên cửa hàng hay đơn vị đo được gửi đi. Chưa thử trang quản trị trên trình duyệt vì chưa đăng nhập; thay bằng kiểm thử dựng bảng khách hàng.
 - Kiểm thử: `NgonNguTest` 18/18, `KhachHangManHinhTest` 7/7, 20 nhóm cửa hàng, tài khoản, quầy, ca, chấm công, quyền đơn vị 177 bài và nhóm xác thực 20 bài đạt sau khi sửa ba bài tìm nguyên câu có tên đơn vị; `node --test tests/JavaScript/` 5/5; PHPStan trọn bộ 0 lỗi; Pint đạt; `npm run build` đạt.
 
-## Bước tiếp
+## Bước tiếp (cũ)
 
 Mục 3.2, 3.4, 3.5 và nhóm 4. Câu hỏi mở: tên sản phẩm (thường là thương hiệu và mẫu máy như "Apple Watch SE") hiện vẫn được dịch như nội dung dữ liệu.
+
+# Mục 3.4, ngày 27/12/2026
+
+Thử trên trình duyệt thật với bản đã build, giả lập hai đường dẫn dịch trong trang (có độ trễ 150–800 ms), không bật cờ trong `.env` dùng chung.
+
+| Tình huống | Trước khi sửa | Sau khi sửa |
+| --- | --- | --- |
+| Đổi sắp xếp ở `/cua-hang` (cập nhật Livewire) | Khoảng 50 đoạn đã dịch chớp về tiếng Việt khoảng 300 ms; `morph.updating` chạy 352 lần, mỗi lần duyệt mọi bản ghi | Số đoạn chưa dịch trong vùng nhìn giữ nguyên suốt lượt cập nhật; 1 yêu cầu cho chữ mới |
+| Trang đứng yên 2,5–3 giây sau khi dịch | 0 yêu cầu | 0 yêu cầu (không lặp dịch) |
+| Chọn tiếng Pháp (trả chậm 800 ms) rồi quay về tiếng Việt ngay | — | Phản hồi đến muộn bị bỏ, trang giữ tiếng Việt, `lang="vi"` |
+| Đổi Anh → Pháp | — | Không gửi bản tiếng Anh đi dịch; không còn chữ tiếng Anh; vùng đã dịch có `lang="fr"` |
+| Mở hộp thoại "Giao đến" (Alpine) | — | Chữ trong hộp thoại được dịch |
+| `wire:navigate` đăng nhập → đăng ký → quay lại, rồi chọn tiếng Việt | — | Cả hai trang được dịch; bản ghi không phình (9); chọn tiếng Việt khôi phục hết, không còn bản dịch trong bản chụp quay lại |
+
+Đã sửa trong `resources/js/ngon-ngu.js`:
+
+- Bỏ móc `morph.updating` (móc `morph` đã khôi phục cả thành phần trước khi so sánh); thêm `island.morph` và `island.morphed` cho cập nhật từng mảnh của Livewire 4.
+- Sau `morphed` áp ngay bản dịch đã có (`applyCached`) rồi mới hẹn dịch phần mới.
+- Bỏ `.so` khỏi danh sách bỏ qua: đây là lớp kiểu chữ số, nằm ở 17 chỗ có chữ ("56 sản phẩm", "Đã bán", "Trang 1/3"). Bộ tách đã giữ số, tiền, mã, ngày; thử lại thấy giá và số không bị gửi đi.
+
+Kiểm thử: `node --test tests/JavaScript/` 5/5, `NgonNguTest` 18/18, `npm run build` đạt.
+
+Chưa đánh dấu xong mục 3.4: chưa thử thông báo và hộp thoại của Filament trên trình duyệt vì trình duyệt chưa đăng nhập; chưa thử cập nhật từng mảnh (dự án chưa dùng island). Sẽ thử trong mục 4.2.
+
+## Bước tiếp
+
+Thử thông báo, hộp thoại Filament khi có phiên đăng nhập; sau đó mục 3.2, 3.5 và nhóm 4. Câu hỏi mở: tên sản phẩm có giữ nguyên không.

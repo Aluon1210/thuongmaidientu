@@ -1,6 +1,6 @@
 import { tachNoiDung, ghepNoiDung } from './ngon-ngu-noi-dung';
 
-const SKIP = 'script,style,noscript,template,svg,canvas,code,pre,textarea,input,[contenteditable]:not([contenteditable="false"]),[translate="no"],.notranslate,[data-ngon-ngu],.tiptap,.ProseMirror,.fi-fo-rich-editor,.fi-fo-code-editor,.fi-fo-markdown-editor,.logo,.so,[data-dinh-danh],#phpdebugbar,.phpdebugbar';
+const SKIP = 'script,style,noscript,template,svg,canvas,code,pre,textarea,input,[contenteditable]:not([contenteditable="false"]),[translate="no"],.notranslate,[data-ngon-ngu],.tiptap,.ProseMirror,.fi-fo-rich-editor,.fi-fo-code-editor,.fi-fo-markdown-editor,.logo,[data-dinh-danh],#phpdebugbar,.phpdebugbar';
 const ATTRIBUTES = ['placeholder', 'title', 'aria-label', 'alt'];
 const STORAGE = 'khoinghiep_ngon_ngu';
 const COPY = {
@@ -52,12 +52,13 @@ class NgonNgu {
         const hooks = () => {
             if (this.hooksInstalled) return;
             this.hooksInstalled = true;
-            const before = ({ el }) => { this.restore(el); };
-            window.Livewire.hook('morph', before);
-            window.Livewire.hook('morph.updating', before);
-            window.Livewire.hook('morph.updated', () => this.schedule());
-            window.Livewire.hook('morph.added', () => this.schedule());
-            window.Livewire.hook('morphed', () => this.schedule());
+            // Khoi phuc ban goc ca thanh phan truoc khi so sanh, de Livewire khong thay chu da dich la khac.
+            window.Livewire.hook('morph', ({ el }) => this.restore(el));
+            window.Livewire.hook('island.morph', ({ startNode }) => this.restore(startNode.parentElement));
+            // Ap ngay ban dich da co de chu khong chop ve tieng Viet, roi moi dich phan moi.
+            const after = () => { this.applyCached(); this.schedule(); };
+            window.Livewire.hook('morphed', after);
+            window.Livewire.hook('island.morphed', after);
         };
         document.addEventListener('livewire:init', hooks);
         if (window.Livewire) hooks();
@@ -325,6 +326,10 @@ class NgonNgu {
                 el.lang = this.selected;
             }
         }
+    }
+
+    applyCached() {
+        if (this.config && this.selected !== 'vi' && this.available.has(this.selected)) this.apply(this.collect());
     }
 
     schedule() {
