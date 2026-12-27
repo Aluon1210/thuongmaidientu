@@ -6,8 +6,16 @@ export function tachNoiDung(text) {
     let offset = 0;
     const add = (value, keep = false) => {
         const chunks = Array.from(value);
-        for (let i = 0; i < chunks.length; i += 900) {
-            const raw = chunks.slice(i, i + 900).join('');
+        for (let i = 0; i < chunks.length;) {
+            let end = Math.min(i + 900, chunks.length);
+            // Cat o cuoi cau, khong co thi o khoang trang, de khong dich nua cau hoac nua tu.
+            if (end < chunks.length) {
+                const khung = chunks.slice(i, end).join('');
+                const cut = Math.max(khung.search(/[.!?…。！？][^.!?…。！？]*$/u) + 1, 0) || khung.search(/\s\S*$/u) + 1;
+                if (cut > 300) end = i + Array.from(khung.slice(0, cut)).length;
+            }
+            const raw = chunks.slice(i, end).join('');
+            i = end;
             const match = raw.match(/^(\s*)([\s\S]*?)(\s*)$/u);
             parts.push({ raw, before: match[1], text: match[2], after: match[3], keep: keep || !/\p{L}/u.test(match[2]) });
         }

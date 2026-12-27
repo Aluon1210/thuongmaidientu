@@ -36,3 +36,29 @@ test('giu don vi do di lien so nhung khong nuot chu', () => {
     assert.deepEqual(giu('Có 5 món'), ['5']);
     assert.deepEqual(giu('Còn 2 giờ'), ['2']);
 });
+
+test('doan dai cat o cuoi cau hoac khoang trang, khong cat giua tu', () => {
+    const cau = 'Áo thun mềm mại thoáng mát cho mùa hè rất dễ chịu. ';
+    const parts = tachNoiDung(cau.repeat(40)).filter(part => !part.keep);
+    assert.ok(parts.length > 1);
+    assert.ok(parts.every(part => part.text.endsWith('.')));
+    const khongDau = 'chu '.repeat(400) + 'cuoi';
+    const tu = tachNoiDung(khongDau).filter(part => !part.keep);
+    assert.ok(tu.every(part => /^chu|^cuoi/.test(part.text) && /(chu|cuoi)$/.test(part.text)));
+    assert.equal(ghepNoiDung(tachNoiDung(cau.repeat(40)), () => undefined), cau.repeat(40));
+    const mot = 'x'.repeat(2000);
+    assert.equal(ghepNoiDung(tachNoiDung(mot), () => undefined), mot);
+});
+
+test('chu giong HTML duoc gui va ghep nhu chu thuong', () => {
+    const original = 'Xem <b>chi tiết</b> & "khuyến mãi"';
+    const parts = tachNoiDung(original);
+    assert.equal(ghepNoiDung(parts, () => '<img src=x onerror=alert(1)>'), '<img src=x onerror=alert(1)>');
+    assert.equal(parts.filter(part => !part.keep).map(part => part.text).join(''), original);
+});
+
+test('nhan tron so giu so va dau cach o hai ben', () => {
+    const original = 'Còn 3 cửa hàng, giao trong 2 giờ';
+    const map = { Còn: 'Available at', 'cửa hàng, giao trong': 'stores, delivery within', giờ: 'hours' };
+    assert.equal(ghepNoiDung(tachNoiDung(original), text => map[text]), 'Available at 3 stores, delivery within 2 hours');
+});

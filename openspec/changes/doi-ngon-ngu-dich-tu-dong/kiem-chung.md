@@ -107,6 +107,30 @@ Còn lại, ngoài phạm vi 3.4: tên cửa hàng nối trong chuỗi PHP ở t
 
 Kiểm thử: `CaLamManHinhTest` 4/4, `NgonNguTest` 18/18, `node --test tests/JavaScript/` 5/5, `npm run build` đạt.
 
-## Bước tiếp
+## Bước tiếp (cũ)
 
 Mục 3.2, 3.5 và nhóm 4. Câu hỏi mở: tên sản phẩm có giữ nguyên không; có đánh dấu tên đơn vị trong các thông báo dựng bằng PHP không.
+
+# Mục 3.2, ngày 27/12/2026
+
+Đã sửa: bộ tách cắt đoạn dài đúng 900 ký tự nên có thể rơi giữa câu hoặc giữa từ. Nay cắt ở dấu kết câu gần nhất trong khung 900 ký tự, không có thì ở khoảng trắng, chỉ cắt cứng khi không tìm được chỗ sau ký tự thứ 300.
+
+Kiểm thử tự động (`node --test tests/JavaScript/`, 8/8): đoạn dài cắt ở cuối câu và ở khoảng trắng, ghép lại nguyên văn kể cả chuỗi 2.000 ký tự liền; chữ giống HTML được gửi và ghép như chữ thường; nhãn trộn số giữ số và dấu cách hai bên; khoảng trắng; đường dẫn; email; mã.
+
+Thử trên trình duyệt với khối nội dung chèn ngoài vùng Livewire ở `/cua-hang`, bộ dịch giả lập:
+
+| Tình huống | Kết quả |
+| --- | --- |
+| Đoạn 2.500 ký tự | Chia 3 phần, mỗi phần kết thúc ở "khách hàng."; đoạn dài nhất gửi đi 854 ký tự |
+| 80 nhãn khác nhau | 5 đợt, đợt lớn nhất 30 đoạn và 1.189 ký tự; dịch đủ 80 |
+| Chữ lồng `<b>`, `<a>` | Từng nút chữ được dịch, thẻ và thuộc tính giữ nguyên, có `lang="en"` ở phần tử đã dịch trọn |
+| Khoảng trắng, xuống dòng đầu cuối | Giữ nguyên |
+| Bộ dịch trả `<img src=x onerror=...><b>…` | Hiện thành chữ, không thêm ảnh hay thẻ, không chạy mã |
+| Đổi liên tục Pháp → Việt → Anh → Pháp → Anh → Việt → Pháp, mỗi phản hồi chậm 300 ms | Dừng ở tiếng Pháp, 80/80 nhãn tiếng Pháp, không còn chữ tiếng Anh, không dịch chồng, không gửi bản dịch đi dịch tiếp |
+| Quay về tiếng Việt | HTML khối thử khớp từng ký tự với bản gốc, không còn thuộc tính `lang` thêm vào |
+
+Ghi chú: nội dung chèn vào trong vùng Livewire bị Livewire thay khi thành phần cập nhật; đây là cách Livewire quản lý trang, không phải lỗi của bộ dịch.
+
+## Bước tiếp
+
+Mục 3.5 và nhóm 4. Câu hỏi mở: tên sản phẩm có giữ nguyên không; có đánh dấu tên đơn vị trong các thông báo dựng bằng PHP không.
