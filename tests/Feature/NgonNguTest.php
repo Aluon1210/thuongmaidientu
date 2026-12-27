@@ -275,4 +275,20 @@ class NgonNguTest extends TestCase
             }
         }
     }
+
+    public function test_bang_dich_that_doc_duoc_cho_moi_ngon_ngu_cau_hinh(): void
+    {
+        config(['ngon-ngu.thu_muc_bang' => lang_path('giao-dien')]);
+        $dich = app(DichTuDong::class);
+        foreach (array_keys(config('ngon-ngu.ngon_ngu')) as $ma) {
+            if ($ma === 'vi') {
+                continue;
+            }
+            $bang = $dich->bang($ma);
+            $this->assertNotNull($bang, "Thieu bang {$ma}");
+            $this->assertGreaterThan(800, count($bang['bang']), "Bang {$ma} qua it muc");
+            $this->assertSame('Cart', $dich->bang('en')['bang']['Giỏ hàng']);
+        }
+        $this->getJson('/ngon-ngu')->assertOk()->assertJsonCount(15, 'ngon_ngu');
+    }
 }
