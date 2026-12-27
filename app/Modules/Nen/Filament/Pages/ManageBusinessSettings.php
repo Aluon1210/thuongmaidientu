@@ -3,17 +3,23 @@
 namespace App\Modules\Nen\Filament\Pages;
 
 use App\Modules\Nen\Settings\BusinessSettings;
+use App\Modules\Nen\Support\GuiThu;
 use App\Modules\ThanhToan\Support\MaQrChuyenKhoan;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Pages\SettingsPage;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
+use Throwable;
 use UnitEnum;
 
 /**
@@ -43,6 +49,68 @@ class ManageBusinessSettings extends SettingsPage
     public static function canAccess(): bool
     {
         return Auth::user()?->can('View:ManageBusinessSettings') ?? false;
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('guiThuThu')
+                ->label('Gửi thư thử')
+                ->icon(Heroicon::OutlinedEnvelope)
+                ->color('gray')
+                ->authorize(fn (): bool => static::canAccess())
+                ->modalDescription('Gửi ngay một thư để kiểm tra máy chủ thư.')
+                ->modalSubmitActionLabel('Gửi')
+                ->fillForm(fn (): array => ['email' => Auth::user()?->email])
+                ->schema([
+                    TextInput::make('email')->label('Gửi tới địa chỉ')->email()->required()->maxLength(255),
+                ])
+                ->action(fn (array $data) => $this->guiThuThu($data['email'])),
+        ];
+    }
+
+    private function guiThuThu(string $email): void
+    {
+        // Toi da 5 lan trong 10 phut moi nguoi, tinh ca lan loi: nut nay khong duoc thanh cong cu gui thu rac.
+        $khoa = 'gui-thu-thu:'.Auth::id();
+        if (RateLimiter::tooManyAttempts($khoa, 5)) {
+            $phut = (int) ceil(RateLimiter::availableIn($khoa) / 60);
+            Notification::make()->warning()->title("Bạn đã gửi thử quá nhiều lần. Thử lại sau {$phut} phút.")->send();
+
+            return;
+        }
+        RateLimiter::hit($khoa, 600);
+
+        try {
+            GuiThu::thu($email);
+        } catch (Throwable $loi) {
+            report($loi);
+            // Khong hien nguyen van loi: co the lo ten dang nhap hay chi tiet may chu.
+            Notification::make()->danger()->title('Chưa gửi được thư')->body(self::lyDo($loi))->persistent()->send();
+
+            return;
+        }
+
+        if (in_array(config('mail.default'), ['log', 'array'], true)) {
+            Notification::make()->warning()->title('Thư không ra ngoài')
+                ->body('Máy này đang để MAIL_MAILER='.config('mail.default').'. Đặt MAIL_MAILER=smtp trong tệp .env để gửi thật.')->send();
+
+            return;
+        }
+
+        Notification::make()->success()->title('Đã gửi thư thử tới '.$email)->body('Kiểm tra hộp thư, kể cả mục thư rác.')->send();
+    }
+
+    private static function lyDo(Throwable $loi): string
+    {
+        $chu = $loi->getMessage();
+
+        return match (true) {
+            ! $loi instanceof TransportExceptionInterface => 'Cấu hình thư bị lỗi. Kiểm tra các dòng MAIL_ trong tệp .env; chi tiết ở nhật ký máy chủ.',
+            str_contains($chu, 'authenticat') || str_contains($chu, '535') => 'Máy chủ thư từ chối đăng nhập. Kiểm tra MAIL_USERNAME và MAIL_PASSWORD.',
+            str_contains($chu, 'Connection') => 'Không kết nối được máy chủ thư. Kiểm tra MAIL_HOST, MAIL_PORT, MAIL_SCHEME và tường lửa.',
+            default => 'Máy chủ thư không nhận thư. Kiểm tra địa chỉ nhận và MAIL_FROM_ADDRESS; chi tiết ở nhật ký máy chủ.',
+        };
     }
 
     /**

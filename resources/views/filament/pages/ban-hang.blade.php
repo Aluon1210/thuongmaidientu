@@ -1,4 +1,9 @@
 <x-filament-panels::page>
+    {{-- Man ban dung tren may tinh bang: moi nut va o nhap cao, rong it nhat 44px (QUAY-02). --}}
+    <style>
+        .fi-main .fi-btn, .fi-modal .fi-btn { min-height: 2.75rem; min-width: 2.75rem; }
+        .fi-main .fi-input, .fi-main .fi-select-input { min-height: 2.75rem; }
+    </style>
     @if (! $cuaHang)
         <p role="status" style="font-weight: 600">{{ $lyDo }}</p>
     @else

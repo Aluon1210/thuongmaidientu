@@ -70,7 +70,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
             'Trang chủ',
             'Giá trên web là giá tại quầy, ở mọi cửa hàng. Đặt trực tuyến, cửa hàng gần bạn giao đến tận nơi.',
             TheSeo::diaChi('home'),
-        )]);
+        ), 'duLieuCoCauTruc' => TheSeo::trangWeb()]);
     }
 }; ?>
 
