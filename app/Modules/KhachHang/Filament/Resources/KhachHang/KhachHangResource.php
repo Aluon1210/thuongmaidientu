@@ -8,6 +8,7 @@ use App\Modules\KhachHang\Filament\Resources\KhachHang\Pages\ViewKhachHang;
 use App\Modules\KhachHang\Models\KhachHang;
 use App\Modules\KhachHang\Support\LichSuMua;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\TienIch;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
@@ -110,6 +111,8 @@ class KhachHangResource extends Resource
                 TextEntry::make('diem')->label('Điểm')->state(fn (KhachHang $record): int => $record->diem())->numeric(thousandsSeparator: '.')->weight('bold')
                     ->color(fn (int $state): ?string => $state < 0 ? 'danger' : null)
                     ->helperText(fn (KhachHang $record): ?string => $record->diem() < 0 ? 'Âm vì khách đã tiêu điểm của đơn bị hủy hoặc hàng trả lại. Điểm tích sau sẽ bù vào.' : null),
+                TextEntry::make('hang')->label('Hạng thành viên')->state(fn (KhachHang $record): string => $record->dongHang())
+                    ->helperText(fn (KhachHang $record): string => 'Mua '.TienIch::tien($record->hang()['chiTieu']).' trong 12 tháng gần nhất.'),
                 TextEntry::make('ngay_sinh')->label('Ngày sinh')->date('d/m/Y')->placeholder('—'),
                 TextEntry::make('ngung_nhan_thu_at')->label('Thư tri ân')->state(fn (KhachHang $record): string => $record->ngung_nhan_thu_at === null ? 'Đang nhận' : 'Đã ngừng nhận'),
                 TextEntry::make('dia_chi')->label('Địa chỉ')->placeholder('—'),

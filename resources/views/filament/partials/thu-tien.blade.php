@@ -24,6 +24,7 @@
             <x-filament::input id="so-dien-thoai" type="tel" inputmode="tel" wire:model.live.debounce.500ms="soDienThoai" maxlength="20" autocomplete="off" />
         </x-filament::input.wrapper>
         @error('so_dien_thoai') <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
+        @if ($hangKhach !== null) <p role="status">{{ $hangKhach }}</p> @endif
     </div>
     <div>
         <label for="ten-khach">Tên khách (khi khách mới)</label>
