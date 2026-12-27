@@ -119,13 +119,48 @@ class DanhGiaManHinhTest extends TestCase
 
         $bang = $this->bang();
         app(KiemDuyetNoiDung::class)->duyet($chu, $danhGia);
-        $bang->call('mountAction', 'duyet', [], $dong)->assertNotified('Nội dung đã được xử lý. Tải lại để xem trạng thái mới.');
+        $bang->call('mountAction', 'duyet', [], $dong)->assertNotified($this->daXuLy($chu));
 
         $bang = $this->bang()->set('activeTab', 'da_duyet')->mountAction(TestAction::make('traLoi')->table($danhGia));
         app(KiemDuyetNoiDung::class)->traLoi($chu, $danhGia, 'Người thứ nhất');
         $bang->fillForm(['tra_loi' => 'Người thứ hai'])->callMountedAction();
         $this->assertSame(['mountedActions.0.data.tra_loi' => ['Nội dung này đã được trả lời.']], $bang->errors()->toArray());
         $this->assertSame('Người thứ nhất', $danhGia->refresh()->tra_loi);
+    }
+
+    public function test_hai_nguoi_cung_xu_ly_chi_luot_dau_co_tac_dung(): void
+    {
+        $chu = $this->lamViec('chu@example.com', 'DN');
+
+        // Ca hai cung thay "cho duyet"; nguoi kia bam truoc, nguoi nay bam nut nguoc lai.
+        foreach ([['duyet', 'tuChoi', 'da_duyet'], ['tuChoi', 'duyet', 'tu_choi']] as [$truoc, $sau, $con]) {
+            $danhGia = $this->mot('cho_duyet');
+            $bang = $this->bang()->assertSeeHtml('\\u0022thay\\u0022:\\u0022cho_duyet\\u0022');
+            app(KiemDuyetNoiDung::class)->{$truoc}($chu, DanhGia::query()->findOrFail($danhGia->id));
+            $bang->call('mountAction', $sau, ['thay' => 'cho_duyet'], ['table' => true, 'recordKey' => (string) $danhGia->id])
+                ->assertNotified($this->daXuLy($chu));
+            $this->assertSame($con, $danhGia->refresh()->trang_thai);
+        }
+    }
+
+    public function test_san_pham_bi_go_luc_dang_mo_trang_thi_bao_thay_vi_404(): void
+    {
+        $dienDu = ['so_sao' => '5', 'ho_ten' => 'A', 'email' => self::EMAIL];
+        foreach ([$dienDu, [], $dienDu + ['trang_web' => 'http://rac']] as $duLieu) {
+            DB::table('san_pham')->where('duong_dan', self::MA)->update(['trang_thai' => 'da_dang']);
+            $trang = $this->trang()->set($duLieu);
+            DB::table('san_pham')->where('duong_dan', self::MA)->update(['trang_thai' => 'ban_nhap']);
+
+            $trang->call('guiDanhGia')->assertRedirect(route('cua-hang'));
+            $this->assertSame('Sản phẩm này không còn bán, không gửi được đánh giá.', session('khong_con_ban'));
+        }
+        $this->assertSame(0, DanhGia::query()->count());
+        $this->get(route('cua-hang'))->assertOk()->assertSee('Sản phẩm này không còn bán');
+    }
+
+    private function daXuLy(User $nguoi): string
+    {
+        return 'Đánh giá này đã được '.$nguoi->name.' xử lý trước đó. Tải lại để xem trạng thái mới.';
     }
 
     public function test_chi_nguoi_co_quyen_o_don_vi_goc_mo_duoc(): void

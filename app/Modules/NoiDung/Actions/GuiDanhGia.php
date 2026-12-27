@@ -37,7 +37,7 @@ class GuiDanhGia
             // Khoa dong san pham truoc khi kiem trung: bang khong co rang buoc khong trung.
             DB::table('san_pham')->where('id', $sanPham)->lockForUpdate()->first();
             if (! DanhMucWeb::sanPhamDangBan()->where('san_pham.id', $sanPham)->exists()) {
-                throw ValidationException::withMessages(['danh_gia' => 'Sản phẩm này không còn trên trang web.']);
+                throw ValidationException::withMessages(['danh_gia' => 'Sản phẩm này không còn bán, không gửi được đánh giá.']);
             }
 
             $daGui = DanhGia::query()->where('san_pham_id', $sanPham)->whereIn('trang_thai', ['cho_duyet', 'da_duyet'])

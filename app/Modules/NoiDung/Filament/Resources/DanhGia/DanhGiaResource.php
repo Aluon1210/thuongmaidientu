@@ -74,12 +74,12 @@ class DanhGiaResource extends Resource
                     ->label('Duyệt')
                     ->icon(Heroicon::OutlinedCheck)
                     ->color('success')
-                    ->action(self::chay(fn (KiemDuyetNoiDung $kiemDuyet, User $nguoi, DanhGia|BinhLuan $danhGia) => $kiemDuyet->duyet($nguoi, $danhGia), 'Đã duyệt, '.static::getModelLabel().' hiện trên trang web.')),
+                    ->action(self::chay(fn (KiemDuyetNoiDung $kiemDuyet, User $nguoi, DanhGia|BinhLuan $danhGia, array $data) => $kiemDuyet->duyet($nguoi, $danhGia, $data['thay']), 'Đã duyệt, '.static::getModelLabel().' hiện trên trang web.')),
                 self::thaoTac('tuChoi', fn (DanhGia|BinhLuan $danhGia): bool => $danhGia->trang_thai !== 'tu_choi')
                     ->label('Từ chối')
                     ->icon(Heroicon::OutlinedXMark)
                     ->color('danger')
-                    ->action(self::chay(fn (KiemDuyetNoiDung $kiemDuyet, User $nguoi, DanhGia|BinhLuan $danhGia) => $kiemDuyet->tuChoi($nguoi, $danhGia), 'Đã từ chối, '.static::getModelLabel().' không hiện trên trang web.')),
+                    ->action(self::chay(fn (KiemDuyetNoiDung $kiemDuyet, User $nguoi, DanhGia|BinhLuan $danhGia, array $data) => $kiemDuyet->tuChoi($nguoi, $danhGia, $data['thay']), 'Đã từ chối, '.static::getModelLabel().' không hiện trên trang web.')),
                 self::thaoTac('traLoi', fn (DanhGia|BinhLuan $danhGia): bool => $danhGia->trang_thai === 'da_duyet' && $danhGia->tra_loi === null)
                     ->label('Trả lời')
                     ->icon(Heroicon::OutlinedChatBubbleLeftRight)
@@ -121,7 +121,7 @@ class DanhGiaResource extends Resource
      */
     private static function thaoTac(string $ten, Closure $hien): Action
     {
-        return Action::make($ten)
+        return NutDuyet::make($ten)
             // KiemDuyetNoiDung tu mo giao dich.
             ->databaseTransaction(false)
             ->authorize('update')
@@ -131,7 +131,8 @@ class DanhGiaResource extends Resource
 
     private static function chay(Closure $goi, string $thanhCong): Closure
     {
-        return function (DanhGia|BinhLuan $record, array $data, Action $action) use ($goi, $thanhCong): void {
+        return function (DanhGia|BinhLuan $record, array $data, array $arguments, Action $action) use ($goi, $thanhCong): void {
+            $data['thay'] = is_string($arguments['thay'] ?? null) ? $arguments['thay'] : null;
             try {
                 $goi(app(KiemDuyetNoiDung::class), Auth::user(), $record, $data);
             } catch (ValidationException $loi) {
