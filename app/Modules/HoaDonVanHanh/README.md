@@ -4,11 +4,11 @@ Hóa đơn điện tử, sao lưu, giám sát truy cập, báo lỗi cho ngườ
 
 Lớp mới đặt trong `App\Modules\HoaDonVanHanh`. Cách dùng chung cho mọi mô-đun: [README](../README.md).
 
-**Bảng được ghi:** chưa có, thẻ đầu tiên cần lưu dữ liệu sẽ tạo.
+**Bảng được ghi:** `hoa_don_dien_tu`
 
 ## Ca sử dụng
 
-- [UC-901](../../../docs/ca-su-dung.md#uc-901) Phát hành hóa đơn điện tử (chưa làm)
+- [UC-901](../../../docs/ca-su-dung.md#uc-901) Phát hành hóa đơn điện tử (chạy với bản giả lập)
 - [UC-902](../../../docs/ca-su-dung.md#uc-902) Điều chỉnh hóa đơn khi trả, hủy (chưa làm)
 - [UC-903](../../../docs/ca-su-dung.md#uc-903) Sao lưu và khôi phục
 - [UC-904](../../../docs/ca-su-dung.md#uc-904) Giám sát truy cập, chặn địa chỉ mạng (chưa làm)
@@ -25,7 +25,10 @@ dùng cho phát triển và kiểm thử (driver mặc định `gia_lap`): gửi
 cũ, `thayThe` luôn ra số mới kể cả khi dùng lại đúng mã đơn gốc (ca hủy đơn ở UC-902) và tự lặp lại
 đúng khi gọi lại cùng một yêu cầu thay thế, mô phỏng được lỗi mạng và bị từ chối qua
 `duaVaoLoiMang()`/`duaVaoTuChoi()`, từ chối khởi tạo ở production. Chưa nối đường gửi lên cơ quan
-thuế thật (bước 2, 3 chờ QĐ-14) và chưa gọi tới từ nơi bán hàng (HD-02, HD-03).
+thuế thật (bước 2, 3 chờ QĐ-14).
+
+HD-02: `Listeners/LapHoaDonKhiDonXong` nghe `DonHoanThanh`, `Actions/LapHoaDon` ghi và gửi (`Jobs/GuiHoaDon`), trang
+`Filament/Pages/HoaDonChuaGui` (quyền `XuLy:HoaDon`), lệnh `hoa-don:gui-sot` chạy 23:00. Điều chỉnh khi trả, hủy là HD-03.
 
 `Support/BaoNguoiTruc` (VH-04) gửi thư cho `NGUOI_TRUC_EMAIL` khi có lỗi máy chủ, sao lưu hỏng hay
 việc hàng đợi hỏng: lỗi giống nhau trong 15 phút chỉ một thư (thư tổng kết số lần lặp gửi sau), thông

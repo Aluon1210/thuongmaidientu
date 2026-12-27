@@ -49,6 +49,9 @@ trait ThuTien
 
     public ?int $nguoiBan = null;
 
+    /** @var array<string, mixed> thong tin nguoi mua tren hoa don dien tu (HD-02), bo trong duoc */
+    public array $nguoiMua = [];
+
     /** @var array<int, array<int, string>> [bien_the_id => so se-ri tung may] */
     public array $seri = [];
 
@@ -83,6 +86,7 @@ trait ThuTien
                 'ten_khach' => $this->tenKhach,
                 'seri' => $this->seri,
                 'ma_ck' => $this->noiDungCk(),
+                'nguoi_mua' => $this->nguoiMua,
             ]);
 
             // Lan nguoc tu sao ke ngan hang ra don. Don da ban xong: ghi loi thi bao cho lap trinh, khong bao loi cho thu ngan.
@@ -98,7 +102,7 @@ trait ThuTien
                 'khac' => (int) array_sum(array_map(fn (array $k): int => (int) BanTaiQuay::soTien($k['so_tien']), $this->khoanKhac)),
             ];
             $this->ketQua = null;
-            $this->reset('soDienThoai', 'tenKhach', 'tienKhachDua', 'khoanKhac', 'nguoiBan', 'seri', 'giamGia', 'kieuGiam', 'lyDoGiam', 'soDiem', 'maGiaoDich', 'soTienVe');
+            $this->reset('soDienThoai', 'tenKhach', 'tienKhachDua', 'khoanKhac', 'nguoiBan', 'seri', 'giamGia', 'kieuGiam', 'lyDoGiam', 'soDiem', 'maGiaoDich', 'soTienVe', 'nguoiMua');
         } catch (ValidationException $loi) {
             foreach ($loi->errors() as $o => $cau) {
                 $this->addError($o, $cau[0]);
@@ -194,7 +198,7 @@ trait ThuTien
     protected function giamGiaHien(int $tienHang): array
     {
         if ($tienHang === 0) {
-            $this->reset('giamGia', 'kieuGiam', 'lyDoGiam', 'soDiem', 'khoanKhac', 'maGiaoDich', 'soTienVe');
+            $this->reset('giamGia', 'kieuGiam', 'lyDoGiam', 'soDiem', 'khoanKhac', 'maGiaoDich', 'soTienVe', 'nguoiMua');
             if (($ma = Cache::pull($this->khoaGio().'.ck')) !== null) {
                 app(DoiChieuTienVe::class)->boDangCho($ma);
             }

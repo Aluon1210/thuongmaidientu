@@ -752,3 +752,11 @@ Hai đường dẫn công khai, không cần đăng nhập, qua lớp kiểm tra
 - **`banTheoBienThe(Builder $donHoanThanh): Builder`** — cột `bien_the_id`, `da_ban`, `tien_hang`; hàng trả đã trừ. Có thể có dòng `da_ban` bằng 0 hoặc âm, nơi gọi tự bỏ. Không có đơn thì rỗng. KHO-16 gọi: `banTheoBienThe(donHoanThanhTrongKhoang($tu, $den)->where('don_hang.don_vi_id', $cuaHang))`, `$tu`, `$den` là giờ UTC.
 - **`giaTriTon(Builder $donVi): array{gia_von, gia_ban}`** — `$donVi` từ `phamVi($user, $loc)->select('org_units.id')`; giá bán là giá hiện tại của biến thể. Không có tồn thì cả hai bằng 0.
 - **Kiểm thử:** `TongQuanTest`.
+
+### HD-02 · Hóa đơn điện tử của đơn bán
+
+- **Lập:** nghe `DonHoanThanh` (bỏ qua đơn trả), ghi `hoa_don_dien_tu` trong giao dịch bán, gửi qua hàng đợi sau khi giao dịch xong.
+- **Người mua:** `BanTaiQuay::hoanThanh` nhận thêm `nguoi_mua{ten, ma_so_thue, dia_chi, email}` (không bắt buộc); sai dạng thì `ValidationException` khóa `nguoi_mua.*`, không tạo đơn.
+- **Gửi:** `LapHoaDon::gui(int $hoaDonId): ?HoaDonDienTu`, gọi lại không ra hóa đơn thứ hai; trả `null` khi nơi khác đang gửi. Lỗi ghi vào cột `loi`.
+- **Màn hình:** `/admin/hoa-don-chua-gui`, quyền `XuLy:HoaDon` (Kế toán, Quản lý), theo phạm vi đơn vị. Cơ sở dữ liệu đang chạy phải `migrate` và chạy lại `RoleSeeder`.
+- **Kiểm thử:** `HoaDonDienTuTest`.

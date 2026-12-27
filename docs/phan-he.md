@@ -139,7 +139,7 @@ Mọi phân hệ đều được gọi NEN nên không vẽ mũi tên. Đường
 
 ### HD · Hóa đơn điện tử
 
-Chưa có mã. Sẽ có bảng `hoa_don_dien_tu`. Chỉ nghe sự kiện của DON, không để bán hàng chờ cơ quan thuế trả lời. Tự viết phần lập, lưu, gửi lại; đường gửi nằm sau một lớp nhỏ thay được (thẻ HD-01).
+Bảng `hoa_don_dien_tu`, mã ở `app/Modules/HoaDonVanHanh` (HD-02). Chỉ nghe sự kiện của DON, không để bán hàng chờ cơ quan thuế trả lời. Tự viết phần lập, lưu, gửi lại; đường gửi nằm sau một lớp nhỏ thay được (thẻ HD-01).
 
 ### VH · Vận hành
 

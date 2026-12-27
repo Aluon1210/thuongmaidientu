@@ -16,6 +16,7 @@ use App\Modules\DonTrucTuyen\Events\DonDaHuy;
 use App\Modules\DonTrucTuyen\Events\DonHoanThanh;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
+use App\Modules\HoaDonVanHanh\Listeners\LapHoaDonKhiDonXong;
 use App\Modules\HoaDonVanHanh\Support\BaoNguoiTruc;
 use App\Modules\HoaDonVanHanh\Support\DuongTruyenHoaDon;
 use App\Modules\HoaDonVanHanh\Support\DuongTruyenHoaDonGiaLap;
@@ -117,6 +118,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(DonDaHuy::class, [TichDiem::class, 'thuHoi']);
         Event::listen(DonHoanThanh::class, TinhHoaHong::class);
         Event::listen(DonDaHuy::class, [TinhHoaHong::class, 'huy']);
+        Event::listen(DonHoanThanh::class, LapHoaDonKhiDonXong::class);
         Event::listen(TienDaVe::class, ChotDonChoTraTien::class);
         // Thu cho nguoi truc (VH-04).
         Event::listen(JobFailed::class, [BaoNguoiTruc::class, 'viecHong']);
