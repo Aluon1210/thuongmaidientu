@@ -6,6 +6,7 @@ use App\Models\Anh;
 use App\Modules\Nen\Models\User;
 use App\Modules\NoiDung\Concerns\DangLenWeb;
 use App\Modules\NoiDung\Support\NoiDungBaiViet;
+use App\Modules\NoiDung\Support\TrangTinh;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -72,6 +73,10 @@ class BaiViet extends Model
                 $baiViet->chuyenMuc()->detach();
             }
         });
+
+        // Lien ket chan trang doi ngay khi dang, go, doi ten, xoa hay khoi phuc.
+        static::saved(fn () => TrangTinh::xoaDem());
+        static::deleted(fn () => TrangTinh::xoaDem());
     }
 
     /**
@@ -82,6 +87,12 @@ class BaiViet extends Model
     public function scopeDangHien(Builder $query): void
     {
         $query->where('trang_thai', 'da_dang')->where('dang_luc', '<=', now());
+    }
+
+    /** Ten duong dan cong khai theo loai bai. */
+    public function tenDuongDan(): string
+    {
+        return $this->loai === 'trang' ? 'trang' : 'tin-tuc.bai';
     }
 
     /** Noi dung da loc, in thang ra trang duoc. */

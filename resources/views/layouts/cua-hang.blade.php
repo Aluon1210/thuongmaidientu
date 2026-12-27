@@ -28,12 +28,22 @@
                 <a class="logo logo--sang" href="{{ route('home') }}">{{ config('app.name', 'Laravel') }}<span>.</span></a>
                 <p>Một giá ở mọi cửa hàng, đã gồm thuế GTGT.</p>
             </div>
-            <nav aria-label="Danh mục sản phẩm">
-                <h3>Mua sắm</h3>
-                @foreach (\App\Modules\DonTrucTuyen\Support\DanhMucWeb::nhom() as $idNhom => $nhomChan)
-                    <a href="{{ route('cua-hang', ['nhom' => $idNhom]) }}">{{ $nhomChan['ten'] }}</a>
-                @endforeach
-            </nav>
+            <div class="chan-trang__cot">
+                <nav aria-label="Danh mục sản phẩm">
+                    <h3>Mua sắm</h3>
+                    @foreach (\App\Modules\DonTrucTuyen\Support\DanhMucWeb::nhom() as $idNhom => $nhomChan)
+                        <a href="{{ route('cua-hang', ['nhom' => $idNhom]) }}">{{ $nhomChan['ten'] }}</a>
+                    @endforeach
+                </nav>
+                @if ($trangTinh = \App\Modules\NoiDung\Support\TrangTinh::chanTrang())
+                    <nav aria-label="Chính sách">
+                        <h3>Chính sách</h3>
+                        @foreach ($trangTinh as $trang)
+                            <a href="{{ route('trang', $trang['duong_dan']) }}">{{ $trang['tieu_de'] }}</a>
+                        @endforeach
+                    </nav>
+                @endif
+            </div>
         </div>
     </footer>
 </body>
