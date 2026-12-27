@@ -48,4 +48,10 @@ return [
         'khoa' => env('HOA_DON_DIEN_TU_KHOA'),
     ],
 
+    // Nguoi truc nhan thu su co (VH-04); nhieu dia chi cach dau phay, de trong thi khong gui.
+    'nguoi_truc' => [
+        'email' => env('NGUOI_TRUC_EMAIL'),
+        'kho_dem' => env('NGUOI_TRUC_KHO_DEM', 'file'),
+    ],
+
 ];

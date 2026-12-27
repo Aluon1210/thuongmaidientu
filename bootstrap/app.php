@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\HoaDonVanHanh\Support\BaoNguoiTruc;
 use App\Modules\Nen\Http\Middleware\GiamSatTruyCap;
 use App\Modules\Nen\Http\Middleware\SecurityHeaders;
 use App\Modules\NoiDung\Http\Middleware\ChanLapChiMuc;
@@ -38,4 +39,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Thu cho nguoi truc (VH-04). 404, 403, loi kiem du lieu Laravel khong dua vao report().
+        $exceptions->report(function (Throwable $e): void {
+            BaoNguoiTruc::loiMayChu($e);
+        });
     })->create();
