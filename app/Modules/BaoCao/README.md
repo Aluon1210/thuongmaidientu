@@ -7,6 +7,7 @@ Lớp mới đặt trong `App\Modules\BaoCao`. Cách dùng chung cho mọi mô-�
 **Bảng được ghi:** `chi_tieu_thang`, `quy_tac_hoa_hong`, `hoa_hong`.
 
 Hoa hồng: `Actions\TinhHoaHong` nghe `DonHoanThanh`, `DonDaHuy`; `DoiNguoiBan` gọi để chuyển người bán. Tính bù: `php artisan hoa-hong:tinh-bu`.
+Tổng hợp theo tháng: `Support\TongHopHoaHong::truyVan` (bảng của kế toán và số tạm tính dùng chung); trang `BangHoaHong` xuất Excel (BC-09).
 
 ## Ca sử dụng
 
