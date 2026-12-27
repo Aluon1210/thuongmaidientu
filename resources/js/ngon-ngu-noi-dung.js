@@ -32,3 +32,17 @@ export function tachNoiDung(text) {
 export function ghepNoiDung(parts, translated) {
     return parts.map(part => part.keep ? part.raw : part.before + (translated(part.text) ?? part.text) + part.after).join('');
 }
+
+// Quyet dinh 5 cua doi-ngon-ngu-dich-tu-dong: chu ngan duoi nguong khong co trong bang thi giu tieng Viet.
+export const NGUONG_AM_TIET = 8;
+
+export const khoaBang = text => text.replace(/\s+/gu, ' ').trim();
+
+export const soAmTiet = text => text.split(/\s+/u).filter(word => /\p{L}/u.test(word)).length;
+
+// Tra ve { cach: 'bang', dich } khi co trong bang, 'giu' khi ngan, 'may' khi can dich may.
+export function cachDich(text, bang) {
+    const khoa = khoaBang(text);
+    if (bang && Object.hasOwn(bang, khoa) && typeof bang[khoa] === 'string') return { cach: 'bang', dich: bang[khoa] };
+    return { cach: soAmTiet(text) < NGUONG_AM_TIET ? 'giu' : 'may' };
+}

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { tachNoiDung, ghepNoiDung } from '../../resources/js/ngon-ngu-noi-dung.js';
+import { tachNoiDung, ghepNoiDung, cachDich, soAmTiet } from '../../resources/js/ngon-ngu-noi-dung.js';
 
 test('giu so tien, ma chung tu, email va khoang trang', () => {
     const original = '  Đơn DH123456: 1.250.000 ₫, gửi tới a@example.com.  ';
@@ -61,4 +61,23 @@ test('nhan tron so giu so va dau cach o hai ben', () => {
     const original = 'Còn 3 cửa hàng, giao trong 2 giờ';
     const map = { Còn: 'Available at', 'cửa hàng, giao trong': 'stores, delivery within', giờ: 'hours' };
     assert.equal(ghepNoiDung(tachNoiDung(original), text => map[text]), 'Available at 3 stores, delivery within 2 hours');
+});
+
+test('tra bang truoc, chu ngan thieu bang giu tieng Viet, doan dai dich may', () => {
+    const bang = { 'Giỏ hàng': 'Cart', 'Thêm vào giỏ': 'Add to cart' };
+    assert.deepEqual(cachDich('Giỏ hàng', bang), { cach: 'bang', dich: 'Cart' });
+    // Khoa gop khoang trang nhu tren trang.
+    assert.deepEqual(cachDich('Thêm  vào\n giỏ', bang), { cach: 'bang', dich: 'Add to cart' });
+    assert.deepEqual(cachDich('Điện thoại Samsung Galaxy A55', bang), { cach: 'giu' });
+    assert.deepEqual(cachDich('Một hai ba bốn năm sáu bảy', bang), { cach: 'giu' });
+    assert.deepEqual(cachDich('Một hai ba bốn năm sáu bảy tám', bang), { cach: 'may' });
+    assert.deepEqual(cachDich('Giỏ hàng', null), { cach: 'giu' });
+    // Khoa trung ten thuoc tinh cua Object khong duoc coi la co trong bang.
+    assert.deepEqual(cachDich('constructor', {}), { cach: 'giu' });
+    assert.deepEqual(cachDich('__proto__', JSON.parse('{"__proto__": 1}')), { cach: 'giu' });
+});
+
+test('dem am tiet bo qua dau cau va ky hieu', () => {
+    assert.equal(soAmTiet('  Còn   hàng — ngay! '), 3);
+    assert.equal(soAmTiet('— · …'), 0);
 });

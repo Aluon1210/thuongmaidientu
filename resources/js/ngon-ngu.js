@@ -1,4 +1,4 @@
-import { tachNoiDung, ghepNoiDung } from './ngon-ngu-noi-dung';
+import { tachNoiDung, ghepNoiDung, cachDich } from './ngon-ngu-noi-dung';
 
 // Anh dai dien Filament co alt chua ten nguoi nen bo qua ca phan tu.
 const SKIP = 'script,style,noscript,template,svg,canvas,code,pre,textarea,input,[contenteditable]:not([contenteditable="false"]),[translate="no"],.notranslate,[data-ngon-ngu],.tiptap,.ProseMirror,.fi-fo-rich-editor,.fi-fo-code-editor,.fi-fo-markdown-editor,.logo,[data-dinh-danh],.fi-avatar,#phpdebugbar,.phpdebugbar';
@@ -26,6 +26,10 @@ class NgonNgu {
     constructor() {
         this.records = new Map();
         this.translations = new Map();
+        // Bang dich la noi dung chung, giu qua cac lan dieu huong.
+        this.tables = new Map();
+        this.tableLoading = new Map();
+        this.tableErrors = new Set();
         this.failed = new Set();
         this.languageAttrs = new Map();
         this.generation = 0;
@@ -131,6 +135,8 @@ class NgonNgu {
         this.busy = false;
         this.restore(document.body);
         this.failed.clear();
+        this.tableErrors.forEach(ma => this.tables.delete(ma));
+        this.tableErrors.clear();
         this.selected = language;
         this.retryAt = 0;
         this.status = language === 'vi' ? 'goc' : 'cho';
@@ -315,10 +321,35 @@ class NgonNgu {
 
     cacheKey(source, text) { return JSON.stringify([source, this.selected, text]); }
 
+    async loadTable(language) {
+        if (this.tables.has(language)) return;
+        if (!this.tableLoading.has(language)) {
+            this.tableLoading.set(language, fetch(`${this.config.bang}/${encodeURIComponent(language)}`, { headers: { Accept: 'application/json' } })
+                .then(async response => {
+                    if (response.status === 404) return {};
+                    if (!response.ok) throw new Error('bang');
+                    const body = await response.json();
+                    return body.bang && typeof body.bang === 'object' && !Array.isArray(body.bang) ? body.bang : {};
+                })
+                .then(bang => this.tables.set(language, bang))
+                // Loi mang: dung bang rong tam thoi, lan chon ngon ngu sau tai lai.
+                .catch(() => { this.tables.set(language, {}); this.tableErrors.add(language); })
+                .finally(() => this.tableLoading.delete(language)));
+        }
+        await this.tableLoading.get(language);
+    }
+
+    // Bang chi co khoa tieng Viet nen chi dung cho doan nguon la tieng Viet.
+    lookup(source, text) {
+        const key = this.cacheKey(source, text);
+        if (this.translations.has(key)) return { cach: 'may', dich: this.translations.get(key) };
+        return cachDich(text, source === 'vi' ? this.tables.get(this.selected) : null);
+    }
+
     apply(entries) {
         for (const entry of entries) {
             if (!entry.node.isConnected || this.read(entry) !== entry.last) continue;
-            const translated = text => this.translations.get(this.cacheKey(entry.source, text));
+            const translated = text => this.lookup(entry.source, text).dich;
             const value = ghepNoiDung(entry.parts, translated);
             if (value !== entry.last) this.write(entry, value);
             const el = entry.attr ? null : entry.node.parentElement;
@@ -341,6 +372,12 @@ class NgonNgu {
     async translate() {
         if (!this.config || this.selected === 'vi' || this.busy || !this.available.has(this.selected)) return;
         const generation = this.generation;
+        if (!this.tables.has(this.selected)) {
+            this.busy = true;
+            await this.loadTable(this.selected);
+            if (generation !== this.generation) return;
+            this.busy = false;
+        }
         const entries = this.collect();
         this.apply(entries);
         const pending = new Map();
@@ -349,7 +386,10 @@ class NgonNgu {
         for (const entry of entries) {
             for (const part of entry.parts) {
                 const key = this.cacheKey(entry.source, part.text);
-                if (part.keep || this.translations.has(key) || this.failed.has(key) || pending.has(key)) continue;
+                if (part.keep || this.failed.has(key) || pending.has(key)) continue;
+                // Da co ban dich (bang hoac may) hoac chu ngan thieu bang: khong gui di.
+                const cach = this.lookup(entry.source, part.text);
+                if (cach.dich !== undefined || cach.cach === 'giu') continue;
                 if (source && source !== entry.source) continue;
                 const length = Array.from(part.text).length;
                 if (pending.size >= 30 || size + length > 4000) continue;

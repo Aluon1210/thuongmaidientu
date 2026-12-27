@@ -25,7 +25,7 @@
 ## 5. Bảng dịch soạn sẵn (quyết định 27/12/2026, làm trước nhóm 4)
 
 - [x] 5.1 Định dạng tệp `lang/giao-dien/<ma>.json` và đường dẫn `GET /ngon-ngu/bang/{ma}`; kiểm thử `200`, `404` cho mã lạ hoặc chưa có bảng, `ETag`, lưu đệm chung và không lộ dữ liệu người dùng.
-- [ ] 5.2 Mã JavaScript: tra bảng trước, chữ ngắn (dưới 8 âm tiết) thiếu bảng giữ tiếng Việt và không gửi đi, chỉ đoạn dài gửi dịch tự động; kiểm thử tra bảng, ngưỡng âm tiết, thiếu bảng không báo lỗi.
+- [x] 5.2 Mã JavaScript: tra bảng trước, chữ ngắn (dưới 8 âm tiết) thiếu bảng giữ tiếng Việt và không gửi đi, chỉ đoạn dài gửi dịch tự động; kiểm thử tra bảng, ngưỡng âm tiết, thiếu bảng không báo lỗi.
 - [ ] 5.3 Danh sách ngôn ngữ dựa trên bảng dịch; kiểm thử dịch vụ dịch tự động tắt mà nhãn trong bảng vẫn dịch, đoạn dài báo chưa dịch hết.
 - [ ] 5.4 Công cụ liệt kê chữ thiếu bảng trên trang; gom chữ giao diện ở cửa hàng, xác thực, tài khoản và Filament; soạn bảng cho 14 ngôn ngữ.
 - [ ] 5.5 Chủ duyệt bảng dịch từng ngôn ngữ (chỉ chủ làm được).

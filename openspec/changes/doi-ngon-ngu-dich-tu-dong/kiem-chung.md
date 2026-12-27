@@ -209,6 +209,17 @@ Hai câu hỏi mở trước đây được giải quyết theo hướng này: t
 - Kết quả: `NgonNguTest` + `NgonNguTichHopTest` 23/23 đạt, 135 khẳng định; Pint đạt; PHPStan toàn bộ 0 lỗi. Hợp đồng ghi ở `docs/api-contract.md`, định dạng tệp ở `docs/khoi-chay-du-an.md`.
 - Chưa có tệp bảng thật nào: mọi ngôn ngữ đang trả `404` cho tới mục 5.4.
 
+## Mục 5.2: tra bảng trước, chữ ngắn giữ tiếng Việt
+
+- `ngon-ngu-noi-dung.js`: `cachDich(chu, bang)` trả `bang` (có bản dịch), `giu` (dưới `NGUONG_AM_TIET` = 8 âm tiết) hoặc `may`; khóa gộp khoảng trắng; chỉ nhận khóa riêng của bảng (`Object.hasOwn`), nên `constructor`, `__proto__` không bị coi là có trong bảng.
+- `ngon-ngu.js`: tải `GET /ngon-ngu/bang/<mã>` một lần cho mỗi ngôn ngữ, trước đợt dịch đầu, giữ qua các lần điều hướng. `404` thì coi là bảng rỗng; lỗi mạng thì dùng bảng rỗng tạm thời và tải lại ở lần chọn ngôn ngữ sau. Tra bảng áp cho mỗi phần chữ sau khi tách số, mã, tiền, chỉ khi nguồn là `vi`. Phần chữ ngắn thiếu bảng không gửi đi và không tính là lỗi. `meta[name="ngon-ngu"]` có thêm `bang`.
+- Kiểm thử JavaScript 10/10 (thêm 2: tra bảng, gộp khoảng trắng, ngưỡng 7/8 âm tiết, không có bảng, khóa đặc biệt; đếm âm tiết bỏ ký hiệu). `NgonNguTest` + `NgonNguTichHopTest` 23/23. `npm run build` đạt.
+- Trình duyệt trong ứng dụng, `/cua-hang`, LibreTranslate thật, bảng tạm `en.json` 4 mục (đã xóa sau khi thử):
+  - `en`: "Trang chủ" thành "Home" theo bảng; chỉ một đoạn 23 âm tiết được gửi `POST /ngon-ngu/dich`; các nhãn ngắn khác giữ tiếng Việt; trạng thái `xong`.
+  - `fr` (chưa có bảng, `404`): chỉ gửi đoạn dài, "Trang chủ" giữ nguyên, không báo lỗi. Quay về `vi` khôi phục bản gốc, không còn chữ tiếng Anh.
+  - Giả lập lỗi mạng khi tải bảng `de`: tải một lần, cuộn trang không tải lại, trạng thái không báo lỗi; chọn ngôn ngữ khác rồi chọn lại `de` thì tải lại.
+- Ghi nhận: "Giỏ hàng", "Tin tức" ở đầu trang ẩn ở chiều rộng khi thử nên không được dịch. Đây là cách cũ (chỉ dịch chữ đang thấy), không phải lỗi của mục này.
+
 ## Bước tiếp
 
-Mục 5.2 (JavaScript tra bảng trước, chữ ngắn thiếu bảng giữ tiếng Việt), rồi 5.3–5.4; 5.5 do chủ duyệt; sau đó nghiệm thu nhóm 4.
+Mục 5.3 (danh sách ngôn ngữ dựa trên bảng), rồi 5.4; 5.5 do chủ duyệt; sau đó nghiệm thu nhóm 4.
