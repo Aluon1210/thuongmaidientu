@@ -163,3 +163,34 @@ Lỗi chặn: LibreTranslate `v1.11.0` dịch nhãn ngắn sai hàng loạt và 
 Câu đầy đủ dịch tạm được, ví dụ "Trả tiền khi nhận hàng." → "Pay on receiving."; "Giá trên web là giá tại quầy, ở mọi cửa hàng." → "The price on the web is the price at the counter, at every store." Lỗi giống nhau ở mọi đích cho thấy mô hình đi qua tiếng Anh trung gian; câu "Bonobo" là câu có trong dữ liệu huấn luyện, không phải lỗi kết nối.
 
 Không tiếp tục 4.1–4.5: cần chủ quyết hướng xử lý chất lượng trước khi nghiệm thu. Trình duyệt đã trả về tiếng Việt. Cờ vẫn bật theo lệnh chủ; mặc định người dùng vẫn thấy tiếng Việt cho tới khi tự chọn ngôn ngữ khác.
+
+# Đo NLLB-200 600M, ngày 27/12/2026
+
+Theo lệnh chủ "Đo NLLB-200". Môi trường riêng trong thư mục tạm của phiên (không thuộc dự án): `torch` bản CPU, `transformers`, mô hình chính thức `facebook/nllb-200-distilled-600M` (2,4 GB), 2 luồng như `LT_THREADS`, `num_beams=2`. Nạp mô hình 5,1 giây, bộ nhớ 2,85 GB. Mỗi lượt 16 nhãn mất 4–8 giây, 6 câu mất 5–7,5 giây (chậm hơn LibreTranslate).
+
+So sánh nhãn sang tiếng Anh (✓ đúng nghĩa, ✗ sai):
+
+| Chữ gốc | LibreTranslate | NLLB-200 600M |
+| --- | --- | --- |
+| Điện thoại | Organisation ✗ | The phone ✓ |
+| Máy tính bảng | Table calculator ✗ | The tablet ✓ |
+| Giỏ hàng | Row ✗ | The cart ✓ |
+| Đăng nhập | Logon ✓ | I'm going in ✗ |
+| Thêm vào giỏ | Add to basket ✓ | Put it in the cart ✓ |
+| Mua ngay | Buy it now ✓ | Buy it now ✓ |
+| Tài khoản | Account ✓ | Accounts ✓ |
+| Tin tức | News ✓ | The News ✓ |
+| Hết hàng | Out of line ✗ | Hundreds of them ✗ |
+| Chọn nơi giao | Could not initialise Bonobo ✗ | Choose the place of delivery ✓ |
+| Laptop | Could not initialise Bonobo ✗ | The laptop ✓ |
+| Phụ kiện | Appendix ✗ | The lawsuit ✗ |
+| Đồng hồ | — | The clock ✓ |
+| Âm thanh | — | Sound ✓ |
+| Tạp hóa | Scientology ✗ | Riding ✗ |
+| Danh mục | — | It's a mess ✗ |
+
+- NLLB đúng 11/16 nhãn tiếng Anh; LibreTranslate đúng 5/12 nhãn đã thử. NLLB không bịa câu "Bonobo".
+- Lỗi của NLLB lặp ở mọi đích: "Hết hàng" thành "hàng trăm", "Phụ kiện" thành "vụ kiện", "Tạp hóa", "Danh mục" sai nghĩa; tiếng Nhật, Trung, Thái dịch "Giỏ hàng" thành "xe chở hàng"; tiếng Trung phồn thể tự thêm câu ("這就是我的手機.").
+- Câu đầy đủ khá hơn nhưng vẫn sai chỗ quan trọng: "Giao từ cửa hàng còn hàng gần bạn, trong 2 giờ." thành "Transfer from the nearest store, in two hours."; "Trả tiền khi nhận hàng." thành "Pay when you get it." (tiếng Đức thành "trả khi đặt hàng").
+
+Kết luận: NLLB tốt hơn rõ với nhãn và câu, nhưng nhãn điều hướng vẫn có lỗi gây hiểu lầm cho khách ("vụ kiện", "hàng trăm"), nên chưa đủ để dịch máy toàn bộ giao diện. Đổi sang NLLB cũng phải tự viết dịch vụ thay LibreTranslate. Cần chủ quyết hướng.
