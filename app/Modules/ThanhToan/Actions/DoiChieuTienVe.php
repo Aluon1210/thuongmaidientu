@@ -91,7 +91,7 @@ class DoiChieuTienVe
         }
         TienVe::query()->whereKey($khoan->modelKeys())->update(['don_hang_id' => $don]);
 
-        return $khoan->values()->all();
+        return array_values($khoan->all());
     }
 
     public function daXuLy(int $khoan, User $nguoi, string $ghiChu): bool
