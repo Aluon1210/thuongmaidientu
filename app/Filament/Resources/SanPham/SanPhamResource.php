@@ -9,6 +9,7 @@ use App\Filament\Resources\SanPham\Pages\ListSanPham;
 use App\Filament\Resources\SanPham\Schemas\SanPhamForm;
 use App\Filament\Resources\SanPham\Tables\SanPhamTable;
 use App\Models\SanPham;
+use App\Modules\SanPham\Filament\Pages\NhapSanPhamTuTep;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -50,6 +51,7 @@ class SanPhamResource extends Resource
     {
         return [
             'index' => ListSanPham::route('/'),
+            'nhap-tu-tep' => NhapSanPhamTuTep::route('/nhap-tu-tep'),
             'create' => CreateSanPham::route('/create'),
             'edit' => EditSanPham::route('/{record}/edit'),
             'in-tem' => InTem::route('/{record}/in-tem'),
