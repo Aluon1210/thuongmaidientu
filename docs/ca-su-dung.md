@@ -556,7 +556,7 @@ flowchart LR
 | [UC-704](#uc-704) | Gửi đánh giá sản phẩm | Khách | Đã có | |
 | [UC-705](#uc-705) | Duyệt và trả lời đánh giá | Chủ, Người soạn nội dung | Đã có | |
 | [UC-706](#uc-706) | Bình luận dưới tin tức | Khách | Đã có | |
-| [UC-707](#uc-707) | Đọc trang chính sách | Khách | Chưa làm | ND-04 |
+| [UC-707](#uc-707) | Đọc trang chính sách | Khách | Đã có | ND-04 |
 | [UC-708](#uc-708) | Lập chỉ mục trang web | Máy tìm kiếm | Đã có | |
 
 ### Nhóm 8 · Báo cáo, chỉ tiêu, hoa hồng
@@ -2782,7 +2782,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Đã có. Trang tĩnh chưa có đường dẫn công khai ([UC-707](#uc-707)) |
+| **Trạng thái** | Đã có. Trang tĩnh hiện ở `/trang/{đường-dẫn}` ([UC-707](#uc-707)) |
 | **Tác nhân** | Chủ, Người soạn nội dung, đang làm ở đơn vị gốc |
 | **Vào từ** | Nội dung › Bài viết › "Soạn bài" (`/admin/bai-viet`) |
 | **Điều kiện trước** | Có quyền bài viết |
@@ -2943,16 +2943,16 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (ND-04), chờ chủ gửi nội dung sáu trang |
+| **Trạng thái** | Đã có (ND-04); chờ chủ gửi nội dung sáu trang |
 | **Tác nhân** | Khách |
 | **Vào từ** | Chân trang web |
 | **Điều kiện trước** | Trang tĩnh đã đăng |
 | **Kết quả** | Đọc được: giới thiệu, liên hệ, đổi trả, giao hàng, thanh toán, bảo vệ dữ liệu cá nhân |
 | **Khi thất bại** | Trang báo không tìm thấy |
 
-**Luồng chính (dự kiến)**
+**Luồng chính**
 
-1. Khách bấm một liên kết ở chân trang.
+1. Khách bấm một liên kết ở khối "Chính sách" tại chân trang.
 2. Hệ thống hiện trang tĩnh đang đăng.
 
 **Luồng khác và lỗi**

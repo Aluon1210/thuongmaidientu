@@ -38,8 +38,8 @@ class EditBaiViet extends EditRecord
                 ->url(fn (): string => route('bai-viet.xem-truoc', $this->getRecord()), shouldOpenInNewTab: true)
                 ->extraAttributes(['x-on:click' => 'if (window.jsMd5(JSON.stringify($wire.data).replace(/\\\\/g, "")) !== $wire.savedDataHash && ! confirm("Có thay đổi chưa lưu. Xem trước chỉ hiển thị bản đã lưu. Tiếp tục?")) $event.preventDefault()']),
             Action::make('xemWeb')->label('Xem trên trang web')
-                ->visible(fn (): bool => BaiViet::query()->dangHien()->where('loai', 'bai_viet')->whereKey($this->getRecord()->id)->exists())
-                ->url(fn (): string => TheSeo::diaChi('tin-tuc.bai', $this->getRecord()->duong_dan), shouldOpenInNewTab: true),
+                ->visible(fn (): bool => BaiViet::query()->dangHien()->whereKey($this->getRecord()->id)->exists())
+                ->url(fn (): string => TheSeo::diaChi($this->getRecord()->tenDuongDan(), $this->getRecord()->duong_dan), shouldOpenInNewTab: true),
             DeleteAction::make()->label('Bỏ vào thùng rác'),
             RestoreAction::make()->label('Khôi phục'),
         ];

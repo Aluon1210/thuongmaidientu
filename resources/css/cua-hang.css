@@ -205,6 +205,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .chan-trang__luoi { display: grid; grid-template-columns: 1.4fr 2fr; gap: 32px; }
 .chan-trang__luoi > div p { margin-top: 12px; max-width: 28ch; }
 .chan-trang nav { display: flex; flex-wrap: wrap; gap: 8px 24px; align-content: start; }
+.chan-trang__cot { display: grid; gap: 24px; align-content: start; }
 .chan-trang h3 { flex-basis: 100%; color: #fff; font-size: 14px; margin-bottom: 4px; }
 .chan-trang nav a:hover { color: #fff; }
 .chan-trang__cuoi { margin-top: 48px; padding-top: 20px; border-top: 1px solid #2c313a; font-size: 13px; color: #8b919b; }

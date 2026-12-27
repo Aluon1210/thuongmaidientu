@@ -6,6 +6,7 @@ use App\Modules\Nen\Http\Controllers\Controller;
 use App\Modules\NoiDung\Models\BaiViet;
 use App\Modules\NoiDung\Support\TheSeo;
 use App\Modules\NoiDung\Support\TinTuc;
+use App\Modules\NoiDung\Support\TrangTinh;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\Gate;
 use RalphJSmit\Laravel\SEO\Support\SEOData;
 
 /**
- * Tin tuc cho khach (the ND-03). Khong bat loi khong tim thay (Laravel tra 404), khong luu dem.
+ * Tin tuc (the ND-03) va trang tinh (the ND-04) cho khach. Khong bat loi khong tim thay (Laravel tra 404), khong luu dem.
  */
 class TinTucController extends Controller
 {
@@ -49,6 +50,21 @@ class TinTucController extends Controller
         $bai->load(['chuyenMuc', 'seo', 'nguoiViet']);
 
         return view('tin-tuc.bai', ['bai' => $bai, 'seo' => TheSeo::baiViet($bai), 'duLieuCoCauTruc' => TheSeo::cauTrucBaiViet($bai)]);
+    }
+
+    /** Trang tinh (the ND-04). */
+    public function trang(string $duongDan): View|RedirectResponse
+    {
+        try {
+            $bai = TrangTinh::chiTiet($duongDan);
+        } catch (ModelNotFoundException) {
+            $bai = TrangTinh::tuDiaChiCu($duongDan);
+
+            return redirect()->away(TheSeo::diaChi('trang', $bai->duong_dan), 301)->header('Cache-Control', 'no-store');
+        }
+        $bai->load(['seo', 'anhDaiDien.media']);
+
+        return view('tin-tuc.bai', ['bai' => $bai, 'seo' => TheSeo::baiViet($bai)]);
     }
 
     public function xemTruoc(BaiViet $baiViet): Response
