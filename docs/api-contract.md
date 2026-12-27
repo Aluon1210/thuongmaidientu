@@ -622,6 +622,17 @@ Kiểm thử: `BaiVietWordpressTest`, `BaiVietCungLucTest`, cùng các nhóm bà
 - **Tài khoản** ở `BusinessSettings` (`nhan_tien_ngan_hang`, `nhan_tien_so_tai_khoan`, `nhan_tien_chu_tai_khoan`), chỉ chủ đổi, nhật ký `event` = `doi_tai_khoan_nhan_tien`.
 - **Kiểm thử:** `MaQrChuyenKhoanTest`.
 
+### QUAY-16 · Xác nhận tiền đã về
+
+- **Lớp:** `App\Modules\ThanhToan\Actions\DoiChieuTienVe`, nơi duy nhất ghi bảng `tien_ve`, không tự kiểm quyền, không tự hoàn thành đơn.
+  - `nhan(int $soTien, string $noiDung, string $maGiaoDich, ?User $nguoi = null): TienVe`: `$nguoi` là người bấm tay, `null` là ngân hàng báo. Mã giao dịch trùng: ngân hàng báo thì trả lại khoản cũ (`wasRecentlyCreated` = `false`), bấm tay thì `ValidationException` ở khóa `ma_giao_dich`.
+  - `daVe(string $maThamChieu): int`: tổng chưa gắn đơn của mã `TQ…` hoặc `DH…`.
+  - `ganDon(string $maThamChieu, int $phaiVe, int $don): array|int`: gọi trong giao dịch tạo hoặc xác nhận đơn. Trả danh sách `TienVe` đã gắn; tổng không đúng bằng `$phaiVe` thì không gắn gì và trả tổng đang có. Nơi gọi ghi `thanh_toan` bằng `GhiThanhToan::taiQuay(..., $maGiaoDich)`.
+- **Ở quầy:** `BanTaiQuay::hoanThanh` nhận thêm `ma_ck` (mã tạm của giỏ, do máy chủ giữ). Đơn có khoản `chuyen_khoan` mà tiền về chưa khớp thì `ValidationException` ở khóa `khoan_tra`.
+- **Ngân hàng báo:** `POST /tien-ve/thong-bao`, thân JSON `{"so_tien": 1000, "noi_dung": "...", "ma_giao_dich": "..."}`, tiêu đề `X-Chu-Ky` là HMAC-SHA256 (dạng hex) của thân thô với `TIEN_VE_KHOA`. Trả `200 {"ok": true, "moi": true|false}`; `401` chữ ký sai, `404` chưa đặt khóa, `422` thiếu trường. Tối đa 60 lần mỗi phút.
+- **Chưa có:** phần đọc thông báo theo định dạng riêng của ngân hàng thật (chờ QĐ-13); sự kiện báo cho đơn trang web khi tiền về (WEB-03 thêm).
+- **Kiểm thử:** `DoiChieuTienVeTest`.
+
 ### KH-03 · Đổi điểm tại quầy (mục 1 máy chủ)
 
 - **Lớp:** `App\Modules\KhachHang\Actions\DoiDiem`.

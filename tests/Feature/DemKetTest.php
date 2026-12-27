@@ -12,6 +12,7 @@ use App\Modules\BanTaiQuay\Models\CaLam;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
+use App\Modules\ThanhToan\Actions\DoiChieuTienVe;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;
@@ -48,13 +49,14 @@ class DemKetTest extends TestCase
         $this->ca = app(CaLamViec::class)->mo($this->thuNgan, 1_000_000);
     }
 
-    private function ban(int $so, string $hinhThuc = 'tien_mat'): DonHang
+    private function ban(int $so, string $hinhThuc = 'tien_mat', ?string $maCk = null): DonHang
     {
         return app(BanTaiQuay::class)->hoanThanh($this->thuNgan, [
             'gio' => [$this->op => $so],
             'tong_da_xem' => $so * 1_000_000,
             'khoan_tra' => [['hinh_thuc' => $hinhThuc, 'so_tien' => $so * 1_000_000]],
             'nguoi_ban_id' => $this->thuNgan->id,
+            'ma_ck' => $maCk,
         ]);
     }
 
@@ -84,7 +86,8 @@ class DemKetTest extends TestCase
         app(HuyDonTaiQuay::class)->huy($this->thuNgan, $huy->id, 'Nhầm');
         $tra = $this->ban(3);
         app(TraHang::class)->tra($this->thuNgan, $tra->id, [$tra->chiTiet()->value('id') => 1], 'Đổi ý');
-        $this->ban(1, 'chuyen_khoan');
+        app(DoiChieuTienVe::class)->nhan(1_000_000, 'TQAAAAAAAA', 'FT0001');
+        $this->ban(1, 'chuyen_khoan', 'TQAAAAAAAA');
         $this->ban(1);
 
         // 1.000.000 + 2 huy 2 + 3 - 1 + 1; chuyen khoan khong vao ket.

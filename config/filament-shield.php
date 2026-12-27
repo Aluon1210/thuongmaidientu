@@ -21,6 +21,7 @@ use App\Modules\Nen\Filament\Pages\BangCongNhanVien;
 use App\Modules\Nen\Filament\Pages\GiamSatTruyCap;
 use App\Modules\NoiDung\Filament\Resources\BinhLuan\BinhLuanResource;
 use App\Modules\NoiDung\Filament\Resources\DanhGia\DanhGiaResource;
+use App\Modules\ThanhToan\Filament\Pages\TienVeChuaKhop;
 use BezhanSalleh\FilamentShield\Resources\Roles\RoleResource;
 use Filament\Widgets\AccountWidget;
 
@@ -266,6 +267,8 @@ return [
             MucTonToiThieu::class,
             // Moi nhan vien tra cuu duoc (KHO-13), khong sinh quyen trang.
             ConHang::class,
+            // Dung quyen XuLy:TienVe o muc custom_permissions.
+            TienVeChuaKhop::class,
             // Dung quyen duyet chung cua QuyTacDuyet (KHO-07).
             PhieuChoDuyet::class,
             // Dung CaLamViec::QUYEN (QUAY-01).
@@ -327,6 +330,7 @@ return [
         'TraCuu:DonHang' => 'Tra cứu hóa đơn và bảo hành (mọi cửa hàng)',
         'Duyet:ChungTu' => 'Duyệt phiếu kho, giảm giá, hủy đơn',
         'ChamCong:Sua' => 'Xem bảng công và sửa giờ chấm công của nhân viên',
+        'XuLy:TienVe' => 'Xem và xử lý tiền chuyển khoản chưa khớp đơn (chỉ ở đơn vị gốc)',
         'View:TongQuan' => 'Xem bảng tổng quan (gồm lãi gộp)',
         'View:DoanhSoTheoNguoiBan' => 'Xem doanh số từng nhân viên',
         'Dat:ChiTieuThang' => 'Đặt và chia chỉ tiêu doanh số tháng',
