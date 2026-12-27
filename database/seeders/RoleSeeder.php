@@ -23,7 +23,7 @@ class RoleSeeder extends Seeder
         'ViewAny:NhaCungCap', 'View:NhaCungCap',
         'ViewAny:PhieuNhapHang', 'View:PhieuNhapHang', 'Create:PhieuNhapHang', 'Update:PhieuNhapHang',
         'ViewAny:BienDongKho', 'View:BienDongKho',
-        'ViewAny:SanPham', 'View:SanPham',
+        'ViewAny:SanPham', 'View:SanPham', 'Create:SanPham',
         'ViewAny:PhieuKiemKe', 'View:PhieuKiemKe', 'Create:PhieuKiemKe', 'Update:PhieuKiemKe',
         'ViewAny:PhieuChuyenKho', 'View:PhieuChuyenKho', 'Create:PhieuChuyenKho', 'Update:PhieuChuyenKho',
     ];
