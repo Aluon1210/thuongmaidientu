@@ -1,6 +1,7 @@
 # Phiếu việc theo module
 
 **Lập ngày:** 24/12/2026 · **Trạng thái:** đã đưa lên [bảng Trello](https://trello.com/b/8NucHDJC) ngày 24/12/2026
+**Bổ sung 27/12/2026:** 8 thẻ việc của quản lý cửa hàng ở mục 6.
 **Gồm:** 16 module, 50 thẻ cần làm, và ND-08 đã có mã đang chờ nghiệm thu. Các thẻ chờ nghiệm thu khác chỉ nhắc tên ở module của nó.
 **Dùng cùng:** [bản đồ phân hệ trong mã](phan-he.md) · [phân công](phan-cong-the.md) · [hợp đồng](api-contract.md)
 
@@ -995,3 +996,124 @@ Chủ bỏ mã PIN ngày 25/12/2026 vì làm chậm việc bán hàng. Mục 1, 
 **Được sửa:** tài liệu danh sách kiểm (mới) · **Chỉ gọi:** không có
 **Không làm:** sửa mã riêng cho một cửa hàng.
 **Xong khi:** cửa hàng thứ hai bán được, két khớp cả tuần đầu; danh sách đã sửa theo chỗ vướng.
+
+## 6. Việc của quản lý cửa hàng (chủ giao 27/12/2026)
+
+**Dùng để:** quản lý một cửa hàng mở trang quản trị là nắm được hàng, tiền, người và đơn trực tuyến của cửa hàng mình.
+
+**Đã có, không cần thẻ:** xem tồn và sổ kho (KHO-08, KHO-13), hàng sắp hết (KHO-10), ô "Giá trị tồn kho" theo giá vốn và 10 hàng bán chạy trên bảng tổng quan (BC-11), chọn hàng cho cửa hàng (KHO-09), nhân viên bấm "Vào làm", "Tan làm", quản lý sửa giờ và xem bảng công từng người (UC-113), giao đơn trực tuyến về cửa hàng gần nhất còn đủ hàng kèm chuông báo, chuyển đơn bằng tay (WEB-04), thư báo tình trạng đơn cho khách (WEB-06).
+
+**Thẻ mới:** đợt 14, làm sau các thẻ đang dở. Mỗi thẻ thuộc module của người đang giữ module đó.
+
+| Mã | Module | Việc | Điểm | Người giữ |
+|---|---|---|---|---|
+| NM-11 | CHUNG · Nền móng mã nguồn | Hàm gửi thư dùng chung | 2 | Con 1 |
+| BC-12 | ADMIN · Dashboard | Hàng bán chạy trong tuần, giá trị tồn theo giá bán | 2 | Con 1 |
+| KHO-16 | ADMIN · Kho | Dự trù số lượng cần nhập | 5 | Con 1 |
+| KHO-17 | ADMIN · Hàng hóa | Ô chọn sản phẩm tải theo chữ gõ | 2 | Con 1 |
+| KHO-18 | ADMIN · Hàng hóa | Thủ kho và quản lý vùng tạo sản phẩm | 3 | Con 1 |
+| VH-12 | ADMIN · Nhân viên và hệ thống | Bảng công cả cửa hàng và xuất Excel | 3 | Con 1 |
+| QUAY-17 | ADMIN · Bán tại quầy | Sổ quỹ tiền mặt của cửa hàng | 5 | Con 2 |
+| WEB-12 | ADMIN · Đơn hàng | Từ chối đơn thì tự chuyển cửa hàng gần kế tiếp | 5 | Con 2 |
+
+### NM-11 · Viết một hàm gửi thư dùng chung (2)
+
+**Nhiệm vụ:** mọi module gửi thư bằng một hàm; thư lỗi không làm hỏng việc đang làm.
+**Phân hệ:** Nen · **Chờ:** không có; gửi thật cần máy chủ (VH-01)
+**Làm:**
+1. Máy chủ: `App\Modules\Nen\Support\GuiThu::toi($nguoiNhan, Notification $thu)`. Nhận một `User`, một địa chỉ thư hoặc một danh sách hai loại đó. Bỏ qua người đã nghỉ, địa chỉ trống hoặc sai dạng. Gửi sau khi giao dịch cơ sở dữ liệu xong, qua hàng đợi; lỗi thì ghi nhật ký, không ném ra ngoài. Trả về số thư đã đưa vào hàng đợi.
+2. `GuiThu::choCuaHang(int $donVi, string $quyen, Notification $thu)`: gửi cho nhân viên đang làm ở cửa hàng đó có quyền `$quyen`; không có ai thì gửi chủ, giống cách `XuLyDonHang::baoCuaHang` chọn người.
+3. Chuyển `ThuTinhTrangDon::gui` và `GuiThuTriAn` sang gọi `GuiThu`, giữ nguyên nội dung thư.
+
+**Được sửa:** `GuiThu` (mới), `ThuTinhTrangDon`, `GuiThuTriAn`, kiểm thử · **Chỉ gọi:** `Notification` của Laravel
+**Không làm:** mẫu thư mới, thư quảng cáo. Không đổi `MaXacMinhSo`: khách đang chờ mã nên lỗi gửi phải báo ra màn hình.
+**Xong khi:** máy chủ thư hỏng thì việc gọi vẫn xong và nhật ký có một dòng lỗi; giao dịch quay lui thì không có thư nào; địa chỉ sai dạng bị bỏ qua; `ThuTinhTrangDonTest` và `ThuTriAnTest` đạt mà không sửa kiểm thử.
+
+### BC-12 · Xem hàng bán chạy trong tuần và giá trị tồn theo giá bán (2)
+
+**Nhiệm vụ:** quản lý biết tuần này bán chạy mặt hàng nào và hàng trong cửa hàng đáng bao nhiêu tiền theo cả giá vốn lẫn giá bán.
+**Phân hệ:** BC · **Chờ:** không có
+**Làm:**
+1. Thêm kỳ `tuan-nay` (thứ Hai tới hiện tại, giờ Việt Nam) và `tuan-truoc` vào `BaoCaoBanHang::KY`. Bảng 10 hàng bán chạy và các ô số liệu theo kỳ đã chọn như hiện nay.
+2. Ô "Giá trị tồn kho" thêm dòng phụ theo giá bán: tổng `so_luong` nhân giá bán hiện tại của biến thể, cùng phạm vi đơn vị với số theo giá vốn.
+
+**Được sửa:** `BaoCaoBanHang`, `SoLieuTongQuan`, khối hàng bán chạy, `TongQuanTest` · **Chỉ gọi:** không có
+**Không làm:** biểu đồ theo tuần (BC-04 làm theo ngày), giá trị tồn theo nhóm hàng. Thu ngân, thủ kho vẫn không thấy số tiền.
+**Xong khi:** đơn lúc 23:59 Chủ nhật và 00:01 thứ Hai giờ Việt Nam nằm ở hai tuần khác nhau; hàng trả trong tuần làm giảm số bán; cửa hàng còn 3 cái giá vốn 700.000đ, giá bán 1.000.000đ thì ô ghi 2.100.000đ và 3.000.000đ.
+
+### KHO-16 · Dự trù số lượng cần nhập cho cửa hàng (5)
+
+**Nhiệm vụ:** quản lý mở một trang là biết mặt hàng nào cần nhập thêm, bao nhiêu, rồi lập phiếu chuyển kho từ đó.
+**Phân hệ:** KHO đọc, BC đọc số bán · **Chờ:** BC-12† (dùng chung cách tính số bán đã trừ hàng trả)
+**Đã chốt (đề xuất, chủ đổi được ở Cài đặt):** tính theo bán bình quân 28 ngày gần nhất; đủ hàng bán 14 ngày.
+**Làm:**
+1. Máy chủ: `App\Modules\Kho\Support\DuTruNhap::cho(int $cuaHang)` trả từng biến thể: bán bình quân một ngày, tồn hiện tại, hàng đang về (phiếu chuyển kho đã gửi chưa nhận, phiếu nhập chưa hoàn thành của cửa hàng), số đề xuất. Số đề xuất = bán bình quân × số ngày đủ dùng − tồn − đang về, nâng lên ít nhất bằng mức tồn tối thiểu trừ tồn và đang về, làm tròn lên, nhỏ hơn 1 thì không hiện.
+2. Hai số trong Cài đặt: số ngày tính bình quân, số ngày đủ dùng.
+3. Giao diện: trang `/admin/du-tru-nhap` của cửa hàng đang chọn, sắp theo số đề xuất giảm dần, sửa được số trước khi lập phiếu. Nút "Lập phiếu chuyển kho" điền sẵn các dòng đã chọn vào phiếu nháp; người dùng chọn kho xuất rồi gửi như thường.
+
+**Được sửa:** `DuTruNhap` (mới), trang dự trù (mới), `BusinessSettings`, trang tạo phiếu chuyển kho (chỉ phần nhận dòng điền sẵn) · **Chỉ gọi:** `BaoCaoBanHang` (đọc số bán)
+**Không làm:** tự lập phiếu không cần người bấm, dự báo theo mùa, đặt hàng nhà cung cấp.
+**Xong khi:** bán 28 cái trong 28 ngày, tồn 3, đang về 2 thì đề xuất 9; mức tồn tối thiểu 20 thì đề xuất 15; hàng không bán và đủ mức tối thiểu không hiện; quản lý cửa hàng khác mở thẳng đường dẫn bị chặn; dùng được ở 375 điểm ảnh.
+
+### KHO-17 · Thêm ô chọn sản phẩm tải theo chữ gõ ở trang Chọn hàng (2)
+
+**Nhiệm vụ:** quản lý gõ vài chữ là thấy ngay sản phẩm cửa hàng chưa bán, bấm một cái là thêm vào cửa hàng.
+**Phân hệ:** SP · **Chờ:** không có
+**Làm:** ô tìm ở đầu trang `/admin/chon-hang` dùng ô chọn có tìm kiếm của Filament: mỗi lần gõ hỏi máy chủ, tìm theo tên, mã hàng, mã vạch, tối đa 20 kết quả, chỉ sản phẩm đang bán mà cửa hàng chưa có. Chọn xong thì thêm vào cửa hàng bằng đúng hàm của nút thêm hàng loạt hiện có, ô trống lại, bảng cập nhật. Bảng tự tải lại mỗi 30 giây để thấy sản phẩm mới văn phòng, thủ kho, quản lý vùng vừa tạo.
+**Được sửa:** `ChonHang`, kiểm thử của trang · **Chỉ gọi:** hàm thêm hàng hiện có của `ChonHang`
+**Không làm:** tạo sản phẩm từ ô này, đẩy sản phẩm mới tới máy đang mở bằng kết nối thời gian thực.
+**Xong khi:** sản phẩm vừa tạo hiện trong ô ở lần gõ kế tiếp, không cần tải lại trang; sản phẩm cửa hàng đã có, đã ẩn hay chưa đăng không hiện; chọn hai lần cùng một sản phẩm chỉ thêm một dòng; quản lý không có quyền `ChonHang:SanPham` bị chặn ở máy chủ.
+
+### KHO-18 · Cho thủ kho và quản lý vùng tạo sản phẩm (3)
+
+**Nhiệm vụ:** thủ kho và quản lý vùng tạo được sản phẩm mới khi hàng về, không phải chờ văn phòng.
+**Phân hệ:** SP · **Chờ:** không có · **Đã chốt:** chủ giao 27/12/2026, thay câu "văn phòng tạo sản phẩm" ở `nghiep-vu.md` mục 4.
+**Làm:**
+1. Quyền `Create:SanPham` cho vai trò Thủ kho và Quản lý trong `RoleSeeder`.
+2. `SanPhamPolicy::create`: Quản lý chỉ được khi phân công đang dùng ở cấp vùng, tỉnh hoặc chuỗi; quản lý một cửa hàng bị từ chối.
+3. Người không phải chủ tạo được sản phẩm và biến thể, đặt giá lúc tạo; sửa giá, thuế suất, xóa sản phẩm đã có vẫn chỉ chủ. Lưu người tạo vào nhật ký.
+4. Sửa câu ở `nghiep-vu.md` mục 4.
+
+**Được sửa:** `RoleSeeder`, `SanPhamPolicy`, `SanPhamForm` (khóa ô giá khi sửa), `nghiep-vu.md`, kiểm thử · **Chỉ gọi:** không có
+**Không làm:** duyệt sản phẩm mới trước khi đăng, giá riêng theo vùng.
+**Xong khi:** thủ kho tạo được; quản lý cửa hàng gọi thẳng bị từ chối; quản lý vùng tạo được nhưng sửa giá sản phẩm đã có bị từ chối ở máy chủ; nhật ký ghi đúng người tạo; `OrgScopeTest` đạt.
+
+### VH-12 · Xem bảng công cả cửa hàng theo tháng và xuất Excel (3)
+
+**Nhiệm vụ:** quản lý thấy trong một bảng ai làm bao nhiêu ngày, bao nhiêu giờ trong tháng, rồi gửi kế toán.
+**Phân hệ:** Nen · **Chờ:** không có
+**Làm:**
+1. Máy chủ: `BangCong::cuaHang(int $donVi, string $thang)` trả mỗi nhân viên có phân công ở cửa hàng: số ngày có công, tổng giờ, số lượt chưa tan, số lượt đã sửa. Cùng cách tính với `BangCong::thang` (lượt qua nửa đêm tính ngày giờ vào, lượt chưa tan không cộng).
+2. Giao diện: trang Bảng công thêm chế độ "Cả cửa hàng" khi chưa chọn nhân viên; bấm một dòng thì sang bảng chi tiết người đó như hiện nay. Nút "Xuất Excel" cùng cách xuất của `BangHoaHong`.
+
+**Được sửa:** `BangCong`, `BangCongNhanVien`, lớp xuất (mới), kiểm thử · **Chỉ gọi:** `ChamCong`
+**Không làm:** xếp ca, tính đi muộn, quy đổi công và lương (chủ chốt 25/12/2026 chưa làm).
+**Xong khi:** tổng giờ từng dòng bằng tổng ở bảng chi tiết của người đó; tệp Excel cùng số với màn hình; quản lý cửa hàng khác không thấy nhân viên của cửa hàng này; tháng không có công thì báo "Chưa có công".
+
+### QUAY-17 · Lập sổ quỹ tiền mặt của cửa hàng (5)
+
+**Nhiệm vụ:** quản lý biết mỗi ngày tiền mặt của cửa hàng vào bao nhiêu, ra bao nhiêu, còn bao nhiêu và vì sao.
+**Phân hệ:** QUAY ghi phiếu thu chi, BC đọc · **Chờ:** QUAY-12, QUAY-13
+**Đã chốt (đề xuất, chủ đổi được ở Cài đặt):** phiếu chi trên 1.000.000đ cần quản lý vùng duyệt qua `QuyTacDuyet`.
+**Làm:**
+1. Cơ sở dữ liệu: bảng `phieu_thu_chi` gồm `don_vi_id`, `loai` (`thu`, `chi`, `nop_ve_cong_ty`), `so_tien`, `ly_do`, `nguoi_lap_id`, `trang_thai` (`cho_duyet`, `da_duyet`, `tu_choi`), `ca_lam_id`. Sửa thẳng tệp tạo bảng bán hàng theo quy ước chưa chạy thật.
+2. Máy chủ: `App\Modules\BanTaiQuay\Actions\PhieuThuChi::lap` và `::duyet`; tiền mặt trong két của ca đang mở cộng hoặc trừ theo phiếu đã duyệt. Từ chối khi chưa mở ca, số tiền không dương, chi quá tiền đang có trong két.
+3. `SoQuy::ngay(int $donVi, string $ngay)` trả tồn đầu ngày, từng dòng thu (tiền mặt bán quầy, tiền thu hộ đơn trực tuyến, phiếu thu), từng dòng chi (tiền trả lại khi đổi trả, phiếu chi, nộp về công ty), tồn cuối ngày. Thêm một dòng tóm tắt tiền chuyển khoản, thẻ, QR của ngày để biết tổng dòng tiền, nhưng không cộng vào quỹ tiền mặt.
+4. Giao diện: trang `/admin/so-quy` chọn ngày hoặc khoảng ngày, nút lập phiếu thu, phiếu chi, nộp tiền; xuất Excel.
+
+**Được sửa:** tệp tạo bảng bán hàng, `PhieuThuChi` (mới), `SoQuy` (mới), trang sổ quỹ (mới), `CaLamViec` (phần tính tiền két), `BusinessSettings`, `RoleSeeder` (dòng quyền của mình) · **Chỉ gọi:** `QuyTacDuyet`, `ThanhToan`
+**Không làm:** sổ tiền gửi ngân hàng, hạch toán kế toán, phiếu chi trả nhà cung cấp (đã có ở KHO-04).
+**Xong khi:** một ngày có bán 2.000.000đ tiền mặt, thu hộ 500.000đ, chi 300.000đ, nộp 1.500.000đ thì tồn cuối bằng tồn đầu cộng 700.000đ và bằng tiền đếm khi đóng ca; phiếu chi chưa duyệt không trừ quỹ; bấm lập hai lần chỉ ra một phiếu; thu ngân không mở được sổ quỹ; quản lý cửa hàng khác bị chặn.
+
+### WEB-12 · Từ chối đơn trực tuyến thì tự chuyển sang cửa hàng gần kế tiếp (5)
+
+**Nhiệm vụ:** cửa hàng không nhận được đơn thì bấm "Từ chối"; đơn tự sang cửa hàng gần khách kế tiếp còn đủ hàng; cửa hàng đó và khách đều được báo.
+**Phân hệ:** DON · **Chờ:** NM-11
+**Làm:**
+1. Máy chủ: `XuLyDonHang::tuChoiNhan(DonHang $don, User $nguoi, string $lyDo)`, chỉ cho đơn `cho_xac_nhan`. Trong cùng giao dịch: ghi nhật ký sự kiện `tu_choi_nhan` có cửa hàng và lý do; chọn cửa hàng gần nhất trong `cuaHangDuHang` chưa từ chối đơn này; có thì chuyển đơn như `chuyen` (khóa tồn hai cửa hàng theo thứ tự id); không còn cửa hàng nào thì hủy đơn với lý do "Không cửa hàng nào nhận được đơn".
+2. Báo sau khi giao dịch xong: cửa hàng mới nhận chuông như hiện nay và một thư qua `GuiThu::choCuaHang`; khách nhận thư "Đơn đã chuyển sang cửa hàng …, cách … km" qua `GuiThu::toi`. Đơn bị hủy thì khách nhận thư "Đã hủy đơn" có sẵn của `ThuTinhTrangDon`. Đơn đã trả trước bằng QR mà bị hủy thì vào danh sách Cần hoàn tiền như đơn hủy khác.
+3. Giao diện: nút "Từ chối" ở trang chi tiết đơn và danh sách đơn, bắt nhập lý do; trang chi tiết hiện các cửa hàng đã từ chối.
+
+**Được sửa:** `XuLyDonHang`, `DonHangResource` và trang chi tiết, mẫu thư chuyển đơn (mới), kiểm thử · **Chỉ gọi:** `GuiThu`, `ThuTinhTrangDon`, `GhiKho`
+**Không làm:** tự từ chối khi cửa hàng quá giờ không bấm (đã có nhắc đơn chờ lâu), tách đơn cho nhiều cửa hàng.
+**Xong khi:** ba cửa hàng A gần nhất, B, C xa dần: A từ chối thì đơn sang B, B từ chối thì sang C, C từ chối thì đơn hủy và khách nhận đúng một thư hủy; cửa hàng đã từ chối không bao giờ nhận lại đơn đó; hai người cùng bấm từ chối thì chỉ một lần có tác dụng; máy chủ thư hỏng thì đơn vẫn chuyển; nhân viên cửa hàng khác gọi thẳng bị từ chối.
