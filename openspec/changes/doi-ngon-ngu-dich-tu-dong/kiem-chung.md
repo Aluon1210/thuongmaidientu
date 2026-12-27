@@ -141,6 +141,25 @@ Mục 3.5 và nhóm 4. Câu hỏi mở: tên sản phẩm có giữ nguyên khô
 - Thêm `tests/Feature/NgonNguTichHopTest.php`: `/`, `/cua-hang`, `/login`, `/tai-khoan`, `/settings/profile`, `/admin` mỗi trang có đúng một thẻ cấu hình, một bộ chọn, một thẻ nạp `ngon-ngu.js`; tắt cờ thì không có gì. 2/2 đạt, 42 khẳng định.
 - Ghi bảng nơi nạp và cách thêm vùng giữ nguyên vào `docs/khoi-chay-du-an.md`.
 
-## Bước tiếp
+## Bước tiếp (cũ)
 
 Nhóm 4 (nghiệm thu liên thông). Câu hỏi mở: tên sản phẩm có giữ nguyên không; có đánh dấu tên đơn vị trong các thông báo dựng bằng PHP không.
+
+# Nhóm 4: dừng vì chất lượng dịch, ngày 27/12/2026
+
+Theo lệnh chủ "Bật cờ đi", đặt `NGON_NGU_BAT=true` trong `.env`. `/ngon-ngu` báo sẵn sàng 15 ngôn ngữ. Ở 1280 × 800, bộ chọn mở đúng (tiếng Việt đầu, tên bản địa, mã ngắn); chọn English thì trang chủ dịch được.
+
+Lỗi chặn: LibreTranslate `v1.11.0` dịch nhãn ngắn sai hàng loạt và bịa câu thông báo lỗi. Gọi thẳng `/translate`, nguồn `vi`:
+
+| Chữ gốc | en | fr | ja | zh |
+| --- | --- | --- | --- | --- |
+| Điện thoại | Organisation | Organisation | 組織体制 | 日历 |
+| Giỏ hàng | Row | Ligne | ログイン | 行 |
+| Tài khoản | Account | Compte | パスワード | 账户 |
+| Hết hàng | Out of line | Hors ligne | ラインアウト | 离诸行 |
+| Phụ kiện | Appendix | Annexe | アレンデックス | 附 录 |
+| Laptop, Chọn nơi giao | Could not initialise Bonobo | Impossible d'initialiser Bonobo | ボノボを初期化できない | 无法创建对象 |
+
+Câu đầy đủ dịch tạm được, ví dụ "Trả tiền khi nhận hàng." → "Pay on receiving."; "Giá trên web là giá tại quầy, ở mọi cửa hàng." → "The price on the web is the price at the counter, at every store." Lỗi giống nhau ở mọi đích cho thấy mô hình đi qua tiếng Anh trung gian; câu "Bonobo" là câu có trong dữ liệu huấn luyện, không phải lỗi kết nối.
+
+Không tiếp tục 4.1–4.5: cần chủ quyết hướng xử lý chất lượng trước khi nghiệm thu. Trình duyệt đã trả về tiếng Việt. Cờ vẫn bật theo lệnh chủ; mặc định người dùng vẫn thấy tiếng Việt cho tới khi tự chọn ngôn ngữ khác.
