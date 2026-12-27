@@ -1873,7 +1873,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Có mã QR (QUAY-15); tự nhận báo tiền chưa làm (QUAY-16). Chờ chủ nhập tài khoản công ty (QĐ-13) |
+| **Trạng thái** | Có mã QR (QUAY-15), xác nhận tiền bấm tay và đường dẫn nhận báo (QUAY-16). Đơn chỉ xong khi bấm "Thu tiền". Nguồn báo của ngân hàng thật chờ QĐ-13 |
 | **Tác nhân** | Thu ngân; phụ: Nhà cung cấp QR |
 | **Vào từ** | Thêm cách trả "Chuyển khoản" trong hộp thu tiền |
 | **Điều kiện trước** | Có tài khoản nhận tiền của công ty đã cấu hình |

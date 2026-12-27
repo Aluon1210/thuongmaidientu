@@ -4,7 +4,7 @@ Ghi và đổi trạng thái khoản thanh toán cho cả đơn tại quầy l�
 
 Lớp mới đặt trong `App\Modules\ThanhToan`. Cách dùng chung cho mọi mô-đun: [README](../README.md).
 
-**Bảng được ghi:** `thanh_toan`. Mô-đun khác muốn ghi thanh toán thì gọi lớp của mô-đun này, không ghi thẳng vào bảng.
+**Bảng được ghi:** `thanh_toan`, `tien_ve` (tiền chuyển khoản đã về). Mô-đun khác muốn ghi thanh toán thì gọi lớp của mô-đun này, không ghi thẳng vào bảng.
 
 ## Ca sử dụng
 
@@ -16,4 +16,4 @@ Lớp mới đặt trong `App\Modules\ThanhToan`. Cách dùng chung cho mọi m�
 
 ## Mã
 
-`Actions/GhiThanhToan`, `Support/MaQrChuyenKhoan` (mã QR chuyển khoản theo chuẩn VietQR).
+`Actions/GhiThanhToan`, `Actions/DoiChieuTienVe` (đối chiếu tiền về), `Support/MaQrChuyenKhoan` (mã QR chuyển khoản theo chuẩn VietQR), trang `Filament/Pages/TienVeChuaKhop`, `Http/Controllers/BaoTienVeController`.
