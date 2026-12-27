@@ -5,7 +5,9 @@ namespace App\Modules\KhachHang\Models;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Settings\BusinessSettings;
 use App\Modules\Nen\Support\SoDienThoai;
+use App\Modules\Nen\Support\TienIch;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -87,6 +89,36 @@ class KhachHang extends Model
     public function diem(): int
     {
         return (int) DB::table('lich_su_diem')->where('khach_hang_id', $this->id)->sum('so_diem');
+    }
+
+    /**
+     * Hang thanh vien theo tien mua 12 thang gan nhat, tinh tai cho (the KH-04). Don tra la don am nen tu tru.
+     *
+     * @return array{ten: string, chiTieu: int, hangKe: string|null, conThieu: int}
+     */
+    public function hang(): array
+    {
+        $chi = (int) $this->donHang()->where('trang_thai', 'hoan_thanh')
+            ->where('hoan_thanh_luc', '>=', now()->subMonthsNoOverflow(12))->sum('tong_tien');
+        $cai = app(BusinessSettings::class);
+        $ten = 'Thành viên';
+
+        foreach (['Bạc' => $cai->tier_silver_spend, 'Vàng' => $cai->tier_gold_spend, 'Kim cương' => $cai->tier_diamond_spend] as $hang => $moc) {
+            if ($chi < $moc) {
+                return ['ten' => $ten, 'chiTieu' => $chi, 'hangKe' => $hang, 'conThieu' => $moc - $chi];
+            }
+            $ten = $hang;
+        }
+
+        return ['ten' => $ten, 'chiTieu' => $chi, 'hangKe' => null, 'conThieu' => 0];
+    }
+
+    /** Mot dong cho quay va quan tri, vi du "Hạng Vàng · còn 30.000.000đ tới Kim cương". */
+    public function dongHang(): string
+    {
+        ['ten' => $ten, 'hangKe' => $ke, 'conThieu' => $thieu] = $this->hang();
+
+        return ($ten === 'Thành viên' ? $ten : "Hạng {$ten}").' · '.($ke === null ? 'hạng cao nhất' : 'còn '.TienIch::tien($thieu)." tới {$ke}");
     }
 
     /** @return HasMany<DonHang, $this> */

@@ -121,18 +121,23 @@ trait ThuTien
         $this->reset('soDiem');
     }
 
+    /** Khach da co ho so theo so dang go; chi de xem diem va hang, khong mo ho so. */
+    private function khachQuen(): ?KhachHang
+    {
+        $so = SoDienThoai::chuanHoa($this->soDienThoai);
+
+        return preg_match(SoDienThoai::DANG, $so) ? KhachHang::query()->where('so_dien_thoai', $so)->first() : null;
+    }
+
     /**
-     * Diem cua khach quen theo so dien thoai; khach moi, khach le hoac dang tat doi diem thi diemCo la null.
-     * Chi doc so diem, khong mo ho so khach.
+     * Diem cua khach quen; khach moi, khach le hoac dang tat doi diem thi diemCo la null.
      *
      * @return array{diemCo: int|null, diemToiDa: int, truDiem: int, loiDiem: string|null}
      */
-    private function diemHien(int $phaiTra): array
+    private function diemHien(?KhachHang $khach, int $phaiTra): array
     {
-        $so = SoDienThoai::chuanHoa($this->soDienThoai);
-        $khach = $phaiTra > 0 && preg_match(SoDienThoai::DANG, $so) ? KhachHang::query()->where('so_dien_thoai', $so)->first() : null;
         $giaTri = app(BusinessSettings::class)->loyalty_point_value;
-        if ($khach === null || $giaTri <= 0) {
+        if ($khach === null || $phaiTra <= 0 || $giaTri <= 0) {
             return ['diemCo' => null, 'diemToiDa' => 0, 'truDiem' => 0, 'loiDiem' => null];
         }
 
@@ -151,7 +156,7 @@ trait ThuTien
     /**
      * Tong sau giam de hien tren man hinh; gio trong thi bo giam gia cua khach truoc.
      *
-     * @return array{tienGiam: int, phaiTra: int, canLyDo: bool, diemCo: int|null, diemToiDa: int, truDiem: int, loiDiem: string|null, taiKhoanNhan: array{ngan_hang: string, so: string, chu: string}|null, noiDungCk: string, maQr: array<int, array{anh: string, so_tien: int}>}
+     * @return array{tienGiam: int, phaiTra: int, canLyDo: bool, hangKhach: string|null, diemCo: int|null, diemToiDa: int, truDiem: int, loiDiem: string|null, taiKhoanNhan: array{ngan_hang: string, so: string, chu: string}|null, noiDungCk: string, maQr: array<int, array{anh: string, so_tien: int}>}
      */
     protected function giamGiaHien(int $tienHang): array
     {
@@ -162,11 +167,12 @@ trait ThuTien
 
         $giam = BanTaiQuay::tienGiam($tienHang, $this->giamGia, $this->kieuGiam) ?? 0;
 
-        $diem = $this->diemHien($tienHang - $giam);
+        $khach = $this->khachQuen();
+        $diem = $this->diemHien($khach, $tienHang - $giam);
 
         $phaiTra = $tienHang - $giam - $diem['truDiem'];
 
-        return ['tienGiam' => $giam, 'phaiTra' => $phaiTra, 'canLyDo' => BanTaiQuay::vuotNguong($tienHang, $giam)] + $diem + $this->maQrHien($phaiTra);
+        return ['tienGiam' => $giam, 'phaiTra' => $phaiTra, 'canLyDo' => BanTaiQuay::vuotNguong($tienHang, $giam), 'hangKhach' => $khach?->dongHang()] + $diem + $this->maQrHien($phaiTra);
     }
 
     /**

@@ -497,8 +497,8 @@ flowchart LR
     classDef chua fill:#f3f4f6,stroke:#6b7280,color:#374151,stroke-dasharray:4 3
     classDef tn fill:#e0e7ff,stroke:#4338ca,color:#312e81
     class U601,U603,U604 co
-    class U602 phan
-    class U605,U606,U607 chua
+    class U602,U607 phan
+    class U605,U606 chua
     class K,T,Q,C,M tn
 ```
 
@@ -510,7 +510,7 @@ flowchart LR
 | [UC-604](#uc-604) | Tra cứu, sửa hồ sơ khách | Quản lý, Chủ | Đã có | |
 | [UC-605](#uc-605) | Tích điểm và thu hồi điểm | Hệ thống | Một phần | KH-02, KH-05 |
 | [UC-606](#uc-606) | Đổi điểm thành tiền tại quầy | Thu ngân | Đã có | |
-| [UC-607](#uc-607) | Xem hạng thành viên và điểm | Khách có tài khoản, Thu ngân | Chưa làm | KH-04 |
+| [UC-607](#uc-607) | Xem hạng thành viên và điểm | Khách có tài khoản, Thu ngân | Một phần | KH-04 |
 
 ### Nhóm 7 · Nội dung trang web
 
@@ -1028,7 +1028,7 @@ Mã PIN làm chậm việc bán hàng nên chủ bỏ. Giảm giá vượt ngư�
 | Phiếu nhập vượt … phải duyệt | 20.000.000đ | [UC-305](#uc-305) | Có |
 | Số tiền mua được 1 điểm | 10.000đ | [UC-605](#uc-605) | Có |
 | 1 điểm đổi được | 100đ | [UC-606](#uc-606) | Có |
-| Mốc Bạc, Vàng, Kim cương | 5, 20, 50 triệu trong 12 tháng | [UC-607](#uc-607) | Chưa, chờ KH-04 |
+| Mốc Bạc, Vàng, Kim cương | 5, 20, 50 triệu trong 12 tháng | [UC-607](#uc-607) | Có |
 
 Đổi hạn mức phiếu nhập không tác động tới phiếu đã hoàn thành.
 **Liên quan:** `ManageBusinessSettings`, `BusinessSettings`. Kiểm thử: `CongTacNhanDonTest`.
@@ -2754,7 +2754,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (KH-04). Chỗ hiện tổng điểm đã có ở trang tài khoản và hồ sơ khách, nhưng chưa có điểm nào để hiện |
+| **Trạng thái** | Một phần (KH-04): hạng hiện ở hộp thu tiền và hồ sơ khách trong quản trị (`KhachHang::hang()`); trang tài khoản khách chưa hiện hạng |
 | **Tác nhân** | Khách có tài khoản; Thu ngân lúc thu tiền |
 | **Vào từ** | `/tai-khoan`; hộp thu tiền |
 | **Điều kiện trước** | Khách đã xác minh số điện thoại (với trang web) |
