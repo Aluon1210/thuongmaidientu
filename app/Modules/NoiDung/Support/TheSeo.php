@@ -121,6 +121,12 @@ final class TheSeo
         return $sanPham->toScript();
     }
 
+    /** Ten trang web de may tim kiem hien dung ten (the ND-05). */
+    public static function trangWeb(): string
+    {
+        return Schema::webSite()->name((string) config('app.name'))->url(self::diaChi('home'))->toScript();
+    }
+
     /** $chuan la dia chi chuan, lay tu diaChi(). */
     public static function trang(string $tieuDe, ?string $moTa, string $chuan, ?string $anh = null, string $loai = 'website'): SEOData
     {
