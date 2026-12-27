@@ -110,7 +110,9 @@ class SoLieuQuayTrongBaoCaoTest extends TestCase
             ->assertTableColumnStateSet('doanh_thu', $doanhThu, $this->unit('A02'))
             ->assertTableColumnStateSet('so_don', 3, $this->unit('A02'));
 
-        // Hang ban chay: dung tong so luong (ca am cua don tra), tien hang chua tru giam gia.
+        // Hang ban chay: dung tong so luong (ca am cua don tra), tien hang chua tru giam gia. Quan ly
+        // khu vuc khong co khoi nay (chi so sanh cua hang) nen xem bang chu doanh nghiep.
+        $this->actingAs($this->lamViec('chu@example.com', 'DN'));
         Livewire::test(HangBanChay::class)
             ->assertTableColumnStateSet('da_ban', 8, $this->op)
             ->assertTableColumnStateSet('tien_hang', 33_333 * 8, $this->op);

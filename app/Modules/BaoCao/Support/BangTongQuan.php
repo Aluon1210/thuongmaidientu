@@ -32,10 +32,15 @@ final class BangTongQuan
     private static function theoBang(User $nguoi): array
     {
         if ($nguoi->can(BaoCaoBanHang::QUYEN_TONG_QUAN)) {
-            // So sanh giua cac chuoi khong danh cho quan ly. Chu co moi quyen nen phai loai truoc bang isOwner().
-            return ! $nguoi->isOwner() && $nguoi->can('XuLy:DonHang')
-                ? array_values(array_diff(self::DAY_DU, ['theo_chuoi']))
-                : self::DAY_DU;
+            // Chu co moi quyen nen phai loai truoc bang isOwner(); ke toan khong xu ly don nen thay du.
+            if ($nguoi->isOwner() || ! $nguoi->can('XuLy:DonHang')) {
+                return self::DAY_DU;
+            }
+
+            // Quan ly khu vuc: chi so tien, so don, so sanh cua hang va hang can chuyen; bo chi tiet tung mat hang.
+            return self::khuVuc($nguoi)
+                ? ['doanh_thu', 'don_ban', 'don_cho', 'so_sanh_cua_hang', 'hang_sap_het']
+                : array_values(array_diff(self::DAY_DU, ['theo_chuoi']));
         }
 
         // Nhan vien: khong co so tien, cong don theo viec duoc lam.
@@ -45,10 +50,16 @@ final class BangTongQuan
         ];
     }
 
-    /** Nguoi xu ly viec hang ngay (quan ly: co tien, khong so sanh chuoi) thay viec truoc, tien sau. */
+    /** Quan ly tu hai cua hang tro len (vung, chuoi, tinh) o noi dang lam. */
+    private static function khuVuc(User $nguoi): bool
+    {
+        return OrgUnit::queryVisibleTo($nguoi)->where('type', 'store')->where('is_active', true)->count() >= 2;
+    }
+
+    /** Quan ly mot cua hang (co tien, khong so sanh chuoi hay cua hang) thay viec truoc, tien sau. */
     public static function viecTruoc(?User $nguoi): bool
     {
-        return self::co($nguoi, 'doanh_thu') && ! self::co($nguoi, 'theo_chuoi');
+        return self::co($nguoi, 'doanh_thu') && ! self::co($nguoi, 'theo_chuoi') && ! self::co($nguoi, 'so_sanh_cua_hang');
     }
 
     public static function co(?User $nguoi, string $khoi): bool
