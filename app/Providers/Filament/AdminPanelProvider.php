@@ -53,7 +53,8 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->brandLogo(fn (): View => view('filament.brand-logo'))
-            ->darkModeBrandLogo(fn (): View => view('filament.brand-logo-dark'))
+            // Luon nen trang (spec nhan-dien-mau-sac): che do toi lam Cherry gan nhu bien mat.
+            ->darkMode(false)
             // Khong bat ->login(): trang dang nhap rieng cua Filament bo qua xac thuc hai lop cua Fortify.
             // Chua dang nhap thi ve route('login').
             // Tao/sua ban ghi trong mot transaction: vd tao nhan vien ma phan cong bi tu choi
