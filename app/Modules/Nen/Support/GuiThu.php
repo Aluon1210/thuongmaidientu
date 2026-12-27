@@ -4,6 +4,7 @@ namespace App\Modules\Nen\Support;
 
 use App\Modules\Nen\Models\Role;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Notifications\ThuKiemTra;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Notifications\Notification;
@@ -46,6 +47,12 @@ class GuiThu
         }
 
         return count($nhan) - $hong;
+    }
+
+    /** Gui NGAY mot thu thu de kiem cau hinh; khac cac ham khac, loi nem ra cho noi goi (WEB-06). */
+    public static function thu(string $email): void
+    {
+        ThongBao::route('mail', $email)->notifyNow(new ThuKiemTra);
     }
 
     /**
