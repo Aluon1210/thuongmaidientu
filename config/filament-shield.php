@@ -8,6 +8,7 @@ use App\Filament\Pages\PhieuChoDuyet;
 use App\Modules\BanTaiQuay\Filament\Pages\BanHang;
 use App\Modules\BanTaiQuay\Filament\Pages\CaLamCuaToi;
 use App\Modules\BanTaiQuay\Filament\Pages\DonTrongCa;
+use App\Modules\BanTaiQuay\Filament\Pages\SoQuyTienMat;
 use App\Modules\BanTaiQuay\Filament\Pages\TraCuuBaoHanh;
 use App\Modules\BaoCao\Filament\Pages\TongQuan;
 use App\Modules\BaoCao\Filament\Widgets\ChuaKiemKe;
@@ -279,6 +280,8 @@ return [
             BanHang::class,
             // Dung TraCuuHoaDon::QUYEN (QUAY-11).
             TraCuuBaoHanh::class,
+            // Dung quyen View:SoQuy o muc custom_permissions (QUAY-17).
+            SoQuyTienMat::class,
         ],
     ],
 
@@ -334,6 +337,8 @@ return [
         'View:TongQuan' => 'Xem bảng tổng quan (gồm lãi gộp)',
         'View:DoanhSoTheoNguoiBan' => 'Xem doanh số từng nhân viên',
         'Dat:ChiTieuThang' => 'Đặt và chia chỉ tiêu doanh số tháng',
+        'View:SoQuy' => 'Xem sổ quỹ tiền mặt của cửa hàng',
+        'Lap:PhieuThuChi' => 'Lập phiếu thu, chi, nộp tiền mặt',
         // shortcut: chua co tai nguyen Filament nen khai o day, khong thi luu vai tro la mat quyen; go khi co tai nguyen.
         'ViewAny:PhieuChiNhaCungCap' => 'Xem danh sách phiếu chi và công nợ',
         'View:PhieuChiNhaCungCap' => 'Xem phiếu chi',

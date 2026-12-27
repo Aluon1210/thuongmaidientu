@@ -85,6 +85,7 @@ class MaTranQuyenTest extends TestCase
         'admin/settings' => 'chu',
         'admin/shield/roles' => 'chu',
         'admin/shield/roles/create' => 'chu',
+        'admin/so-quy' => 'kt ql qa qb hn chu',
         'admin/so-kho' => 'tk kt ql qa qb hn chu',
         'admin/staff' => 'kt ql qa qb hn chu',
         'admin/staff/create' => 'ql qa qb hn chu',

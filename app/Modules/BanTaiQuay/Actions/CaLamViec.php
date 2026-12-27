@@ -92,13 +92,16 @@ class CaLamViec
         }, 5);
     }
 
-    /** Tien phai co trong ket: dau ca cong moi khoan tien mat, thu ho cua ca (khoan hoan la so am). */
+    /** Tien phai co trong ket: dau ca cong tien mat, thu ho cua ca (khoan hoan la so am) va phieu thu chi da duyet. */
     public function duKien(CaLam $ca): int
     {
         return $ca->tien_dau_ca + (int) DB::table('thanh_toan')
             ->where(['ca_lam_id' => $ca->id, 'trang_thai' => 'da_thanh_toan'])
             ->whereIn('hinh_thuc', GhiThanhToan::TRONG_KET)
-            ->sum('so_tien');
+            ->sum('so_tien')
+            + (int) DB::table('phieu_thu_chi')
+                ->where(['ca_lam_id' => $ca->id, 'trang_thai' => 'da_duyet'])
+                ->sum(DB::raw("CASE WHEN loai = 'thu' THEN so_tien ELSE -so_tien END"));
     }
 
     /**

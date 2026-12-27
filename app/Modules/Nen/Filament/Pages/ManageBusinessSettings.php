@@ -118,7 +118,7 @@ class ManageBusinessSettings extends SettingsPage
 
                 Section::make('Ngưỡng cần duyệt')
                     ->columnSpanFull()
-                    ->description('Phiếu nhập vượt ngưỡng thì phải có quản lý duyệt. Giảm giá vượt ngưỡng thì thu ngân ghi lý do và quản lý được báo.')
+                    ->description('Phiếu nhập, phiếu chi vượt ngưỡng thì phải có quản lý duyệt. Giảm giá vượt ngưỡng thì thu ngân ghi lý do và quản lý được báo.')
                     ->columns(2)
                     ->schema([
                         TextInput::make('discount_approval_percent')
@@ -128,6 +128,13 @@ class ManageBusinessSettings extends SettingsPage
                             ->minValue(0)
                             ->maxValue(100)
                             ->suffix('%')
+                            ->required(),
+                        TextInput::make('phieu_chi_can_duyet')
+                            ->label('Phiếu chi tiền mặt vượt')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->suffix('đ')
                             ->required(),
                         TextInput::make('purchase_approval_amount')
                             ->label('Phiếu nhập hàng có tổng tiền (gồm thuế) vượt')

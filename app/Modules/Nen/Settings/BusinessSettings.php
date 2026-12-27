@@ -29,6 +29,9 @@ class BusinessSettings extends Settings
     /** Thu ngan giam gia vuot muc nay (%) thi can quan ly duyet. */
     public int $discount_approval_percent;
 
+    /** Phieu chi tien mat tren muc nay thi phai co nguoi duyet (QUAY-17). */
+    public int $phieu_chi_can_duyet = 1_000_000;
+
     /** Phieu nhap hang co tong tien vuot muc nay thi can duyet. */
     public int $purchase_approval_amount;
 
