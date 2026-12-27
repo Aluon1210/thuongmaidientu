@@ -2,8 +2,8 @@
 
 ## Căn cứ và phạm vi
 
-- Kỹ năng `thiet-ke-chuc-nang`, khảo sát bằng `CodeGraph` và đối chiếu mã hiện tại. `docs/nghiep-vu.md`, `openspec/specs/bang-tong-quan/spec.md` và `app/Filament/Pages/TongQuan.php` xác định trang đầu theo vai trò. Tách trang vì dữ liệu truy cập dùng chung. `tham-khao/README.md` chủ yếu khảo sát bán lẻ nên dùng mẫu điều hướng của `ManageBusinessSettings`.
-- `AdminPanelProvider` tự tìm trang trong `app/Filament/Pages`, có nhóm Hệ thống và duy trì `Authenticate`, `SetActiveOrgUnit` cho `Livewire`. Dùng `User::isOwner()` ở `canAccess()`, khi đọc và khi ghi. Giữ nguyên `active-unit.switch`. Khách được chuyển đến đăng nhập, nhân viên nhận `403`.
+- Kỹ năng `thiet-ke-chuc-nang`, khảo sát bằng `CodeGraph` và đối chiếu mã hiện tại. `docs/nghiep-vu.md`, `openspec/specs/bang-tong-quan/spec.md` và `app/Modules/BaoCao/Filament/Pages/TongQuan.php` xác định trang đầu theo vai trò. Tách trang vì dữ liệu truy cập dùng chung. `tham-khao/README.md` chủ yếu khảo sát bán lẻ nên dùng mẫu điều hướng của `ManageBusinessSettings`.
+- `AdminPanelProvider` tự tìm trang trong `app/Modules/Nen/Filament/Pages` (trang mới đặt ở đây), có nhóm Hệ thống và duy trì `Authenticate`, `SetActiveOrgUnit` cho `Livewire`. Dùng `User::isOwner()` ở `canAccess()`, khi đọc và khi ghi. Giữ nguyên `active-unit.switch`. Khách được chuyển đến đăng nhập, nhân viên nhận `403`.
 - `bootstrap/app.php` đã có `SecurityHeaders`, `ChanLapChiMuc`, đường dẫn sức khỏe `/up`. Chưa thấy cấu hình máy chủ trung gian tin cậy ở đây. Phải kiểm tra môi trường thật trước khi bật chặn.
 
 ## Luồng thao tác
@@ -31,4 +31,9 @@ Tạo bảng theo thứ tự trên, bật ghi trước, kiểm tra lịch và ng
 
 ## Phê duyệt
 
-Chờ chủ yêu cầu xác nhận phiên bản 1 về phạm vi toàn dự án, quyền chủ doanh nghiệp, thời hạn chặn và lưu dữ liệu. Chưa có người duyệt hoặc tham chiếu xác nhận.
+Chủ dự án duyệt phiên bản 1 ngày 27/12/2026 trong phiên làm thẻ VH-11 ("Duyệt theo đề xuất"):
+
+- Phạm vi toàn dự án. Chỉ chủ doanh nghiệp được xem, không cấp thêm cho vai trò khác; loại trang khỏi danh sách quyền trang trong `config/filament-shield.php`.
+- Lượt truy cập giữ 7 ngày, lịch sử chặn giữ 90 ngày, thời hạn chặn 15 phút, 1 giờ hoặc 24 giờ.
+- Chưa biết máy chủ thật có máy chủ trung gian hay không: vẫn ghi lượt truy cập, phần chặn tắt mặc định trong `.env`, chỉ bật sau khi đã khai báo và kiểm tra nguồn IP.
+- Được sửa thêm `bootstrap/app.php`, `routes/console.php`, `config/filament-shield.php` và thêm tệp cấu hình mới.
