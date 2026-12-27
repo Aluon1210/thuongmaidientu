@@ -2,6 +2,7 @@
 
 namespace App\Modules\BanTaiQuay\Actions;
 
+use App\Modules\BaoCao\Actions\TinhHoaHong;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\Nen\Actions\QuyTacDuyet;
 use App\Modules\Nen\Models\User;
@@ -43,6 +44,7 @@ class DoiNguoiBan
 
             $cu = $don->nguoi_ban_id;
             $don->forceFill(['nguoi_ban_id' => $nguoiBanMoi->id])->save();
+            app(TinhHoaHong::class)->doiNguoiBan($don);
 
             activity()
                 ->performedOn($don)

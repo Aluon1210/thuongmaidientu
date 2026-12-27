@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\BaoCao\Actions\TinhHoaHong;
 use App\Modules\DonTrucTuyen\Actions\NhacDonCho;
 use App\Modules\KhachHang\Actions\GuiThuTriAn;
 use App\Modules\KhachHang\Actions\TichDiem;
@@ -19,6 +20,10 @@ Artisan::command('kiem-ke:nhac', function () {
 Artisan::command('diem:cong-bu', function (TichDiem $tichDiem) {
     $this->info($tichDiem->congBu().' don duoc cong diem.');
 })->purpose('Cong diem cho don da hoan thanh truoc khi co tich diem; chay lai khong cong them');
+
+Artisan::command('hoa-hong:tinh-bu', function (TinhHoaHong $hoaHong) {
+    $this->info($hoaHong->tinhBu().' don duoc ghi hoa hong.');
+})->purpose('Tinh hoa hong cho don cu; chay lai khong cong them');
 
 Artisan::command('don-hang:nhac-cho', function (NhacDonCho $nhac) {
     $this->info($nhac->gui().' don duoc nhac.');
