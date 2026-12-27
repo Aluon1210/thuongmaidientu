@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\PhieuChuyenKho\Pages;
 
+use App\Filament\Pages\DuTruNhap;
 use App\Filament\Resources\PhieuChuyenKho\Pages\Concerns\LuuChuyenKho;
 use App\Filament\Resources\PhieuChuyenKho\PhieuChuyenKhoResource;
 use App\Filament\Resources\PhieuNhapHang\PhieuNhapHangResource;
@@ -25,6 +26,15 @@ class CreatePhieuChuyenKho extends CreateRecord
     protected function fillForm(): void
     {
         $this->callHook('beforeFill');
+
+        // Tu trang du tru nhap (KHO-16): noi nhan va cac dong nam trong phien, dung mot lan.
+        $duTru = request()->query('du_tru') === null ? null : session()->pull(DuTruNhap::PHIEN);
+        if (is_array($duTru)) {
+            $this->form->fill($duTru);
+            $this->callHook('afterFill');
+
+            return;
+        }
 
         $den = filter_var(request()->query('den'), FILTER_VALIDATE_INT);
         $hang = filter_var(request()->query('hang'), FILTER_VALIDATE_INT);

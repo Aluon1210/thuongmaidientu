@@ -4,27 +4,30 @@ namespace App\Modules\NoiDung\Actions;
 
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\Nen\Models\User;
+use App\Modules\NoiDung\Models\DanhGia;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
+use Spatie\Activitylog\Models\Activity;
 
 /**
  * Duyet, tu choi, tra loi noi dung khach gui: mo hinh co cot trang_thai, tra_loi, tra_loi_luc (danh gia, sau nay
  * binh luan). Moi thao tac la mot cau cap nhat co dieu kien nen hai nguoi bam cung luc chi mot nguoi duoc.
+ * $thay la trang thai nguoi bam dang thay; bo trong thi lay trang thai cua $noiDung. Da khac thi khong doi.
  */
 class KiemDuyetNoiDung
 {
-    public function duyet(User $nguoi, Model $noiDung): void
+    public function duyet(User $nguoi, Model $noiDung, ?string $thay = null): void
     {
-        $this->doi($nguoi, $noiDung, 'duyet', ['cho_duyet', 'tu_choi'], ['trang_thai' => 'da_duyet']);
+        $this->doi($nguoi, $noiDung, 'duyet', $this->chi(['cho_duyet', 'tu_choi'], $thay ?? $noiDung->getAttribute('trang_thai')), ['trang_thai' => 'da_duyet']);
     }
 
     /** Ca viec bo duyet: dong van giu lai. */
-    public function tuChoi(User $nguoi, Model $noiDung): void
+    public function tuChoi(User $nguoi, Model $noiDung, ?string $thay = null): void
     {
-        $this->doi($nguoi, $noiDung, 'tu_choi', ['cho_duyet', 'da_duyet'], ['trang_thai' => 'tu_choi']);
+        $this->doi($nguoi, $noiDung, 'tu_choi', $this->chi(['cho_duyet', 'da_duyet'], $thay ?? $noiDung->getAttribute('trang_thai')), ['trang_thai' => 'tu_choi']);
     }
 
     /**
@@ -42,6 +45,23 @@ class KiemDuyetNoiDung
     }
 
     /**
+     * @param  list<string>  $duoc
+     * @return list<string> trang thai nguoi bam thay, neu thao tac nay cho phep
+     */
+    private function chi(array $duoc, string $thay): array
+    {
+        return array_values(array_intersect($duoc, [$thay]));
+    }
+
+    private function daXuLy(Model $noiDung): string
+    {
+        $ten = Activity::query()->whereMorphedTo('subject', $noiDung)->whereIn('event', ['duyet', 'tu_choi'])
+            ->latest('id')->first()?->causer?->getAttribute('name');
+
+        return ($noiDung instanceof DanhGia ? 'Đánh giá' : 'Bình luận').' này đã được '.($ten ?? 'người khác').' xử lý trước đó. Tải lại để xem trạng thái mới.';
+    }
+
+    /**
      * @param  list<string>  $tu
      * @param  array<string, mixed>  $ghi
      */
@@ -56,7 +76,7 @@ class KiemDuyetNoiDung
 
             if ($doiDuoc === 0) {
                 $cau = match (true) {
-                    ! $chuaTraLoi => 'Nội dung đã được xử lý. Tải lại để xem trạng thái mới.',
+                    ! $chuaTraLoi => $this->daXuLy($noiDung),
                     $noiDung->newQuery()->whereKey($noiDung->getKey())->whereNotNull('tra_loi')->exists() => 'Nội dung này đã được trả lời.',
                     default => 'Chỉ trả lời nội dung đã duyệt.',
                 };

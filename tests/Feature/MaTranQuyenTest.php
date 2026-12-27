@@ -65,6 +65,7 @@ class MaTranQuyenTest extends TestCase
         'admin/doi-tra-hang' => self::BAN_QUAY,
         'admin/don-hang' => 'tn kt ql qa qb hn chu',
         'admin/don-trong-ca' => self::BAN_QUAY,
+        'admin/du-tru-nhap' => self::QUAN_LY,
         'admin/giam-sat-truy-cap' => 'chu',
         'admin/hoan-tien' => 'kt chu',
         'admin/khach-hang' => self::QUAN_LY,
@@ -81,7 +82,8 @@ class MaTranQuyenTest extends TestCase
         'admin/phieu-nhap' => 'tk kt ql qa qb hn chu',
         'admin/phieu-nhap/create' => 'tk ql qa qb hn chu',
         'admin/san-pham' => 'tk ql qa qb hn chu',
-        'admin/san-pham/create' => 'chu',
+        // Thu kho tao duoc; quan ly chi tu cap chuoi, vung, tinh tro len.
+        'admin/san-pham/create' => 'tk qa qb hn chu',
         'admin/settings' => 'chu',
         'admin/shield/roles' => 'chu',
         'admin/shield/roles/create' => 'chu',

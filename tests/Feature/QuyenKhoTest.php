@@ -63,7 +63,7 @@ class QuyenKhoTest extends TestCase
             'chon' => ChonHang::getUrl(),
         ];
         $duoc = [
-            'thukho.a01@example.com|A01' => ['ncc', 'phieu', 'xem', 'lap', 'sua', 'sp', 'so_kho'],
+            'thukho.a01@example.com|A01' => ['ncc', 'phieu', 'xem', 'lap', 'sua', 'sp', 'tao_sp', 'so_kho'],
             // Cong no va phieu chi chi mo o cap cong ty.
             'ketoan@example.com|DN' => ['ncc', 'phieu', 'xem', 'cong_no', 'so_kho'],
             'ql.a01@example.com|A01' => ['ncc', 'phieu', 'xem', 'lap', 'sua', 'sp', 'so_kho', 'chon'],

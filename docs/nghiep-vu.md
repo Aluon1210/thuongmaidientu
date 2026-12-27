@@ -102,7 +102,7 @@ Doanh nghiệp
 | Chủ doanh nghiệp | Mọi quyền |
 | Quản lý | Xem, tạo, sửa, xóa đơn vị và nhân viên trong phạm vi của mình; xem bảng tổng quan (gồm lãi gộp) và xếp hạng cửa hàng; xem và xử lý đơn trực tuyến; duyệt chứng từ; mọi quyền của Thủ kho và Kế toán |
 | Kế toán | Xem đơn vị, nhân viên, bảng tổng quan (gồm lãi gộp), xếp hạng cửa hàng, đơn trực tuyến, phiếu nhập và sổ kho; thêm, sửa nhà cung cấp, xem công nợ và ghi phiếu chi (những việc này chỉ khi đang làm ở cấp công ty) |
-| Thủ kho | Xem nhà cung cấp, sản phẩm, sổ kho; lập, sửa, hoàn thành phiếu nhập trong phạm vi |
+| Thủ kho | Xem nhà cung cấp, sản phẩm, sổ kho; tạo sản phẩm mới; lập, sửa, hoàn thành phiếu nhập trong phạm vi |
 | Thu ngân | Xem và xử lý đơn trực tuyến; bán tại quầy thêm ở giai đoạn 4 |
 
 ### 3.3 Phạm vi dữ liệu
@@ -153,14 +153,14 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 
 *(Giai đoạn 2)*
 
-- **Văn phòng (chủ) tạo và quản lý sản phẩm** trong danh mục chung cho mọi chuỗi.
+- **Tạo sản phẩm** trong danh mục chung cho mọi chuỗi: chủ, thủ kho, và quản lý đang làm ở cấp chuỗi, vùng hoặc tỉnh (quản lý một cửa hàng hay một kho thì không). Đặt giá lúc tạo, đăng ngay được, không qua duyệt. **Sửa giá, thuế suất và xóa sản phẩm đã có chỉ chủ làm.**
 - Sản phẩm có **biến thể** (tối đa hai thuộc tính, ví dụ màu và kích cỡ), mỗi biến thể có **mã hàng** và **mã vạch**. Không quy đổi đơn vị tính.
 - **Một giá chung** cho mọi chuỗi và mọi cửa hàng. Giá bán **đã gồm thuế GTGT**.
 - **Thời hạn bảo hành** (tính bằng tháng) đặt **theo từng sản phẩm**, áp dụng cho mọi biến thể; 0 là không bảo hành và là mặc định.
 - **Thuế suất GTGT** đặt theo từng sản phẩm: `0`, `5`, `8`, `10`, `KCT` (không chịu thuế) hoặc `KKKNT` (không kê khai, tính nộp thuế); mặc định `10`. Kế toán xác nhận thuế suất từng nhóm mặt hàng khi nhập sản phẩm.
 - **Ngừng bán thì tắt, không xóa.** Biến thể đã có tồn kho, phiếu hoặc đơn không xóa được.
 - **Ảnh** chọn từ kho ảnh dùng chung: mỗi sản phẩm có ảnh đại diện và bộ ảnh có thứ tự, mỗi biến thể có một ảnh riêng (mục 7.1).
-- **Quản lý cửa hàng chọn sản phẩm** từ danh mục chung đưa vào cửa hàng mình. Cửa hàng **không tự tạo sản phẩm**. Hàng thật về cửa hàng qua phiếu nhập.
+- **Quản lý cửa hàng chọn sản phẩm** từ danh mục chung đưa vào cửa hàng mình. Cửa hàng **không có sản phẩm riêng**: sản phẩm thủ kho tạo cũng vào danh mục chung. Hàng thật về cửa hàng qua phiếu nhập.
 - **Tra cứu "còn hàng ở đâu":** khi khách hỏi món cửa hàng không có, nhân viên quét mã hoặc gõ tên. Màn hình hiện các cửa hàng (mọi chuỗi) còn hàng, sắp theo khoảng cách gần nhất, kèm địa chỉ và điện thoại, để tư vấn khách đến cửa hàng gần nhất. Chỉ hiện cửa hàng đang hoạt động (không tính kho); mọi nhân viên đang làm việc tra được, không thấy giá vốn hay doanh thu.
 
 ---
@@ -457,7 +457,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 ### 13.7 Màn hình sản phẩm (23/12/2026)
 
 - **Mục "Hàng hóa" trong `/admin`:** Sản phẩm (kèm biến thể, giá, đăng web và hẹn giờ theo giờ Việt Nam), Nhóm hàng (hai cấp), Kho ảnh, Album ảnh.
-- **Ai làm được gì:** xem thì cần quyền xem; tạo, sửa, xóa thì cần quyền tương ứng **và** phải đang làm ở đơn vị gốc, nên cửa hàng không tự tạo sản phẩm. Nhập tồn đầu kỳ là quyền riêng, chủ cấp ở trang Vai trò, thẻ "Custom Permissions". Vai trò mẫu chỉ được xem sản phẩm; Quản lý thêm quyền chọn hàng vào cửa hàng.
+- **Ai làm được gì:** xem thì cần quyền xem; sửa, xóa thì cần quyền tương ứng **và** phải đang làm ở đơn vị gốc; tạo thì theo mục 4. Nhập tồn đầu kỳ là quyền riêng, chủ cấp ở trang Vai trò, thẻ "Custom Permissions". Vai trò mẫu Thủ kho và Quản lý được xem và tạo sản phẩm; Quản lý thêm quyền chọn hàng vào cửa hàng.
 - **Không xóa được:** biến thể đã lưu (chỉ tắt "Đang bán"), sản phẩm đã có tồn kho hoặc chứng từ, nhóm còn sản phẩm hoặc nhóm con, ảnh đang dùng.
 - **Ảnh:** JPG, PNG, WebP; tối đa 5 MB (hoặc mức PHP của máy chủ cho phép, nếu thấp hơn) và 4096 điểm ảnh mỗi cạnh. Ảnh thu nhỏ 400 điểm ảnh tạo ngay khi tải lên.
 - **Tồn đầu kỳ:** nút trên trang sửa sản phẩm; mỗi biến thể ở mỗi cửa hàng hoặc kho nhập được một lần, khi chưa có dòng sổ kho; ghi thành phiếu kiểm kê hoàn thành và sổ kho. Có số lượng thì phải nhập giá vốn; hàng tặng gõ 0. Nhập sai thì sửa bằng phiếu kiểm kê (chờ màn hình).

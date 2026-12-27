@@ -145,6 +145,28 @@ class ManageBusinessSettings extends SettingsPage
                             ->required(),
                     ]),
 
+                Section::make('Dự trù nhập hàng')
+                    ->columnSpanFull()
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('so_ngay_tinh_binh_quan')
+                            ->label('Tính sức bán bình quân theo')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(1)
+                            ->maxValue(365)
+                            ->suffix('ngày gần nhất')
+                            ->required(),
+                        TextInput::make('so_ngay_du_ban')
+                            ->label('Nhập đủ hàng bán trong')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(1)
+                            ->maxValue(365)
+                            ->suffix('ngày')
+                            ->required(),
+                    ]),
+
                 Section::make('Tích điểm khách hàng')
                     ->columnSpanFull()
                     ->columns(2)

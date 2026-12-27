@@ -7,6 +7,7 @@ use App\Modules\DonTrucTuyen\Support\GioHang;
 use App\Modules\DonTrucTuyen\Support\LocSanPham;
 use App\Modules\NoiDung\Support\TheSeo;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -144,13 +145,28 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
     {
         // GuiDanhGia tu kiem du lieu nen Livewire khong tu xoa loi cua lan gui truoc.
         $this->resetErrorBag();
-        $gui->handle(
-            Auth::user(),
-            (int) DanhMucWeb::sanPhamDangBan()->where('duong_dan', $this->duongDan)->value('id'),
-            $this->only(['so_sao', 'noi_dung', 'ho_ten', 'email']),
-            (string) request()->ip(),
-            $this->trang_web,
-        );
+        $conBan = fn () => DanhMucWeb::sanPhamDangBan()->where('duong_dan', $this->duongDan)->value('id');
+        try {
+            $gui->handle(
+                Auth::user(),
+                (int) $conBan(),
+                $this->only(['so_sao', 'noi_dung', 'ho_ten', 'email']),
+                (string) request()->ip(),
+                $this->trang_web,
+            );
+        } catch (ValidationException $loi) {
+            if ($conBan() !== null) {
+                throw $loi;
+            }
+        }
+
+        // San pham bi go luc khach dang mo trang: ve lai trang nay se 404 nen sang trang cua hang.
+        if ($conBan() === null) {
+            session()->flash('khong_con_ban', 'Sản phẩm này không còn bán, không gửi được đánh giá.');
+            $this->redirectRoute('cua-hang');
+
+            return;
+        }
 
         // Xoa ca email vua go: gia tri con giu se nam trong ma nguon trang.
         $this->reset('so_sao', 'noi_dung', 'ho_ten', 'email', 'trang_web');
