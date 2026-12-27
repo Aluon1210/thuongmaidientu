@@ -48,6 +48,11 @@ class BusinessSettings extends Settings
 
     public int $tier_diamond_spend;
 
+    /** Du tru nhap hang (KHO-16): so ngay lay so ban binh quan, va so ngay hang can du ban. */
+    public int $so_ngay_tinh_binh_quan = 28;
+
+    public int $so_ngay_du_ban = 14;
+
     /** Cac moc diem gui thu tri an, vi du "1000, 5000". Trong la khong gui. */
     public string $moc_diem_tri_an = '';
 
