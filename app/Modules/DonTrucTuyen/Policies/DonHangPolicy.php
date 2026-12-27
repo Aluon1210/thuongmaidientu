@@ -20,7 +20,7 @@ class DonHangPolicy
 
     public function view(User $user, DonHang $don): bool
     {
-        return $user->can('View:DonHang') && $user->canAccessUnit($don->donVi);
+        return $user->can('View:DonHang') && $user->canAccessUnit($don->donVi) && ! in_array($don->trang_thai, DonHang::CHUA_TRA, true);
     }
 
     public function xuLy(User $user, DonHang $don): bool

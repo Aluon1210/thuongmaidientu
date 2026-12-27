@@ -630,7 +630,16 @@ Kiểm thử: `BaiVietWordpressTest`, `BaiVietCungLucTest`, cùng các nhóm bà
   - `ganDon(string $maThamChieu, int $phaiVe, int $don): array|int`: gọi trong giao dịch tạo hoặc xác nhận đơn. Trả danh sách `TienVe` đã gắn; tổng không đúng bằng `$phaiVe` thì không gắn gì và trả tổng đang có. Nơi gọi ghi `thanh_toan` bằng `GhiThanhToan::taiQuay(..., $maGiaoDich)`.
 - **Ở quầy:** `BanTaiQuay::hoanThanh` nhận thêm `ma_ck` (mã tạm của giỏ, do máy chủ giữ). Đơn có khoản `chuyen_khoan` mà tiền về chưa khớp thì `ValidationException` ở khóa `khoan_tra`.
 - **Ngân hàng báo:** `POST /tien-ve/thong-bao`, thân JSON `{"so_tien": 1000, "noi_dung": "...", "ma_giao_dich": "..."}`, tiêu đề `X-Chu-Ky` là HMAC-SHA256 (dạng hex) của thân thô với `TIEN_VE_KHOA`. Trả `200 {"ok": true, "moi": true|false}`; `401` chữ ký sai, `404` chưa đặt khóa, `422` thiếu trường. Tối đa 60 lần mỗi phút.
-- **Chưa có:** phần đọc thông báo theo định dạng riêng của ngân hàng thật (chờ QĐ-13); sự kiện báo cho đơn trang web khi tiền về (WEB-03 thêm).
+- **Chưa có:** phần đọc thông báo theo định dạng riêng của ngân hàng thật (chờ QĐ-13).
+
+### WEB-03 · Trả trước bằng QR trên trang web
+
+- `DatHang::handle(..., int $tongDaXem, bool $traQr = false)`: `$traQr` thì đơn ở `cho_tra_tien`, chưa báo cửa hàng. Chưa đặt tài khoản nhận tiền thì `ValidationException` ở khóa `dat_hang`.
+- Sự kiện `ThanhToan\Events\TienDaVe(tienVeId)`: phát sau khi ghi khoản tiền có mã `DH…` hoặc `TQ…`.
+- `DonTrucTuyen\Actions\ChotDonChoTraTien::chot(int $donHangId)`: đủ tiền nhận trong 15 phút thì sang `cho_xac_nhan`, quá hạn thì `het_han`; đơn trạng thái khác thì không làm gì. Lệnh `don-hang:het-han-qr` chạy mỗi phút.
+- `DonHang::scopeTrucTuyenThayDuoc` và quy tắc xem đơn loại `cho_tra_tien`, `het_han`.
+- Hoàn tiền: `GhiThanhToan::canHoan(don)` tạo dòng âm `cho_thanh_toan` khi hủy đơn đã trả; `daHoan(khoan, nguoi, maGiaoDich): bool` duyệt một lần. Trang `HoanTien` cần `XuLy:TienVe` ở đơn vị gốc.
+- **Kiểm thử:** `TraBangQrTest`.
 - **Kiểm thử:** `DoiChieuTienVeTest`.
 
 ### KH-03 · Đổi điểm tại quầy (mục 1 máy chủ)

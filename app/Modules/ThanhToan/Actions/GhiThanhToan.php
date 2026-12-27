@@ -2,7 +2,10 @@
 
 namespace App\Modules\ThanhToan\Actions;
 
+use App\Modules\Nen\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Noi duy nhat ghi va doi trang thai bang thanh_toan. Khong kiem quyen, khong mo giao dich: noi goi lam ca hai.
@@ -43,6 +46,59 @@ class GhiThanhToan
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+    }
+
+    /** Tien khach tra truoc cho don tren web (the WEB-03): khong thuoc ca nao. */
+    public function chuyenKhoanWeb(int $don, int $soTien, string $maGiaoDich): void
+    {
+        DB::table('thanh_toan')->insert([
+            'don_hang_id' => $don,
+            'hinh_thuc' => 'chuyen_khoan',
+            'trang_thai' => 'da_thanh_toan',
+            'so_tien' => $soTien,
+            'ma_giao_dich' => $maGiaoDich,
+            'thanh_toan_luc' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    /** Don web da tra truoc bi huy: ghi mot khoan am cho duyet. Noi goi da khoa don va chi goi mot lan. */
+    public function canHoan(int $don): void
+    {
+        $daTra = (int) DB::table('thanh_toan')->where(['don_hang_id' => $don, 'hinh_thuc' => 'chuyen_khoan', 'trang_thai' => 'da_thanh_toan'])->sum('so_tien');
+        if ($daTra > 0) {
+            DB::table('thanh_toan')->insert([
+                'don_hang_id' => $don,
+                'hinh_thuc' => 'chuyen_khoan',
+                'trang_thai' => 'cho_thanh_toan',
+                'so_tien' => -$daTra,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+    }
+
+    /**
+     * Nguoi duyet xac nhan da chuyen tra. Dieu kien nam trong cau cap nhat: bam hai lan chi mot lan doi.
+     *
+     * @throws ValidationException
+     */
+    public function daHoan(int $khoan, User $nguoi, string $maGiaoDich): bool
+    {
+        $maGiaoDich = mb_strtoupper(trim($maGiaoDich));
+        if ($maGiaoDich === '' || mb_strlen($maGiaoDich) > 100) {
+            throw ValidationException::withMessages(['ma_giao_dich' => 'Nhập mã giao dịch hoàn tiền, tối đa 100 ký tự.']);
+        }
+
+        try {
+            return DB::table('thanh_toan')
+                ->where(['id' => $khoan, 'hinh_thuc' => 'chuyen_khoan', 'trang_thai' => 'cho_thanh_toan'])
+                ->where('so_tien', '<', 0)
+                ->update(['trang_thai' => 'da_thanh_toan', 'ma_giao_dich' => $maGiaoDich, 'nguoi_thu_id' => $nguoi->id, 'thanh_toan_luc' => now(), 'updated_at' => now()]) === 1;
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages(['ma_giao_dich' => 'Mã giao dịch này đã dùng.']);
+        }
     }
 
     public function daThuHo(int $don, ?int $nguoiThu, ?int $caLam): void

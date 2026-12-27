@@ -11,6 +11,7 @@ use App\Models\PhieuNhapHang;
 use App\Models\SanPham;
 use App\Modules\BanTaiQuay\Models\CaLam;
 use App\Modules\BaoCao\Actions\TinhHoaHong;
+use App\Modules\DonTrucTuyen\Actions\ChotDonChoTraTien;
 use App\Modules\DonTrucTuyen\Events\DonDaHuy;
 use App\Modules\DonTrucTuyen\Events\DonHoanThanh;
 use App\Modules\DonTrucTuyen\Models\DonHang;
@@ -26,6 +27,7 @@ use App\Modules\NoiDung\Models\BaiViet;
 use App\Modules\NoiDung\Models\BinhLuan;
 use App\Modules\NoiDung\Models\ChuyenMuc;
 use App\Modules\NoiDung\Models\DanhGia;
+use App\Modules\ThanhToan\Events\TienDaVe;
 use Carbon\CarbonImmutable;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Tables\Columns\TextColumn;
@@ -110,6 +112,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(DonDaHuy::class, [TichDiem::class, 'thuHoi']);
         Event::listen(DonHoanThanh::class, TinhHoaHong::class);
         Event::listen(DonDaHuy::class, [TinhHoaHong::class, 'huy']);
+        Event::listen(TienDaVe::class, ChotDonChoTraTien::class);
 
         // Moi lan tim nguoi dung de dang nhap (mat khau, passkey, "ghi nho", phien dang mo) deu bo qua tai khoan da tat.
         Auth::provider('active-users', fn (Application $app, array $config): EloquentUserProvider => (new EloquentUserProvider($app->make(Hasher::class), $config['model']))

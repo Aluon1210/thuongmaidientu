@@ -103,6 +103,7 @@ class XuLyDonHang
         $this->thucHien($don, $nguoi, 'dang_giao', 'giao_that_bai', 'Giao không thành', function (DonHang $don) use ($nguoi, $lyDo): void {
             $this->khoDon->nhapLai($don, $nguoi);
             $this->thanhToan->boChoThu($don->id);
+            $this->thanhToan->canHoan($don->id);
             $don->forceFill(['trang_thai' => 'giao_that_bai', 'ly_do_huy' => $lyDo]);
         });
     }
@@ -190,6 +191,7 @@ class XuLyDonHang
     {
         return function (DonHang $don) use ($nguoi, $lyDo): void {
             $this->thanhToan->boChoThu($don->id);
+            $this->thanhToan->canHoan($don->id);
             $don->forceFill(['trang_thai' => 'da_huy', 'ly_do_huy' => $lyDo, 'huy_luc' => now(), 'nguoi_huy_id' => $nguoi->id]);
         };
     }

@@ -2,6 +2,7 @@
 
 namespace App\Modules\KhachHang\Support;
 
+use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
 use App\Modules\DonTrucTuyen\Support\TraCuuHoaDon;
 use App\Modules\KhachHang\Models\KhachHang;
@@ -38,6 +39,8 @@ class LichSuMua
             ->where('don_hang.khach_hang_id', $khach->id)
             // Don tra chi tinh vao so da tra cua don goc.
             ->whereNull('don_hang.don_goc_id')
+            // Don web chua tra tien chua phai don mua.
+            ->whereNotIn('don_hang.trang_thai', DonHang::CHUA_TRA)
             ->where(fn (Builder $q) => $q->whereIn('don_hang.don_vi_id', $phamVi)
                 ->when($xemNoiKhac, fn (Builder $q) => $q->orWhere('don_hang.trang_thai', 'hoan_thanh')))
             ->orderByRaw('coalesce(don_hang.hoan_thanh_luc, don_hang.created_at) desc')->orderByDesc('don_hang.id')

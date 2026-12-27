@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\DB;
 final class DonCuaKhach
 {
     public const TRANG_THAI = [
+        'cho_tra_tien' => 'Chờ trả tiền',
+        'het_han' => 'Hết hạn trả tiền',
         'cho_xac_nhan' => 'Chờ xác nhận',
         'dang_giao' => 'Đang giao',
         'hoan_thanh' => 'Hoàn thành',
@@ -24,10 +26,10 @@ final class DonCuaKhach
     /** Tab cua danh sach don => [nhan, cac trang thai]; rong la tat ca. */
     public const TAB = [
         'tat-ca' => ['Tất cả', []],
-        'tiep-nhan' => ['Đang tiếp nhận', ['cho_xac_nhan']],
+        'tiep-nhan' => ['Đang tiếp nhận', ['cho_tra_tien', 'cho_xac_nhan']],
         'dang-giao' => ['Đang giao', ['dang_giao']],
         'da-giao' => ['Đã giao', ['hoan_thanh']],
-        'da-huy' => ['Đã hủy', ['da_huy', 'giao_that_bai']],
+        'da-huy' => ['Đã hủy', ['da_huy', 'giao_that_bai', 'het_han']],
     ];
 
     private const GIO = 'Asia/Ho_Chi_Minh';
