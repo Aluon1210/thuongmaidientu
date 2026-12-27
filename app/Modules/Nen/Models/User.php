@@ -3,6 +3,7 @@
 namespace App\Modules\Nen\Models;
 
 use Database\Factories\UserFactory;
+use Filament\Facades\Filament;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -100,6 +101,16 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Pas
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->is_active && $this->assignments()->exists();
+    }
+
+    /**
+     * Dich cua muc "Bang dieu khien": nhan vien ve trang quan tri, khach (khong vao duoc /admin) ve trang tai khoan.
+     */
+    public function trangBangDieuKhien(): string
+    {
+        return $this->canAccessPanel(Filament::getPanel('admin'))
+            ? route('filament.admin.pages.dashboard')
+            : route('tai-khoan');
     }
 
     /**
