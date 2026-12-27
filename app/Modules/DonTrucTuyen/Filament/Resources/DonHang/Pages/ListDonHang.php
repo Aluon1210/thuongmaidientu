@@ -3,12 +3,12 @@
 namespace App\Modules\DonTrucTuyen\Filament\Resources\DonHang\Pages;
 
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\DonHangResource;
+use App\Modules\DonTrucTuyen\Models\DonHang;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Locked;
 
 class ListDonHang extends ListRecords
@@ -23,14 +23,15 @@ class ListDonHang extends ListRecords
     #[Locked]
     public array $donViDaThay = [];
 
-    public function getTableRecords(): Collection|Paginator|CursorPaginator
+    /** Sau khi ve: getTableRecords() tra lai dung cac dong vua hien. */
+    public function dehydrate(): void
     {
-        $ds = parent::getTableRecords();
-        foreach ($ds instanceof Collection ? $ds : $ds->items() as $don) {
-            $this->donViDaThay[(int) $don->getKey()] = (int) $don->getAttribute('don_vi_id');
+        $ds = $this->getTableRecords();
+        foreach ($ds instanceof Paginator || $ds instanceof CursorPaginator ? $ds->items() : $ds as $don) {
+            if ($don instanceof DonHang) {
+                $this->donViDaThay[$don->id] = $don->don_vi_id;
+            }
         }
-
-        return $ds;
     }
 
     /** The dau tien duoc mo san. */
