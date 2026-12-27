@@ -249,7 +249,7 @@ flowchart LR
 | [UC-203](#uc-203) | Sửa, đăng, hẹn giờ, ngừng bán | Chủ | Đã có | |
 | [UC-204](#uc-204) | Quản lý kho ảnh và album | Chủ | Đã có | |
 | [UC-205](#uc-205) | In tem mã vạch | Người xem được sản phẩm | Đã có | KHO-15 (thử máy thật) |
-| [UC-206](#uc-206) | Nhập sản phẩm và tồn từ tệp | Chủ | Chưa làm | KHO-14 |
+| [UC-206](#uc-206) | Nhập sản phẩm và tồn từ tệp | Người tạo được sản phẩm | Đã có | KHO-14 |
 
 ### Nhóm 3 · Kho
 
@@ -1243,16 +1243,16 @@ Mã PIN làm chậm việc bán hàng nên chủ bỏ. Giảm giá vượt ngư�
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (KHO-14), chờ kế toán chốt thuế suất và giá vốn (QĐ-02) |
-| **Tác nhân** | Chủ |
-| **Vào từ** | Trang nhập tệp (dự kiến) |
-| **Điều kiện trước** | Có tệp theo mẫu; mã hàng trong tệp chưa có trên hệ thống |
-| **Kết quả** | Đủ sản phẩm, biến thể và tồn như trong tệp |
+| **Trạng thái** | Đã có (KHO-14). Mức thuế suất theo danh sách đang có; bảng của kế toán (QĐ-02) chưa chốt |
+| **Tác nhân** | Người có quyền tạo sản phẩm; nhập tồn cần thêm quyền nhập tồn đầu kỳ ở đơn vị gốc |
+| **Vào từ** | Hàng hóa → Sản phẩm → "Nhập từ tệp" |
+| **Điều kiện trước** | Tệp `.xlsx` theo mẫu; nhóm hàng đã có; mã hàng, mã vạch chưa có trên hệ thống |
+| **Kết quả** | Đủ sản phẩm (bản nháp), biến thể và tồn như trong tệp |
 | **Khi thất bại** | **Không thêm dòng nào** |
 
-**Luồng chính (dự kiến)**
+**Luồng chính**
 
-1. Chủ tải tệp mẫu về, điền: nhóm hàng, tên, giá trị thuộc tính, mã hàng, mã vạch, giá bán, thuế suất, số tháng bảo hành, số lượng tồn, giá vốn chưa thuế.
+1. Chủ tải tệp mẫu về, điền: nhóm hàng, tên, tên và giá trị thuộc tính, mã hàng, mã vạch, giá bán, thuế suất, số tháng bảo hành, số lượng tồn, giá vốn chưa thuế.
 2. Chủ tải tệp lên.
 3. Hệ thống đọc và hiện bảng xem trước, chưa ghi gì.
 4. Không còn lỗi thì nút "Nhập" bật.
@@ -1263,6 +1263,8 @@ Mã PIN làm chậm việc bán hàng nên chủ bỏ. Giảm giá vượt ngư�
 - **3a. Có dòng sai:** ghi rõ số dòng và lý do; nút "Nhập" vẫn khóa.
 - **3b. Mã hàng đã có trên hệ thống:** báo lỗi dòng đó. Ca này không cập nhật sản phẩm cũ.
 - **5a. Nhập lại cùng một tệp:** bị từ chối vì trùng mã hàng.
+
+**Liên quan:** `NhapTuTep`, `NhapSanPhamTuTep`, `NhapTonDauKy`. Kiểm thử: `NhapTuTepTest`.
 
 <a id="nhom-3"></a>
 ## Nhóm 3 · Kho

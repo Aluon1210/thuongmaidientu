@@ -13,7 +13,7 @@ Lớp mới đặt trong `App\Modules\SanPham`. Cách dùng chung cho mọi mô-
 - [UC-203](../../../docs/ca-su-dung.md#uc-203) Sửa, đăng, hẹn giờ, ngừng bán
 - [UC-204](../../../docs/ca-su-dung.md#uc-204) Quản lý kho ảnh và album
 - [UC-205](../../../docs/ca-su-dung.md#uc-205) In tem mã vạch
-- [UC-206](../../../docs/ca-su-dung.md#uc-206) Nhập sản phẩm và tồn từ tệp (chưa làm)
+- [UC-206](../../../docs/ca-su-dung.md#uc-206) Nhập sản phẩm và tồn từ tệp (`Actions/NhapTuTep`, `Filament/Pages/NhapSanPhamTuTep`; tồn ghi qua `NhapTonDauKy`)
 
 ## Mã đang chạy thuộc mô-đun này
 
