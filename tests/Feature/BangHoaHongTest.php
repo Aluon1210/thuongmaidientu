@@ -3,9 +3,11 @@
 namespace Tests\Feature;
 
 use App\Modules\BaoCao\Filament\Pages\BangHoaHong;
+use App\Modules\BaoCao\Support\BaoCaoBanHang;
 use App\Modules\BaoCao\Support\TongHopHoaHong;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
+use Carbon\CarbonImmutable;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\RoleSeeder;
 use Filament\Actions\ExportAction;
@@ -106,6 +108,8 @@ class BangHoaHongTest extends TestCase
         $tep = $this->docTep();
         $this->assertSame(['Nhân viên', 'Cửa hàng', 'Doanh số', 'Hoa hồng'], $tep[0]);
         $theoTen = array_column($tep, null, 0);
+        // So tam tinh cua BC-10 phai bang dong cua nguoi do trong tep.
+        $this->assertSame(22_500, BaoCaoBanHang::hoaHongCaNhanThang($this->banA, CarbonImmutable::now('Asia/Ho_Chi_Minh')));
         $this->assertSame(['=1+1', $this->a01->name, 450_000, 22_500], $theoTen['=1+1']);
         $this->assertSame([$this->banB->name, $this->b01->name, -100_000, -5_000], $theoTen[$this->banB->name]);
         $this->assertSame(['Tổng', '', 350_000, 17_500], $tep[3]);
