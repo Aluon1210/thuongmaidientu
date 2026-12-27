@@ -14,6 +14,11 @@ return [
     |
     */
 
+    // Khoa ky thong bao tien ve (the QUAY-16). De trong thi duong dan nhan bao bi tat.
+    'tien_ve' => [
+        'khoa' => env('TIEN_VE_KHOA'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

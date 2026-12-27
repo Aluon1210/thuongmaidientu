@@ -21,6 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // May tim kiem chi lap chi muc trang cong khai.
         $middleware->append(ChanLapChiMuc::class);
 
+        // Ngan hang goi vao, khong co ma CSRF; BaoTienVeController kiem chu ky.
+        $middleware->validateCsrfTokens(except: ['tien-ve/thong-bao']);
+
         // Doi mat khau thi moi phien dang mo o may khac bi dang xuat.
         $middleware->authenticateSessions();
 

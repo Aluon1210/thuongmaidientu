@@ -8,6 +8,7 @@ use App\Modules\Nen\Http\Middleware\KiemTraYeuCauDich;
 use App\Modules\Nen\Http\Middleware\SetActiveOrgUnit;
 use App\Modules\NoiDung\Http\Controllers\MayTimKiemController;
 use App\Modules\NoiDung\Http\Controllers\TinTucController;
+use App\Modules\ThanhToan\Http\Controllers\BaoTienVeController;
 use Illuminate\Support\Facades\Route;
 
 Route::livewire('/', 'pages::trang-chu')->name('home');
@@ -26,6 +27,9 @@ Route::livewire('san-pham/{duongDan}', 'pages::san-pham')->name('san-pham');
 
 // Gio hang mo cho moi nguoi; dat hang moi can dang nhap va xac nhan email (kiem tra trong trang).
 Route::livewire('gio-hang', 'pages::gio-hang')->name('gio-hang');
+
+// Bao tien ve tu ngan hang (the QUAY-16): khong co phien, xac thuc bang chu ky; chua dat khoa thi tat.
+Route::post('tien-ve/thong-bao', BaoTienVeController::class)->middleware('throttle:60,1')->name('tien-ve.thong-bao');
 
 // May tim kiem (the ND-05).
 Route::get('sitemap.xml', [MayTimKiemController::class, 'soDo'])->name('so-do-trang');

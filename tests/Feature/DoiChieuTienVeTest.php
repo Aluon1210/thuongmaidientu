@@ -134,6 +134,26 @@ class DoiChieuTienVeTest extends TestCase
         $this->assertSame($chu->id, (int) $khoan->refresh()->getAttribute('nguoi_xu_ly_id'));
     }
 
+    public function test_thong_bao_ngan_hang_dung_chu_ky_moi_ghi_bao_lap_khong_ghi_them(): void
+    {
+        $than = (string) json_encode(['so_tien' => 500_000, 'noi_dung' => 'CK TQEEEEEEEE', 'ma_giao_dich' => 'FT0001']);
+        $gui = fn (string $chuKy) => $this->call('POST', '/tien-ve/thong-bao', [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_CHU_KY' => $chuKy], $than);
+        $dung = hash_hmac('sha256', $than, 'khoa-thu');
+
+        config(['services.tien_ve.khoa' => '']);
+        $gui($dung)->assertNotFound();
+
+        config(['services.tien_ve.khoa' => 'khoa-thu']);
+        $gui('')->assertUnauthorized();
+        $gui(hash_hmac('sha256', $than, 'khoa-khac'))->assertUnauthorized();
+        $this->assertSame(0, TienVe::query()->count());
+
+        $gui($dung)->assertOk()->assertJson(['moi' => true]);
+        $gui($dung)->assertOk()->assertJson(['moi' => false]);
+        $gui($dung)->assertOk();
+        $this->assertSame(['ngan_hang', 'TQEEEEEEEE'], [TienVe::query()->sole()->nguon, TienVe::query()->sole()->ma_tham_chieu]);
+    }
+
     public function test_man_hinh_ban_bam_da_nhan_tien_roi_thu(): void
     {
         $man = Livewire::test(BanHang::class)->call('quet', self::MA)->call('themKhoan')
