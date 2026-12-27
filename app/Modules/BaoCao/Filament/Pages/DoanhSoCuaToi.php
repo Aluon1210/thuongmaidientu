@@ -69,6 +69,15 @@ class DoanhSoCuaToi extends Page
         return ['so_don' => (int) $hang['so_don'], 'tien' => (int) $hang['tien']];
     }
 
+    /** Hoa hồng tạm tính tháng này (không theo bộ lọc kỳ), chỉ của người đăng nhập. */
+    public function hoaHongThangNay(): int
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        return BaoCaoBanHang::hoaHongCaNhanThang($user, CarbonImmutable::now('Asia/Ho_Chi_Minh'));
+    }
+
     /**
      * % đạt chỉ tiêu cá nhân tháng này (cộng dồn mọi cửa hàng); chi_tieu null = chưa được chia.
      *
