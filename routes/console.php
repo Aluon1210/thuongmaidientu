@@ -3,6 +3,7 @@
 use App\Modules\BaoCao\Actions\TinhHoaHong;
 use App\Modules\DonTrucTuyen\Actions\ChotDonChoTraTien;
 use App\Modules\DonTrucTuyen\Actions\NhacDonCho;
+use App\Modules\HoaDonVanHanh\Support\KiemNhipHangDoi;
 use App\Modules\KhachHang\Actions\GuiThuTriAn;
 use App\Modules\KhachHang\Actions\TichDiem;
 use App\Modules\Nen\Models\LenhChanIp;
@@ -52,6 +53,9 @@ Schedule::command('kiem-ke:nhac')->lastDayOfMonth('08:00')->timezone(NhacKiemKe:
 
 // Giam sat truy cap (VH-11): luot truy cap giu 7 ngay, lich su chan 90 ngay; model:prune xoa theo lo.
 Schedule::command('model:prune', ['--model' => [LuotTruyCap::class, LenhChanIp::class]])->hourly();
+
+// Bao nguoi truc khi hang doi dung; gui tong ket loi lap (VH-04).
+Schedule::call(KiemNhipHangDoi::chay(...))->name('kiem-nhip-hang-doi')->everyFiveMinutes();
 
 // Sao luu tu dong moi dem (chi chay tren server co bat scheduler).
 Schedule::command('backup:clean')->dailyAt('01:00');
