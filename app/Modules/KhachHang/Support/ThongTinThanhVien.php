@@ -59,7 +59,7 @@ class ThongTinThanhVien
     {
         try {
             $trang = DB::table('lich_su_diem')
-                ->where('khach_hang_id', self::khach($nguoi)?->id)
+                ->where('khach_hang_id', self::khach($nguoi)->id ?? 0) // chua lien ket: 0 de khong thanh IS NULL
                 ->when($loai === 'cong', fn (Builder $q) => $q->where('so_diem', '>', 0))
                 ->when($loai === 'tru', fn (Builder $q) => $q->where('so_diem', '<', 0))
                 ->orderByDesc('created_at')->orderByDesc('id')

@@ -80,8 +80,9 @@ class ThanhVienTrangTest extends TestCase
             ->assertSee(route('don-hang.xem', $don))
             ->assertDontSee(['999', route('don-hang.xem', $donKhac)]);
 
-        $trang->set('loai', 'cong')->assertSee('+50')->assertDontSee(['-20', '-10']);
-        $trang->set('loai', 'tru')->assertSee('-20')->assertDontSee('+50');
+        // So diem nam trong o bang; so chuoi tran thi de trung ma ngau nhien cua Livewire.
+        $trang->set('loai', 'cong')->assertSeeHtml('>+50</td>')->assertDontSeeHtml(['>-20</td>', '>-10</td>']);
+        $trang->set('loai', 'tru')->assertSeeHtml('>-20</td>')->assertDontSeeHtml('>+50</td>');
         $trang->set('loai', 'xx')->assertSet('loai', 'tat_ca')->assertSee(['+50', '-20']);
 
         foreach (range(1, 18) as $i) {
