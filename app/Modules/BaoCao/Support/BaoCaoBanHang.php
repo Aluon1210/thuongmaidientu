@@ -342,6 +342,19 @@ final class BaoCaoBanHang
         return (int) ($hang['tien'] ?? 0);
     }
 
+    /**
+     * Hoa hong tam tinh cua mot nguoi trong thang (BC-10), cong moi cua hang: tong dong hoa_hong theo
+     * ghi_nhan_luc, da gom dong am cua tra hang va huy don. Khong tinh lai.
+     */
+    public static function hoaHongCaNhanThang(User $nguoi, CarbonImmutable $thang): int
+    {
+        [$tu, $den] = self::khoangThoiGianCuaThang($thang);
+
+        return (int) DB::table('hoa_hong')->where('nguoi_ban_id', $nguoi->id)
+            ->where('ghi_nhan_luc', '>=', $tu)->where('ghi_nhan_luc', '<', $den)
+            ->sum('so_tien');
+    }
+
     /** Phan tram dat chi tieu; null khi chua co chi tieu hoac chi tieu bang 0 (khong chia cho 0). */
     public static function phanTramDat(int $doanhSo, ?int $chiTieu): ?float
     {
