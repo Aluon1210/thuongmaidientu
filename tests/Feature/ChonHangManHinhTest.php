@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Filament\Pages\ChonHang;
 use App\Models\BienThe;
+use App\Models\SanPham;
 use App\Modules\BaoCao\Filament\Pages\XepHangCuaHang;
 use App\Modules\Nen\Models\User;
 use BezhanSalleh\FilamentShield\Facades\FilamentShield;
@@ -77,6 +78,69 @@ class ChonHangManHinhTest extends TestCase
 
         Livewire::test(ChonHang::class)->assertSet('donVi', null)->assertCountTableRecords(0)
             ->set('donVi', $this->donVi('B01'))->assertCanSeeTableRecords([BienThe::query()->orderBy('ma_hang')->firstOrFail()]);
+    }
+
+    public function test_o_tim_theo_ten_ma_hang_ma_vach_va_chi_hang_chua_ban(): void
+    {
+        $this->vao('ql.a01@example.com', 'A01');
+        [$mot, $hai] = BienThe::query()->with('sanPham')->orderBy('ma_hang')->limit(2)->get()->all();
+        SanPham::query()->update(['trang_thai' => 'da_dang', 'dang_luc' => now()->subMinute()]);
+        $mot->update(['ma_vach' => '8930000000017']);
+        $trang = Livewire::test(ChonHang::class)->assertSee('Thêm nhanh một mặt hàng');
+        $tim = fn (string $tu): array => array_keys($trang->instance()->timHang($tu));
+
+        $this->assertContains($mot->id, $tim($mot->sanPham->ten));
+        $this->assertContains($mot->id, $tim($mot->ma_hang));
+        $this->assertSame([$mot->id], $tim('8930000000017'));
+        $this->assertSame([], $tim('%'));
+
+        // Chon la them ngay, o trong lai; chon lai khong them dong.
+        $trang->set('themNhanh', $mot->id)->assertSet('themNhanh', null)->assertNotified('Đã đưa 1 mặt hàng vào cửa hàng.')
+            ->set('themNhanh', $mot->id)->assertNotified('Các mặt hàng này đã có ở cửa hàng.');
+        $this->assertDatabaseCount('ton_kho', 1);
+        $this->assertNotContains($mot->id, $tim($mot->ma_hang));
+
+        // Ngung ban, da an, ban nhap, hen gio: khong hien.
+        $this->assertContains($hai->id, $tim($hai->ma_hang));
+        foreach ([['dang_hoat_dong' => false], ['trang_thai' => 'ban_nhap'], ['dang_luc' => now()->addDay()]] as $doi) {
+            $cu = $hai->sanPham->only(array_keys($doi));
+            $hai->sanPham->update($doi);
+            $this->assertNotContains($hai->id, $tim($hai->ma_hang));
+            $hai->sanPham->update($cu);
+        }
+        $hai->update(['dang_hoat_dong' => false]);
+        $this->assertNotContains($hai->id, $tim($hai->ma_hang));
+    }
+
+    public function test_o_tim_toi_da_20_dong(): void
+    {
+        $this->vao('ql.a01@example.com', 'A01');
+        SanPham::query()->update(['trang_thai' => 'da_dang', 'dang_luc' => now()->subMinute()]);
+        $sanPham = SanPham::query()->firstOrFail();
+        foreach (range(1, 25) as $so) {
+            $sanPham->bienThe()->create(['ma_hang' => 'TIM-'.$so, 'gia_ban' => 1000]);
+        }
+
+        $this->assertCount(20, Livewire::test(ChonHang::class)->instance()->timHang('TIM-'));
+    }
+
+    public function test_o_tim_ngoai_pham_vi_va_mat_quyen(): void
+    {
+        SanPham::query()->update(['trang_thai' => 'da_dang', 'dang_luc' => now()->subMinute()]);
+        $bienThe = BienThe::query()->orderBy('ma_hang')->firstOrFail();
+        $nguoi = $this->vao('ql.a01@example.com', 'A01');
+
+        $trang = Livewire::test(ChonHang::class)->set('donVi', $this->donVi('B01'))->assertDontSee('Thêm nhanh một mặt hàng');
+        $this->assertSame([], $trang->instance()->timHang($bienThe->ma_hang));
+        $trang->set('themNhanh', $bienThe->id);
+        $this->assertDatabaseCount('ton_kho', 0);
+
+        // Mat quyen khi trang dang mo: may chu chan ca lan goi sau.
+        $trang = Livewire::test(ChonHang::class);
+        $nguoi->roles()->detach();
+        $nguoi->unsetRelation('roles')->unsetRelation('permissions');
+        $trang->set('themNhanh', $bienThe->id)->assertForbidden();
+        $this->assertDatabaseCount('ton_kho', 0);
     }
 
     public function test_khong_sinh_quyen_trang(): void
