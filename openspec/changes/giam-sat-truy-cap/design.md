@@ -29,6 +29,14 @@ Hai bảng mới dùng khóa chính `id`, thời gian lưu theo giờ quốc t�
 
 Tạo bảng theo thứ tự trên, bật ghi trước, kiểm tra lịch và nguồn IP rồi bật chặn. Khi quay lui tắt tính năng và lịch, khôi phục mã, sao lưu lịch sử trước khi bỏ bảng theo thứ tự ngược.
 
+## Khác với bản thiết kế khi triển khai
+
+- Dọn dữ liệu cũ bằng `model:prune` có sẵn của Laravel (mỗi giờ), không viết lệnh riêng.
+- Biểu đồ là các cột nút bấm trong `Blade` để chọn khoảng bằng bàn phím, không dùng thư viện biểu đồ.
+- Bấm một đường dẫn hoặc IP thì lọc và chuyển sang thẻ kế tiếp, thay cho chi tiết mở dưới dòng chọn.
+- Bảng đường dẫn và IP hiện tối đa 50 dòng; phân trang ở danh sách yêu cầu và lịch sử.
+- Thêm cờ `GIAM_SAT_GHI` để tắt ghi khi cần quay lui.
+
 ## Phê duyệt
 
 Chủ dự án duyệt phiên bản 1 ngày 27/12/2026 trong phiên làm thẻ VH-11 ("Duyệt theo đề xuất"):

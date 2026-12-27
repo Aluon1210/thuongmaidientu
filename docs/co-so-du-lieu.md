@@ -298,6 +298,12 @@ Khi nâng cấp tạm dừng ghi bài trong lúc chạy tệp và bổ sung dữ
 
 Tệp `2026_12_25_130000_tao_bang_chi_tieu_thang` tạo `chi_tieu_thang`: `thang` (ngày đầu tháng, giờ Việt Nam), `don_vi_id` tới `org_units`, `nhan_vien_id` tới `users` (trống = chỉ tiêu của cả cửa hàng; có giá trị = phần chia riêng cho nhân viên đó tại cửa hàng này). Không trùng theo ba cột `thang`, `don_vi_id`, `nhan_vien_id`; vì MariaDB không chặn hai dòng `nhan_vien_id` trống trùng nhau trong chỉ mục không trùng, bảng thêm cột ảo `nhan_vien_id_khoa` (`coalesce(nhan_vien_id, 0)`) và đặt chỉ mục không trùng trên ba cột `thang`, `don_vi_id`, `nhan_vien_id_khoa`. Đặt và chia chỉ tiêu, cùng cách tính % đạt, nằm trong `BaoCaoBanHang` (BC-02).
 
+### 4.10 Giám sát truy cập (tệp `2026_12_27_100000_tao_bang_giam_sat_truy_cap`)
+
+- `luot_truy_cap`: một dòng cho mỗi yêu cầu tới Laravel (thời điểm, IP, phương thức, mẫu đường dẫn, mã phản hồi, thời gian ms, có bị chặn). Không lưu đường dẫn thật, tham số, dữ liệu biểu mẫu hay người dùng. Giữ 7 ngày.
+- `lenh_chan_ip`: lệnh chặn IP có hạn. `ip_dang_chan` không trùng, chứa IP khi lệnh chưa đóng, nên mỗi IP chỉ một lệnh đang mở. Giữ 90 ngày kể từ khi kết thúc.
+- Lịch mỗi giờ chạy `model:prune` cho hai bảng.
+
 ## 5. Tra cứu đơn để bảo hành và xuất hóa đơn
 
 | Nhân viên nhập | Đường tra | Chỉ mục |

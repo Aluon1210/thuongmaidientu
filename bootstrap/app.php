@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Nen\Http\Middleware\GiamSatTruyCap;
 use App\Modules\Nen\Http\Middleware\SecurityHeaders;
 use App\Modules\NoiDung\Http\Middleware\ChanLapChiMuc;
 use Illuminate\Foundation\Application;
@@ -20,6 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // May tim kiem chi lap chi muc trang cong khai.
         $middleware->append(ChanLapChiMuc::class);
+
+        // Chan IP va ghi luot truy cap. Dat sau hai lop tren de trang 403 van co header bao mat.
+        $middleware->append(GiamSatTruyCap::class);
 
         // Doi mat khau thi moi phien dang mo o may khac bi dang xuat.
         $middleware->authenticateSessions();
