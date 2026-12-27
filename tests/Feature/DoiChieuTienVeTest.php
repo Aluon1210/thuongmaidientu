@@ -5,12 +5,15 @@ namespace Tests\Feature;
 use App\Modules\BanTaiQuay\Actions\BanTaiQuay;
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
 use App\Modules\BanTaiQuay\Filament\Pages\BanHang;
+use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
 use App\Modules\ThanhToan\Actions\DoiChieuTienVe;
+use App\Modules\ThanhToan\Filament\Pages\TienVeChuaKhop;
 use App\Modules\ThanhToan\Models\TienVe;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -110,6 +113,25 @@ class DoiChieuTienVeTest extends TestCase
         $this->assertTrue(app(DoiChieuTienVe::class)->daXuLy($khoan->id, $this->thuNgan, 'Đã hoàn cho khách'));
         $this->assertFalse(app(DoiChieuTienVe::class)->daXuLy($khoan->id, $this->thuNgan, 'Lần hai'));
         $this->khongBanDuoc('TQCCCCCCCC');
+    }
+
+    public function test_trang_chua_khop_chi_don_vi_goc_co_quyen_va_danh_dau_da_xu_ly(): void
+    {
+        $khoan = $this->nhan(500_000, 'chuyen tien mua hang', 'FT0001');
+        $daGan = $this->nhan(500_000, 'TQDDDDDDDD', 'FT0002');
+        $this->ban('TQDDDDDDDD');
+
+        Livewire::test(TienVeChuaKhop::class)->assertForbidden();
+
+        $chu = User::query()->where('email', 'chu@example.com')->firstOrFail()->workAt(OrgUnit::query()->whereNull('parent_id')->firstOrFail());
+        $this->actingAs($chu);
+        Livewire::test(TienVeChuaKhop::class)
+            ->assertCanSeeTableRecords([$khoan])->assertCanNotSeeTableRecords([$daGan])
+            ->assertSee('Nội dung không có mã')
+            ->callAction(TestAction::make('daXuLy')->table($khoan), ['ghi_chu' => ''])->assertHasActionErrors(['ghi_chu'])->unmountAction()
+            ->callAction(TestAction::make('daXuLy')->table($khoan), ['ghi_chu' => 'Hoàn cho khách'])->assertHasNoActionErrors()
+            ->assertCanNotSeeTableRecords([$khoan]);
+        $this->assertSame($chu->id, (int) $khoan->refresh()->getAttribute('nguoi_xu_ly_id'));
     }
 
     public function test_man_hinh_ban_bam_da_nhan_tien_roi_thu(): void

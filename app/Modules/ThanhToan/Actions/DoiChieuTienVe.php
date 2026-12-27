@@ -19,6 +19,8 @@ use LogicException;
  */
 class DoiChieuTienVe
 {
+    public const QUYEN = 'XuLy:TienVe';
+
     /**
      * Ghi mot khoan tien ve. Goi lap cung ma giao dich: bao tu dong tra lai khoan cu, bam tay bi tu choi.
      *
