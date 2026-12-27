@@ -56,7 +56,7 @@ Các lựa chọn đã cân nhắc:
 - Google Cloud: có thể phát sinh phí dịch vụ, không phù hợp yêu cầu đã chốt.
 - GTranslate miễn phí: [bảng tính năng hiện tại](https://gtranslate.io/) không bao gồm sử dụng thương mại.
 - Bộ dịch trong trình duyệt: [Translator API](https://developer.chrome.com/docs/ai/translator-api) phụ thuộc khả năng trình duyệt và thiết bị, không dùng làm nền tảng duy nhất cho khách mua hàng.
-- Chỉ chuẩn bị từ điển giao diện: không tự dịch được bài viết và mô tả mới, chưa đủ phạm vi người dùng yêu cầu.
+- Chỉ dùng từ điển: không dịch được nội dung mới, nên kết hợp với dịch máy cho đoạn dài (quyết định 5).
 
 Tự vận hành không có phí mua dịch theo lượt, nhưng không đồng nghĩa tài nguyên máy chủ, điện, mạng và công vận hành bằng không. Không tự tăng cấu hình thuê máy; nếu cần phát sinh chi phí phải trình lại.
 
@@ -89,6 +89,17 @@ Trước khi Livewire cập nhật vùng, khôi phục riêng những đoạn b�
 Khi `wire:navigate` thay trang, dọn bộ theo dõi cũ và thiết lập lại một lần; không đăng ký trùng. Khi người dùng đăng xuất hoặc đổi đơn vị, không mang dữ liệu bản dịch sang ngữ cảnh mới. Luồng chuyển đơn vị hiện tải trang tổng quan mới nên bộ nhớ phía trình duyệt được tạo lại; vẫn kiểm thử yêu cầu dịch đang bay trong lúc chuyển đơn vị.
 
 Đây là rủi ro tích hợp chính. Nghiệm thu bắt buộc gồm biểu mẫu đang nhập, danh sách lọc, hộp thoại, thông báo, cập nhật từng phần và bộ soạn bài. Nếu không đạt, chưa đưa chức năng vào dùng; cập nhật thiết kế trước khi đổi cách tích hợp.
+
+### 5. Bảng dịch soạn sẵn cho chữ giao diện (quyết định 27/12/2026)
+
+Căn cứ: đo thật ở `kiem-chung.md`. LibreTranslate dịch sai nhãn ngắn ở mọi ngôn ngữ ("Giỏ hàng" thành "Row", "Laptop" thành câu bịa "Could not initialise Bonobo"). NLLB-200 600M đúng 11/16 nhãn tiếng Anh nhưng vẫn dịch "Phụ kiện" thành "vụ kiện", "Hết hàng" thành "hàng trăm". Người yêu cầu chọn kết hợp bảng dịch: đủ 14 ngôn ngữ, Claude soạn, chủ duyệt; chữ ngắn chưa có trong bảng giữ tiếng Việt; nội dung dài vẫn dịch bằng LibreTranslate.
+
+- **Tệp bảng:** `lang/giao-dien/<ma>.json`, mỗi ngôn ngữ một tệp. Khóa là chữ tiếng Việt đã gộp khoảng trắng; giá trị là bản dịch. Lưu trong kho mã để rà soát được.
+- **Đường dẫn:** `GET /ngon-ngu/bang/{ma}` trả bảng của một ngôn ngữ. Không chứa dữ liệu người dùng nên được lưu đệm chung (`Cache-Control: public`, `ETag` theo nội dung tệp). Mã lạ hoặc chưa có bảng trả `404`.
+- **Thứ tự xử lý mỗi đoạn chữ**, sau khi đã tách số, mã, tiền: (1) có trong bảng thì dùng bản dịch của bảng, không gọi máy; (2) ngắn, tức dưới 8 âm tiết, mà không có trong bảng thì giữ tiếng Việt và không gửi đi; (3) từ 8 âm tiết trở lên thì gửi `POST /ngon-ngu/dich` như hiện nay. Ngưỡng 8 âm tiết là giá trị khởi điểm, chỉnh lại sau nghiệm thu.
+- **Ngôn ngữ được chọn khi có bảng dịch.** Máy dịch hỏng thì nhãn trong bảng vẫn dịch được, đoạn dài giữ tiếng Việt và báo "Chưa dịch hết nội dung".
+- **Chữ ngắn thiếu bảng không tính là lỗi dịch:** không bật trạng thái lỗi, không gửi thử lại. Có công cụ cho người làm liệt kê các chữ thiếu bảng để bổ sung.
+- Tên sản phẩm, tên danh mục mới và thông báo có chèn tên đơn vị phần lớn là chữ ngắn, nên giữ tiếng Việt cho tới khi được thêm vào bảng.
 
 ## Hợp đồng và luồng dữ liệu
 
@@ -151,7 +162,7 @@ Các thông báo điều khiển dịch cần từ điển nhỏ đi kèm tài n
 
 ## Rủi ro và cách kiểm chứng
 
-- Dịch qua tiếng Anh có thể sai thuật ngữ → nghiệm thu mẫu giá, tồn kho, trạng thái đơn và nút xác nhận; luôn cho xem bản gốc, không dùng bản dịch để tính toán hoặc phân quyền.
+- Dịch qua tiếng Anh sai thuật ngữ: đo ngày 27/12/2026 cho thấy nhãn ngắn sai hàng loạt ở cả LibreTranslate và NLLB-200 → chữ giao diện dùng bảng dịch soạn sẵn (quyết định 5); dịch máy chỉ dùng cho đoạn dài; luôn cho xem bản gốc, không dùng bản dịch để tính toán hoặc phân quyền.
 - Chậm hoặc thiếu bộ nhớ → lưu lại mô hình, giới hạn ngôn ngữ và đồng thời, đo khi lần đầu/chạy lại; không tự mua thêm hạ tầng.
 - Xung đột cập nhật Livewire/Alpine → kiểm thử thực trên các luồng tương tác, hủy phản hồi cũ và khôi phục đúng nguồn trước cập nhật.
 - Đoạn chữ lẫn mã hoặc số → đánh dấu vùng giữ nguyên và kiểm tra ký hiệu giữ chỗ; không chỉ dựa vào biểu thức nhận biết số.
@@ -172,4 +183,5 @@ Các thông báo điều khiển dịch cần từ điển nhỏ đi kèm tài n
 - Đã kiểm tra `docker version`: không kết nối được `dockerDesktopLinuxEngine`. Chưa tải mô hình, chạy dịch, đo chất lượng hoặc tài nguyên. Không coi máy phát triển hay máy chủ thật đã đủ điều kiện.
 - Người yêu cầu đã xác nhận trong cuộc trao đổi: cả trang web và trang quản trị; dịch cả giao diện và nội dung; giao diện theo ảnh; “tôi muốn miẽn phí hoàn toàn”.
 - Nội dung đã duyệt: bản thiết kế này với LibreTranslate tự chạy, 15 ngôn ngữ dự kiến, giới hạn dịch ở lớp hiển thị, tài nguyên máy chủ và tiêu chí nghiệm thu.
+- Đổi hướng ngày 27/12/2026 sau khi đo dịch thật: người yêu cầu chọn “Kết hợp bảng dịch”, trả lời bốn câu hỏi: giữ đủ 14 ngôn ngữ; chữ ngắn chưa có trong bảng giữ tiếng Việt; nội dung dài giữ LibreTranslate; Claude soạn bảng, chủ duyệt. Bản sửa hồ sơ được duyệt bằng lời nhắn “Duyệt, ghi đi”.
 - Người duyệt thiết kế kỹ thuật: người yêu cầu trong phiên làm việc. Tham chiếu xác nhận: tin nhắn “thực hiên cho tôi” ngày 26/12/2026, trả lời trực tiếp câu hỏi đồng ý triển khai LibreTranslate tự chạy. Đã hoàn thành bước 6 trước khi sửa mã ứng dụng hoặc cấu hình dịch vụ.

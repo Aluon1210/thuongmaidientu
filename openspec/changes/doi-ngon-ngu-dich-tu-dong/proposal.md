@@ -7,7 +7,7 @@ Khách hàng và nhân viên cần đọc cả giao diện lẫn nội dung bằ
 ## What Changes
 
 - Thêm bộ chọn ngôn ngữ dùng chung, theo `tham-khao/giao-dien-mau/bo-chon-ngon-ngu.html`: tên bản địa, mã ngắn, danh sách cuộn, dấu tích và nền xanh cho lựa chọn hiện tại; nhớ lựa chọn trên cùng trình duyệt.
-- Tự động dịch chữ đang hiển thị: điều hướng, nhãn, thông báo, tiêu đề, mô tả sản phẩm và nội dung bài viết; tiếp tục dịch sau các cập nhật Livewire/Filament.
+- Chữ giao diện (điều hướng, nhãn, nút, thông báo) dùng bảng dịch soạn sẵn cho 14 ngôn ngữ, Claude soạn và chủ duyệt; chữ ngắn chưa có trong bảng giữ tiếng Việt. Nội dung dài (mô tả sản phẩm, bài viết) dùng dịch tự động. Tiếp tục dịch sau các cập nhật Livewire/Filament.
 - Tích hợp `LibreTranslate` tự vận hành bên cạnh các dịch vụ Docker hiện có. Không dùng tài khoản trả phí, hạn mức dùng thử hay dịch vụ tự chuyển sang tính tiền. Phần mềm không có phí dịch vụ dịch; vẫn tiêu thụ tài nguyên và chi phí vận hành máy chủ sẵn có.
 - Dự kiến mở 15 ngôn ngữ gồm tiếng Việt, Anh, Pháp, Indonesia, Séc, Đức, Tây Ban Nha, Ý, Hà Lan, Bồ Đào Nha, Thái, Nhật, Hàn, Trung giản thể và Trung phồn thể. Chỉ bật lựa chọn đã xác nhận có mô hình dịch trên dịch vụ đang chạy; không giả định có bản dịch riêng cho các vùng dùng cùng một ngôn ngữ.
 - Giữ bản gốc và dịch ở lớp hiển thị; mã hàng, số tiền, số lượng, thông tin định danh và giá trị đang nhập không bị thay đổi. Có trạng thái đang dịch, dịch một phần, dịch lỗi, thử lại và quay về tiếng Việt.
@@ -48,3 +48,5 @@ Không bao gồm dịch chữ trong ảnh, tệp tải xuống, âm thanh, nội
 ## Điều kiện trước triển khai
 
 Phương án tự vận hành đã được người dùng phê duyệt ngày 26/12/2026 bằng lời nhắn “thực hiên cho tôi”; tham chiếu ở `design.md`. Khi khảo sát, máy phát triển có lệnh Docker nhưng `docker version` không kết nối được dịch vụ Docker; chưa cài mô hình, đo tốc độ, đo bộ nhớ hoặc kiểm chứng chất lượng dịch. Nếu máy chủ không đủ tài nguyên, cần trình lại phương án; không tự thuê thêm máy hay thay bằng dịch vụ trả phí.
+
+Ngày 27/12/2026, đo dịch thật cho thấy LibreTranslate và NLLB-200 600M đều dịch sai nhiều nhãn ngắn (số đo ở `kiem-chung.md`). Người yêu cầu chọn kết hợp bảng dịch soạn sẵn cho chữ giao diện với dịch tự động cho nội dung dài; quyết định ghi ở mục 5 của `design.md`.

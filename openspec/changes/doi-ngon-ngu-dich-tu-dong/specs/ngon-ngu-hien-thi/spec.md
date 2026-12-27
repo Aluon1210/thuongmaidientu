@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Cho phép khách hàng và nhân viên chọn ngôn ngữ để đọc giao diện cùng nội dung trên trang web và trang quản trị, mặc định tiếng Việt, sử dụng dịch tự động không có phí dịch vụ theo lượt.
+Cho phép khách hàng và nhân viên chọn ngôn ngữ để đọc giao diện cùng nội dung trên trang web và trang quản trị, mặc định tiếng Việt, dùng bảng dịch soạn sẵn cho chữ giao diện và dịch tự động không có phí dịch vụ theo lượt cho nội dung dài.
 
 ## ADDED Requirements
 
@@ -42,26 +42,55 @@ Bộ chọn MUST có nút gọn, danh sách cuộn, tên ngôn ngữ bản đị
 
 ### Requirement: Chỉ cung cấp ngôn ngữ dịch được
 
-Hệ thống MUST chỉ bật các ngôn ngữ trong danh sách cấu hình đã xác minh dịch được từ tiếng Việt trên dịch vụ đang chạy. Danh sách MUST luôn có tiếng Việt. Các biến thể khu vực MUST NOT được trình bày như có bản dịch riêng nếu dịch vụ chỉ có mô hình ngôn ngữ chung.
+Hệ thống MUST chỉ bật các ngôn ngữ trong danh sách cấu hình có bảng dịch giao diện. Thiếu đường dịch tự động cho ngôn ngữ đó MUST chỉ làm đoạn dài giữ tiếng Việt, không chặn chọn ngôn ngữ. Danh sách MUST luôn có tiếng Việt. Các biến thể khu vực MUST NOT được trình bày như có bản dịch riêng nếu không có bảng dịch riêng.
 
-#### Scenario: Thiếu mô hình ngôn ngữ
+#### Scenario: Thiếu bảng dịch
 
-- **WHEN** một ngôn ngữ có trong cấu hình nhưng không có đường dịch khả dụng
-- **THEN** người dùng không thể chọn ngôn ngữ đó để bắt đầu dịch; tiếng Việt vẫn dùng được
+- **WHEN** một ngôn ngữ có trong cấu hình nhưng chưa có bảng dịch giao diện
+- **THEN** người dùng không thể chọn ngôn ngữ đó; tiếng Việt vẫn dùng được
 
-### Requirement: Dịch cả giao diện và nội dung đã hiển thị
+#### Scenario: Có bảng dịch nhưng thiếu mô hình dịch tự động
 
-Khi dịch vụ sẵn sàng, hệ thống MUST dịch nhãn, điều hướng, thông báo và nội dung văn bản đã được phép hiển thị theo ngôn ngữ người dùng chọn. Dịch MUST giữ cấu trúc liên kết, nút và định dạng bài viết. Văn bản rỗng hoặc chỉ gồm ký hiệu MUST NOT tạo yêu cầu dịch không cần thiết.
+- **WHEN** một ngôn ngữ có bảng dịch nhưng dịch vụ không có đường dịch tự động cho nó
+- **THEN** người dùng vẫn chọn được; nhãn dịch theo bảng, đoạn dài giữ tiếng Việt và trang báo chưa dịch hết
 
-#### Scenario: Xem sản phẩm và bài viết
+### Requirement: Dịch giao diện bằng bảng soạn sẵn, nội dung dài bằng dịch tự động
 
-- **WHEN** khách chọn tiếng Anh trên trang sản phẩm rồi mở một bài viết đã đăng
-- **THEN** các nhãn cùng phần mô tả và nội dung bài viết được dịch; liên kết và định dạng vẫn hoạt động
+Hệ thống MUST dịch chữ giao diện (nhãn, điều hướng, nút, thông báo) bằng bảng dịch soạn sẵn của ngôn ngữ được chọn. Đoạn chữ ngắn (dưới 8 âm tiết) không có trong bảng MUST giữ tiếng Việt và MUST NOT được gửi đi dịch tự động. Đoạn chữ dài (từ 8 âm tiết) không có trong bảng MUST được dịch tự động. Dịch MUST giữ cấu trúc liên kết, nút và định dạng bài viết. Văn bản rỗng hoặc chỉ gồm ký hiệu MUST NOT tạo yêu cầu dịch không cần thiết.
+
+#### Scenario: Nhãn có trong bảng dịch
+
+- **WHEN** khách chọn tiếng Anh trên trang có nhãn "Giỏ hàng" đã có trong bảng
+- **THEN** nhãn hiện bản dịch của bảng và không có yêu cầu dịch tự động cho nhãn đó
+
+#### Scenario: Nhãn ngắn chưa có trong bảng
+
+- **WHEN** trang có một nhãn ngắn hoặc tên sản phẩm không có trong bảng
+- **THEN** chữ đó giữ tiếng Việt, không được gửi đi dịch tự động và không làm trang báo lỗi dịch
+
+#### Scenario: Xem mô tả sản phẩm và bài viết
+
+- **WHEN** khách chọn tiếng Anh rồi mở trang có mô tả hoặc bài viết dài
+- **THEN** đoạn dài được dịch tự động; liên kết và định dạng vẫn hoạt động
+
+#### Scenario: Dịch tự động ngừng hoạt động
+
+- **WHEN** khách chọn tiếng Anh lúc dịch vụ dịch tự động không phản hồi
+- **THEN** nhãn có trong bảng vẫn được dịch; đoạn dài giữ tiếng Việt và trang báo chưa dịch hết
 
 #### Scenario: Danh sách rỗng
 
 - **WHEN** bộ lọc không trả về sản phẩm
-- **THEN** thông báo không có kết quả vẫn được dịch và bộ chọn vẫn dùng được
+- **THEN** thông báo không có kết quả được dịch theo bảng và bộ chọn vẫn dùng được
+
+### Requirement: Bảng dịch được rà soát
+
+Mỗi ngôn ngữ ngoài tiếng Việt MUST có bảng dịch chữ giao diện lưu trong kho mã, khóa là chữ tiếng Việt và giá trị là bản dịch. Bảng MUST được người có thẩm quyền duyệt trước khi bật cho người dùng. Thiếu mục trong bảng MUST NOT làm hỏng trang. Bảng MUST NOT chứa dữ liệu của người dùng hoặc của bản ghi nghiệp vụ riêng tư.
+
+#### Scenario: Bổ sung mục còn thiếu
+
+- **WHEN** người làm phát hiện một nhãn giao diện còn hiện tiếng Việt ở ngôn ngữ đã chọn
+- **THEN** có cách liệt kê các chữ thiếu bảng trên trang để bổ sung vào bảng của ngôn ngữ đó
 
 ### Requirement: Giữ nguyên dữ liệu và giá trị biểu mẫu
 

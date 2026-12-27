@@ -194,3 +194,13 @@ So sánh nhãn sang tiếng Anh (✓ đúng nghĩa, ✗ sai):
 - Câu đầy đủ khá hơn nhưng vẫn sai chỗ quan trọng: "Giao từ cửa hàng còn hàng gần bạn, trong 2 giờ." thành "Transfer from the nearest store, in two hours."; "Trả tiền khi nhận hàng." thành "Pay when you get it." (tiếng Đức thành "trả khi đặt hàng").
 
 Kết luận: NLLB tốt hơn rõ với nhãn và câu, nhưng nhãn điều hướng vẫn có lỗi gây hiểu lầm cho khách ("vụ kiện", "hàng trăm"), nên chưa đủ để dịch máy toàn bộ giao diện. Đổi sang NLLB cũng phải tự viết dịch vụ thay LibreTranslate. Cần chủ quyết hướng.
+
+# Đổi hướng: kết hợp bảng dịch, ngày 27/12/2026
+
+Người yêu cầu chọn kết hợp bảng dịch soạn sẵn cho chữ giao diện với dịch tự động cho nội dung dài; sửa `proposal.md`, `design.md` (quyết định 5), `specs/ngon-ngu-hien-thi/spec.md`, `tasks.md` (nhóm 5), được duyệt bằng lời nhắn “Duyệt, ghi đi”. `openspec validate doi-ngon-ngu-dich-tu-dong --strict` đạt.
+
+Hai câu hỏi mở trước đây được giải quyết theo hướng này: tên sản phẩm và các thông báo có chèn tên đơn vị là chữ ngắn không có trong bảng nên giữ tiếng Việt.
+
+## Bước tiếp
+
+Nhóm 5: mục 5.1 (tệp bảng và đường dẫn `GET /ngon-ngu/bang/{ma}`), rồi 5.2–5.4; 5.5 do chủ duyệt; sau đó nghiệm thu nhóm 4.
