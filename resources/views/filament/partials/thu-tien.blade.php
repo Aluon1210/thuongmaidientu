@@ -117,7 +117,9 @@
         </div>
         @if ($k['hinh_thuc'] === 'chuyen_khoan')
             <div wire:key="qr-{{ $i }}" role="status">
-                @if ($taiKhoanNhan === null)
+                @if ($canCk > 0 && $daVe >= $canCk)
+                    {{-- Trang thai chung cho ca don hien o khoi duoi. --}}
+                @elseif ($taiKhoanNhan === null)
                     <p style="font-weight: 600; color: var(--warning-600)">Chưa đặt tài khoản nhận tiền nên không có mã QR. Báo chủ đặt ở Hệ thống › Cài đặt.</p>
                 @elseif (! isset($maQr[$i]))
                     <p>Nhập số tiền chuyển khoản, không quá số khách phải trả, để hiện mã QR.</p>
@@ -126,11 +128,41 @@
                     <p style="font-size: 1.25rem; font-weight: 700">{{ \App\Modules\Nen\Support\TienIch::tien($maQr[$i]['so_tien']) }}</p>
                     <p style="overflow-wrap: anywhere">{{ $taiKhoanNhan['chu'] }} · {{ $taiKhoanNhan['ngan_hang'] }} {{ $taiKhoanNhan['so'] }}</p>
                     <p>Nội dung: <strong>{{ $noiDungCk }}</strong></p>
-                    <p style="font-weight: 600">Thấy tiền vào tài khoản công ty rồi mới bấm "Thu tiền".</p>
                 @endif
             </div>
         @endif
     @endforeach
+    @if ($noiDungCk !== '')
+        @php($du = $canCk > 0 && $daVe === $canCk)
+        {{-- Hoi lai may chu vai giay mot lan cho toi khi du tien: thong bao tu dong khong di qua man hinh nay. --}}
+        <div wire:key="tien-ve" @if (! $du) wire:poll.3s @endif style="display: flex; flex-direction: column; gap: .5rem">
+            @if ($du)
+                <p role="status" style="font-weight: 700; font-size: 1.25rem; color: var(--success-600)">Đã nhận tiền {{ \App\Modules\Nen\Support\TienIch::tien($daVe) }}. Bấm "Thu tiền" để hoàn thành đơn.</p>
+            @else
+                <p role="status" style="font-weight: 600">
+                    @if ($daVe === 0)
+                        Đang chờ tiền chuyển khoản về.
+                    @elseif ($daVe < $canCk)
+                        Đã về {{ \App\Modules\Nen\Support\TienIch::tien($daVe) }}, còn thiếu {{ \App\Modules\Nen\Support\TienIch::tien($canCk - $daVe) }}.
+                    @else
+                        Đã về {{ \App\Modules\Nen\Support\TienIch::tien($daVe) }}, nhiều hơn khoản chuyển khoản {{ \App\Modules\Nen\Support\TienIch::tien($daVe - $canCk) }}. Không hoàn thành đơn được; báo kế toán.
+                    @endif
+                </p>
+                <p>Thấy tiền vào tài khoản công ty thì nhập mã giao dịch và số tiền rồi bấm "Đã nhận tiền".</p>
+                <div style="display: flex; flex-wrap: wrap; gap: .5rem">
+                    <x-filament::input.wrapper :valid="! $errors->has('ma_giao_dich')" style="flex: 1; min-width: 10rem">
+                        <x-filament::input wire:model="maGiaoDich" maxlength="100" autocomplete="off" aria-label="Mã giao dịch" placeholder="Mã giao dịch" />
+                    </x-filament::input.wrapper>
+                    <x-filament::input.wrapper :valid="! $errors->has('so_tien')" style="flex: 1; min-width: 8rem">
+                        <x-filament::input wire:model="soTienVe" inputmode="numeric" maxlength="20" autocomplete="off" aria-label="Số tiền đã về (đồng)" placeholder="Số tiền đã về" />
+                    </x-filament::input.wrapper>
+                    <x-filament::button color="success" wire:click="daNhanTien">Đã nhận tiền</x-filament::button>
+                </div>
+                @error('ma_giao_dich') <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
+                @error('so_tien') <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
+            @endif
+        </div>
+    @endif
     @error('khoan_tra') <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
     {{-- Tong doi thi dung the moi, de Alpine tinh lai. --}}
     <p role="status" style="font-weight: 700">

@@ -29,7 +29,7 @@ class GhiThanhToan
     }
 
     /** Khoan thu tai quay, gan vao ca; so am la hoan. So tien la phan tra cho don, khong phai tien khach dua. */
-    public function taiQuay(int $don, string $hinhThuc, int $soTien, int $caLam, int $nguoiThu): void
+    public function taiQuay(int $don, string $hinhThuc, int $soTien, int $caLam, int $nguoiThu, ?string $maGiaoDich = null): void
     {
         DB::table('thanh_toan')->insert([
             'don_hang_id' => $don,
@@ -37,6 +37,7 @@ class GhiThanhToan
             'hinh_thuc' => $hinhThuc,
             'trang_thai' => 'da_thanh_toan',
             'so_tien' => $soTien,
+            'ma_giao_dich' => $maGiaoDich,
             'nguoi_thu_id' => $nguoiThu,
             'thanh_toan_luc' => now(),
             'created_at' => now(),

@@ -10,6 +10,7 @@ use App\Modules\BanTaiQuay\Filament\Pages\DonTrongCa;
 use App\Modules\BanTaiQuay\Support\CongViecCuaToi;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\Nen\Models\User;
+use App\Modules\ThanhToan\Actions\DoiChieuTienVe;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;
@@ -82,7 +83,8 @@ class TraNhieuCachTest extends TestCase
     public function test_tien_mat_du_thi_chi_ghi_phan_phai_tra(): void
     {
         $this->assertSame([['tien_mat', 100_000], ['vi_dien_tu', 400_000]], $this->dong($this->ban([['tien_mat', '200.000'], ['vi_dien_tu', 400_000]])->id));
-        $this->assertSame([['chuyen_khoan', 500_000]], $this->dong($this->ban([['tien_mat', ''], ['chuyen_khoan', 500_000]])->id));
+        app(DoiChieuTienVe::class)->nhan(500_000, 'TQAAAAAAAA', 'FT0001');
+        $this->assertSame([['chuyen_khoan', 500_000]], $this->dong($this->ban([['tien_mat', ''], ['chuyen_khoan', 500_000]], ['ma_ck' => 'TQAAAAAAAA'])->id));
         $this->assertSame(100_000, $this->trongKet());
     }
 
