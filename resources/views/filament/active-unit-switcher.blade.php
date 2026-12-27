@@ -7,8 +7,11 @@
 @if ($active)
     <x-filament::dropdown placement="bottom-end">
         <x-slot name="trigger">
-            <x-filament::button color="gray" size="sm" icon="heroicon-o-building-storefront" outlined>
-                <span translate="no">{{ $active->orgUnit->name }}</span> · {{ $active->role->label() }}
+            <x-filament::button color="gray" size="sm" icon="heroicon-o-building-storefront" outlined :title="$active->orgUnit->name.' · '.$active->role->label()">
+                {{-- Mot dong, cat bang dau ... de khong vo thanh tren cung o man hinh hep; ten day du o title. --}}
+                <span style="display:block;max-width:min(35vw,20rem);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+                    <span translate="no">{{ $active->orgUnit->name }}</span> · {{ $active->role->label() }}
+                </span>
             </x-filament::button>
         </x-slot>
 
