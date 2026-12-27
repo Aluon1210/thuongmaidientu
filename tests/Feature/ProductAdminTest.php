@@ -27,8 +27,10 @@ use Filament\Forms\Components\Repeater;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
@@ -79,6 +81,44 @@ class ProductAdminTest extends TestCase
         // Mo lai va luu khong doi gi thi thu tu bo anh giu nguyen.
         Livewire::test(EditSanPham::class, ['record' => $sanPham->id])->call('save')->assertHasNoFormErrors();
         $this->assertSame([$b->id, $a->id], $sanPham->boAnh()->pluck('anh.id')->all());
+    }
+
+    public function test_thu_kho_va_quan_ly_tu_cap_chuoi_tao_duoc_va_ghi_dung_nguoi_tao(): void
+    {
+        foreach (['thukho.a01' => 'A01', 'ql.chuoia' => 'A', 'ql.hanoi' => 'T-HN'] as $ai => $ma) {
+            $nguoi = $this->actAs($ai.'@example.com', $ma);
+
+            Livewire::test(CreateSanPham::class)
+                ->fillForm([...$this->sanPham(), 'ten' => $ai, 'duong_dan' => Str::slug($ai), 'bienThe' => [
+                    ['ma_hang' => $ai, 'gia_ban' => 120000, 'dang_hoat_dong' => true],
+                ]])
+                ->call('create')
+                ->assertHasNoFormErrors();
+
+            $sanPham = SanPham::query()->where('ten', $ai)->sole();
+            $bienThe = $sanPham->bienThe()->sole();
+            $this->assertSame(120000, $bienThe->gia_ban);
+
+            foreach ([$sanPham, $bienThe] as $banGhi) {
+                $this->assertDatabaseHas('activity_log', [
+                    'subject_type' => $banGhi->getMorphClass(), 'subject_id' => $banGhi->id,
+                    'event' => 'created', 'causer_id' => $nguoi->id,
+                ]);
+            }
+
+            // Sua gia san pham vua tao cung bi tu choi o may chu.
+            Livewire::test(EditSanPham::class, ['record' => $sanPham->id])->assertForbidden();
+            $this->assertFalse(Gate::allows('update', $sanPham));
+            $this->assertFalse(Gate::allows('delete', $sanPham));
+        }
+    }
+
+    public function test_quan_ly_cua_hang_goi_thang_bi_tu_choi_tao_san_pham(): void
+    {
+        $this->actAs('ql.a01@example.com', 'A01');
+
+        Livewire::test(CreateSanPham::class)->assertForbidden();
+        $this->assertFalse(Gate::allows('create', SanPham::class));
     }
 
     public function test_bieu_mau_bao_loi_bien_the_khong_hop_le(): void

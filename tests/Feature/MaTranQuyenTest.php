@@ -81,7 +81,8 @@ class MaTranQuyenTest extends TestCase
         'admin/phieu-nhap' => 'tk kt ql qa qb hn chu',
         'admin/phieu-nhap/create' => 'tk ql qa qb hn chu',
         'admin/san-pham' => 'tk ql qa qb hn chu',
-        'admin/san-pham/create' => 'chu',
+        // Thu kho tao duoc; quan ly chi tu cap chuoi, vung, tinh tro len.
+        'admin/san-pham/create' => 'tk qa qb hn chu',
         'admin/settings' => 'chu',
         'admin/shield/roles' => 'chu',
         'admin/shield/roles/create' => 'chu',
