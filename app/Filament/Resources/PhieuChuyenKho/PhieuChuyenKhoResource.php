@@ -128,7 +128,10 @@ class PhieuChuyenKhoResource extends Resource
                     ->options(fn (): array => PhieuNhapHangResource::noiNhan())
                     ->required()
                     ->live()
-                    ->afterStateUpdated(fn (Set $set) => $set('den_don_vi_id', null)),
+                    // Giu noi nhan da chon (vd dien san tu bang tong quan) neu van gui toi duoc.
+                    ->afterStateUpdated(fn (Get $get, Set $set) => array_key_exists((int) $get('den_don_vi_id'), self::noiNhan((int) $get('tu_don_vi_id')))
+                        ? null
+                        : $set('den_don_vi_id', null)),
                 Select::make('den_don_vi_id')
                     ->label('Nơi nhận')
                     ->placeholder('Chọn nơi gửi trước')

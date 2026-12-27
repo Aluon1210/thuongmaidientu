@@ -80,7 +80,7 @@ class XepHangCuaHang extends Page implements HasTable
                 Filter::make('ky')
                     ->schema(self::oKy())
                     // Them cot vao truy van goc; bo loc thuong chi them duoc dieu kien.
-                    ->baseQuery(fn (Builder $query, array $data): Builder => $this->congDon($query, $data)),
+                    ->baseQuery(fn (Builder $query, array $data): Builder => self::congDon($query, $data)),
                 SelectFilter::make('province_id')
                     ->label('Tỉnh / Thành phố')
                     ->options(fn (): array => OrgUnit::query()->where('type', OrgUnitType::Province->value)->orderBy('name')->pluck('name', 'id')->all())
@@ -108,13 +108,13 @@ class XepHangCuaHang extends Page implements HasTable
     }
 
     /**
-     * Them ten chuoi, so don ban va doanh thu trong ky vao tung cua hang.
+     * Them ten chuoi, so don ban va doanh thu trong ky vao tung cua hang. Bang so sanh cua hang dung chung.
      *
      * @param  Builder<OrgUnit>  $query
      * @param  array<string, mixed>  $data
      * @return Builder<OrgUnit>
      */
-    private function congDon(Builder $query, array $data): Builder
+    public static function congDon(Builder $query, array $data): Builder
     {
         $don = fn () => BaoCaoBanHang::donHoanThanh($data)->whereColumn('don_hang.don_vi_id', 'org_units.id');
 

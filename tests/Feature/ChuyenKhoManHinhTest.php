@@ -124,6 +124,36 @@ class ChuyenKhoManHinhTest extends TestCase
         $this->assertSame(200, $this->ton('A-KHO', $this->may));
     }
 
+    /** Mo tu khoi "Het va sap het hang" cua bang tong quan: dien san, nap noi gui con nhieu nhat, luu duoc. */
+    public function test_mo_tu_hang_sap_het_thi_dien_san_phieu(): void
+    {
+        DB::table('ton_kho')->insert(['don_vi_id' => $this->donVi('A02'), 'bien_the_id' => $this->may, 'so_luong' => 2, 'gia_von_binh_quan' => 123456]);
+        $this->nguoi('ql.chuoia@example.com', 'A');
+        $gia = Repeater::fake();
+
+        Livewire::withQueryParams(['den' => $this->donVi('A01'), 'hang' => $this->may, 'so' => 4])
+            ->test(CreatePhieuChuyenKho::class)
+            ->assertSchemaStateSet(['tu_don_vi_id' => $this->donVi('A-KHO'), 'den_don_vi_id' => $this->donVi('A01'), 'dong' => [['bien_the_id' => $this->may, 'so_luong' => 4]]])
+            // Doi noi gui van gui toi A01 duoc thi giu noi nhan.
+            ->fillForm(['tu_don_vi_id' => $this->donVi('A02')])
+            ->assertSchemaStateSet(['den_don_vi_id' => $this->donVi('A01')])
+            ->fillForm(['tu_don_vi_id' => $this->donVi('A-KHO')])
+            ->call('create')
+            ->assertHasNoFormErrors();
+        $gia();
+
+        $phieu = PhieuChuyenKho::query()->latest('id')->firstOrFail();
+        $this->assertSame([$this->donVi('A-KHO'), $this->donVi('A01')], [$phieu->tu_don_vi_id, $phieu->den_don_vi_id]);
+        $this->assertSame(4, (int) $phieu->chiTiet()->sole()->so_luong);
+
+        // Tham so sai thi la phieu trong; chon chinh noi nhan lam noi gui thi bo noi nhan.
+        Livewire::withQueryParams(['den' => 'abc', 'hang' => $this->may])->test(CreatePhieuChuyenKho::class)
+            ->assertSchemaStateSet(['tu_don_vi_id' => null, 'den_don_vi_id' => null]);
+        Livewire::withQueryParams(['den' => $this->donVi('A01'), 'hang' => $this->may])->test(CreatePhieuChuyenKho::class)
+            ->fillForm(['tu_don_vi_id' => $this->donVi('A01')])
+            ->assertSchemaStateSet(['den_don_vi_id' => null]);
+    }
+
     public function test_noi_nhan_cung_chuoi_va_quyen(): void
     {
         $this->nguoi('thukho.a01@example.com', 'A01');
