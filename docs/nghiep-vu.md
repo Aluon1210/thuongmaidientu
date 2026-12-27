@@ -301,6 +301,12 @@ Mặc định chỉ chủ vào được trang Cài đặt. Các giai đoạn sau
 
 ---
 
+### 9.3 Giám sát truy cập (chủ duyệt 27/12/2026)
+
+Hệ thống › Giám sát truy cập, chỉ chủ doanh nghiệp. Xem lượt truy cập, lỗi, đường dẫn chậm, địa chỉ IP trong 1 giờ, 24 giờ hoặc 7 ngày. Chặn một IP trong 15 phút, 1 giờ hoặc 24 giờ, bắt buộc ghi lý do, gỡ sớm được. Không tự động chặn, không gửi cảnh báo.
+
+**Khi triển khai:** chặn tắt mặc định. Chỉ đặt `GIAM_SAT_BAT_CHAN=true` sau khi đã khai báo máy chủ trung gian tin cậy (nếu có) và thấy trang ghi đúng IP của khách; sai thì chặn một IP là chặn tất cả. Lỡ tự khóa mình thì đặt lại `false`. `GIAM_SAT_IP_BAO_VE` nhận danh sách IP hoặc dải không bao giờ bị chặn. Lịch chạy tự động phải bật để dữ liệu cũ được dọn.
+
 ## 10. Báo cáo
 
 *(Giai đoạn 6)*

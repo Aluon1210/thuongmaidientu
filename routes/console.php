@@ -4,6 +4,8 @@ use App\Modules\BaoCao\Actions\TinhHoaHong;
 use App\Modules\DonTrucTuyen\Actions\NhacDonCho;
 use App\Modules\KhachHang\Actions\GuiThuTriAn;
 use App\Modules\KhachHang\Actions\TichDiem;
+use App\Modules\Nen\Models\LenhChanIp;
+use App\Modules\Nen\Models\LuotTruyCap;
 use App\Support\NhacKiemKe;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -41,6 +43,9 @@ Schedule::command('thu:sinh-nhat')->hourly()->between('8:00', '20:00')->timezone
 // Ngay cuoi cua hai ky kiem ke (KHO-12).
 Schedule::command('kiem-ke:nhac')->monthlyOn(15, '08:00')->timezone(NhacKiemKe::GIO);
 Schedule::command('kiem-ke:nhac')->lastDayOfMonth('08:00')->timezone(NhacKiemKe::GIO);
+
+// Giam sat truy cap (VH-11): luot truy cap giu 7 ngay, lich su chan 90 ngay; model:prune xoa theo lo.
+Schedule::command('model:prune', ['--model' => [LuotTruyCap::class, LenhChanIp::class]])->hourly();
 
 // Sao luu tu dong moi dem (chi chay tren server co bat scheduler).
 Schedule::command('backup:clean')->dailyAt('01:00');

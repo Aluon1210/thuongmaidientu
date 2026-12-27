@@ -300,6 +300,12 @@ Tệp `2026_12_25_130000_tao_bang_chi_tieu_thang` tạo `chi_tieu_thang`: `thang
 
 Tệp `2026_12_27_100000_tao_bang_hoa_hong` tạo `hoa_hong` (BC-08): một dòng cho mỗi dòng đơn và mỗi `loai` (`ban`, `tra_hang`, `huy_don`), gồm `don_hang_id`, `chi_tiet_don_hang_id`, `nguoi_ban_id`, `don_vi_id`, `kieu`, `muc` (chép lúc tính), `so_luong`, `co_so` (tiền thực thu của dòng), `so_tien` (hoa hồng), `ghi_nhan_luc` (quyết định tháng). `co_so` và `so_tien` âm ở trả hàng và hủy. Không trùng theo `chi_tiet_don_hang_id`, `loai`. Chỉ đơn tại quầy có người bán; ghi bởi `TinhHoaHong`, tính bù bằng `hoa-hong:tinh-bu`.
 
+### 4.10 Giám sát truy cập (tệp `2026_12_27_100000_tao_bang_giam_sat_truy_cap`)
+
+- `luot_truy_cap`: một dòng cho mỗi yêu cầu tới Laravel (thời điểm, IP, phương thức, mẫu đường dẫn, mã phản hồi, thời gian ms, có bị chặn). Không lưu đường dẫn thật, tham số, dữ liệu biểu mẫu hay người dùng. Giữ 7 ngày.
+- `lenh_chan_ip`: lệnh chặn IP có hạn. `ip_dang_chan` không trùng, chứa IP khi lệnh chưa đóng, nên mỗi IP chỉ một lệnh đang mở. Giữ 90 ngày kể từ khi kết thúc.
+- Lịch mỗi giờ chạy `model:prune` cho hai bảng.
+
 ## 5. Tra cứu đơn để bảo hành và xuất hóa đơn
 
 | Nhân viên nhập | Đường tra | Chỉ mục |

@@ -18,6 +18,7 @@ use App\Modules\BaoCao\Filament\Widgets\HangSapHet;
 use App\Modules\BaoCao\Filament\Widgets\SoLieuTongQuan;
 use App\Modules\KhachHang\Filament\Resources\KhachHang\KhachHangResource;
 use App\Modules\Nen\Filament\Pages\BangCongNhanVien;
+use App\Modules\Nen\Filament\Pages\GiamSatTruyCap;
 use App\Modules\NoiDung\Filament\Resources\BinhLuan\BinhLuanResource;
 use App\Modules\NoiDung\Filament\Resources\DanhGia\DanhGiaResource;
 use BezhanSalleh\FilamentShield\Resources\Roles\RoleResource;
@@ -256,6 +257,8 @@ return [
         'prefix' => 'view',
         'exclude' => [
             TongQuan::class,
+            // Chi chu doanh nghiep (VH-11), khong sinh quyen trang.
+            GiamSatTruyCap::class,
             // Dung ChamCong::QUYEN o muc custom_permissions.
             BangCongNhanVien::class,
             // Dung quyen ChonHang:SanPham o muc custom_permissions.
