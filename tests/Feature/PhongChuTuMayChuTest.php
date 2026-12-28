@@ -20,6 +20,8 @@ class PhongChuTuMayChuTest extends TestCase
         $trang = [$this->get('/'), $this->get('/login')];
         $this->actingAs(User::query()->where('email', 'chu@example.com')->firstOrFail());
         $trang[] = $this->get('/admin');
+        // VH-15: bang dieu khien dung phong co chu Viet, khong con Instrument Sans.
+        $trang[] = $this->get('/dashboard')->assertSee('be-vietnam-pro', false)->assertDontSee('instrument-sans', false);
 
         foreach ($trang as $phanHoi) {
             $phanHoi->assertOk()
