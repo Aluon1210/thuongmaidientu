@@ -73,6 +73,13 @@ class TrangChuTest extends TestCase
         $this->assertSame(1, GioHang::tongSoLuong());
     }
 
+    public function test_co_nut_doi_giao_dien_va_doan_ma_dau_trang(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSeeInOrder(["const khoa = 'flux.appearance'", '</head>', 'data-giao-dien', 'Theo máy', 'Sáng', 'Tối'], false);
+    }
+
     private function coDuLieu(): void
     {
         $this->seed([RoleSeeder::class, DemoOrgSeeder::class, DemoSanPhamSeeder::class]);

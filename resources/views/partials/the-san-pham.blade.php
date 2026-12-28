@@ -28,15 +28,18 @@
         @endif
         <p @class(['sp__con', 'con-xanh' => $giaoDuoc, 'con-xam' => ! $giaoDuoc])>
             <i @class(['cham', 'cham-xanh' => $giaoDuoc, 'cham-xam' => ! $giaoDuoc])></i>
-            @if (! $gan)
-                Tạm hết hàng ở mọi cửa hàng
-            @elseif ($giaoDuoc)
-                Còn ở <span translate="no">{{ $gan['ten'] }}</span> · {{ number_format($gan['km'], 1, ',', '') }} km
-            @elseif ($gan['km'] === null)
-                Còn ở <span translate="no">{{ $gan['ten'] }}</span>
-            @else
-                Hết quanh bạn · còn ở {{ $gan['ten'] }}
-            @endif
+            {{-- Mot the span de chu va ten cua hang khong thanh cac cot flex rieng. --}}
+            <span>
+                @if (! $gan)
+                    Tạm hết hàng ở mọi cửa hàng
+                @elseif ($giaoDuoc)
+                    Còn ở <span translate="no">{{ $gan['ten'] }}</span> · {{ number_format($gan['km'], 1, ',', '') }} km
+                @elseif ($gan['km'] === null)
+                    Còn ở <span translate="no">{{ $gan['ten'] }}</span>
+                @else
+                    Hết quanh bạn · còn ở {{ $gan['ten'] }}
+                @endif
+            </span>
         </p>
         <p class="sp__bh">{{ $sp['bh'] ? 'Bảo hành '.$sp['bh'].' tháng' : 'Không bảo hành' }}</p>
     </div>
