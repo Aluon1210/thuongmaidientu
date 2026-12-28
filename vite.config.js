@@ -1,7 +1,14 @@
 import tailwindcss from '@tailwindcss/vite';
 import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
+import { networkInterfaces } from 'node:os';
 import { defineConfig, lazyPlugins } from 'vite-plus';
+
+// Dia chi Wi-Fi/LAN cua may (uu tien 192.168.x, 10.x; bo card ao WSL, Docker 172.x) de may khac cung mang nap duoc tai nguyen.
+const ipLan = Object.values(networkInterfaces()).flat()
+    .filter((i) => i?.family === 'IPv4' && ! i.internal)
+    .map((i) => i.address)
+    .sort((a, b) => /^(192\.168|10)\./.test(b) - /^(192\.168|10)\./.test(a))[0];
 
 export default defineConfig({
     plugins: lazyPlugins(() => [
@@ -30,6 +37,8 @@ export default defineConfig({
         rollupOptions: { preserveEntrySignatures: 'strict' },
     },
     server: {
+        host: '0.0.0.0',
+        hmr: ipLan ? { host: ipLan } : undefined,
         cors: true,
         watch: {
             ignored: [
