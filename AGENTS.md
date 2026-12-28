@@ -50,6 +50,22 @@ Khi thư mục `.codegraph/` có ở gốc dự án, dùng `codegraph_explore` h
 
 Khi người dùng yêu cầu thêm, sửa hoặc rà soát màn hình, điều hướng, biểu mẫu hay luồng thao tác trên trang web hoặc trang quản trị, chủ động gọi kỹ năng dự án `thiet-ke-chuc-nang` ngay từ lúc khảo sát. Người dùng có thể mô tả nhu cầu bằng tiếng Việt hoặc gọi trực tiếp `/thiet-ke-chuc-nang` trong Claude Code. Nếu công cụ hiện tại không nạp kỹ năng này, đọc và thực hiện [hướng dẫn thiết kế chức năng](.claude/skills/thiet-ke-chuc-nang/SKILL.md). Với thay đổi chỉ xử lý phía máy chủ, theo quy trình kiến trúc hiện tại.
 
+## Gọi kỹ năng nào, lúc nào
+
+Trợ lý MUST tự gọi kỹ năng (công cụ `Skill`) theo bảng dưới, không chờ người dùng gõ lệnh. Mỗi bước của [quy trình chín bước](openspec/specs/architecture-first/spec.md) đi với một kỹ năng. Nếu công cụ không nạp được kỹ năng, đọc tệp `.claude/skills/<ten>/SKILL.md` và làm theo.
+
+| Tình huống | Kỹ năng | Bước |
+|---|---|---|
+| Yêu cầu còn mơ hồ, cần cân nhắc phương án trước khi chốt | `openspec-explore` | 1–3 |
+| Yêu cầu chạm màn hình, biểu mẫu, điều hướng, luồng thao tác | `thiet-ke-chuc-nang` (gọi trước, rồi mới tới OpenSpec) | 1–4 |
+| Thay đổi cấu trúc dữ liệu, quyền, cách tính tiền, tồn, điểm, hoặc nhiều mô-đun, mà chưa có hồ sơ trong `openspec/changes/` | `openspec-propose` | 1–6 |
+| Đã có hồ sơ, nay đổi phạm vi, thiết kế hoặc thêm quyết định mới | `openspec-update-change` | 7 |
+| Hồ sơ đã được duyệt, bắt đầu hoặc làm tiếp phần viết mã | `openspec-apply-change` | 7–8 |
+| Đã tick đủ danh sách việc và kiểm thử đạt, trước khi báo xong hoặc gộp `main` | `openspec-archive-change` | 9 |
+| Không rõ nên dùng kỹ năng OpenSpec nào, hỏi tình trạng hồ sơ, sửa `openspec/config.yaml` | `openspec` | — |
+
+Thay đổi nhỏ và cục bộ theo kịch bản "Thay đổi nhỏ và cục bộ" của quy trình thì không cần kỹ năng OpenSpec.
+
 Khi giao việc cho trợ lý khác, chuyển mục tiêu, nguồn đã kiểm tra, quyết định đã duyệt, câu hỏi còn mở và kỹ năng phù hợp với phần việc. Trợ lý nhận việc kiểm tra công cụ khả dụng trong phiên của mình và trả lại kết quả cùng căn cứ để người phụ trách đối chiếu với hồ sơ `OpenSpec`.
 
 ## Ranh giới kiến trúc hiện tại

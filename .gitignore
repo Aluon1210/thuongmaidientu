@@ -28,6 +28,8 @@ yarn-error.log
 /.agents
 /.amp
 /.claude/*
+!/.claude/settings.json
+!/.claude/hooks/
 !/.claude/skills/
 /.claude/skills/*
 !/.claude/skills/thiet-ke-chuc-nang/

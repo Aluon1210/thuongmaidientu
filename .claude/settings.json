@@ -1,0 +1,22 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/nhac-ky-nang.sh\" prompt" }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "if": "Edit(database/migrations/**)", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/nhac-ky-nang.sh\" csdl" },
+          { "type": "command", "if": "Write(database/migrations/**)", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/nhac-ky-nang.sh\" csdl" },
+          { "type": "command", "if": "Edit(app/**/Policies/**)", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/nhac-ky-nang.sh\" quyen" },
+          { "type": "command", "if": "Write(app/**/Policies/**)", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/nhac-ky-nang.sh\" quyen" }
+        ]
+      }
+    ]
+  }
+}
