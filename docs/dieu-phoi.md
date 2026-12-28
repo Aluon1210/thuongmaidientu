@@ -23,7 +23,7 @@ Việc phải làm, người làm, thứ tự và trạng thái: chỉ xem [bả
 1. **Ai được thấy giá vốn:** chưa có quyền riêng; thủ kho đang thấy giá vốn ở Sổ kho và giá nhập trên phiếu nhập.
 2. **Quên đóng ca:** ca hôm trước vẫn mở và vẫn bán được. Quyết trước QUAY-12.
 3. **Ai được duyệt đánh giá:** chưa vai trò mẫu nào có quyền, nên hiện chỉ chủ duyệt được.
-4. **Rủi ro tiền (VH-05 rà lần hai):** chưa nối ngân hàng nên thu ngân tự gõ mã giao dịch và số tiền chuyển khoản; giảm giá tới 100% chỉ cần lý do; phiếu "Nộp về công ty" không cần duyệt dù số tiền lớn. Có cần ngưỡng duyệt không?
+4. **Thu ngân tự gõ mã giao dịch chuyển khoản** (chưa nối ngân hàng): kế toán đối chiếu sao kê hằng ngày. Chủ chốt 28/12/2026 đặt ngưỡng duyệt cho giảm giá lớn và phiếu "Nộp về công ty" (đang làm, `nguong-duyet-giam-gia-nop-quy`); phần chuyển khoản chưa quyết.
 
 ## Lỗi nhỏ đã thấy, chưa có thẻ
 
