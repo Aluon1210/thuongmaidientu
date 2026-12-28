@@ -36,6 +36,6 @@ Hiện không còn mục nào: bốn câu hỏi đã được phiên điều ph�
 - Trả hàng đơn web: đơn trả khi nhận hoàn được từ két dù người giao chưa nộp tiền thu hộ vào ca. Thẻ QUAY-18.
 - Bài "Chính sách đổi trả" (nháp trên cơ sở dữ liệu) chưa có đoạn trả hàng đơn web; đoạn mới nằm trong lệnh `noi-dung:tao-trang-chinh-sach`, chủ dán vào bài.
 - "Hủy khoản" hoàn tiền mặt chờ duyệt không bắt nhập lý do, dù hàng đã vào kho mà khách không được hoàn. Thẻ QUAY-18.
-- Hồ sơ `tra-hang-don-truc-tuyen` (2.3, 375px) và `quen-dong-ca` (3.2, 768/1024px) còn bước đi lại trên trình duyệt với cơ sở dữ liệu tạm, nên chưa lưu trữ.
-- Dòng gợi ý dưới ô "Thuộc đơn vị" vẫn ghi "trong phạm vi của bạn" khi ô đã khóa (thấy ở NM-12).
-- Phông Instrument Sans ở trang bảng điều khiển không có bộ chữ tiếng Việt, chữ có dấu dùng phông dự phòng (thấy ở VH-14).
+- Hồ sơ `tra-hang-don-truc-tuyen` (2.3, 375px) và `quen-dong-ca` (3.2, 768/1024px) còn bước đi lại trên trình duyệt với cơ sở dữ liệu tạm, nên chưa lưu trữ. Thẻ NM-14.
+- Dòng gợi ý dưới ô "Thuộc đơn vị" vẫn ghi "trong phạm vi của bạn" khi ô đã khóa (thấy ở NM-12). Thẻ NM-13.
+- Phông Instrument Sans ở trang bảng điều khiển không có bộ chữ tiếng Việt, chữ có dấu dùng phông dự phòng (thấy ở VH-14). Thẻ VH-15.

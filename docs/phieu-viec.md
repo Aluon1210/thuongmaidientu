@@ -1169,3 +1169,36 @@ Chủ bỏ mã PIN ngày 25/12/2026 vì làm chậm việc bán hàng. Mục 1, 
 **Làm:** đóng gói phông Be Vietnam Pro, Bricolage Grotesque (và phông trang quản trị nếu cũng tải ngoài) vào tài nguyên giao diện qua Vite; bỏ dòng nói về `fonts.bunny.net` trong bản nháp chính sách dữ liệu cá nhân.
 **Được sửa:** hai bố cục trên, `vite.config.js`, `resources/css`, `BanNhapChinhSach` (chỉ dòng phông chữ) · **Không làm:** đổi phông, đổi giao diện.
 **Xong khi:** mở trang chủ, trang sản phẩm, trang đăng nhập không có yêu cầu nào tới `fonts.bunny.net`; chữ tiếng Việt hiện đúng phông; `npm run build` đạt.
+
+## 8. Sửa nốt lỗi nhỏ và đóng hồ sơ (phiên điều phối lập 28/12/2026)
+
+**Dùng để:** sửa các lỗi còn lại ở mục "Lỗi nhỏ đã thấy" trong `dieu-phoi.md` và đóng các hồ sơ OpenSpec đã làm xong, khi mọi thẻ khác chỉ còn chờ chủ. Đợt 16.
+
+| Mã | Module | Việc | Điểm | Người giữ |
+|---|---|---|---|---|
+| NM-13 | ADMIN · Nhân viên và hệ thống | Dòng gợi ý ô "Thuộc đơn vị" đúng khi ô đã khóa | 1 | Con 1 |
+| VH-15 | CHUNG · Máy chủ và vận hành | Phông trang quản trị hiện đúng chữ tiếng Việt | 1 | – |
+| NM-14 | CHUNG · Nền móng mã nguồn | Đi lại trên trình duyệt và lưu trữ hồ sơ đã xong | 2 | – |
+
+### NM-13 · Dòng gợi ý ô "Thuộc đơn vị" đúng khi ô đã khóa (1)
+
+**Nhiệm vụ:** người không được đổi đơn vị cha thấy dòng gợi ý nói đúng tình trạng của ô.
+**Lỗi:** ô "Thuộc đơn vị" trong `OrgUnitForm` đã khóa (NM-12) nhưng dòng gợi ý vẫn ghi "Chỉ hiện các đơn vị trong phạm vi của bạn…", như thể chọn được.
+**Làm:** ô khóa thì gợi ý nói ô giữ nguyên đơn vị cha hiện có và ai đổi được; ô mở thì giữ câu cũ.
+**Được sửa:** `OrgUnitForm`, kiểm thử · **Không làm:** đổi quyền, đổi cách khóa ô.
+**Xong khi:** quản lý cửa hàng mở cửa hàng mình thấy câu gợi ý mới; chủ thấy câu cũ; `OrgScopeTest` đạt.
+
+### VH-15 · Phông trang quản trị hiện đúng chữ tiếng Việt (1)
+
+**Nhiệm vụ:** chữ có dấu ở trang quản trị và bảng điều khiển hiện cùng một phông, không lẫn phông dự phòng.
+**Lỗi:** `resources/css/app.css` và `vite.config.js` dùng Instrument Sans, phông này không có bộ chữ tiếng Việt.
+**Làm:** dùng phông có bộ chữ tiếng Việt đã tự lưu ở VH-14 (Be Vietnam Pro) cho các trang đang dùng Instrument Sans, vẫn tự lưu qua Vite, không tải từ dịch vụ ngoài.
+**Được sửa:** `resources/css/app.css`, `vite.config.js`, giao diện Filament nếu khai báo phông riêng · **Không làm:** đổi màu, cỡ chữ, bố cục.
+**Xong khi:** trang đăng nhập quản trị, bảng tổng quan, màn Bán hàng hiện chữ có dấu đúng một phông ở 375px và 1280px; không có yêu cầu tới dịch vụ phông bên ngoài; `npm run build` đạt.
+
+### NM-14 · Đi lại trên trình duyệt và lưu trữ hồ sơ đã xong (2)
+
+**Nhiệm vụ:** hồ sơ OpenSpec đã làm xong được lưu trữ, để đặc tả chính khớp với mã.
+**Làm:** đi lại trên trình duyệt với cơ sở dữ liệu tạm mục 2.3 của `tra-hang-don-truc-tuyen` (375px) và 3.2 của `quen-dong-ca` (768px, 1024px), sửa chỗ lệch nếu có; với mỗi hồ sơ đã tick đủ danh sách việc (`bc-08-tinh-hoa-hong`, `cua-hang-nhan-don-truc-tuyen`, `nguong-duyet-giam-gia-nop-quy`, `quay-17-so-quy`, `web-03-tra-bang-qr` và hai hồ sơ trên), đối chiếu mã trên `main` rồi `openspec archive`. Hồ sơ của thẻ còn chờ chủ thì để nguyên.
+**Được sửa:** `openspec/`, mã chỉ khi đi lại thấy lỗi · **Không làm:** lưu trữ hồ sơ còn mục chưa tick, đụng cơ sở dữ liệu chung `khoinghiep`.
+**Xong khi:** các hồ sơ trên nằm trong `openspec/changes/archive/`; `openspec validate --all --strict` đạt; báo cáo ghi kết quả đi lại trên trình duyệt.
