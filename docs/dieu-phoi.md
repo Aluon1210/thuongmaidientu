@@ -33,8 +33,8 @@ Việc phải làm, người làm, thứ tự và trạng thái: chỉ xem [bả
 - Dữ liệu thử kiểm kê (28/12, A01): sản phẩm #58 "Hàng THỬ kiểm kê (bỏ qua)", biến thể #210 `THU-KK-01`, nhà cung cấp "NCC THỬ kiểm kê", phiếu nhập #6 (hủy), #7 (hoàn thành, tồn 1), kiểm kê #14 (hủy).
 - Dữ liệu thử ND-08: bài nháp #16 "THỬ ND-08 bài soạn thử" (đường dẫn `thu-nd-08-doi-duong-dan`, địa chỉ cũ `thu-nd-08-bai-soan-thu`).
 - Nhập tồn đầu kỳ từ tệp không nhận mã hàng đã có: mở cửa hàng thứ hai phải nhập tồn từng sản phẩm, chỉ chủ làm được (VH-09 thấy). Nên có thẻ.
-- Trang web có thể giao đơn cho cửa hàng chưa khai trương nếu cửa hàng đã có tọa độ và hàng; hiện dặn để trống tọa độ đến ngày mở.
-- Bán kính giao cố định 100 km, chưa chỉnh được trong Cài đặt.
 - Đơn đặt trên trang web chưa trả hàng được trên phần mềm, chỉ đơn tại quầy.
 - `config/activitylog.php` giữ nhật ký 365 ngày nhưng chưa có lịch chạy lệnh dọn.
 - Phông chữ tải từ `fonts.bunny.net` (dịch vụ ngoài nhận địa chỉ mạng của khách).
+- Quản lý cửa hàng không lưu được chính cửa hàng mình ở màn Đơn vị: ô "Thuộc đơn vị" báo không hợp lệ vì đơn vị cha ngoài phạm vi của họ.
+- Trang chính sách giao hàng (bài nháp trên cơ sở dữ liệu) còn ghi "100 km", không tự đổi theo Cài đặt.
