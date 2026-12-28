@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\Role;
 use App\Modules\Nen\Models\User;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -201,6 +203,33 @@ class MaTranQuyenTest extends TestCase
         }
         $this->assertStringNotContainsString('001099012345', (string) DB::table('activity_log')->get()->toJson());
         $this->assertNotSame('001099012345', DB::table('users')->where('id', $nv->id)->value('so_cccd'));
+    }
+
+    public function test_o_tim_kiem_toan_cuc_khong_lo_nhan_vien_don_vi_va_khach_ngoai_pham_vi(): void
+    {
+        $nv = User::factory()->create(['name' => 'Zzyzx Ngoài Phạm Vi']);
+        $nv->assignments()->create(['org_unit_id' => $this->donVi('B01'), 'role_id' => Role::findByName('Thu ngân', 'web')->id]);
+        $this->banGhi('B01', 'B-MT');
+        DB::table('khach_hang')->update(['ten' => 'Zzyzx Khách']);
+        $tenB01 = OrgUnit::query()->findOrFail($this->donVi('B01'))->name;
+
+        $tim = function (string $email, string $chu): string {
+            $u = $this->nhanVien($email.'@example.com');
+            $this->actingAs($u->workAt($u->assignments()->first()->orgUnit));
+            Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+            return (string) json_encode(
+                Filament::getGlobalSearchProvider()->getResults($chu)?->getCategories()->flatten()->map->url->values(),
+            );
+        };
+
+        $this->assertSame('[]', $tim('ql.a01', 'Zzyzx'));
+        $this->assertSame('[]', $tim('ql.a01', $tenB01));
+        $this->assertSame('[]', $tim('thukho.a01', 'Zzyzx'));
+        // Doi chung: chu thi tim thay, nhung khach hang khong bao gio nam trong o tim chung.
+        $chu = $tim('chu', 'Zzyzx');
+        $this->assertStringContainsString("staff\\/{$nv->id}", $chu);
+        $this->assertStringNotContainsString('khach-hang', $chu);
     }
 
     /** @return array{don: int, hoaDon: string, khach: int, nhap: int, chuyen: int, kiemKe: int} */
