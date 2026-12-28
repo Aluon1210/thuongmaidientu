@@ -14,6 +14,10 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(RoleSeeder::class);
 
+        if (app()->isProduction()) {
+            $this->call(CongTySeeder::class);
+        }
+
         // Cay to chuc, tai khoan va san pham mau chi tao tren may dev.
         if (app()->isLocal()) {
             $this->call([DemoOrgSeeder::class, TaiKhoanDuAnSeeder::class, DemoSanPhamSeeder::class]);

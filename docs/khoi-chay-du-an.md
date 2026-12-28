@@ -233,3 +233,12 @@ Chủ cất cả hai giá trị ngoài máy chủ và ngoài nơi lưu bản sao
 Ngày 28/12/2026, trên máy phát triển, giữa hai MariaDB 11.8 tạm trong Docker với dữ liệu mẫu nhỏ (60 bảng, 10 tài khoản, 1 ảnh): sao lưu khoảng 3 giây; khôi phục từ lúc tạo MariaDB trống đến lúc kiểm xong **13 giây**. Đăng nhập được, đọc đúng CCCD với cùng `APP_KEY` (khóa khác thì không đọc được), mở được ảnh.
 
 Chưa đo: thời gian dựng máy chủ, tải tệp từ nơi lưu trữ thật và dữ liệu thật. Khi có máy chủ (VH-01) và nơi lưu trữ (QĐ-17), khôi phục thử lại và ghi số phút vào đây.
+
+## 9. Nạp công ty và cửa hàng trên máy chủ thật (VH-03)
+
+1. Lập bảng trong Excel theo mẫu [cong-ty-mau.csv](../database/seeders/du-lieu/cong-ty-mau.csv), lưu dạng "CSV UTF-8" (phân cách bằng dấu phẩy). Cột: `ma,ten,loai,thuoc,tinh,dien_thoai,dia_chi,toa_do`; `loai` là `doanh_nghiep`, `chuoi`, `vung`, `tinh`, `cua_hang` hoặc `kho`. Dòng đầu là doanh nghiệp, mã `DN`. Đơn vị cha (`thuoc`) và tỉnh (`tinh`) khai ở dòng trên.
+2. Chép tệp lên máy chủ thành `storage/app/cong-ty.csv`. Không đưa tệp này vào Git.
+3. Chạy `php artisan migrate --seed --force`. Tệp sai thì lệnh báo số dòng và không ghi đơn vị nào: sửa rồi chạy lại.
+4. Tạo tài khoản chủ: `php artisan make:filament-user`, rồi `php artisan shield:super-admin --user=<id> --tenant=<id đơn vị gốc>`.
+
+Chỉ nạp khi chưa có đơn vị nào dưới doanh nghiệp. Sau đó mọi thay đổi làm trong `/admin`.
