@@ -154,6 +154,7 @@ class DemKetTest extends TestCase
         Livewire::test(CaChoXacNhan::class)
             ->assertCanSeeTableRecords([$this->ca])
             ->assertSee('Thiếu 50.000đ')->assertSee('Đã đếm hai lần')
+            ->assertSee('Cửa hàng A01')->assertSee('Dự kiến 4.000.000đ')->assertSee('Đóng ')
             ->callAction(TestAction::make('xacNhan')->table($this->ca))
             ->assertCanNotSeeTableRecords([$this->ca]);
         $this->assertNotNull($this->ca->refresh()->xac_nhan_luc);

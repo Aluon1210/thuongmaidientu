@@ -59,12 +59,14 @@ class CaChoXacNhan extends Page implements HasTable
             ->stackedOnMobile()
             ->emptyStateHeading('Không có ca nào chờ xác nhận hay quên đóng')
             ->columns([
-                TextColumn::make('donVi.name')->label('Cửa hàng')->wrap(),
-                TextColumn::make('thuNgan.name')->label('Thu ngân'),
-                TextColumn::make('mo_luc')->label('Mở lúc')->dateTime('d/m/Y H:i', SanPhamForm::MUI_GIO),
-                TextColumn::make('dong_luc')->label('Đóng lúc')->dateTime('d/m/Y H:i', SanPhamForm::MUI_GIO)->placeholder('Quên đóng'),
-                TextColumn::make('tien_mat_du_kien')->label('Dự kiến')->alignEnd()->placeholder('Chưa đếm')->formatStateUsing(fn (int $state): string => TienIch::tien($state)),
-                TextColumn::make('tien_mat_dem_duoc')->label('Đếm được')->alignEnd()->placeholder('Chưa đếm')->formatStateUsing(fn (int $state): string => TienIch::tien($state)),
+                // Gop thanh dong phu de nut Xac nhan nam trong khung o 1280px. Filament bo dong phu khi o trong,
+                // nen cot chinh phai la cot luon co gia tri (mo_luc, khong phai dong_luc).
+                TextColumn::make('thuNgan.name')->label('Thu ngân')->wrap()
+                    ->description(fn (CaLam $record): string => $record->donVi->name),
+                TextColumn::make('mo_luc')->label('Mở lúc')->dateTime('d/m/Y H:i', SanPhamForm::MUI_GIO)
+                    ->description(fn (CaLam $record): string => $record->dong_luc === null ? 'Quên đóng' : 'Đóng '.$record->dong_luc->setTimezone(SanPhamForm::MUI_GIO)->format('d/m/Y H:i')),
+                TextColumn::make('tien_mat_dem_duoc')->label('Đếm được')->alignEnd()->placeholder('Chưa đếm')->formatStateUsing(fn (int $state): string => TienIch::tien($state))
+                    ->description(fn (CaLam $record): ?string => $record->tien_mat_du_kien === null ? null : 'Dự kiến '.TienIch::tien($record->tien_mat_du_kien)),
                 TextColumn::make('chenh_lech')->label('Chênh lệch')->state(fn (CaLam $record): ?string => $record->dong_luc === null ? null : CaLam::chenhLech($record->tien_mat_du_kien, $record->tien_mat_dem_duoc)),
                 TextColumn::make('ghi_chu')->label('Ghi chú')->wrap()->placeholder('—'),
             ])
