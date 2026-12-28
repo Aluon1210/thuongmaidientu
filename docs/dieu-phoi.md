@@ -26,10 +26,8 @@ Việc phải làm, người làm, thứ tự và trạng thái: chỉ xem [bả
 
 ## Lỗi nhỏ đã thấy, chưa có thẻ
 
-- Trang Hồ sơ: mục "Bảng điều khiển" dẫn về `/dashboard`, không về trang quản trị.
-- Nút chọn đơn vị ở đầu trang quản trị xuống nhiều dòng trên màn hình rộng 375.
-- Khi kiểm kê phải hoàn thành phiếu nhập trước khi đếm, nếu không hàng bị cộng hai lần.
-- `XacNhanDonCungLucTest` không chạy được trên MariaDB vì so khớp dấu nháy kiểu SQLite.
-- "Từ chối" đánh giá đè lên lượt duyệt của người khác mà không báo; sản phẩm bị gỡ lúc khách đang mở trang thì gửi đánh giá ra lỗi 404.
 - Bỏ khi dựng lại cơ sở dữ liệu: `users.ma_pin`, `don_hang.nguoi_duyet_giam_gia_id`, `don_hang.nguoi_duyet_huy_id`.
-- Dữ liệu thử còn trong `khoinghiep`: bài nháp #1, "Ảnh thử ND-01", hai chuyên mục "Thử ND-02".
+- Dữ liệu thử còn trong `khoinghiep`: bài nháp #1, "Ảnh thử ND-01", hai chuyên mục "Thử ND-02"; của VH-07 ở cửa hàng A01: một ca đã đóng chờ quản lý xác nhận, đơn DH000015 và đơn trả DH000016, hóa đơn giả lập GL000001.
+- `NhacDonCho` nhắc mỗi đơn một lần trong 24 giờ: đơn đã nhắc ở cửa hàng cũ rồi mới chuyển (WEB-04, WEB-12) thì cửa hàng mới không được nhắc trong khoảng đó.
+- Kiểm kê vẫn không bắt được phiếu nhập lập và hoàn thành sau lúc đếm mà trước lúc duyệt.
+- `he-thong:kiem-tra-truoc-khi-chay` không báo khi hóa đơn điện tử còn chạy bản giả lập.
