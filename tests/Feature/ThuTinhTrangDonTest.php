@@ -216,6 +216,29 @@ class ThuTinhTrangDonTest extends TestCase
         $this->artisan('don-hang:nhac-cho')->expectsOutputToContain('2 don')->assertSuccessful();
     }
 
+    public function test_don_chuyen_cua_hang_thi_noi_moi_duoc_nhac_va_khong_nhac_lap(): void
+    {
+        DB::table('ton_kho')->insert(['don_vi_id' => $this->donVi('A01'), 'bien_the_id' => $this->op, 'so_luong' => 5, 'gia_von_binh_quan' => 500]);
+        $don = $this->don('A02', [[$this->op, 1]]);
+        DB::table('don_hang')->where('id', $don->id)->update(['created_at' => now()->subMinutes(61)]);
+        $this->artisan('don-hang:nhac-cho')->expectsOutputToContain('1 don')->assertSuccessful();
+
+        $this->xuLy()->chuyen($don, $this->nguoi, $this->donVi('A01'));
+        DB::table('notifications')->delete();
+
+        $this->artisan('don-hang:nhac-cho')->expectsOutputToContain('1 don')->assertSuccessful();
+        $noiMoi = OrgUnit::query()->findOrFail($this->donVi('A01'))->name;
+        $chuong = DB::table('notifications')->pluck('data');
+        $this->assertNotEmpty($chuong);
+        foreach ($chuong as $data) {
+            $this->assertStringContainsString($noiMoi, json_decode($data, true)['body']);
+        }
+        $this->assertContains($this->nhanVien('thungan.a01@example.com')->id, DB::table('notifications')->pluck('notifiable_id')->all());
+
+        $this->travel(23)->hours();
+        $this->artisan('don-hang:nhac-cho')->expectsOutputToContain('0 don')->assertSuccessful();
+    }
+
     public function test_thieu_dong_cai_dat_van_nhac_theo_muc_mac_dinh_va_van_luu_duoc_trang_cai_dat(): void
     {
         DB::table('settings')->where('name', 'phut_nhac_don_cho')->delete();

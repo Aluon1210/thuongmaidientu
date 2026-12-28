@@ -33,6 +33,10 @@ class KiemTraTruocKhiChay
             $loi[] = "PHP {$php} thấp hơn ".self::PHP_TOI_THIEU.'.';
         }
 
+        if (config('app.env') === 'production' && config('services.hoa_don_dien_tu.driver') === 'gia_lap') {
+            $loi[] = 'HOA_DON_DIEN_TU_DRIVER đang là "gia_lap", hóa đơn điện tử phải dùng bản thật.';
+        }
+
         // Cac trinh dieu khien nay khong can queue:work: viec chay ngay trong yeu cau hoac bi bo.
         $hangDoi = config('queue.connections.'.config('queue.default').'.driver');
         if (in_array($hangDoi, [null, 'sync', 'null', 'deferred', 'background'], true)) {
