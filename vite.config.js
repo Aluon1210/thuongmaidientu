@@ -1,6 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import laravel from 'laravel-vite-plugin';
-import { bunny } from 'laravel-vite-plugin/fonts';
+import { google } from 'laravel-vite-plugin/fonts';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
@@ -18,8 +18,20 @@ export default defineConfig({
             ],
             refresh: true,
             fonts: [
-                bunny('Instrument Sans', {
+                // Tep phong duoc tai ve luc build va phuc vu tu may chu minh: trinh duyet khach khong goi ra ngoai.
+                google('Instrument Sans', {
                     weights: [400, 500, 600],
+                }),
+                // preload: false de trinh duyet chi tai bo ky tu va do dam ma trang that su dung.
+                google('Be Vietnam Pro', {
+                    weights: [400, 500, 600, 700],
+                    subsets: ['latin', 'latin-ext', 'vietnamese'],
+                    preload: false,
+                }),
+                google('Bricolage Grotesque', {
+                    weights: [500, 600, 700],
+                    subsets: ['latin', 'latin-ext', 'vietnamese'],
+                    preload: false,
                 }),
             ],
         }),
