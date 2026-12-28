@@ -1202,3 +1202,38 @@ Chủ bỏ mã PIN ngày 25/12/2026 vì làm chậm việc bán hàng. Mục 1, 
 **Làm:** đi lại trên trình duyệt với cơ sở dữ liệu tạm mục 2.3 của `tra-hang-don-truc-tuyen` (375px) và 3.2 của `quen-dong-ca` (768px, 1024px), sửa chỗ lệch nếu có; với mỗi hồ sơ đã tick đủ danh sách việc (`bc-08-tinh-hoa-hong`, `cua-hang-nhan-don-truc-tuyen`, `nguong-duyet-giam-gia-nop-quy`, `quay-17-so-quy`, `web-03-tra-bang-qr` và hai hồ sơ trên), đối chiếu mã trên `main` rồi `openspec archive`. Hồ sơ của thẻ còn chờ chủ thì để nguyên.
 **Được sửa:** `openspec/`, mã chỉ khi đi lại thấy lỗi · **Không làm:** lưu trữ hồ sơ còn mục chưa tick, đụng cơ sở dữ liệu chung `khoinghiep`.
 **Xong khi:** các hồ sơ trên nằm trong `openspec/changes/archive/`; `openspec validate --all --strict` đạt; báo cáo ghi kết quả đi lại trên trình duyệt.
+
+## 9. Sửa lỗi thấy khi thử với dữ liệu lớn (phiên điều phối lập 28/12/2026)
+
+**Dùng để:** sửa ba lỗi thấy khi thử 5 vai trò cùng lúc trên cơ sở dữ liệu đo riêng có 100.000 đơn, 300 khách giả và một đợt mô phỏng bán hàng qua lớp nghiệp vụ thật. Đợt 17.
+
+| Mã | Module | Việc | Điểm | Người giữ |
+|---|---|---|---|---|
+| QUAY-19 | ADMIN · Bán tại quầy | Nút "Xác nhận" ca hiện đủ trên màn 1280px | 1 | – |
+| WEB-13 | ADMIN · Đơn hàng | Thông báo đơn mới tự xong khi đơn đã được xử lý | 2 | – |
+| KHO-19 | ADMIN · Kho | Giữ hàng cho đơn trực tuyến đang chờ xác nhận | 3 | – |
+
+### QUAY-19 · Nút "Xác nhận" ca hiện đủ trên màn 1280px (1)
+
+**Nhiệm vụ:** quản lý thấy và bấm được nút "Xác nhận" ở trang Ca chờ xác nhận mà không phải kéo ngang.
+**Lỗi:** ở 1280px và 1366px nút nằm ngoài khung (x 1334–1416px); cột "Cửa hàng" xuống ba dòng, cột "Ghi chú" chiếm chỗ.
+**Làm:** sắp lại cột của `CaChoXacNhan` để nút luôn trong khung ở 1280px: ví dụ gộp cửa hàng vào dòng phụ dưới tên thu ngân khi người xem chỉ có một cửa hàng, ghi chú cho ẩn/hiện. Ở điện thoại vẫn bấm được.
+**Được sửa:** `app/Modules/BanTaiQuay/Filament/Pages/CaChoXacNhan.php`, kiểm thử của trang · **Không làm:** đổi quy tắc xác nhận ca, đổi trang Ca làm.
+**Xong khi:** ảnh chụp 1280px, 1366px, 375px thấy nút "Xác nhận" không cần kéo ngang; kiểm thử trang ca chờ xác nhận đạt.
+
+### WEB-13 · Thông báo đơn mới tự xong khi đơn đã được xử lý (2)
+
+**Nhiệm vụ:** chuông thông báo của nhân viên cửa hàng chỉ còn đơn trực tuyến đang chờ người nhận.
+**Lỗi:** `XuLyDonHang::baoCuaHang` gửi "Đơn mới DH…" cho mọi người có quyền ở cửa hàng; đơn đã xác nhận, hủy hoặc giao xong thông báo vẫn chưa đọc. Thử 111 đơn thì quản lý có 107 thông báo chưa đọc, phần lớn của đơn đã xong.
+**Làm:** khi đơn rời trạng thái chờ xác nhận (ai xác nhận hoặc hủy, kể cả khách hủy, hệ thống tự hủy), đánh dấu đã đọc thông báo "Đơn mới" của đơn đó cho mọi người nhận. Thông báo nên mang mã đơn trong dữ liệu để tìm đúng, không dò theo chữ tiêu đề.
+**Được sửa:** `XuLyDonHang` (phần thông báo và chỗ đổi trạng thái), nơi hủy đơn khác nếu có, kiểm thử · **Không làm:** đổi ai nhận thông báo, đổi thư gửi khách, đụng phần kiểm tra tồn của `DatHang`.
+**Xong khi:** kiểm thử: đơn mới báo 3 người, một người xác nhận thì cả 3 không còn thông báo chưa đọc của đơn đó; đơn bị hủy cũng vậy; thông báo của đơn khác giữ nguyên.
+
+### KHO-19 · Giữ hàng cho đơn trực tuyến đang chờ xác nhận (3)
+
+**Nhiệm vụ:** đơn trực tuyến khách đã đặt được thì cửa hàng xác nhận được, không bị quầy bán mất hàng trong lúc chờ.
+**Lỗi:** tồn chỉ trừ khi đơn sang `dang_giao`. Thử 111 đơn có 5 đơn khách đặt được nhưng quản lý bấm xác nhận thì báo "Không đủ hàng trong kho", vì quầy đã bán hết món đó.
+**Quyết định (điều phối tự chốt 28/12):** không đổi sổ kho và cột `ton_kho.so_luong`. Tính "còn bán được" = tồn trừ số lượng của các đơn trực tuyến `cho_xac_nhan` đã xếp về cửa hàng đó. Quầy bán, đặt hàng trực tuyến (chọn cửa hàng) và các màn hiện "còn" dùng số này; xác nhận đơn vẫn trừ tồn như cũ. Đơn hủy hoặc hết hạn thì tự hết giữ vì số giữ tính từ trạng thái đơn.
+**Làm:** theo `/openspec-propose` (đổi cách tính tồn), tự duyệt rồi `openspec-apply-change`: một chỗ tính số đang giữ dùng chung; quầy báo rõ "còn 1, 1 đang giữ cho đơn trực tuyến"; giữ chỉ mục phù hợp cho truy vấn đơn chờ theo cửa hàng.
+**Được sửa:** `app/Actions/GhiKho.php` hoặc nơi tính tồn dùng chung, `HangTaiQuay`, `DatHang` (chọn cửa hàng), `openspec/`, kiểm thử · **Không làm:** đổi sổ kho, trừ tồn sớm, đổi phần thông báo của `XuLyDonHang`.
+**Xong khi:** kiểm thử: còn 2, đơn web chờ giữ 2 thì quầy không bán được và báo lý do; hủy đơn thì quầy bán được; xác nhận đơn trừ tồn đúng một lần; `openspec validate --all --strict` đạt.
