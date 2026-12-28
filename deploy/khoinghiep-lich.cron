@@ -1,0 +1,3 @@
+# Mau lich chay tu dong (VH-01). Chep thanh /etc/cron.d/khoinghiep (chu root, quyen 644).
+# Cot thu sau la nguoi chay. Lich cu the nam trong routes/console.php.
+* * * * * www-data cd /var/www/khoinghiep && /usr/bin/php8.4 artisan schedule:run >> /dev/null 2>&1

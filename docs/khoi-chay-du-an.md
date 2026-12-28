@@ -233,3 +233,160 @@ Chủ cất cả hai giá trị ngoài máy chủ và ngoài nơi lưu bản sao
 Ngày 28/12/2026, trên máy phát triển, giữa hai MariaDB 11.8 tạm trong Docker với dữ liệu mẫu nhỏ (60 bảng, 10 tài khoản, 1 ảnh): sao lưu khoảng 3 giây; khôi phục từ lúc tạo MariaDB trống đến lúc kiểm xong **13 giây**. Đăng nhập được, đọc đúng CCCD với cùng `APP_KEY` (khóa khác thì không đọc được), mở được ảnh.
 
 Chưa đo: thời gian dựng máy chủ, tải tệp từ nơi lưu trữ thật và dữ liệu thật. Khi có máy chủ (VH-01) và nơi lưu trữ (QĐ-17), khôi phục thử lại và ghi số phút vào đây.
+
+## 9. Triển khai lên máy chủ thật (VH-01)
+
+Lệnh dưới đây viết cho Ubuntu/Debian, **chưa chạy thử trên máy chủ thật** (chờ QĐ-17 chọn máy và tên miền). Bản phân phối khác thì đổi tên gói. Thay `ten-mien-cua-ban.vn`, `<người triển khai>` (tài khoản SSH có `sudo`) và `<địa chỉ kho mã>`. Mật khẩu và khóa chỉ ghi trên máy chủ, không đưa vào kho mã.
+
+Ba tệp mẫu nằm trong `deploy/`: `nginx-khoinghiep.conf`, `khoinghiep-hang-doi.service`, `khoinghiep-lich.cron`. Đường dẫn trong mẫu là `/var/www/khoinghiep`, PHP 8.4.
+
+### 9.1. Cài phần mềm
+
+- PHP **từ 8.4.1** (`php -v`; bản phân phối cũ hơn thì thêm kho gói PHP của Ondřej Surý) với `php8.4-fpm php8.4-cli php8.4-mysql php8.4-redis php8.4-intl php8.4-mbstring php8.4-xml php8.4-curl php8.4-zip php8.4-gd php8.4-bcmath`.
+- MariaDB **11.8** (bản đang dùng khi phát triển; lấy từ kho gói của MariaDB) kèm `mariadb-client`, Redis, nginx, Composer, Node 22, Git, `cron`, `certbot python3-certbot-nginx`.
+- Trong `php.ini` của FPM: `upload_max_filesize = 8M`, `post_max_size = 10M`, `display_errors = Off`.
+- Tường lửa chỉ mở cổng SSH, 80 và 443. MariaDB và Redis chỉ nghe `127.0.0.1` (mặc định, giữ nguyên).
+
+Sau khi cài, cho các dịch vụ tự chạy khi khởi động máy:
+
+```bash
+sudo systemctl enable --now nginx php8.4-fpm mariadb redis-server cron
+```
+
+Tạo cơ sở dữ liệu (gõ trong `sudo mariadb`, thay mật khẩu bằng chuỗi ngẫu nhiên dài):
+
+```sql
+CREATE DATABASE khoinghiep CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'khoinghiep'@'localhost' IDENTIFIED BY '<mật khẩu>';
+GRANT ALL PRIVILEGES ON khoinghiep.* TO 'khoinghiep'@'localhost';
+```
+
+Quay lui: chưa có dữ liệu thì xóa máy chủ và làm lại.
+
+### 9.2. Lấy mã, tệp `.env` và quyền thư mục
+
+Người triển khai sở hữu mã; `www-data` (máy chủ web, hàng đợi, lịch) chỉ ghi được vào `storage` và `bootstrap/cache`.
+
+```bash
+sudo usermod -aG www-data <người triển khai>   # đăng xuất rồi đăng nhập lại
+sudo install -d -o <người triển khai> -g www-data /var/www/khoinghiep
+git clone <địa chỉ kho mã> /var/www/khoinghiep && cd /var/www/khoinghiep
+cp .env.example .env
+sudo chgrp -R www-data .env storage bootstrap/cache
+sudo chmod 640 .env
+sudo chmod -R ug+rwX storage bootstrap/cache
+sudo find storage bootstrap/cache -type d -exec chmod g+s {} +
+```
+
+Sửa `.env` cho bản thật (các dòng khác giữ theo `.env.example`; phần thư xem chú thích trong tệp đó, sao lưu xem mục 8):
+
+```ini
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://ten-mien-cua-ban.vn
+LOG_STACK=daily
+LOG_LEVEL=warning
+DB_PASSWORD=<mật khẩu ở bước 9.1>
+SESSION_SECURE_COOKIE=true
+QUEUE_CONNECTION=redis
+CACHE_STORE=redis
+SESSION_DRIVER=redis
+NGUOI_TRUC_EMAIL=<email người trực>
+```
+
+Xóa giá trị thử của `MEILISEARCH_KEY`, để trống `TAI_KHOAN_DU_AN_*`. `HOA_DON_DIEN_TU_DRIVER=gia_lap` **không phát hành hóa đơn điện tử thật**; đổi khi đã có hợp đồng bên truyền.
+
+### 9.3. Cài lần đầu
+
+```bash
+umask 002
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+php artisan key:generate      # CHỈ lần đầu; khôi phục từ bản sao lưu thì dùng APP_KEY cũ
+php artisan storage:link
+sudo -u www-data php artisan migrate --force
+sudo -u www-data php artisan db:seed --force
+sudo -u www-data php artisan optimize
+sudo -u www-data php artisan filament:optimize
+```
+
+Ở `production`, `db:seed` chỉ tạo vai trò, không tạo dữ liệu mẫu và chưa bật nhận đơn trực tuyến. Cất `APP_KEY` ngay theo mục 8.
+
+Tạo tài khoản chủ (đơn vị gốc `id = 1` đã được tạo sẵn khi tạo bảng). Lệnh thứ nhất hỏi tên, email, mật khẩu và in ra `id` người dùng, hoặc xem trong bảng `users`:
+
+```bash
+sudo -u www-data php artisan make:filament-user
+sudo -u www-data php artisan shield:super-admin --user=<id người dùng> --tenant=1 --panel=admin
+```
+
+Quay lui: chưa có dữ liệu thật thì xóa cơ sở dữ liệu, tạo lại theo 9.1 và chạy lại.
+
+### 9.4. Web và HTTPS
+
+Trỏ bản ghi A của tên miền về máy chủ trước, rồi:
+
+```bash
+sudo cp deploy/nginx-khoinghiep.conf /etc/nginx/sites-available/khoinghiep
+sudo nano /etc/nginx/sites-available/khoinghiep   # thay tên miền
+sudo ln -s /etc/nginx/sites-available/khoinghiep /etc/nginx/sites-enabled/
+sudo rm -f /etc/nginx/sites-enabled/default
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot --nginx -d ten-mien-cua-ban.vn --redirect
+sudo certbot renew --dry-run
+```
+
+Qua HTTPS, trang tự gửi `Strict-Transport-Security` một năm, gồm cả tên miền con: tên miền con nào còn chạy HTTP sẽ không mở được trên trình duyệt đã vào trang.
+
+Quay lui: `sudo rm /etc/nginx/sites-enabled/khoinghiep && sudo systemctl reload nginx`.
+
+### 9.5. Hàng đợi và lịch chạy tự động
+
+```bash
+sudo cp deploy/khoinghiep-hang-doi.service /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now khoinghiep-hang-doi
+sudo install -m 644 deploy/khoinghiep-lich.cron /etc/cron.d/khoinghiep
+```
+
+Kiểm tra: `systemctl status khoinghiep-hang-doi` báo `active (running)`; `sudo -u www-data php artisan schedule:list` liệt kê các việc.
+
+Quay lui: `sudo systemctl disable --now khoinghiep-hang-doi && sudo rm /etc/cron.d/khoinghiep`.
+
+### 9.6. Nghiệm thu
+
+1. Tự kiểm tra, phải báo `Đạt`. Chạy bằng `www-data` để phần quyền thư mục đúng:
+
+   ```bash
+   sudo -u www-data php artisan he-thong:kiem-tra-truoc-khi-chay
+   ```
+
+2. Mở `https://ten-mien-cua-ban.vn` và `/admin`, đăng nhập, tải thử một ảnh sản phẩm; trang quản trị → Cài đặt → Gửi thư thử.
+3. Thử lỗi 500 (khi chưa bán thật): `sudo systemctl stop mariadb`, mở trang chủ, chỉ được thấy trang lỗi chung, không có mã hay cấu hình; bật lại `sudo systemctl start mariadb`.
+4. `sudo reboot`, rồi kiểm tra lại mục 1, `systemctl status khoinghiep-hang-doi` và `grep CRON /var/log/syslog | tail` (hoặc `journalctl -u cron`).
+5. Chạy `sudo -u www-data php artisan backup:run`, rồi khôi phục thử theo mục 8.
+
+### 9.7. Cập nhật bản mới và quay lui
+
+Trước khi cập nhật, ghi lại phiên bản đang chạy và sao lưu:
+
+```bash
+cd /var/www/khoinghiep && umask 002
+git rev-parse HEAD                              # ghi lại
+sudo -u www-data php artisan backup:run
+sudo -u www-data php artisan down
+git pull --ff-only
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+sudo -u www-data php artisan migrate --force
+sudo -u www-data php artisan db:seed --force    # bổ sung quyền mới cho vai trò mẫu
+sudo -u www-data php artisan optimize
+sudo -u www-data php artisan filament:optimize
+sudo -u www-data php artisan queue:restart
+sudo -u www-data php artisan up
+```
+
+Quay lui khi bản mới hỏng:
+
+1. `sudo -u www-data php artisan down`
+2. `git checkout <phiên bản đã ghi>`, rồi chạy lại `composer install`, `npm ci && npm run build` như trên.
+3. Nếu bản mới đã đổi cấu trúc dữ liệu: khôi phục cơ sở dữ liệu từ bản sao lưu vừa tạo (mục 8, bước 3–4). `migrate:rollback` **bị chặn ở `production`**. Dữ liệu phát sinh sau lúc sao lưu sẽ mất, nên giữ trang ở chế độ bảo trì cho tới khi kiểm xong bản mới.
+4. `optimize`, `queue:restart`, `up` như trên. Lần cập nhật sau chạy `git checkout main` trước `git pull`.

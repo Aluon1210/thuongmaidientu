@@ -1,0 +1,18 @@
+# Mau systemd cho tien trinh hang doi (VH-01). Chep vao /etc/systemd/system/ roi:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now khoinghiep-hang-doi
+[Unit]
+Description=Hang doi Khoi Nghiep
+After=network.target mariadb.service redis-server.service
+
+[Service]
+User=www-data
+Group=www-data
+UMask=0002
+WorkingDirectory=/var/www/khoinghiep
+# --max-time: moi gio thoat mot lan cho nhe bo nho, systemd tu bat lai.
+ExecStart=/usr/bin/php8.4 artisan queue:work redis --sleep=3 --max-time=3600
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

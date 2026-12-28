@@ -9,6 +9,7 @@ use App\Modules\KhachHang\Actions\GuiThuTriAn;
 use App\Modules\KhachHang\Actions\TichDiem;
 use App\Modules\Nen\Models\LenhChanIp;
 use App\Modules\Nen\Models\LuotTruyCap;
+use App\Support\KiemTraTruocKhiChay;
 use App\Support\NhacKiemKe;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -37,6 +38,18 @@ Artisan::command('don-hang:nhac-cho', function (NhacDonCho $nhac) {
 Artisan::command('thu:sinh-nhat', function (GuiThuTriAn $thu) {
     $this->info($thu->sinhNhat().' thu sinh nhat da gui.');
 })->purpose('Gui thu chuc mung sinh nhat khach; chay lai trong ngay khong gui trung');
+
+Artisan::command('he-thong:kiem-tra-truoc-khi-chay', function (): int {
+    $loi = KiemTraTruocKhiChay::loi();
+    foreach ($loi as $dong) {
+        $this->error($dong);
+    }
+    if ($loi === []) {
+        $this->info('Đạt: sẵn sàng chạy thật.');
+    }
+
+    return $loi === [] ? 0 : 1;
+})->purpose('Kiem tra cau hinh may chu truoc khi chay that; chi doc');
 
 Schedule::command('don-hang:nhac-cho')->everyFiveMinutes();
 
