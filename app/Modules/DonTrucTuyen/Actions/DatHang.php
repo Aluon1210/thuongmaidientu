@@ -15,6 +15,7 @@ use App\Modules\ThanhToan\Support\MaQrChuyenKhoan;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -50,6 +51,18 @@ class DatHang
             $this->tuChoi('Giỏ hàng đang trống.');
         }
 
+        // Tran so don (VH-05): chi dem don da tao, nen bi tu choi vi het hang hay doi gia khong mat luot.
+        $gioiHan = [
+            "dat-don:tk:{$khach->id}" => config('gioi-han.dat_don'),
+            "dat-don:so:{$nguoiNhan['so_dien_thoai']}" => config('gioi-han.dat_don'),
+            'dat-don:ip:'.request()->ip() => config('gioi-han.dat_don_ip'),
+        ];
+        foreach ($gioiHan as $o => $muc) {
+            if (RateLimiter::tooManyAttempts($o, $muc['so_lan'])) {
+                $this->tuChoi('Bạn đã đặt nhiều đơn trong thời gian ngắn. Giỏ hàng vẫn còn, thử lại sau '.max(1, (int) ceil(RateLimiter::availableIn($o) / 60)).' phút hoặc liên hệ cửa hàng.');
+            }
+        }
+
         // Giu khoa sau khi dat xong de yeu cau bam dup (con mang gio cu) khong tao don thu hai.
         $khoa = Cache::lock('dat-hang:'.$khach->id, 10);
         if (! $khoa->get()) {
@@ -62,6 +75,10 @@ class DatHang
             $khoa->release();
 
             throw $e;
+        }
+
+        foreach ($gioiHan as $o => $muc) {
+            RateLimiter::hit($o, $muc['phut'] * 60);
         }
 
         if ($traQr) {
