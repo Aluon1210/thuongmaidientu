@@ -45,6 +45,22 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Compone
             ->get(['id', 'ten_hang', 'so_luong', 'don_gia', 'bao_hanh_den', 'so_seri']);
     }
 
+    /** @return array{nhan: string|null, mon: array<int, int>, tien: int, cho: bool} mon theo thu tu dong */
+    #[Computed]
+    public function traHang(): array
+    {
+        $idTra = DB::table('don_hang')->where(['don_goc_id' => $this->don->id, 'trang_thai' => 'hoan_thanh'])->pluck('id');
+        $theoDong = DB::table('chi_tiet_don_hang')->whereIn('don_hang_id', $idTra)->get(['dong_goc_id', 'so_luong'])
+            ->groupBy('dong_goc_id')->map(fn ($d): int => -(int) $d->sum('so_luong'));
+
+        return [
+            'nhan' => DonCuaKhach::daTra([$this->don->id])[$this->don->id] ?? null,
+            'mon' => $theoDong->all(),
+            'tien' => -(int) DB::table('don_hang')->whereIn('id', $idTra)->sum('tong_tien'),
+            'cho' => DB::table('thanh_toan')->whereIn('don_hang_id', $idTra)->where('trang_thai', 'cho_thanh_toan')->exists(),
+        ];
+    }
+
     /** Trang tu hoi lai khi dang cho tien: qua han thi dong don ngay, khong doi lich chay. */
     public function kiemTra(ChotDonChoTraTien $chot): void
     {
@@ -140,6 +156,12 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Compone
             @endif
             @error('huy') <p class="hop-bao" role="alert" x-data x-init="$el.scrollIntoView({ block: 'center' })">{{ $message }}</p> @enderror
 
+            @if ($this->traHang['nhan'])
+                <p class="hop-bao" role="status">
+                    {{ $this->traHang['nhan'] }}. Tiền hoàn {{ TienIch::tien($this->traHang['tien']) }}{{ $this->traHang['cho'] ? ', cửa hàng sẽ chuyển khoản lại bạn.' : '.' }}
+                </p>
+            @endif
+
             <section class="the" aria-label="Món hàng">
                 <p class="phu">{{ TienIch::ngay($don->created_at) }} · {{ DonCuaKhach::KENH[$don->kenh] ?? $don->kenh }} · {{ $don->cua_hang }}</p>
                 <ul class="ds-dong">
@@ -147,6 +169,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Compone
                         <li wire:key="dong-{{ $d->id }}">
                             <div>
                                 <b>{{ $d->ten_hang }}</b>
+                                @isset ($this->traHang['mon'][$d->id]) <span class="phu">Đã trả {{ $this->traHang['mon'][$d->id] }}</span> @endisset
                                 @if ($d->so_seri) <span class="phu">Số sê-ri: <span translate="no">{{ $d->so_seri }}</span></span> @endif
                                 @if ($d->bao_hanh_den) <span class="phu">Bảo hành đến {{ Carbon::parse($d->bao_hanh_den)->format('d/m/Y') }}</span> @endif
                             </div>

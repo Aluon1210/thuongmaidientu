@@ -17,7 +17,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Doi, tra hang tai quay (the QUAY-10): don tra la don am tro ve don goc.
+ * Doi, tra hang tai quay (the QUAY-10): don tra la don am tro ve don goc. Nhan ca don web da giao xong,
+ * tra tai cua hang da giao; don tra luon la kenh tai_quay vi giao dich o quay.
  */
 class TraHang
 {
@@ -36,19 +37,21 @@ class TraHang
      * Xem truoc, khong ghi gi: cac dong con tra duoc va so tien se hoan cho so luong da chon.
      *
      * @param  array<int|string, mixed>  $dong  [dong_goc_id => so luong]
-     * @return array{don: DonHang, dong: list<array{id: int, ten: string, so_seri: string|null, don_gia: int, con: int}>, hoan: int, khoan: list<array{string, int}>}
+     * @param  string  $hoanBang  chi dung cho don web da chuyen khoan truoc: chuyen_khoan hoac tien_mat
+     * @return array{don: DonHang, dong: list<array{id: int, ten: string, so_seri: string|null, don_gia: int, con: int}>, hoan: int, khoan: list<array{string, int}>, chon_cach: bool}
      *
      * @throws AuthorizationException
      * @throws ValidationException
      */
-    public function xem(User $thuNgan, int $donGoc, array $dong = []): array
+    public function xem(User $thuNgan, int $donGoc, array $dong = [], string $hoanBang = 'chuyen_khoan'): array
     {
-        return DB::transaction(function () use ($thuNgan, $donGoc, $dong): array {
+        return DB::transaction(function () use ($thuNgan, $donGoc, $dong, $hoanBang): array {
             $ca = $this->ca->caDeBan($thuNgan);
             $goc = $this->donGoc($ca, $donGoc);
-            $lap = $this->lap($goc, $dong);
+            $lap = $this->lap($goc, $dong, $hoanBang);
 
-            return ['don' => $goc, 'dong' => $lap['con'], 'hoan' => $lap['hoan'], 'khoan' => $lap['khoan']];
+            return ['don' => $goc, 'dong' => $lap['con'], 'hoan' => $lap['hoan'], 'khoan' => $lap['khoan'],
+                'chon_cach' => $goc->kenh === 'truc_tuyen' && $goc->daTraTruoc() > 0];
         });
     }
 
@@ -58,18 +61,18 @@ class TraHang
      * @throws AuthorizationException
      * @throws ValidationException
      */
-    public function tra(User $thuNgan, int $donGoc, array $dong, string $lyDo): DonHang
+    public function tra(User $thuNgan, int $donGoc, array $dong, string $lyDo, string $hoanBang = 'chuyen_khoan'): DonHang
     {
         $lyDo = trim($lyDo);
         if ($lyDo === '' || mb_strlen($lyDo) > 255) {
             $this->tuChoi('ly_do', 'Ghi lý do trả, tối đa 255 ký tự.');
         }
 
-        return DB::transaction(function () use ($thuNgan, $donGoc, $dong, $lyDo): DonHang {
+        return DB::transaction(function () use ($thuNgan, $donGoc, $dong, $lyDo, $hoanBang): DonHang {
             // Cung chieu khoa voi ban va huy: ca, don, roi ton (GhiKho khoa khi ghi).
             $ca = $this->ca->caDeBan($thuNgan);
             $goc = $this->donGoc($ca, $donGoc);
-            $lap = $this->lap($goc, $dong);
+            $lap = $this->lap($goc, $dong, $hoanBang);
             if ($lap['chon'] === []) {
                 $this->tuChoi('dong', 'Chọn ít nhất một món để trả.');
             }
@@ -89,6 +92,9 @@ class TraHang
                 'tien_tru_diem' => -$lap['tru_diem'],
                 'tong_tien' => -$lap['hoan'],
                 'ghi_chu' => $lyDo,
+                // Trang "Can hoan tien" goi khach theo hai cot nay.
+                'ten_nguoi_nhan' => $goc->getAttribute('ten_nguoi_nhan'),
+                'so_dien_thoai_nhan' => $goc->getAttribute('so_dien_thoai_nhan'),
                 'hoan_thanh_luc' => now(),
             ])->save();
 
@@ -107,8 +113,12 @@ class TraHang
             }
 
             $this->khoDon->nhapLai($don, $thuNgan);
+            // Don web hoan bang chuyen khoan: tien o tai khoan cong ty nen cho nguoi duyet chuyen tay (QD-21).
+            $choDuyet = $goc->kenh === 'truc_tuyen';
             foreach ($lap['khoan'] as [$hinhThuc, $soTien]) {
-                $this->thanhToan->taiQuay($don->id, $hinhThuc, -$soTien, $ca->id, $thuNgan->id);
+                $choDuyet && $hinhThuc === 'chuyen_khoan'
+                    ? $this->thanhToan->choHoan($don->id, $soTien, $ca->id)
+                    : $this->thanhToan->taiQuay($don->id, $hinhThuc, -$soTien, $ca->id, $thuNgan->id);
             }
             // Diem: the KH-05 nghe su kien nay va doc tien_tru_diem am cua don tra.
             DonHoanThanh::dispatch($don->id);
@@ -120,11 +130,12 @@ class TraHang
     private function donGoc(CaLam $ca, int $id): DonHang
     {
         $don = DonHang::query()->lockForUpdate()->find($id);
-        if ($don === null || $don->kenh !== 'tai_quay' || $don->getAttribute('don_goc_id') !== null || $don->don_vi_id !== $ca->don_vi_id) {
+        // don_vi_id cua don web khong doi sau khi giao di, nen la cua hang da giao (ke ca da chuyen WEB-04, WEB-12).
+        if ($don === null || $don->getAttribute('don_goc_id') !== null || $don->don_vi_id !== $ca->don_vi_id) {
             $this->tuChoi('don', 'Không tìm thấy đơn đã bán tại cửa hàng này.');
         }
         if ($don->trang_thai !== 'hoan_thanh') {
-            $this->tuChoi('don', 'Đơn này đã hủy, không trả được.');
+            $this->tuChoi('don', $don->trang_thai === 'da_huy' ? 'Đơn này đã hủy, không trả được.' : 'Đơn chưa giao xong, chưa trả được.');
         }
         $ngayMua = $don->hoan_thanh_luc?->timezone(self::GIO)->startOfDay();
         if ($ngayMua === null || $ngayMua->addDays(self::SO_NGAY)->lt(now(self::GIO)->startOfDay())) {
@@ -140,7 +151,7 @@ class TraHang
      * @param  array<int|string, mixed>  $dong
      * @return array{con: list<array{id: int, ten: string, so_seri: string|null, don_gia: int, con: int}>, chon: list<array{ChiTietDonHang, int}>, tien_hang: int, hoan: int, tru_diem: int, khoan: list<array{string, int}>}
      */
-    private function lap(DonHang $goc, array $dong): array
+    private function lap(DonHang $goc, array $dong, string $hoanBang): array
     {
         // Doc co khoa: giao dich da doc tu truoc nen cau doc thuong khong thay don tra may khac vua ghi.
         /** @var Collection<int, DonHang> $cu */
@@ -178,20 +189,36 @@ class TraHang
         $hoan = $chon === [] ? 0 : $phan($goc->tong_tien) + (int) $cu->sum('tong_tien');
         $truDiem = $chon === [] ? 0 : $phan((int) $goc->getAttribute('tien_tru_diem')) + (int) $cu->sum('tien_tru_diem');
 
-        return ['con' => $con, 'chon' => $chon, 'tien_hang' => $tienHang, 'hoan' => $hoan, 'tru_diem' => $truDiem, 'khoan' => $chon === [] ? [] : $this->khoanHoan($goc->id, $idCu, $hoan)];
+        return ['con' => $con, 'chon' => $chon, 'tien_hang' => $tienHang, 'hoan' => $hoan, 'tru_diem' => $truDiem, 'khoan' => $chon === [] ? [] : $this->khoanHoan($goc, $idCu, $hoan, $hoanBang)];
     }
 
     /**
-     * Tien mat truoc, roi cac khoan khac theo thu tu da thu; moi hinh thuc khong qua so da thu tru so da hoan.
+     * Don quay: tien mat truoc, roi cac khoan khac theo thu tu da thu; moi hinh thuc khong qua so da thu tru so da hoan.
+     * Don web chi co mot cach thu: thu ho hoan tien mat, chuyen khoan truoc thi theo $hoanBang.
      *
      * @param  array<int, mixed>  $idCu
      * @return list<array{string, int}>
      */
-    private function khoanHoan(int $goc, array $idCu, int $hoan): array
+    private function khoanHoan(DonHang $donGoc, array $idCu, int $hoan, string $hoanBang): array
     {
-        $con = DB::table('thanh_toan')->whereIn('don_hang_id', [$goc, ...$idCu])->where('trang_thai', 'da_thanh_toan')
-            ->orderBy('id')->lockForUpdate()->get(['hinh_thuc', 'so_tien'])
-            ->groupBy('hinh_thuc')->map(fn ($k): int => (int) $k->sum('so_tien'))
+        $dong = DB::table('thanh_toan')->whereIn('don_hang_id', [$donGoc->id, ...$idCu])
+            ->orderBy('id')->lockForUpdate()->get(['hinh_thuc', 'so_tien', 'trang_thai'])
+            // Khoan cho hoan (am) cung tinh la da hoan.
+            ->filter(fn (\stdClass $k): bool => $k->trang_thai === 'da_thanh_toan' || ($k->trang_thai === 'cho_thanh_toan' && $k->so_tien < 0));
+
+        if ($donGoc->kenh === 'truc_tuyen') {
+            if ($hoan > (int) $dong->sum('so_tien')) {
+                $this->tuChoi('don', 'Số tiền đã thu của đơn không đủ để hoàn. Báo quản lý.');
+            }
+            $hinhThuc = $donGoc->daTraTruoc() > 0 ? $hoanBang : 'tien_mat';
+            if (! in_array($hinhThuc, ['tien_mat', 'chuyen_khoan'], true)) {
+                $this->tuChoi('don', 'Chọn hoàn bằng chuyển khoản hoặc tiền mặt.');
+            }
+
+            return [[$hoan === 0 ? 'tien_mat' : $hinhThuc, $hoan]];
+        }
+
+        $con = $dong->groupBy('hinh_thuc')->map(fn ($k): int => (int) $k->sum('so_tien'))
             ->sortBy(fn (int $so, string $hinhThuc): int => $hinhThuc === 'tien_mat' ? 0 : 1);
 
         $khoan = [];

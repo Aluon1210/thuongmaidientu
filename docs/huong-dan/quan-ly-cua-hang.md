@@ -56,6 +56,12 @@ Bạn không tự duyệt được phiếu mình lập hoặc đã sửa.
 
 ![Đơn trực tuyến](anh/quan-ly-05-don-truc-tuyen.jpg)
 
+## Trả hàng đơn đặt trên trang web
+
+Trả tại **cửa hàng đã giao đơn**, trong 7 ngày từ lúc giao, ở màn **Đổi, trả hàng** như đơn quầy. Tồn cộng lại vào cửa hàng, điểm của khách bị trừ, hóa đơn điện tử được điều chỉnh.
+
+Đơn khách đã chuyển khoản trước mà chọn **Chuyển khoản lại** thì khoản đó nằm ở **Cần hoàn tiền** (người đối chiếu tiền của doanh nghiệp): chuyển tiền xong mới bấm **Đã hoàn** và nhập mã giao dịch. Thu ngân chọn **Tiền mặt từ ca** thì khoản chi hiện ở sổ quỹ; nên xem lại lý do.
+
 ## Hàng bán ở cửa hàng
 
 - **Chọn hàng cho cửa hàng** **(chưa bấm thử bước cuối)**: tích ô ở đầu dòng mặt hàng, bấm **Đưa vào cửa hàng** → **Đưa vào**. Thêm một món thì dùng ô **Thêm nhanh một mặt hàng**. **Đưa vào rồi chưa bỏ ra được**, chọn kỹ. Hàng chưa chọn thì quầy không bán được.

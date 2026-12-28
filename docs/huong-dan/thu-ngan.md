@@ -86,7 +86,7 @@ Ngay sau khi bán, bấm **In hóa đơn**, chọn máy in trong hộp thoại c
 
 ## 4. Trả hàng, đổi hàng
 
-Chỉ nhận đơn mua **tại cửa hàng này trong 7 ngày**. Phải đang mở ca.
+Chỉ nhận đơn mua **tại cửa hàng này** hoặc đơn đặt trên trang web **do cửa hàng này giao**, trong **7 ngày** (đơn web tính từ lúc bấm đã giao). Phải đang mở ca.
 
 1. Bấm **Đổi, trả hàng**. Gõ **mã hóa đơn** (trên tờ hóa đơn) hoặc **số điện thoại** khách, bấm **Tìm đơn**.
 2. Bấm **Chọn đơn này**.
@@ -101,6 +101,12 @@ Chỉ nhận đơn mua **tại cửa hàng này trong 7 ngày**. Phải đang m�
 6. Trả lại tiền cho khách đúng số máy báo. **Đổi hàng**: bấm **Đổi hàng: mở giỏ mới** rồi bán món mới như bình thường.
 
 ![Đã trả xong](anh/thu-ngan-12-da-tra.jpg)
+
+**Đơn đặt trên trang web:**
+
+- Khách trả tiền khi nhận: đưa lại **tiền mặt** từ két.
+- Khách đã chuyển khoản trước: chọn **Hoàn tiền bằng**. **Chuyển khoản lại (chờ duyệt)** thì **không đưa tiền mặt**; hỏi số tài khoản khách và ghi vào **Lý do trả**, người có quyền sẽ chuyển ở mục **Cần hoàn tiền**. **Tiền mặt từ ca** thì đưa tiền ngay.
+- Đơn chưa giao xong thì chưa trả được.
 
 ### Bấm nhầm đơn vừa bán
 

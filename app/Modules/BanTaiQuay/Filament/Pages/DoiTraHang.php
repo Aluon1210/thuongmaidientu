@@ -55,6 +55,9 @@ class DoiTraHang extends Page
 
     public string $lyDo = '';
 
+    /** Chi dung cho don web da chuyen khoan truoc. */
+    public string $hoanBang = 'chuyen_khoan';
+
     #[Locked]
     public string $thongBao = '';
 
@@ -71,25 +74,25 @@ class DoiTraHang extends Page
 
     public function tim(): void
     {
-        $this->reset('timThay', 'don', 'so', 'lyDo', 'thongBao', 'daTra');
+        $this->reset('timThay', 'don', 'so', 'lyDo', 'hoanBang', 'thongBao', 'daTra');
 
         $ma = array_column(TraCuuHoaDon::tim(self::nguoi(), $this->tuKhoa)['don'], 'ma');
         $id = array_map(HoaDon::id(...), $ma);
 
         // Loc truoc cho do bam nham; TraHang kiem lai moi dieu kien.
         $this->timThay = array_values(DonHang::query()->whereKey($id)
-            ->where(['kenh' => 'tai_quay', 'don_vi_id' => self::nguoi()->activeUnit()?->id])
+            ->where('don_vi_id', self::nguoi()->activeUnit()?->id)
             ->where('hoan_thanh_luc', '>=', now('Asia/Ho_Chi_Minh')->startOfDay()->subDays(TraHang::SO_NGAY)->utc())
             ->orderByDesc('id')->pluck('id')->map(intval(...))->all());
 
         if ($this->timThay === []) {
-            $this->thongBao = 'Không có đơn nào trả được: kiểm tra mã hoặc số điện thoại. Chỉ trả đơn mua tại cửa hàng này trong '.TraHang::SO_NGAY.' ngày.';
+            $this->thongBao = 'Không có đơn nào trả được: kiểm tra mã hoặc số điện thoại. Chỉ trả đơn mua tại cửa hàng này, hoặc đơn web cửa hàng này đã giao, trong '.TraHang::SO_NGAY.' ngày.';
         }
     }
 
     public function chon(int $don): void
     {
-        $this->reset('so', 'lyDo', 'thongBao');
+        $this->reset('so', 'lyDo', 'hoanBang', 'thongBao');
         $this->don = in_array($don, $this->timThay, true) ? $don : null;
     }
 
@@ -103,7 +106,12 @@ class DoiTraHang extends Page
             ->modalDescription(function (): string {
                 $xem = $this->xemTruoc();
 
-                return is_string($xem) ? $xem : 'Hàng trở về kho. Trả lại khách: '.self::cachHoan($xem['khoan']).'. Không hoàn tác được.';
+                if (is_string($xem)) {
+                    return $xem;
+                }
+                $cho = $xem['chon_cach'] && $this->hoanBang === 'chuyen_khoan' ? ' (chờ người duyệt chuyển, không đưa tiền mặt)' : '';
+
+                return 'Hàng trở về kho. Trả lại khách: '.self::cachHoan($xem['khoan']).$cho.'. Không hoàn tác được.';
             })
             ->modalSubmitActionLabel('Xác nhận trả')
             ->modalCancelActionLabel('Không trả')
@@ -111,16 +119,17 @@ class DoiTraHang extends Page
             ->databaseTransaction(false)
             ->action(function (): void {
                 try {
-                    $tra = app(TraHang::class)->tra(self::nguoi(), (int) $this->don, $this->so, $this->lyDo);
+                    $tra = app(TraHang::class)->tra(self::nguoi(), (int) $this->don, $this->so, $this->lyDo, $this->hoanBang);
                 } catch (ValidationException|AuthorizationException $loi) {
                     Notification::make()->danger()->title($loi->getMessage())->send();
 
                     return;
                 }
-                $khoan = array_values(DB::table('thanh_toan')->where('don_hang_id', $tra->id)->orderBy('id')->get()
-                    ->map(fn (\stdClass $k): array => [(string) $k->hinh_thuc, -(int) $k->so_tien])->all());
-                $this->reset('tuKhoa', 'timThay', 'don', 'so', 'lyDo', 'thongBao');
-                $this->daTra = 'Đã trả '.$tra->ma().'. Trả lại khách: '.self::cachHoan($khoan).'.';
+                $dong = DB::table('thanh_toan')->where('don_hang_id', $tra->id)->orderBy('id')->get();
+                $khoan = array_values($dong->map(fn (\stdClass $k): array => [(string) $k->hinh_thuc, -(int) $k->so_tien])->all());
+                $this->reset('tuKhoa', 'timThay', 'don', 'so', 'lyDo', 'hoanBang', 'thongBao');
+                $this->daTra = 'Đã trả '.$tra->ma().'. '.($dong->contains('trang_thai', 'cho_thanh_toan')
+                    ? 'Chờ người duyệt chuyển khoản lại khách (mục Cần hoàn tiền): ' : 'Trả lại khách: ').self::cachHoan($khoan).'.';
                 Notification::make()->success()->title($this->daTra)->send();
             });
     }
@@ -128,13 +137,14 @@ class DoiTraHang extends Page
     /** @return array<string, mixed> */
     protected function getViewData(): array
     {
-        $data = ['danhSach' => DonHang::query()->with('chiTiet')->whereKey($this->timThay)->orderByDesc('id')->get(), 'dong' => [], 'xem' => null];
+        $data = ['danhSach' => DonHang::query()->with('chiTiet')->whereKey($this->timThay)->orderByDesc('id')->get(), 'dong' => [], 'xem' => null, 'chonCach' => false];
         if ($this->don === null) {
             return $data;
         }
 
         try {
-            $data['dong'] = app(TraHang::class)->xem(self::nguoi(), $this->don)['dong'];
+            $goc = app(TraHang::class)->xem(self::nguoi(), $this->don);
+            $data = ['dong' => $goc['dong'], 'chonCach' => $goc['chon_cach']] + $data;
         } catch (ValidationException|AuthorizationException $loi) {
             return ['xem' => $loi->getMessage()] + $data;
         }
@@ -142,11 +152,11 @@ class DoiTraHang extends Page
         return ['xem' => $this->xemTruoc()] + $data;
     }
 
-    /** @return array{hoan: int, khoan: list<array{string, int}>}|string chuoi la cau bao loi */
+    /** @return array{hoan: int, khoan: list<array{string, int}>, chon_cach: bool}|string chuoi la cau bao loi */
     private function xemTruoc(): array|string
     {
         try {
-            return app(TraHang::class)->xem(self::nguoi(), (int) $this->don, $this->so);
+            return app(TraHang::class)->xem(self::nguoi(), (int) $this->don, $this->so, $this->hoanBang);
         } catch (ValidationException|AuthorizationException $loi) {
             return $loi->getMessage();
         }
