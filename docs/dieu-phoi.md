@@ -23,11 +23,11 @@ Việc phải làm, người làm, thứ tự và trạng thái: chỉ xem [bả
 1. **Ai được thấy giá vốn:** chưa có quyền riêng; thủ kho đang thấy giá vốn ở Sổ kho và giá nhập trên phiếu nhập.
 2. **Quên đóng ca:** ca hôm trước vẫn mở và vẫn bán được. Quyết trước QUAY-12.
 3. **Ai được duyệt đánh giá:** chưa vai trò mẫu nào có quyền, nên hiện chỉ chủ duyệt được.
+4. **Rủi ro tiền (VH-05 rà lần hai):** chưa nối ngân hàng nên thu ngân tự gõ mã giao dịch và số tiền chuyển khoản; giảm giá tới 100% chỉ cần lý do; phiếu "Nộp về công ty" không cần duyệt dù số tiền lớn. Có cần ngưỡng duyệt không?
 
 ## Lỗi nhỏ đã thấy, chưa có thẻ
 
 - Bỏ khi dựng lại cơ sở dữ liệu: `users.ma_pin`, `don_hang.nguoi_duyet_giam_gia_id`, `don_hang.nguoi_duyet_huy_id`.
 - Dữ liệu thử còn trong `khoinghiep`: bài nháp #1, "Ảnh thử ND-01", hai chuyên mục "Thử ND-02"; của VH-07 ở cửa hàng A01: một ca đã đóng chờ quản lý xác nhận, đơn DH000015 và đơn trả DH000016, hóa đơn giả lập GL000001.
-- `NhacDonCho` nhắc mỗi đơn một lần trong 24 giờ: đơn đã nhắc ở cửa hàng cũ rồi mới chuyển (WEB-04, WEB-12) thì cửa hàng mới không được nhắc trong khoảng đó.
-- Kiểm kê vẫn không bắt được phiếu nhập lập và hoàn thành sau lúc đếm mà trước lúc duyệt.
-- `he-thong:kiem-tra-truoc-khi-chay` không báo khi hóa đơn điện tử còn chạy bản giả lập.
+- Kiểm kê: hàng đã nằm trên kệ lúc đếm, sau khi duyệt xong mới lập phiếu nhập thì vẫn cộng hai lần; phần mềm không biết được, phải dặn thủ kho.
+- Dữ liệu thử của VH-07 (lần 2): nhà cung cấp "Nhà cung cấp THỬ VH-07" (đã tắt), phiếu nhập #5, phiếu chuyển #5, kiểm kê #13 (đều đã hủy). A01 còn một ca 24/12 "Chưa đếm" chờ xác nhận, có từ trước.
