@@ -1,10 +1,10 @@
 <?php
 
-use App\Modules\NoiDung\Actions\GuiDanhGia;
 use App\Modules\DonTrucTuyen\Livewire\TrangMuaHang;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\DonTrucTuyen\Support\GioHang;
 use App\Modules\DonTrucTuyen\Support\LocSanPham;
+use App\Modules\NoiDung\Actions\GuiDanhGia;
 use App\Modules\NoiDung\Support\TheSeo;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -12,6 +12,7 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
 {
@@ -37,11 +38,32 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
     #[Locked]
     public bool $daGuiDanhGia = false;
 
+    private bool $hetBan = false;
+
     public function mount(string $duongDan): void
     {
         $this->duongDan = $duongDan;
         // Ma phien ban khong thuoc san pham nay thi ve phien ban mac dinh.
         $this->bt = (string) $this->dangChon['id'];
+    }
+
+    /** Chi chay o luot cap nhat: san pham bi go luc khach dang mo trang thi sang cua hang thay vi 404. */
+    public function hydrate(): void
+    {
+        if (DanhMucWeb::bienTheDangBan()->where('san_pham.duong_dan', $this->duongDan)->exists()) {
+            return;
+        }
+        $this->hetBan = true;
+        session()->flash('khong_con_ban', 'Sản phẩm này không còn bán.');
+        $this->redirectRoute('cua-hang');
+    }
+
+    /** Thao tac dang chay van doc san pham va gap 404; da chuyen huong roi nen bo qua. */
+    public function exception(\Throwable $e, callable $stopPropagation): void
+    {
+        if ($this->hetBan && $e instanceof NotFoundHttpException) {
+            $stopPropagation();
+        }
     }
 
     public function updatedBt(): void
