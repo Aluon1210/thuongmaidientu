@@ -63,19 +63,26 @@ class GhiThanhToan
         ]);
     }
 
+    /** Khoan chuyen khoan tra lai khach, cho nguoi duyet chuyen tay (QD-21). $soTien duong. */
+    public function choHoan(int $don, int $soTien, ?int $caLam = null): void
+    {
+        DB::table('thanh_toan')->insert([
+            'don_hang_id' => $don,
+            'ca_lam_id' => $caLam,
+            'hinh_thuc' => 'chuyen_khoan',
+            'trang_thai' => 'cho_thanh_toan',
+            'so_tien' => -$soTien,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
     /** Don web da tra truoc bi huy: ghi mot khoan am cho duyet. Noi goi da khoa don va chi goi mot lan. */
     public function canHoan(int $don): void
     {
         $daTra = (int) DB::table('thanh_toan')->where(['don_hang_id' => $don, 'hinh_thuc' => 'chuyen_khoan', 'trang_thai' => 'da_thanh_toan'])->sum('so_tien');
         if ($daTra > 0) {
-            DB::table('thanh_toan')->insert([
-                'don_hang_id' => $don,
-                'hinh_thuc' => 'chuyen_khoan',
-                'trang_thai' => 'cho_thanh_toan',
-                'so_tien' => -$daTra,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+            $this->choHoan($don, $daTra);
         }
     }
 

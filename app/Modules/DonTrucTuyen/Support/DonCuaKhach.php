@@ -71,6 +71,26 @@ final class DonCuaKhach
     }
 
     /**
+     * Don da tra mot phan hay het. Chi truyen ma don da lay qua truyVan().
+     *
+     * @param  list<int>  $idDon
+     * @return array<int, string> don chua tra khong co khoa
+     */
+    public static function daTra(array $idDon): array
+    {
+        $nhan = [];
+        foreach (TraCuuHoaDon::mon($idDon) as $don => $mon) {
+            // Dong cua chinh don tra hang co da_tra = 0.
+            $tra = array_sum(array_column($mon, 'da_tra'));
+            if ($tra > 0) {
+                $nhan[$don] = $tra >= array_sum(array_column($mon, 'so_luong')) ? 'Đã trả hàng' : 'Đã trả một phần';
+            }
+        }
+
+        return $nhan;
+    }
+
+    /**
      * Mon dau tien, anh cua no va so loai hang con lai. Chi truyen ma don da lay qua truyVan().
      *
      * @param  list<int>  $idDon

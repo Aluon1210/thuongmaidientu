@@ -84,6 +84,12 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng đã mua')] class extend
     }
 
     #[Computed]
+    public function daTra(): array
+    {
+        return DonCuaKhach::daTra(array_column($this->don->items(), 'id'));
+    }
+
+    #[Computed]
     public function daXacMinh(): bool
     {
         return DB::table('khach_hang')->where('tai_khoan_id', Auth::id())->exists();
@@ -164,6 +170,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng đã mua')] class extend
                                 <p>{{ $mon['ten'] }}</p>
                                 @if ($mon['khac']) <p class="phu">và {{ $mon['khac'] }} món khác</p> @endif
                             @endif
+                            @isset ($this->daTra[$d->id]) <p><b>{{ $this->daTra[$d->id] }}</b></p> @endisset
                             <p>Tổng tiền: <b class="so">{{ TienIch::tien($d->tong_tien) }}</b></p>
                             <span class="phu">{{ TienIch::ngay($d->created_at) }} · {{ DonCuaKhach::KENH[$d->kenh] ?? $d->kenh }} · {{ $d->cua_hang }}</span>
                         </div>

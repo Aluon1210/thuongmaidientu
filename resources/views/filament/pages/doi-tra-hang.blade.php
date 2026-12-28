@@ -29,6 +29,9 @@
                     <strong>{{ $d->ma() }} · {{ $d->hoan_thanh_luc?->timezone('Asia/Ho_Chi_Minh')->format('H:i d/m') }}</strong>
                     <strong>{{ \App\Modules\Nen\Support\TienIch::tien($d->tong_tien) }}</strong>
                 </div>
+                @if ($d->kenh === 'truc_tuyen')
+                    <p style="margin-top: .5rem">Đặt trên trang web · {{ $d->daTraTruoc() ? 'đã chuyển khoản trước' : 'trả khi nhận hàng' }}</p>
+                @endif
                 <p style="margin-top: .5rem">{{ $d->chiTiet->map(fn ($m) => $m->so_luong.' × '.$m->ten_hang)->implode(', ') }}</p>
 
                 @if ($don !== $d->id)
@@ -55,6 +58,20 @@
                                 @endif
                             </label>
                         @endforeach
+
+                        @if ($chonCach)
+                            <fieldset style="display: flex; flex-wrap: wrap; gap: .25rem 1.5rem">
+                                <legend style="font-weight: 600; margin-bottom: .25rem">Hoàn tiền bằng</legend>
+                                <label style="display: flex; gap: .5rem; align-items: center; min-height: 2.75rem">
+                                    <x-filament::input.radio wire:model.live="hoanBang" name="hoan_bang" value="chuyen_khoan" />
+                                    Chuyển khoản lại (chờ duyệt)
+                                </label>
+                                <label style="display: flex; gap: .5rem; align-items: center; min-height: 2.75rem">
+                                    <x-filament::input.radio wire:model.live="hoanBang" name="hoan_bang" value="tien_mat" />
+                                    Tiền mặt từ ca
+                                </label>
+                            </fieldset>
+                        @endif
 
                         <p role="status" style="font-weight: 600">
                             @if (is_string($xem))

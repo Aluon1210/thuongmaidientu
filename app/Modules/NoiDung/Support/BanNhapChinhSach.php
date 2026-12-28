@@ -51,16 +51,21 @@ final class BanNhapChinhSach
             'doi-tra' => ['tieu_de' => 'Chính sách đổi trả', 'noi_dung' => <<<'HTML'
                 <h2>Thời hạn và nơi trả hàng</h2>
                 <ul>
-                <li>Trả trong vòng <strong>7 ngày</strong> kể từ ngày mua.</li>
-                <li>Mang hàng đến <strong>đúng cửa hàng đã bán</strong>.</li>
+                <li>Mua tại cửa hàng: trả trong vòng <strong>7 ngày</strong> kể từ ngày mua.</li>
+                <li>Đặt trên trang web: trả trong vòng <strong>7 ngày</strong> kể từ ngày giao xong.</li>
+                <li>Mang hàng đến <strong>đúng cửa hàng đã bán hoặc đã giao đơn</strong>. Tên cửa hàng có trên hóa đơn, hoặc ở trang đơn hàng trong tài khoản.</li>
                 <li>Cửa hàng hoàn tiền tại quầy.</li>
                 </ul>
                 <h2>Bạn cần mang theo</h2>
                 <p>Hàng muốn trả và hóa đơn hoặc số điện thoại mua hàng. Hàng được nhận lại khi: [ĐIỀU KIỆN HÀNG ĐƯỢC TRẢ, ví dụ còn nguyên hộp, đủ phụ kiện].</p>
                 <h2>Đổi sang món khác</h2>
                 <p>Bạn trả hàng cũ rồi mua món mới.</p>
-                <h2>Đơn đặt trên trang web</h2>
-                <p>[CÁCH TRẢ HÀNG CỦA ĐƠN ĐẶT TRÊN TRANG WEB]. Liên hệ [SỐ ĐIỆN THOẠI] để được hướng dẫn.</p>
+                <h2>Hoàn tiền đơn đặt trên trang web</h2>
+                <ul>
+                <li>Đơn trả tiền khi nhận hàng: cửa hàng hoàn tiền mặt.</li>
+                <li>Đơn đã chuyển khoản QR trước: bạn chọn nhận tiền mặt tại cửa hàng, hoặc được chuyển khoản lại sau khi người có thẩm quyền duyệt, trong [THỜI GIAN HOÀN TIỀN].</li>
+                </ul>
+                <p>Chúng tôi chưa nhận trả hàng qua người giao. Cần hỏi thêm, liên hệ [SỐ ĐIỆN THOẠI].</p>
                 <h2>Điểm thưởng khi trả hàng</h2>
                 <p>Điểm đã tích cho món trả lại sẽ bị trừ. Điểm bạn đã dùng cho món đó được trả lại.</p>
                 <h2>Bảo hành</h2>

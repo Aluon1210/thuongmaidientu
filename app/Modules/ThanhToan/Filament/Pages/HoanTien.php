@@ -57,7 +57,9 @@ class HoanTien extends Page implements HasTable
         return $table
             ->query(fn () => self::truyVan()
                 ->join('don_hang', 'don_hang.id', '=', 'thanh_toan.don_hang_id')
-                ->select(['thanh_toan.*', 'don_hang.ten_nguoi_nhan', 'don_hang.so_dien_thoai_nhan', 'don_hang.ly_do_huy']))
+                ->select(['thanh_toan.*', 'don_hang.ten_nguoi_nhan', 'don_hang.so_dien_thoai_nhan'])
+                // Don tra hang ghi ly do o ghi_chu.
+                ->selectRaw('coalesce(don_hang.ly_do_huy, don_hang.ghi_chu) as ly_do'))
             ->defaultSort('thanh_toan.id')
             ->stackedOnMobile()
             ->emptyStateHeading('Không có khoản nào cần hoàn')
@@ -65,7 +67,7 @@ class HoanTien extends Page implements HasTable
                 TextColumn::make('don_hang_id')->label('Đơn')->formatStateUsing(fn (int $state): string => TienIch::ma($state)),
                 TextColumn::make('so_tien')->label('Cần hoàn')->alignEnd()->formatStateUsing(fn (int $state): string => TienIch::tien(-$state)),
                 TextColumn::make('ten_nguoi_nhan')->label('Khách')->description(fn (ThanhToan $record): ?string => $record->getAttribute('so_dien_thoai_nhan'))->wrap(),
-                TextColumn::make('ly_do_huy')->label('Lý do')->wrap(),
+                TextColumn::make('ly_do')->label('Lý do')->wrap(),
                 TextColumn::make('created_at')->label('Từ lúc')->dateTime('d/m/Y H:i', SanPhamForm::MUI_GIO),
             ])
             ->recordActions([

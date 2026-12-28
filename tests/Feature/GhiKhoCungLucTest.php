@@ -618,4 +618,23 @@ class GhiKhoCungLucTest extends TestCase
         $this->assertSame('xong', $ketQua[1]);
         $this->assertSame(1, DB::table('phieu_kiem_ke')->where('loai', 'kiem_ke')->count());
     }
+
+    public function test_hai_quay_cung_tra_het_don_web_thi_chi_mot_quay_tra_duoc(): void
+    {
+        $quanLy = $this->lamViec('ql.a01@example.com', 'A02');
+        app(CaLamViec::class)->mo($quanLy, 500_000);
+        $don = $this->don('A02', [[$this->op, 2]]);
+        app(XuLyDonHang::class)->xacNhan($don, $quanLy, $quanLy->id);
+        app(XuLyDonHang::class)->hoanThanh($don->refresh(), $quanLy);
+        $dong = $don->chiTiet()->value('id');
+        $viec = ['tra-quay', $don->id, $quanLy->id, $this->donVi('A02'), $dong, 2];
+
+        $ketQua = $this->chayCungLuc('A02', $this->op, [$viec, $viec], ['don_hang', ['id' => $don->id]]);
+
+        sort($ketQua);
+        $this->assertStringContainsString('chỉ còn trả được', $ketQua[0]);
+        $this->assertSame('xong', $ketQua[1]);
+        $this->assertSame(5, $this->ton('A02', $this->op));
+        $this->assertSame(1, DB::table('don_hang')->where('don_goc_id', $don->id)->count());
+    }
 }
