@@ -175,7 +175,7 @@ Kết quả đúng là `3306/tcp -> 127.0.0.1:3306`.
 
 ### Sao lưu gồm gì, chạy lúc nào
 
-- Mỗi ngày (cần `php artisan schedule:run` chạy mỗi phút): 01:00 dọn bản cũ, 01:30 sao lưu, 03:00 kiểm tra. Một tệp `.zip` gồm bản xuất cơ sở dữ liệu (`db-dumps/`) và ảnh tải lên (`storage/app/public`).
+- Mỗi ngày (cần `php artisan schedule:run` chạy mỗi phút), theo giờ Việt Nam: 01:00 dọn bản cũ, 01:30 sao lưu, 03:00 kiểm tra. Một tệp `.zip` gồm bản xuất cơ sở dữ liệu (`db-dumps/`) và ảnh tải lên (`storage/app/public`).
 - Không gồm `.env`, `APP_KEY`, mã nguồn (đã ở Git), `vendor`, `node_modules`.
 - Luôn lưu trên máy ở `storage/app/private/khoinghiep`. Điền `SAO_LUU_*` trong `.env` thì lưu thêm một bản ở nơi lưu trữ tương thích S3, nên là nhà cung cấp khác với máy chủ.
 - Bản sao lưu mới nhất quá 1 ngày, quá 5000 MB hoặc không kết nối được ở bất kỳ nơi nào thì người trực (`NGUOI_TRUC_EMAIL`) nhận thư.

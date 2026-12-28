@@ -94,7 +94,7 @@ Schedule::call(KiemNhipHangDoi::chay(...))->name('kiem-nhip-hang-doi')->everyFiv
 // Xoa nhat ky hoat dong qua activitylog.clean_after_days (VH-13). Thieu --force thi may chu that tu huy lenh.
 Schedule::command('activitylog:clean --force')->dailyAt('02:00')->timezone(NhacKiemKe::GIO);
 
-// Sao luu tu dong moi dem (chi chay tren server co bat scheduler).
-Schedule::command('backup:clean')->dailyAt('01:00');
-Schedule::command('backup:run')->dailyAt('01:30');
-Schedule::command('backup:monitor')->dailyAt('03:00');
+// Sao luu tu dong moi dem theo gio Viet Nam (chi chay tren server co bat scheduler); app.timezone la UTC.
+Schedule::command('backup:clean')->dailyAt('01:00')->timezone(NhacKiemKe::GIO);
+Schedule::command('backup:run')->dailyAt('01:30')->timezone(NhacKiemKe::GIO);
+Schedule::command('backup:monitor')->dailyAt('03:00')->timezone(NhacKiemKe::GIO);

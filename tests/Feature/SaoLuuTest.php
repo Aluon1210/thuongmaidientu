@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Modules\Nen\Models\User;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Encryption\Encrypter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -21,6 +22,21 @@ use Tests\TestCase;
 class SaoLuuTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_lich_sao_luu_chay_ban_dem_theo_gio_viet_nam(): void
+    {
+        $lich = collect(app(Schedule::class)->events())
+            ->filter(fn ($e): bool => str_contains((string) $e->command, 'backup:'))
+            ->mapWithKeys(fn ($e): array => [strstr((string) $e->command, 'backup:') => [$e->expression, $e->timezone]])
+            ->all();
+
+        // app.timezone la UTC: thieu timezone thi 01:30 thanh 08:30 gio Viet Nam, giua gio ban.
+        $this->assertSame([
+            'backup:clean' => ['0 1 * * *', 'Asia/Ho_Chi_Minh'],
+            'backup:run' => ['30 1 * * *', 'Asia/Ho_Chi_Minh'],
+            'backup:monitor' => ['0 3 * * *', 'Asia/Ho_Chi_Minh'],
+        ], $lich);
+    }
 
     public function test_ban_sao_luu_co_anh_tai_len_va_khong_co_env(): void
     {
