@@ -33,6 +33,15 @@ class OrgUnitPolicy
         return $user->can('Update:OrgUnit') && $user->canAccessUnit($unit);
     }
 
+    /**
+     * Bat nhan don web la viec cua cap tren: chu, hoac nguoi dang lam o don vi phia tren cua hang (ke ca quan ly tinh).
+     * $unit null: dang tao moi, quyen tao da kiem.
+     */
+    public function batNhanDonWeb(User $user, ?OrgUnit $unit): bool
+    {
+        return $unit === null || ($this->update($user, $unit) && ($user->isOwner() || ! $unit->is($user->activeUnit())));
+    }
+
     public function delete(User $user, OrgUnit $unit): bool
     {
         return $user->can('Delete:OrgUnit')

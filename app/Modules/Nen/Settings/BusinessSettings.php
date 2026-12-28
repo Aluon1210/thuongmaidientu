@@ -16,6 +16,9 @@ class BusinessSettings extends Settings
     /** Mac dinh tat: may chu that chi nhan don khi chu bat. */
     public bool $nhan_don_truc_tuyen = false;
 
+    /** Cua hang cach noi giao tu chung nay km tro len thi khong giao. */
+    public int $ban_kinh_giao_km = 100;
+
     /** Don truc tuyen cho xac nhan qua so phut nay thi nhac cua hang. */
     public int $phut_nhac_don_cho = 60;
 

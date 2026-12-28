@@ -387,7 +387,7 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
                         <li>Một giá ở mọi cửa hàng, đã gồm thuế GTGT</li>
                         @if ($nhanDon)
                             <li>Trả tiền khi nhận hàng</li>
-                            <li>Giao từ cửa hàng còn hàng gần bạn, trong {{ \App\Modules\DonTrucTuyen\Support\DanhMucWeb::BAN_KINH_GIAO }} km</li>
+                            <li>Giao từ cửa hàng còn hàng gần bạn, trong {{ \App\Modules\DonTrucTuyen\Support\DanhMucWeb::banKinhGiao() }} km</li>
                         @endif
                     </ul>
                 </section>

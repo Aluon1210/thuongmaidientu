@@ -22,7 +22,7 @@ final class LocSanPham
 
     /**
      * @param  array<string, list<string>>  $chon  khoa bo loc (con, gia, tt:slug, bh, sao, kho) => gia tri dang chon
-     * @param  array<int, \stdClass>  $cuaHang  cua hang dang hoat dong, khoa la id
+     * @param  array<int, \stdClass>  $cuaHang  cua hang dang nhan don web, khoa la id
      * @param  array<string, list<string>>  $tenThuocTinh  slug => ten thuoc tinh co slug do
      */
     public function __construct(
@@ -285,7 +285,9 @@ final class LocSanPham
      */
     private function idCuaHangTrong(string $vong): array
     {
-        return array_keys(array_filter($this->khoangCach(), fn (float $km): bool => $vong === 'gan' ? $km <= 5 : $km < DanhMucWeb::BAN_KINH_GIAO));
+        $banKinh = DanhMucWeb::banKinhGiao();
+
+        return array_keys(array_filter($this->khoangCach(), fn (float $km): bool => $vong === 'gan' ? $km <= 5 : $km < $banKinh));
     }
 
     /** @return array<int, float> cua hang co toa do => km tu noi giao */

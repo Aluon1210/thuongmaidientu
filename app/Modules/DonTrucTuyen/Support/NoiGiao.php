@@ -38,9 +38,11 @@ final class NoiGiao
     {
         $noi = self::daChon();
 
+        $banKinh = DanhMucWeb::banKinhGiao();
+
         return $noi !== null && array_all(
             DanhMucWeb::khung()['cuaHang'],
-            fn (\stdClass $c): bool => (TienIch::kmGiua($noi['vi_do'], $noi['kinh_do'], $c) ?? INF) >= DanhMucWeb::BAN_KINH_GIAO,
+            fn (\stdClass $c): bool => (TienIch::kmGiua($noi['vi_do'], $noi['kinh_do'], $c) ?? INF) >= $banKinh,
         );
     }
 }

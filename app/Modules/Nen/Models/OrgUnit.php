@@ -5,6 +5,7 @@ namespace App\Modules\Nen\Models;
 use App\Modules\Nen\Enums\OrgUnitType;
 use Database\Factories\OrgUnitFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -35,11 +36,13 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property float|null $longitude
  * @property string|null $coordinates
  * @property bool $is_active
+ * @property bool $nhan_don_truc_tuyen
+ * @property Carbon|null $nhan_don_tu_ngay
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read OrgUnit|null $parent
  */
-#[Fillable(['parent_id', 'province_id', 'type', 'name', 'code', 'phone', 'address', 'coordinates', 'is_active'])]
+#[Fillable(['parent_id', 'province_id', 'type', 'name', 'code', 'phone', 'address', 'coordinates', 'is_active', 'nhan_don_truc_tuyen', 'nhan_don_tu_ngay'])]
 class OrgUnit extends Model
 {
     /** @use HasFactory<OrgUnitFactory> */
@@ -58,6 +61,7 @@ class OrgUnit extends Model
     /** @var array<string, mixed> */
     protected $attributes = [
         'is_active' => true,
+        'nhan_don_truc_tuyen' => false,
     ];
 
     protected function casts(): array
@@ -68,6 +72,8 @@ class OrgUnit extends Model
             'latitude' => 'float',
             'longitude' => 'float',
             'is_active' => 'boolean',
+            'nhan_don_truc_tuyen' => 'boolean',
+            'nhan_don_tu_ngay' => 'date',
         ];
     }
 
@@ -244,10 +250,25 @@ class OrgUnit extends Model
         return $options;
     }
 
+    /**
+     * Cua hang duoc nhan don tren trang web: moi cho chon cua hang cho don truc tuyen phai qua day.
+     *
+     * @param  Builder<OrgUnit>  $query
+     */
+    #[Scope]
+    protected function nhanDonWeb(Builder $query): void
+    {
+        $query->where('type', OrgUnitType::Store->value)
+            ->where('is_active', true)
+            ->where('nhan_don_truc_tuyen', true)
+            // Ngay theo gio Viet Nam, khong theo UTC cua ung dung.
+            ->where(fn (Builder $q) => $q->whereNull('nhan_don_tu_ngay')->orWhereDate('nhan_don_tu_ngay', '<=', now('Asia/Ho_Chi_Minh')->toDateString()));
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['parent_id', 'province_id', 'type', 'name', 'code', 'phone', 'address', 'latitude', 'longitude', 'is_active'])
+            ->logOnly(['parent_id', 'province_id', 'type', 'name', 'code', 'phone', 'address', 'latitude', 'longitude', 'is_active', 'nhan_don_truc_tuyen', 'nhan_don_tu_ngay'])
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
     }

@@ -2270,7 +2270,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 - **2c. Bấm hai lần:** “Đơn vừa được gửi. Xem lịch sử đơn hàng trước khi đặt lại.” Chỉ có một đơn.
 - **3a. Giá hoặc giỏ vừa đổi:** “Giỏ hàng hoặc giá vừa thay đổi. Xem lại tổng tiền rồi bấm đặt hàng lại.”
 - **3b. Có món vừa ngừng bán:** “Một món trong giỏ không còn bán. Kiểm tra lại giỏ rồi đặt lại.”
-- **4a. Không cửa hàng nào trong 100 km đủ mọi món:** “Không cửa hàng nào giao được đến nơi này có đủ: …”, nêu đúng món thiếu của cửa hàng đáp ứng được nhiều nhất.
+- **4a. Không cửa hàng nào đang nhận đơn trong bán kính giao đủ mọi món:** “Không cửa hàng nào giao được đến nơi này có đủ: …”, nêu đúng món thiếu của cửa hàng đáp ứng được nhiều nhất.
 - **7a. Gửi chuông lỗi:** đơn vẫn được lưu, lỗi ghi vào nhật ký.
 
 **Quy tắc**
@@ -2487,7 +2487,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 **Luồng chính**
 
 1. Nhân viên thấy không đủ hàng, bấm chuyển.
-2. Hệ thống liệt kê cửa hàng đang hoạt động, đủ mọi món, trong 100 km quanh khách, gần nhất trước.
+2. Hệ thống liệt kê cửa hàng đang nhận đơn trực tuyến, đủ mọi món, trong bán kính giao quanh khách, gần nhất trước.
 3. Nhân viên chọn, bấm "Chuyển đơn".
 4. Hệ thống kiểm lại tồn, đổi cửa hàng, ghi nhật ký.
 
@@ -2550,7 +2550,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 - **1a. Khách không cho biết vị trí:** chọn tỉnh, phường là đủ.
 - **1b. Vị trí ngoài Việt Nam:** báo và giữ nơi đã chọn.
-- **2a. Ngoài 100 km mọi cửa hàng:** báo không giao được trước khi khách điền địa chỉ.
+- **2a. Ngoài bán kính giao của mọi cửa hàng:** báo không giao được trước khi khách điền địa chỉ.
 
 **Quy tắc:** không tính đường đi, không tính phí giao hàng. Dùng vị trí thì chỉ giữ phường gần nhất, không lưu vị trí thật.
 **Liên quan:** `⚡noi-giao.blade.php`, `NoiGiao`, `TinhPhuong`. Kiểm thử: `NoiGiaoTest`, `TinhPhuongTest`, `DatHangTest`.

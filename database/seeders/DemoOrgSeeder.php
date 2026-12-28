@@ -72,7 +72,7 @@ class DemoOrgSeeder extends Seeder
     {
         return OrgUnit::query()->firstOrCreate(
             ['code' => $code],
-            ['name' => $name, 'type' => $type, 'parent_id' => $parent->id, 'coordinates' => $coordinates],
+            ['name' => $name, 'type' => $type, 'parent_id' => $parent->id, 'coordinates' => $coordinates, 'nhan_don_truc_tuyen' => $type === OrgUnitType::Store],
         );
     }
 

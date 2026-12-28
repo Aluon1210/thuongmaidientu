@@ -72,7 +72,7 @@ final class BanNhapChinhSach
                 <li>Bạn cần đăng nhập và đã xác nhận email.</li>
                 <li>Chọn tỉnh, phường nhận hàng, hoặc bấm "Dùng vị trí của tôi".</li>
                 <li>Cửa hàng gần nơi nhận nhất có đủ mọi món trong giỏ sẽ giao cả đơn. Chúng tôi không tách đơn.</li>
-                <li>Chỉ giao trong bán kính dưới 100 km tính từ cửa hàng.</li>
+                <li>Chỉ giao đến nơi nhận trong vùng quanh cửa hàng. Ngoài vùng thì trang báo ngay khi bạn chọn nơi nhận.</li>
                 </ul>
                 <h2>Giao hàng</h2>
                 <p>Nhân viên của cửa hàng tự giao đến địa chỉ bạn ghi. Chúng tôi chưa có hình thức đặt trên web rồi đến cửa hàng lấy.</p>

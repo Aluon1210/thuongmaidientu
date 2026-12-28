@@ -4,7 +4,8 @@ namespace App\Modules\DonTrucTuyen\Support;
 
 use App\Models\Anh;
 use App\Models\SanPham;
-use App\Modules\Nen\Enums\OrgUnitType;
+use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Settings\BusinessSettings;
 use App\Modules\Nen\Support\TienIch;
 use App\Support\MoTaSanPham;
 use Closure;
@@ -23,9 +24,6 @@ use Illuminate\Support\Str;
  */
 final class DanhMucWeb
 {
-    /** Cua hang cach noi giao tu chung nay km tro len thi khong giao. */
-    public const BAN_KINH_GIAO = 100;
-
     /** Dem song lau nhat tung nay giay, ke ca khi khong co gi bao doi. */
     private const SONG_DEM = 600;
 
@@ -87,15 +85,13 @@ final class DanhMucWeb
     }
 
     /**
-     * Menu va cua hang dang hoat dong. Hai truy van nho nen khong dem.
+     * Menu va cua hang dang nhan don web. Hai truy van nho nen khong dem.
      *
      * @return array{nhom: array<string, array<string, mixed>>, cuaHang: array<int, \stdClass>}
      */
     public static function khung(): array
     {
-        $cuaHang = DB::table('org_units')
-            ->where('type', OrgUnitType::Store->value)
-            ->where('is_active', true)
+        $cuaHang = OrgUnit::query()->nhanDonWeb()->toBase()
             ->get(['id', 'code', 'name', 'address', 'phone', 'latitude', 'longitude'])
             ->keyBy('id')
             ->all();
@@ -278,7 +274,8 @@ final class DanhMucWeb
     public static function nho(string $ten, Closure $tinh): mixed
     {
         $csdl = DB::getDatabaseName();
-        $phienBan = (string) Cache::get('danh-muc:phien-ban:'.$csdl, '0');
+        // Kem ban kinh va ngay: doi cai dat hay sang ngay cua hang mo thi dem lai ngay.
+        $phienBan = Cache::get('danh-muc:phien-ban:'.$csdl, '0').':'.self::banKinhGiao().':'.now('Asia/Ho_Chi_Minh')->toDateString();
 
         return Cache::remember('danh-muc:'.md5(base_path().$csdl).":$phienBan:$ten", self::hanDem(...), $tinh);
     }
@@ -421,10 +418,16 @@ final class DanhMucWeb
         return $tot;
     }
 
+    /** Cua hang cach noi giao tu chung nay km tro len thi khong giao (chinh trong Cai dat). */
+    public static function banKinhGiao(): int
+    {
+        return app(BusinessSettings::class)->ban_kinh_giao_km;
+    }
+
     /** @param  array{km: float|null}|null  $gan */
     public static function giaoDuoc(?array $gan): bool
     {
-        return isset($gan['km']) && $gan['km'] < self::BAN_KINH_GIAO;
+        return isset($gan['km']) && $gan['km'] < self::banKinhGiao();
     }
 
     public static function mucGia(int $gia): string
