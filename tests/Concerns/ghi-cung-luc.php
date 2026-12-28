@@ -1,6 +1,6 @@
 <?php
 
-// Mot "nguoi bam nut" chay o tien trinh rieng cho GhiKhoCungLucTest: xac-nhan <don> <nguoi> | khach-huy <don> <khach> | nhap-ton <don vi> <nguoi> <bien the> | duyet <phieu nhap> <nguoi> <bien the> | hoan-thanh <phieu nhap> <chu> | duyet-nhap, tu-choi-nhap <phieu nhap> <chu> | chi <nha cung cap> <nguoi> <so tien> | duyet-kiem-ke <phieu> <chu> | kiem-ke <don vi> <chu> | cong-dem <phieu> <chu> <bien the> | duyet-chuyen, nhan-chuyen <phieu> <chu> | dat-muc <don vi> <chu> <bien the> | mo-ca <don vi> <nguoi> | chuyen <don> <nguoi> <don vi moi> | tu-choi <don> <chu> <don vi da thay> | gui-danh-gia <san pham> <khach> | tra-loi <danh gia> <chu> | doi-diem <khach> <thu ngan> <so diem> <don, 0 la lap don moi> | vao-lam <don vi> <nguoi> | tra-quay <don> <thu ngan> <don vi> <dong> <so> | dong-ca <ca> <thu ngan> <so dem> | xac-nhan-ca <ca> <quan ly> | giao-xong <don> <nguoi giao> | nhan-thu-ho <khoan> <thu ngan> <don vi> | tien-ve <ma giao dich> <nguoi> | duyet-hoan-mat <khoan> <chu> | chi-hoan-mat <khoan> <thu ngan> <don vi> | chan-ip <ip> <chu>.
+// Mot "nguoi bam nut" chay o tien trinh rieng cho GhiKhoCungLucTest: xac-nhan <don> <nguoi> | khach-huy <don> <khach> | nhap-ton <don vi> <nguoi> <bien the> | duyet <phieu nhap> <nguoi> <bien the> | hoan-thanh <phieu nhap> <chu> | duyet-nhap, tu-choi-nhap <phieu nhap> <chu> | chi <nha cung cap> <nguoi> <so tien> | duyet-kiem-ke <phieu> <chu> | kiem-ke <don vi> <chu> | cong-dem <phieu> <chu> <bien the> | duyet-chuyen, nhan-chuyen <phieu> <chu> | dat-muc <don vi> <chu> <bien the> | mo-ca <don vi> <nguoi> | chuyen <don> <nguoi> <don vi moi> | tu-choi <don> <chu> <don vi da thay> | gui-danh-gia <san pham> <khach> | tra-loi <danh gia> <chu> | doi-diem <khach> <thu ngan> <so diem> <don, 0 la lap don moi> | vao-lam <don vi> <nguoi> | tra-quay <don> <thu ngan> <don vi> <dong> <so> | dong-ca <ca> <thu ngan> <so dem> | xac-nhan-ca <ca> <quan ly> | giao-xong <don> <nguoi giao> | nhan-thu-ho <khoan> <thu ngan> <don vi> | tien-ve <ma giao dich> <nguoi> | duyet-hoan-mat <khoan> <chu> | chi-hoan-mat <khoan> <thu ngan> <don vi> | chan-ip <ip> <chu> | dat-hang <don vi> <khach> <bien the> <gia>.
 
 use App\Actions\ChiNhaCungCap;
 use App\Actions\ChonSanPham;
@@ -14,6 +14,7 @@ use App\Modules\BanTaiQuay\Actions\CaLamViec;
 use App\Modules\BanTaiQuay\Actions\HoanTienMat;
 use App\Modules\BanTaiQuay\Actions\HuyDonTaiQuay;
 use App\Modules\BanTaiQuay\Actions\TraHang;
+use App\Modules\DonTrucTuyen\Actions\DatHang;
 use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\KhachHang\Actions\DoiDiem;
@@ -75,6 +76,9 @@ try {
         app(ChuyenKho::class)->nhan($nguoi->workAt(OrgUnit::query()->whereNull('parent_id')->firstOrFail()), (int) $doiTuong);
     } elseif ($viec === 'ban-quay') {
         app(BanTaiQuay::class)->hoanThanh($nguoi->workAt(OrgUnit::query()->findOrFail($doiTuong)), ['gio' => [(int) $argv[4] => 1], 'tong_da_xem' => (int) $argv[5], 'khoan_tra' => [['hinh_thuc' => 'tien_mat', 'so_tien' => $argv[5]]], 'nguoi_ban_id' => (int) $argv[6], 'so_dien_thoai' => '0912345678', 'ten_khach' => 'Khách', 'seri' => [(int) $argv[4] => ['SN']], 'so_diem' => $argv[7] ?? '']);
+    } elseif ($viec === 'dat-hang') {
+        $cua = OrgUnit::query()->findOrFail($doiTuong);
+        app(DatHang::class)->handle($nguoi, [(int) $argv[4] => 1], (float) $cua->latitude, (float) $cua->longitude, ['ten' => 'Khách', 'so_dien_thoai' => '09'.str_pad((string) $nguoi->id, 8, '0', STR_PAD_LEFT), 'dia_chi' => '1 Phố Huế'], (int) $argv[5]);
     } elseif ($viec === 'doi-diem') {
         DB::transaction(function () use ($argv, $doiTuong, $nguoi): void {
             // Nhu giao dich ban: da doc so diem bang cau doc thuong truoc khi khoa.

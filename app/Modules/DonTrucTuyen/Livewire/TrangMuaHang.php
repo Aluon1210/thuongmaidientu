@@ -4,6 +4,7 @@ namespace App\Modules\DonTrucTuyen\Livewire;
 
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\DonTrucTuyen\Support\GioHang;
+use App\Modules\DonTrucTuyen\Support\GiuHang;
 use App\Modules\DonTrucTuyen\Support\NoiGiao;
 use App\Modules\Nen\Settings\BusinessSettings;
 use App\Modules\Nen\Support\TienIch;
@@ -100,11 +101,11 @@ abstract class TrangMuaHang extends Component
             return [];
         }
         $bienThe = DanhMucWeb::bienTheDangBan()->where('san_pham.duong_dan', $this->chon)->orderBy('bien_the.id')->get();
-        $conHang = DB::table('ton_kho')
-            ->whereIn('bien_the_id', $bienThe->pluck('id'))
-            ->whereIn('don_vi_id', array_keys($this->danhMuc['cuaHang']))
-            ->where('so_luong', '>', 0)
-            ->pluck('bien_the_id')
+        $cuaHang = array_keys($this->danhMuc['cuaHang']);
+        $conHang = GiuHang::conHang(DB::table('ton_kho'), $cuaHang)
+            ->whereIn('ton_kho.bien_the_id', $bienThe->pluck('id'))
+            ->whereIn('ton_kho.don_vi_id', $cuaHang)
+            ->pluck('ton_kho.bien_the_id')
             ->flip();
 
         return array_values($bienThe->map(fn (\stdClass $b) => [

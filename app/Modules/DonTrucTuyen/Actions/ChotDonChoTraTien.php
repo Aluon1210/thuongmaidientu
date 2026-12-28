@@ -4,6 +4,8 @@ namespace App\Modules\DonTrucTuyen\Actions;
 
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Notifications\ThuTinhTrangDon;
+use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
+use App\Modules\DonTrucTuyen\Support\GiuHang;
 use App\Modules\Nen\Models\Role;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\TienIch;
@@ -75,13 +77,18 @@ class ChotDonChoTraTien
             return;
         }
 
+        DanhMucWeb::xoaDem();
+
         // Don da luu: loi thong bao chi ghi nhat ky.
         rescue(function () use ($donHangId): void {
             $don = DonHang::query()->findOrFail($donHangId);
             XuLyDonHang::baoCuaHang($don, 'Đơn mới (đã trả trước)');
 
             $ton = DB::table('ton_kho')->where('don_vi_id', $don->don_vi_id)->pluck('so_luong', 'bien_the_id');
-            if ($this->khoDon->soLuongCanDung($don)->contains(fn (int $can, int $bienThe): bool => (int) ($ton[$bienThe] ?? 0) < $can)) {
+            $can = $this->khoDon->soLuongCanDung($don);
+            // So dang giu gom ca don nay: ton it hon la khong du cho moi don dang cho.
+            $giu = GiuHang::theo([$don->don_vi_id], $can->keys())[$don->don_vi_id] ?? [];
+            if ($can->keys()->contains(fn (int $bienThe): bool => (int) ($ton[$bienThe] ?? 0) < ($giu[$bienThe] ?? 0))) {
                 $this->baoVanPhong('Đơn '.$don->ma().' đã trả tiền nhưng hết hàng', $don->donVi->name.' · chuyển cửa hàng khác hoặc hủy để hoàn tiền');
             }
         });
