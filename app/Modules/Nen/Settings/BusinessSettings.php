@@ -26,6 +26,11 @@ class BusinessSettings extends Settings
 
     public ?string $nhan_tien_chu_tai_khoan = null;
 
+    /** Bieu tuong xac nhan cua co quan quan ly (WEB-02): duong dan duoc cap va anh tren dia public. Thieu mot trong hai thi khong hien. */
+    public ?string $xac_nhan_lien_ket = null;
+
+    public ?string $xac_nhan_anh = null;
+
     /** Thu ngan giam gia vuot muc nay (%) thi can quan ly duyet. */
     public int $discount_approval_percent;
 
