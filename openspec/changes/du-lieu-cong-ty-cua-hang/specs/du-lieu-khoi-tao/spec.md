@@ -8,7 +8,7 @@ Quy định dữ liệu có sẵn khi cài hệ thống lên máy chủ thật, 
 
 ### Requirement: Nạp công ty và cửa hàng trên máy chủ thật
 
-Khi chạy dữ liệu mẫu ở môi trường `production` và chưa có đơn vị nào dưới gốc, hệ thống MUST tạo các vai trò mặc định, đặt thông tin công ty cho đơn vị gốc và tạo cây đơn vị đã khai báo trong một giao dịch cơ sở dữ liệu. Hệ thống MUST NOT tạo tài khoản người dùng hay mật khẩu.
+Khi chạy dữ liệu mẫu ở môi trường `production` và chưa có đơn vị nào dưới gốc, hệ thống MUST tạo các vai trò mặc định, đặt thông tin công ty cho đơn vị gốc và tạo cây đơn vị đã khai báo trong tệp `storage/app/cong-ty.csv` trong một giao dịch cơ sở dữ liệu. Thiếu tệp này thì hệ thống MUST cảnh báo và không tạo đơn vị nào. Hệ thống MUST NOT tạo tài khoản người dùng hay mật khẩu.
 
 #### Scenario: Cài mới trên máy chủ thật
 
@@ -18,8 +18,8 @@ Khi chạy dữ liệu mẫu ở môi trường `production` và chưa có đơn
 
 #### Scenario: Dữ liệu khai báo sai
 
-- **WHEN** dữ liệu khai báo có mã đơn vị trùng hoặc đơn vị đặt dưới loại không được phép
-- **THEN** lệnh báo lỗi và không đơn vị nào được lưu
+- **WHEN** tệp khai báo có mã đơn vị trùng, thiếu ô bắt buộc, mã cha chưa khai hoặc đơn vị đặt dưới loại không được phép
+- **THEN** lệnh báo lỗi kèm số dòng và không đơn vị nào được lưu
 
 ### Requirement: Không ghi đè cây tổ chức đang dùng
 
@@ -33,9 +33,14 @@ Khi đã có ít nhất một đơn vị dưới gốc, hệ thống MUST NOT th
 
 ### Requirement: Dữ liệu thật chỉ ở máy chủ thật
 
-Ở môi trường khác `production`, lệnh chạy dữ liệu mẫu MUST NOT nạp công ty và cửa hàng thật.
+Ở môi trường khác `production`, lệnh chạy dữ liệu mẫu MUST NOT nạp công ty và cửa hàng thật; gọi thẳng phần nạp ở môi trường khác `production` và `testing` MUST bị từ chối.
 
 #### Scenario: Máy phát triển và kiểm thử
 
 - **WHEN** chạy dữ liệu mẫu với `APP_ENV` là `local` hoặc `testing`
 - **THEN** không đơn vị thật nào được tạo
+
+#### Scenario: Gọi thẳng phần nạp trên máy phát triển
+
+- **WHEN** chạy `php artisan db:seed --class=CongTySeeder` với `APP_ENV=local`
+- **THEN** lệnh báo lỗi và không ghi gì

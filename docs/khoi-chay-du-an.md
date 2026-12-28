@@ -390,3 +390,12 @@ Quay lui khi bản mới hỏng:
 2. `git checkout <phiên bản đã ghi>`, rồi chạy lại `composer install`, `npm ci && npm run build` như trên.
 3. Nếu bản mới đã đổi cấu trúc dữ liệu: khôi phục cơ sở dữ liệu từ bản sao lưu vừa tạo (mục 8, bước 3–4). `migrate:rollback` **bị chặn ở `production`**. Dữ liệu phát sinh sau lúc sao lưu sẽ mất, nên giữ trang ở chế độ bảo trì cho tới khi kiểm xong bản mới.
 4. `optimize`, `queue:restart`, `up` như trên. Lần cập nhật sau chạy `git checkout main` trước `git pull`.
+
+## 10. Nạp công ty và cửa hàng trên máy chủ thật (VH-03)
+
+1. Lập bảng trong Excel theo mẫu [cong-ty-mau.csv](../database/seeders/du-lieu/cong-ty-mau.csv), lưu dạng "CSV UTF-8" (phân cách bằng dấu phẩy). Cột: `ma,ten,loai,thuoc,tinh,dien_thoai,dia_chi,toa_do`; `loai` là `doanh_nghiep`, `chuoi`, `vung`, `tinh`, `cua_hang` hoặc `kho`. Dòng đầu là doanh nghiệp, mã `DN`. Đơn vị cha (`thuoc`) và tỉnh (`tinh`) khai ở dòng trên.
+2. Chép tệp lên máy chủ thành `storage/app/cong-ty.csv`. Không đưa tệp này vào Git.
+3. Chạy `php artisan migrate --seed --force`. Tệp sai thì lệnh báo số dòng và không ghi đơn vị nào: sửa rồi chạy lại.
+4. Tạo tài khoản chủ: `php artisan make:filament-user`, rồi `php artisan shield:super-admin --user=<id> --tenant=<id đơn vị gốc>`.
+
+Chỉ nạp khi chưa có đơn vị nào dưới doanh nghiệp. Sau đó mọi thay đổi làm trong `/admin`.

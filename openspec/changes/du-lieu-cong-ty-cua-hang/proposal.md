@@ -6,9 +6,11 @@ Khi đưa lên máy chủ thật, `php artisan migrate --seed` chỉ tạo bản
 
 ## What Changes
 
-- Thêm tệp dữ liệu mẫu `database/seeders/CongTySeeder.php` chứa thông tin thật do chủ cung cấp: công ty, chuỗi, vùng, cửa hàng, kho.
-- `DatabaseSeeder` gọi tệp này khi `APP_ENV=production`. Lệnh triển khai là `php artisan migrate --seed --force`.
+- Thêm phần nạp đọc cây tổ chức từ một tệp CSV: `database/seeders/CongTySeeder.php` gọi `App\Modules\Nen\Actions\NapCayDonVi`. Kho mã chỉ chứa tệp mẫu dữ liệu giả `database/seeders/du-lieu/cong-ty-mau.csv`; tệp thật đặt ở `storage/app/cong-ty.csv` trên máy chủ, không lưu vào kho mã.
+- `DatabaseSeeder` gọi phần nạp khi `APP_ENV=production`. Lệnh triển khai là `php artisan migrate --seed --force`.
 - Chỉ nạp khi cây tổ chức còn trống (chưa có đơn vị nào dưới gốc), nên chạy lại không ghi đè và không làm sống lại đơn vị đã xóa trong `/admin`.
+- Gọi thẳng phần nạp ở môi trường khác `production` và `testing` thì bị từ chối.
+- Tệp sai thì báo số dòng và không ghi đơn vị nào.
 - Không sửa tệp thay đổi cơ sở dữ liệu nào và không đổi cấu trúc dữ liệu.
 - Ghi các bước đưa lên máy chủ thật vào `docs/khoi-chay-du-an.md`.
 
@@ -25,7 +27,7 @@ Khi đưa lên máy chủ thật, `php artisan migrate --seed` chỉ tạo bản
 1. Trên cơ sở dữ liệu trống với `APP_ENV=production`, một lệnh `php artisan migrate --seed --force` cho ra đúng công ty và cây đơn vị đã cung cấp, cùng các vai trò.
 2. Chạy lại lệnh đó không thêm, không sửa đơn vị nào.
 3. Không có tài khoản nào được tạo.
-4. Môi trường khác `production` không nạp dữ liệu thật.
+4. Môi trường khác `production` không nạp dữ liệu thật; gọi thẳng phần nạp trên máy phát triển thì bị từ chối.
 
 ## Năng lực
 
@@ -39,4 +41,4 @@ Không có.
 
 ## Tác động
 
-`database/seeders/CongTySeeder.php` (mới), `database/seeders/DatabaseSeeder.php`, `tests/Feature/CongTySeederTest.php` (mới), `docs/khoi-chay-du-an.md`.
+`database/seeders/CongTySeeder.php` (mới), `database/seeders/du-lieu/cong-ty-mau.csv` (mới), `app/Modules/Nen/Actions/NapCayDonVi.php` (mới), `database/seeders/DatabaseSeeder.php`, `tests/Feature/CongTySeederTest.php` (mới), `docs/khoi-chay-du-an.md`.

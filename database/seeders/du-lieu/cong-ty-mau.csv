@@ -1,0 +1,8 @@
+ma,ten,loai,thuoc,tinh,dien_thoai,dia_chi,toa_do
+DN,Công ty Mẫu,doanh_nghiep,,,0000000000,"Số 0 Đường Mẫu, Phường Mẫu",
+T-MAU,Tỉnh Mẫu,tinh,DN,,,,
+CM,Chuỗi Mẫu,chuoi,DN,,,,
+CM-V1,Vùng Mẫu,vung,CM,,,,
+CM-CH1,Cửa hàng Mẫu 1,cua_hang,CM-V1,T-MAU,0000000001,"Số 1 Đường Mẫu, Phường Mẫu","10.0000000, 106.0000000"
+CM-CH2,Cửa hàng Mẫu 2,cua_hang,CM,,,,
+CM-KHO,Kho Mẫu,kho,CM,,,,
