@@ -89,7 +89,10 @@ class TinhHoaHongTest extends TestCase
         app(CaLamViec::class)->mo($this->thuNgan, 100_000);
         $don = $this->ban();
 
+        // Qua ngay thi phai dong ca cu, mo ca moi moi tra duoc (quen-dong-ca).
+        app(CaLamViec::class)->dong($this->thuNgan, (int) DB::table('ca_lam')->whereNull('dong_luc')->value('id'), 0);
         $this->travelTo('2026-02-02 10:00:00');
+        app(CaLamViec::class)->mo($this->thuNgan, 100_000);
         $this->tra($don, 1);
         $dong = DB::table('hoa_hong')->where('loai', 'tra_hang')->sole();
         $this->assertSame([-22_500, -450_000], [(int) $dong->so_tien, (int) $dong->co_so]);
