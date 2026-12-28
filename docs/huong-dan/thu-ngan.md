@@ -31,8 +31,20 @@ Các ô khác, không bắt buộc:
 
 - **Số điện thoại khách**: để cộng điểm. Khách có điểm sẽ hiện ô **Dùng điểm**.
 - **Người bán**: mặc định là bạn. Người khác tư vấn thì chọn tên họ.
-- **Giảm giá**: gõ số, chọn **đồng** hoặc **%**. Giảm nhiều quá mức thì máy hỏi **Lý do giảm** và quản lý được báo.
+- **Giảm giá**: gõ số, chọn **đồng** hoặc **%**. Giảm nhiều quá mức thì phải được quản lý duyệt trước khi thu tiền (xem ngay dưới).
 - **Người mua lấy hóa đơn**: chỉ mở khi khách cần hóa đơn ghi tên công ty, mã số thuế.
+
+### Giảm giá lớn: gửi quản lý duyệt
+
+Giảm **quá 20% tiền hàng** hoặc **quá 500.000đ** (chủ đổi được) thì cần duyệt.
+
+1. Gõ số giảm, ghi **Lý do giảm**.
+2. Bấm **Gửi quản lý duyệt**. Máy hiện **Đang chờ quản lý duyệt**; chưa thu tiền của khách.
+3. Chờ tại màn hình này, máy tự đổi khi có kết quả:
+   - **✓ … đã duyệt giảm giá**: bấm **Thu tiền** như thường.
+   - **✕ … từ chối**: xóa hoặc sửa số giảm. Cần xin lại thì bấm **Gửi lại**.
+
+Đổi giỏ hoặc số giảm sau khi gửi thì phải gửi lại.
 
 ### Thu tiền mặt
 
@@ -140,6 +152,7 @@ Trên điện thoại:
 | "… đã hết hàng" / "… chỉ còn N" | Giảm số lượng. Hàng còn trên kệ mà máy báo hết: báo thủ kho. |
 | "Nhập số sê-ri của …" | Gõ số sê-ri ở ô ngay dưới giỏ. |
 | "Số điện thoại gồm 10 chữ số, bắt đầu bằng 0" | Hỏi lại khách. |
+| "Giảm vượt mức: cần quản lý duyệt…" | Bấm **Gửi quản lý duyệt**, hoặc giảm ít đi. |
 | "Còn thiếu …đ" | Khách đưa chưa đủ, hoặc bạn gõ thiếu số 0. |
 | "Đã đủ tiền, bỏ số tiền mặt." | Khách đã trả đủ bằng cách khác: xóa ô tiền mặt. |
 | "Giá, giỏ hoặc mức điểm vừa thay đổi" | Xem lại tổng tiền, bấm **Thu tiền** lại. |

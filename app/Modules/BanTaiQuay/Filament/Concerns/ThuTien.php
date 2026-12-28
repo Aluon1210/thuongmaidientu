@@ -4,6 +4,8 @@ namespace App\Modules\BanTaiQuay\Filament\Concerns;
 
 use App\Modules\BanTaiQuay\Actions\BanTaiQuay;
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
+use App\Modules\BanTaiQuay\Actions\DuyetGiamGia;
+use App\Modules\BanTaiQuay\Models\YeuCauGiamGia;
 use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
 use App\Modules\KhachHang\Actions\DoiDiem;
 use App\Modules\KhachHang\Models\KhachHang;
@@ -58,6 +60,35 @@ trait ThuTien
     /** @var array{ma: string, tong: int, dua: int, khac: int}|null don vua ban, hien den khi them mon moi */
     #[Locked]
     public ?array $donVuaBan = null;
+
+    /** Tai lai trang khi dang cho duyet: dien lai o giam gia tu yeu cau con mo cua gio nay. */
+    public function mountThuTien(): void
+    {
+        rescue(function (): void {
+            $gio = $this->gio();
+            $y = YeuCauGiamGia::query()->where(['nguoi_gui_id' => self::nguoi()->id, 'don_vi_id' => app(CaLamViec::class)->cuaHangDangLam(self::nguoi())->id])
+                ->whereIn('trang_thai', YeuCauGiamGia::CON_MO)->latest('id')->first();
+            if ($y !== null && $y->gio == $gio) {
+                [$this->giamGia, $this->kieuGiam, $this->lyDoGiam] = [(string) $y->tien_giam, 'tien', $y->ly_do];
+            }
+        }, report: false);
+    }
+
+    public function guiDuyet(): void
+    {
+        $this->resetErrorBag();
+        try {
+            app(DuyetGiamGia::class)->gui(self::nguoi(), $this->gio(), $this->giamGia, $this->kieuGiam, $this->lyDoGiam);
+            $this->ketQua = null;
+        } catch (ValidationException $loi) {
+            foreach ($loi->errors() as $o => $cau) {
+                $this->addError($o, $cau[0]);
+            }
+            $this->ketQua = ['ok' => false, 'cau' => 'Chưa gửi · '.$loi->getMessage()];
+        } catch (AuthorizationException $loi) {
+            $this->ketQua = ['ok' => false, 'cau' => 'Chưa gửi · '.$loi->getMessage()];
+        }
+    }
 
     public function thuTien(int $tongDaXem): void
     {
@@ -193,7 +224,7 @@ trait ThuTien
     /**
      * Tong sau giam de hien tren man hinh; gio trong thi bo giam gia cua khach truoc.
      *
-     * @return array{tienGiam: int, phaiTra: int, canLyDo: bool, hangKhach: string|null, diemCo: int|null, diemToiDa: int, truDiem: int, loiDiem: string|null, taiKhoanNhan: array{ngan_hang: string, so: string, chu: string}|null, noiDungCk: string, maQr: array<int, array{anh: string, so_tien: int}>, canCk: int, daVe: int}
+     * @return array{tienGiam: int, phaiTra: int, canLyDo: bool, canDuyet: bool, yeuCau: YeuCauGiamGia|null, hangKhach: string|null, diemCo: int|null, diemToiDa: int, truDiem: int, loiDiem: string|null, taiKhoanNhan: array{ngan_hang: string, so: string, chu: string}|null, noiDungCk: string, maQr: array<int, array{anh: string, so_tien: int}>, canCk: int, daVe: int}
      */
     protected function giamGiaHien(int $tienHang): array
     {
@@ -211,7 +242,12 @@ trait ThuTien
 
         $phaiTra = $tienHang - $giam - $diem['truDiem'];
 
-        return ['tienGiam' => $giam, 'phaiTra' => $phaiTra, 'canLyDo' => BanTaiQuay::vuotNguong($tienHang, $giam), 'hangKhach' => $khach?->dongHang()] + $diem + $this->maQrHien($phaiTra);
+        $canDuyet = $giam > 0 && DuyetGiamGia::canDuyet(self::nguoi(), $tienHang, $giam);
+        $yeuCau = $canDuyet
+            ? app(DuyetGiamGia::class)->cuaGio(self::nguoi()->id, app(CaLamViec::class)->cuaHangDangLam(self::nguoi())->id, $this->gio(), $tienHang, $giam)
+            : null;
+
+        return ['tienGiam' => $giam, 'phaiTra' => $phaiTra, 'canLyDo' => BanTaiQuay::vuotNguong($tienHang, $giam), 'canDuyet' => $canDuyet, 'yeuCau' => $yeuCau, 'hangKhach' => $khach?->dongHang()] + $diem + $this->maQrHien($phaiTra);
     }
 
     /**

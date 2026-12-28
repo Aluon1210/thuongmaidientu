@@ -190,12 +190,26 @@ class ManageBusinessSettings extends SettingsPage
                     ->columns(2)
                     ->schema([
                         TextInput::make('discount_approval_percent')
-                            ->label('Thu ngân giảm giá vượt')
+                            ->label('Giảm giá ở quầy vượt (% tiền hàng)')
                             ->numeric()
                             ->integer()
                             ->minValue(0)
                             ->maxValue(100)
                             ->suffix('%')
+                            ->required(),
+                        TextInput::make('giam_gia_can_duyet')
+                            ->label('Hoặc giảm giá ở quầy vượt')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->suffix('đ')
+                            ->required(),
+                        TextInput::make('phieu_nop_can_duyet')
+                            ->label('Phiếu nộp tiền về công ty vượt')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->suffix('đ')
                             ->required(),
                         TextInput::make('phieu_chi_can_duyet')
                             ->label('Phiếu chi tiền mặt vượt')

@@ -383,7 +383,7 @@ flowchart LR
 | [UC-404](#uc-404) | Trả một đơn bằng nhiều cách | Thu ngân | Đã có | |
 | [UC-405](#uc-405) | Trả bằng QR, tự nhận báo tiền | Thu ngân | Một phần | QUAY-15 (quét thử), QUAY-16 |
 | [UC-406](#uc-406) | Giảm giá trên đơn | Thu ngân | Đã có | |
-| [UC-407](#uc-407) | Báo quản lý xem lại giảm giá, hủy đơn | Quản lý | Đã có | |
+| [UC-407](#uc-407) | Báo quản lý xem lại hủy đơn | Quản lý | Đã có | |
 | [UC-408](#uc-408) | Hủy đơn đã thu tiền trong ca | Thu ngân | Đã có | |
 | [UC-409](#uc-409) | Đổi và trả hàng | Thu ngân | Đã có | |
 | [UC-410](#uc-410) | In hóa đơn và mở két | Thu ngân | Một phần | QUAY-05 |
@@ -678,7 +678,7 @@ Theo quyền của vai trò mẫu trong `RoleSeeder`. Chủ đổi được quy�
 | UC-314 Còn hàng ở đâu | ○ | ○ | ○ | ○ | ○ |
 | UC-401, 402, 412 Ca làm, giỏ quầy | CH | | | CH | CH |
 | UC-403 đến 406, 409, 410, 413 | *CH* | | | *CH* | *CH* |
-| UC-407 Nhận báo giảm giá, hủy đơn | | | | *●* | *●* |
+| UC-407 Nhận báo hủy đơn | | | | *●* | *●* |
 | UC-411 Tra hóa đơn | ○ | | | ○ | ○ |
 | UC-509 đến 513 Xử lý đơn trực tuyến | ● | | ○ | ● | ● |
 | UC-604 Hồ sơ khách | | | | ● | ●, xóa được |
@@ -1910,38 +1910,38 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 | **Tác nhân** | Thu ngân |
 | **Vào từ** | Hộp thu tiền |
 | **Điều kiện trước** | Giỏ hợp lệ |
-| **Kết quả** | Đơn ghi số tiền giảm, và lý do nếu vượt ngưỡng |
+| **Kết quả** | Đơn ghi số tiền giảm; vượt ngưỡng thì ghi thêm lý do và người duyệt |
 | **Khi thất bại** | Đơn giữ giá gốc |
 
 **Luồng chính**
 
 1. Thu ngân nhập giảm theo % hoặc theo số tiền.
 2. Hệ thống hiện tổng sau giảm.
-3. Không vượt ngưỡng (mặc định 10%): tiếp tục thu tiền.
+3. Không vượt ngưỡng (mặc định 20% tiền hàng và 500.000đ): tiếp tục thu tiền.
 
 **Luồng khác và lỗi**
 
-- **3a. Vượt ngưỡng dù 1đ:** bắt buộc ghi lý do rồi thu tiền tiếp; quản lý được báo ([UC-407](#uc-407)).
+- **3a. Vượt một trong hai ngưỡng dù 1đ:** thu ngân ghi lý do, gửi duyệt; chưa thu tiền, chưa trừ tồn. Người có quyền duyệt bấm Duyệt thì thu tiền được, Từ chối thì bỏ hoặc sửa giảm giá. Không tự duyệt, trừ chủ; chủ bán thì không phải chờ.
 - **1a. Giảm quá tổng đơn:** từ chối.
 - **3b. Vượt ngưỡng mà không ghi lý do:** từ chối, giỏ còn nguyên.
 
 **Quy tắc:** giảm trên cả đơn, không giảm từng dòng, không có mã khuyến mãi.
 
 <a id="uc-407"></a>
-### UC-407 · Báo quản lý xem lại giảm giá, hủy đơn
+### UC-407 · Báo quản lý xem lại hủy đơn
 
 | | |
 |---|---|
 | **Trạng thái** | Đã có (QUAY-07, QUAY-08) |
 | **Tác nhân** | Quản lý, Chủ |
-| **Vào từ** | [UC-406](#uc-406) khi vượt ngưỡng, [UC-408](#uc-408) |
-| **Điều kiện trước** | Đơn đã giảm hoặc đã hủy xong |
+| **Vào từ** | [UC-408](#uc-408) |
+| **Điều kiện trước** | Đơn đã hủy xong |
 | **Kết quả** | Quản lý có một chuông kèm lý do |
 | **Khi thất bại** | Đơn vẫn giữ kết quả đã làm; gửi chuông lỗi không hủy việc bán |
 
 **Luồng chính**
 
-1. Thu ngân giảm giá vượt ngưỡng hoặc hủy đơn, có ghi lý do. Việc đó có hiệu lực ngay.
+1. Thu ngân hủy đơn, có ghi lý do. Việc đó có hiệu lực ngay.
 2. Hệ thống gửi chuông cho người có quyền duyệt ở cửa hàng đó, trừ chính người làm.
 3. Quản lý mở chuông, xem đơn, người làm và lý do.
 
@@ -1949,7 +1949,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 - **2a. Không có ai có quyền duyệt:** báo chủ, như chuông phiếu kho.
 
-**Quy tắc:** không dùng mã PIN và không duyệt trước (chủ chốt 25/12/2026). Đổi lại, giảm giá hoặc hủy đơn sai chỉ phát hiện được sau.
+**Quy tắc:** hủy đơn không dùng mã PIN và không duyệt trước (chủ chốt 25/12/2026), nên hủy sai chỉ phát hiện được sau.
 
 <a id="uc-408"></a>
 ### UC-408 · Hủy đơn đã thu tiền trong ca

@@ -9,7 +9,7 @@ use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Notification as NotificationFacade;
 
 /**
- * Chuong bao nguoi duyet ve mot don tai quay: giam gia vuot muc (QUAY-07), huy don (QUAY-08).
+ * Chuong bao nguoi duyet ve mot don tai quay: huy don (QUAY-08).
  */
 class ChuongQuay
 {

@@ -12,6 +12,7 @@ use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\TienIch;
 use BackedEnum;
+use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
@@ -123,6 +124,8 @@ class SoQuyTienMat extends Page implements HasTable
         return $table
             ->records(fn (): array => $this->cacDong())
             ->stackedOnMobile()
+            // Con phieu cho thi hoi lai may chu, de nguoi lap thay ket qua duyet.
+            ->poll(fn (): ?string => DB::table('phieu_thu_chi')->where(['don_vi_id' => (int) $this->donVi, 'trang_thai' => 'cho_duyet'])->exists() ? '10s' : null)
             ->paginated(false)
             ->emptyStateHeading('Chưa có khoản thu chi tiền mặt nào trong kỳ')
             ->columns([
@@ -161,6 +164,20 @@ class SoQuyTienMat extends Page implements HasTable
                 'nguoi' => $p->nguoi, 'thu' => null, 'chi' => null, 'trang_thai' => $p->dong_luc === null ? 'Chờ duyệt' : 'Chờ duyệt, ca đã đóng',
                 'duyet_duoc' => app(QuyTacDuyet::class)->duocDuyet(self::nguoi(), $donVi, (int) $p->nguoi_lap_id),
                 'ca_mo' => $p->dong_luc === null,
+            ];
+        }
+        // Phieu bi tu choi trong ky: hien trang thai, khong tinh tien.
+        [$tu, $den] = $this->ky();
+        $tuChoi = DB::table('phieu_thu_chi')->join('users', 'users.id', '=', 'phieu_thu_chi.nguoi_duyet_id')
+            ->where(['phieu_thu_chi.don_vi_id' => (int) $this->donVi, 'phieu_thu_chi.trang_thai' => 'tu_choi'])
+            ->whereBetween('phieu_thu_chi.duyet_luc', [
+                CarbonImmutable::parse($tu, SoQuy::GIO)->startOfDay()->utc(), CarbonImmutable::parse($den, SoQuy::GIO)->endOfDay()->utc(),
+            ])
+            ->orderBy('phieu_thu_chi.id')->get(['phieu_thu_chi.*', 'users.name as nguoi_tu_choi']);
+        foreach ($tuChoi as $p) {
+            $ra['tu-choi-'.$p->id] = [
+                'luc' => $p->duyet_luc, 'noi_dung' => PhieuThuChi::LOAI[$p->loai].' '.TienIch::tien((int) $p->so_tien).' · '.$p->ly_do,
+                'nguoi' => null, 'thu' => null, 'chi' => null, 'trang_thai' => 'Bị từ chối bởi '.$p->nguoi_tu_choi,
             ];
         }
         foreach ($so['dong'] as $i => $d) {

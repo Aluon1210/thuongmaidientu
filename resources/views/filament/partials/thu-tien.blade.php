@@ -77,7 +77,7 @@
     </div>
     @if ($canLyDo || $errors->has('ly_do_giam_gia'))
         <div wire:key="ly-do-giam">
-            <label for="ly-do-giam">Lý do giảm (vượt mức, quản lý được báo)</label>
+            <label for="ly-do-giam">Lý do giảm (vượt mức{{ $canDuyet ? ', cần quản lý duyệt' : '' }})</label>
             <x-filament::input.wrapper :valid="! $errors->has('ly_do_giam_gia')">
                 <x-filament::input id="ly-do-giam" wire:model="lyDoGiam" maxlength="255" autocomplete="off" />
             </x-filament::input.wrapper>
@@ -192,5 +192,22 @@
     </p>
     <div><x-filament::button color="gray" wire:click="themKhoan">Thêm cách trả</x-filament::button></div>
 
-    <x-filament::button type="submit" size="xl" x-bind:disabled="dang" :disabled="! $gio['hop_le']">Thu tiền</x-filament::button>
+    {{-- Giam vuot muc: chi hien nut "Thu tien" khi da duoc duyet. --}}
+    @if ($canDuyet && $yeuCau?->trang_thai !== 'da_duyet')
+        <div wire:key="cho-duyet" @if ($yeuCau?->trang_thai === 'cho_duyet') wire:poll.5s @endif style="display: flex; flex-direction: column; gap: .5rem">
+            @if ($yeuCau?->trang_thai === 'cho_duyet')
+                <p role="status" style="font-weight: 700; color: var(--warning-600)">Đang chờ quản lý duyệt giảm giá. Chưa thu tiền.</p>
+            @else
+                @if ($yeuCau?->trang_thai === 'tu_choi')
+                    <p role="alert" style="font-weight: 700; color: var(--danger-600)">✕ {{ $yeuCau->nguoiDuyet?->name }} từ chối. Bỏ hoặc sửa giảm giá.</p>
+                @endif
+                <x-filament::button color="warning" size="xl" wire:click="guiDuyet" x-bind:disabled="dang" :disabled="! $gio['hop_le']">{{ $yeuCau === null ? 'Gửi quản lý duyệt' : 'Gửi lại' }}</x-filament::button>
+            @endif
+        </div>
+    @else
+        @if ($canDuyet)
+            <p wire:key="da-duyet" role="status" style="font-weight: 700; color: var(--success-600)">✓ {{ $yeuCau->nguoiDuyet?->name }} đã duyệt giảm giá. Bấm "Thu tiền".</p>
+        @endif
+        <x-filament::button wire:key="nut-thu" type="submit" size="xl" x-bind:disabled="dang" :disabled="! $gio['hop_le']">Thu tiền</x-filament::button>
+    @endif
 </form>
