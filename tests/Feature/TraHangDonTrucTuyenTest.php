@@ -103,6 +103,27 @@ class TraHangDonTrucTuyenTest extends TestCase
         $this->assertSame(0, DB::table('hoa_hong')->count());
     }
 
+    public function test_don_thu_ho_chua_vao_ca_khong_hoan_tien_mat_nhan_vao_ca_roi_thi_hoan_duoc(): void
+    {
+        // Giao xong luc nguoi giao khong mo ca nen tien thu ho chua vao ca nao.
+        app(CaLamViec::class)->dong($this->thuNgan, (int) DB::table('ca_lam')->value('id'), 500_000);
+        $don = $this->donDaGiao();
+        app(CaLamViec::class)->mo($this->thuNgan, 500_000);
+        $khoan = DB::table('thanh_toan')->where('don_hang_id', $don->id)->sole();
+        $this->assertSame(['da_thanh_toan', null], [$khoan->trang_thai, $khoan->ca_lam_id]);
+        [$tienTruoc, $tonTruoc] = [$this->tienCa(), $this->ton('A02', $this->op)];
+
+        $this->biTuChoi(fn () => $this->tra($don, 1), 'don');
+        Livewire::test(DoiTraHang::class)->set('tuKhoa', '0912345678')->call('tim')->call('chon', $don->id)
+            ->set('so.'.$don->chiTiet()->value('id'), '1')->assertSee('nhận tiền thu hộ vào ca trước');
+        $this->assertSame([$tienTruoc, $tonTruoc], [$this->tienCa(), $this->ton('A02', $this->op)]);
+        $this->assertSame(0, DB::table('don_hang')->where('don_goc_id', $don->id)->count());
+
+        app(CaLamViec::class)->nhanThuHo($this->thuNgan, (int) $khoan->id);
+        $this->tra($don, 1);
+        $this->assertSame([$tienTruoc + 300_000 - 100_000, $tonTruoc + 1], [$this->tienCa(), $this->ton('A02', $this->op)]);
+    }
+
     public function test_don_qr_chuyen_khoan_cho_duyet_hoac_tien_mat_va_khong_hoan_qua_so_da_thu(): void
     {
         $don = $this->donDaGiao(qr: true);

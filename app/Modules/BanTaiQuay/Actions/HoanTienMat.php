@@ -26,17 +26,22 @@ class HoanTienMat
 
     /**
      * @param  string  $viec  duyet, chuyen_khoan hoac huy
+     * @param  string  $lyDo  bat buoc khi huy
      *
      * @throws AuthorizationException
      * @throws ValidationException
      */
-    public function duyet(User $nguoi, int $khoan, string $viec = 'duyet'): void
+    public function duyet(User $nguoi, int $khoan, string $viec = 'duyet', string $lyDo = ''): void
     {
         [$suKien, $moTa] = self::VIEC[$viec];
         // Don vi va nguoi lap cua don tra khong doi nen kiem quyen truoc khi ghi.
         $don = DonHang::query()->find((int) DB::table('thanh_toan')->where('id', $khoan)->value('don_hang_id'))
             ?? $this->tuChoi('Không tìm thấy khoản hoàn.');
         $this->quyTac->kiem($nguoi, $don->donVi, (int) $don->getAttribute('nguoi_tao_id'));
+        $lyDo = trim($lyDo);
+        if ($viec === 'huy' && ($lyDo === '' || mb_strlen($lyDo) > 255)) {
+            $this->tuChoi('Ghi lý do hủy khoản, tối đa 255 ký tự.');
+        }
 
         $duoc = match ($viec) {
             'duyet' => $this->thanhToan->duyetHoanMat($khoan, $nguoi->id),
@@ -46,7 +51,7 @@ class HoanTienMat
         if (! $duoc) {
             $this->tuChoi('Khoản này đã được xử lý. Xem lại danh sách.');
         }
-        activity()->causedBy($nguoi)->event($suKien)->withProperties(['khoan' => $khoan, 'don' => $don->id])->log($moTa);
+        activity()->causedBy($nguoi)->event($suKien)->withProperties(['khoan' => $khoan, 'don' => $don->id] + ($viec === 'huy' ? ['ly_do' => $lyDo] : []))->log($moTa);
     }
 
     /**

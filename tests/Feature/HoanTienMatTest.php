@@ -144,8 +144,19 @@ class HoanTienMatTest extends TestCase
     {
         $huy = $this->traTienMat(2);
         $truoc = $this->tienCa();
-        $this->duyet($this->quanLy, $huy, 'huy');
+        // Khong co ly do thi may chu tu choi, khoan giu nguyen.
+        foreach (['', '   ', str_repeat('a', 256)] as $lyDo) {
+            $this->biTuChoi(fn () => app(HoanTienMat::class)->duyet($this->quanLy, $huy, 'huy', $lyDo));
+        }
+        $this->assertSame('cho_thanh_toan', $this->khoan($huy)->trang_thai);
+        $nhatKy = fn () => DB::table('activity_log')->where('event', 'huy_hoan_tien_mat')->get();
+        $this->assertCount(0, $nhatKy());
+
+        app(HoanTienMat::class)->duyet($this->quanLy, $huy, 'huy', ' Khách nhận lại hàng ');
         $this->assertSame('that_bai', $this->khoan($huy)->trang_thai);
+        $this->biTuChoi(fn () => app(HoanTienMat::class)->duyet($this->quanLy, $huy, 'huy', 'Bấm lần nữa'));
+        $this->assertCount(1, $nhatKy());
+        $this->assertSame('Khách nhận lại hàng', json_decode($nhatKy()[0]->properties, true)['ly_do']);
         $this->biTuChoi(fn () => $this->duyet($this->quanLy, $huy));
         $this->biTuChoi(fn () => $this->chi($huy));
 
@@ -179,6 +190,8 @@ class HoanTienMatTest extends TestCase
         $giao = $this->lamViec('ql.a01@example.com', 'A01');
         app(XuLyDonHang::class)->xacNhan($don, $giao, $giao->id);
         app(XuLyDonHang::class)->hoanThanh($don->refresh(), $giao);
+        // Nguoi giao khong mo ca: thu ngan nhan tien thu ho vao ca truoc roi moi hoan duoc.
+        app(CaLamViec::class)->nhanThuHo($this->thuNgan, (int) DB::table('thanh_toan')->where('don_hang_id', $don->id)->value('id'));
 
         $tra = app(TraHang::class)->tra($this->thuNgan, $don->id, [$don->chiTiet()->value('id') => 1], 'Khách đổi ý', 'tien_mat');
 
@@ -198,5 +211,18 @@ class HoanTienMatTest extends TestCase
         $this->actingAs($this->thuNgan = $this->lamViec('thungan.a01@example.com', 'A01'));
         Livewire::test(HoanTienMatQuay::class)->assertSee('Đã duyệt, đưa tiền')->callTableAction('chi', $ban)->assertCountTableRecords(0);
         $this->assertSame('da_thanh_toan', $this->khoan($id)->trang_thai);
+    }
+
+    public function test_man_hinh_huy_khoan_bat_nhap_ly_do(): void
+    {
+        $id = $this->traTienMat();
+        $ban = ThanhToan::query()->findOrFail($id);
+        $this->actingAs($this->quanLy = $this->lamViec('ql.a01@example.com', 'A01'));
+
+        Livewire::test(HoanTienMatQuay::class)->callTableAction('huy', $ban)->assertHasTableActionErrors(['ly_do' => 'required']);
+        $this->assertSame('cho_thanh_toan', $this->khoan($id)->trang_thai);
+
+        Livewire::test(HoanTienMatQuay::class)->callTableAction('huy', $ban, ['ly_do' => 'Khách nhận lại hàng'])->assertHasNoTableActionErrors();
+        $this->assertSame('that_bai', $this->khoan($id)->trang_thai);
     }
 }
