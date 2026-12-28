@@ -1117,3 +1117,55 @@ Chủ bỏ mã PIN ngày 25/12/2026 vì làm chậm việc bán hàng. Mục 1, 
 **Được sửa:** `XuLyDonHang`, `DonHangResource` và trang chi tiết, mẫu thư chuyển đơn (mới), kiểm thử · **Chỉ gọi:** `GuiThu`, `ThuTinhTrangDon`, `GhiKho`
 **Không làm:** tự từ chối khi cửa hàng quá giờ không bấm (đã có nhắc đơn chờ lâu), tách đơn cho nhiều cửa hàng.
 **Xong khi:** ba cửa hàng A gần nhất, B, C xa dần: A từ chối thì đơn sang B, B từ chối thì sang C, C từ chối thì đơn hủy và khách nhận đúng một thư hủy; cửa hàng đã từ chối không bao giờ nhận lại đơn đó; hai người cùng bấm từ chối thì chỉ một lần có tác dụng; máy chủ thư hỏng thì đơn vẫn chuyển; nhân viên cửa hàng khác gọi thẳng bị từ chối.
+
+## 7. Sửa lỗi đã thấy (phiên điều phối lập 28/12/2026)
+
+**Dùng để:** sửa các lỗi đã ghi ở mục "Lỗi nhỏ đã thấy" trong `dieu-phoi.md` khi mọi thẻ khác chỉ còn chờ chủ. Đợt 15.
+
+| Mã | Module | Việc | Điểm | Người giữ |
+|---|---|---|---|---|
+| NM-12 | ADMIN · Nhân viên và hệ thống | Quản lý cửa hàng lưu được hồ sơ cửa hàng mình | 2 | Con 1 |
+| ND-09 | WEB · Tin tức và chính sách | Trang giao hàng lấy bán kính giao từ Cài đặt | 1 | Con 3 |
+| QUAY-18 | ADMIN · Bán tại quầy | Siết hai chỗ hoàn tiền mặt đơn trực tuyến | 2 | Con 2 |
+| VH-13 | CHUNG · Máy chủ và vận hành | Lịch dọn nhật ký hoạt động quá hạn | 1 | – |
+| VH-14 | CHUNG · Máy chủ và vận hành | Tự lưu phông chữ, bỏ tải từ dịch vụ ngoài | 1 | – |
+
+### NM-12 · Cho quản lý cửa hàng lưu được hồ sơ cửa hàng mình (2)
+
+**Nhiệm vụ:** quản lý cửa hàng mở màn Đơn vị, sửa cửa hàng mình rồi bấm Lưu thì lưu được.
+**Lỗi:** ô "Thuộc đơn vị" (`parent_id` trong `OrgUnitForm`) báo không hợp lệ vì đơn vị cha nằm ngoài phạm vi của quản lý cửa hàng.
+**Làm:** người không được đổi đơn vị cha thì giữ nguyên đơn vị cha hiện có (ô chỉ đọc, máy chủ không nhận giá trị gửi lên); người có quyền thì vẫn chỉ chọn được đơn vị trong phạm vi.
+**Được sửa:** `OrgUnitForm`, trang sửa đơn vị, quy tắc phân quyền đơn vị nếu cần, kiểm thử · **Không làm:** đổi cây đơn vị, đổi quyền của vai trò.
+**Xong khi:** quản lý cửa hàng lưu được cửa hàng mình; gửi thẳng `parent_id` khác lên máy chủ không đổi được đơn vị cha; không mở được cửa hàng khác; `OrgScopeTest` đạt.
+
+### ND-09 · Trang giao hàng lấy bán kính giao từ Cài đặt (1)
+
+**Nhiệm vụ:** trang chính sách giao hàng luôn ghi đúng bán kính giao đang đặt ở Cài đặt.
+**Lỗi:** bài nháp trên cơ sở dữ liệu ghi cứng "100 km", đổi Cài đặt thì trang không đổi.
+**Làm:** cho nội dung trang tĩnh dùng một chỗ thay thế (ví dụ `[ban_kinh_giao]`) được thay bằng giá trị Cài đặt lúc hiển thị; lệnh `noi-dung:tao-trang-chinh-sach` sinh nội dung dùng chỗ thay thế. Không tự sửa bài trên cơ sở dữ liệu chung; ghi cách chủ sửa bài.
+**Được sửa:** `BanNhapChinhSach`, phần hiển thị trang tĩnh, kiểm thử · **Không làm:** đổi nội dung pháp lý khác.
+**Xong khi:** đổi bán kính ở Cài đặt thì trang giao hàng hiện số mới; bài không có chỗ thay thế vẫn hiện như cũ; chỗ thay thế không lọt vào trình soạn bài thành mã lạ.
+
+### QUAY-18 · Siết hai chỗ hoàn tiền mặt đơn trực tuyến (2)
+
+**Nhiệm vụ:** không đưa tiền mặt ra khỏi két khi tiền đó chưa vào két, và mọi lần bỏ một khoản hoàn tiền đều có lý do.
+**Lỗi 1:** trả hàng đơn web trả khi nhận: hoàn được tiền mặt từ két dù người giao chưa nộp tiền thu hộ của đơn đó vào ca.
+**Lỗi 2:** "Hủy khoản" ở hoàn tiền mặt chờ duyệt không bắt nhập lý do, dù hàng đã vào kho mà khách không được hoàn.
+**Làm:** chặn hoàn tiền mặt cho đơn trả khi nhận chưa nộp thu hộ, câu báo nói rõ phải nhận tiền thu hộ vào ca trước; "Hủy khoản" bắt nhập lý do, lưu vào nhật ký. Chạm tiền nên làm theo `/openspec-propose`.
+**Được sửa:** `HoanTienMat`, `HoanTienMatQuay`, phần trả hàng đơn web, kiểm thử · **Chỉ gọi:** phần nhận tiền thu hộ (QUAY-13).
+**Xong khi:** đơn thu hộ chưa nộp thì không hoàn tiền mặt được, nộp rồi thì hoàn được; "Hủy khoản" không có lý do bị từ chối ở máy chủ; bấm hai lần chỉ một lần có tác dụng.
+
+### VH-13 · Lịch dọn nhật ký hoạt động quá hạn (1)
+
+**Nhiệm vụ:** nhật ký hoạt động chỉ giữ đúng số ngày trong `config/activitylog.php` (365 ngày).
+**Làm:** đặt lệnh dọn nhật ký của thư viện vào lịch chạy hằng ngày; ghi vào hướng dẫn vận hành.
+**Được sửa:** `routes/console.php`, `docs/khoi-chay-du-an.md`, kiểm thử lịch · **Không làm:** đổi số ngày giữ.
+**Xong khi:** `php artisan schedule:list` có lệnh dọn; kiểm thử cho thấy bản ghi quá 365 ngày bị xóa, bản ghi mới còn.
+
+### VH-14 · Tự lưu phông chữ, bỏ tải từ dịch vụ ngoài (1)
+
+**Nhiệm vụ:** trang web và trang đăng nhập không gửi địa chỉ mạng của khách cho dịch vụ phông chữ bên ngoài.
+**Lỗi:** `layouts/cua-hang.blade.php`, `layouts/auth/simple.blade.php` và `vite.config.js` tải phông từ `fonts.bunny.net`.
+**Làm:** đóng gói phông Be Vietnam Pro, Bricolage Grotesque (và phông trang quản trị nếu cũng tải ngoài) vào tài nguyên giao diện qua Vite; bỏ dòng nói về `fonts.bunny.net` trong bản nháp chính sách dữ liệu cá nhân.
+**Được sửa:** hai bố cục trên, `vite.config.js`, `resources/css`, `BanNhapChinhSach` (chỉ dòng phông chữ) · **Không làm:** đổi phông, đổi giao diện.
+**Xong khi:** mở trang chủ, trang sản phẩm, trang đăng nhập không có yêu cầu nào tới `fonts.bunny.net`; chữ tiếng Việt hiện đúng phông; `npm run build` đạt.
