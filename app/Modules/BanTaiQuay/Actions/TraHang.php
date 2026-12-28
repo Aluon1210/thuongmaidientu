@@ -212,13 +212,17 @@ class TraHang
     private function khoanHoan(DonHang $donGoc, array $idCu, int $hoan, string $hoanBang): array
     {
         $dong = DB::table('thanh_toan')->whereIn('don_hang_id', [$donGoc->id, ...$idCu])
-            ->orderBy('id')->lockForUpdate()->get(['hinh_thuc', 'so_tien', 'trang_thai'])
+            ->orderBy('id')->lockForUpdate()->get(['hinh_thuc', 'so_tien', 'trang_thai', 'ca_lam_id'])
             // Khoan cho hoan, da duyet (am) cung tinh la da hoan.
             ->filter(fn (\stdClass $k): bool => $k->trang_thai === 'da_thanh_toan' || (in_array($k->trang_thai, ['cho_thanh_toan', 'da_duyet'], true) && $k->so_tien < 0));
 
         if ($donGoc->kenh === 'truc_tuyen') {
             if ($hoan > (int) $dong->sum('so_tien')) {
                 $this->tuChoi('don', 'Số tiền đã thu của đơn không đủ để hoàn. Báo quản lý.');
+            }
+            // Tien thu ho chua vao ca thi chua vao ket, khong chi ra duoc.
+            if ($hoan > 0 && $dong->contains(fn (\stdClass $k): bool => $k->hinh_thuc === 'thu_ho' && $k->ca_lam_id === null)) {
+                $this->tuChoi('don', 'Tiền thu hộ của đơn này chưa vào ca. Vào mục "Ca làm", nhận tiền thu hộ vào ca trước rồi mới trả hàng, hoàn tiền mặt.');
             }
             $hinhThuc = $donGoc->daTraTruoc() > 0 ? $hoanBang : 'tien_mat';
             if (! in_array($hinhThuc, ['tien_mat', 'chuyen_khoan'], true)) {

@@ -12,6 +12,7 @@ use App\Modules\Nen\Support\TienIch;
 use App\Modules\ThanhToan\Models\ThanhToan;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
@@ -92,6 +93,7 @@ class HoanTienMatQuay extends Page implements HasTable
                 $this->nut('chuyen_khoan', 'Đổi sang chuyển khoản', 'gray', 'Khoản chuyển sang mục Cần hoàn tiền, không đưa tiền mặt.')
                     ->visible(fn (ThanhToan $record): bool => self::duyetDuoc($record)),
                 $this->nut('huy', 'Hủy khoản', 'danger', 'Khách sẽ không được hoàn khoản này, hàng đã trả vẫn nằm trong kho. Không hoàn tác được.')
+                    ->schema([Textarea::make('ly_do')->label('Lý do hủy')->required()->maxLength(255)->rows(3)])
                     ->visible(fn (ThanhToan $record): bool => self::duyetDuoc($record)),
             ]);
     }
@@ -105,11 +107,11 @@ class HoanTienMatQuay extends Page implements HasTable
             ->modalCancelActionLabel('Không')
             // HoanTienMat tu mo giao dich.
             ->databaseTransaction(false)
-            ->action(function (ThanhToan $record) use ($viec, $nhan): void {
+            ->action(function (ThanhToan $record, array $data) use ($viec, $nhan): void {
                 try {
                     $viec === 'chi'
                         ? app(HoanTienMat::class)->chi(self::nguoi(), (int) $record->getKey())
-                        : app(HoanTienMat::class)->duyet(self::nguoi(), (int) $record->getKey(), $viec);
+                        : app(HoanTienMat::class)->duyet(self::nguoi(), (int) $record->getKey(), $viec, (string) ($data['ly_do'] ?? ''));
                     Notification::make()->success()->title('Đã ghi: '.mb_strtolower($nhan).'.')->send();
                 } catch (ValidationException|AuthorizationException $loi) {
                     Notification::make()->danger()->title($loi->getMessage())->send();
