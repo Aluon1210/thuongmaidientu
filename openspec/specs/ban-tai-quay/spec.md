@@ -130,18 +130,27 @@ Máy chủ MUST nhận nhiều khoản trả (tiền mặt, chuyển khoản, th
 - **THEN** máy chủ từ chối, không ghi gì
 
 ### Requirement: Đổi và trả hàng tại quầy
-Hệ thống SHALL cho thu ngân đang mở ca tại đúng cửa hàng đã bán trả hàng của đơn tại quầy trong 7 ngày, ghi thành một đơn âm trỏ đơn gốc, cộng lại tồn và hoàn tiền từ ca đang mở. Số được trả SHALL không quá số đã mua trừ số đã trả.
+Hệ thống MUST cho thu ngân đang mở ca trả hàng của đơn đã hoàn thành (đơn tại quầy hoặc đơn đặt trên trang web) trong 7 ngày kể từ lúc hoàn thành, tại đúng cửa hàng đã bán hoặc đã giao, ghi thành một đơn âm trỏ đơn gốc, cộng lại tồn vào cửa hàng đó và hoàn tiền. Số được trả MUST NOT quá số đã mua trừ số đã trả.
 
 #### Scenario: Trả quá số còn lại
 - **WHEN** đơn mua 3, đã trả 2 và yêu cầu trả thêm 2
-- **THEN** hệ thống từ chối, không đổi tồn hay tiền
+- **THEN** bị từ chối, tồn và tiền không đổi
+
+#### Scenario: Đơn web đã chuyển cửa hàng
+- **Trước đó** đơn web được chuyển từ cửa hàng A sang B rồi B giao xong
+- **WHEN** trả hàng tại A rồi tại B
+- **THEN** A bị từ chối, B nhận trả và tồn cộng vào B
 
 #### Scenario: Quá hạn hoặc khác cửa hàng
-- **WHEN** đơn đã mua quá 7 ngày, hoặc bán ở cửa hàng khác
-- **THEN** hệ thống từ chối
+- **WHEN** đơn đã quá 7 ngày, thu ngân ở cửa hàng khác, hoặc đơn web chưa giao xong
+- **THEN** bị từ chối
+
+#### Scenario: Hai quầy bấm cùng lúc
+- **WHEN** hai yêu cầu trả hết cùng một đơn chạy đồng thời
+- **THEN** chỉ một yêu cầu thành công
 
 ### Requirement: Số tiền và hình thức hoàn
-Tiền hoàn SHALL chia theo tỷ lệ trên số thực thu, trả hết thì tổng hoàn bằng đúng số đã thu; mỗi hình thức SHALL không hoàn quá số đã thu. Hệ thống SHALL NOT tự cộng hay trừ điểm.
+Tiền hoàn SHALL chia theo tỷ lệ trên số thực thu, trả hết thì tổng hoàn bằng đúng số đã thu; mỗi hình thức SHALL không hoàn quá số đã thu. Điểm của phần hàng trả được thu hồi theo đặc tả `khach-hang-than-thiet`.
 
 #### Scenario: Đơn giảm giá trả hết nhiều lần
 - **WHEN** đơn giảm 10% được trả từng món cho tới hết
@@ -182,3 +191,34 @@ Hệ thống MUST từ chối ở máy chủ việc hủy khoản hoàn tiền m
 #### Scenario: Bấm hủy hai lần
 - **WHEN** gửi yêu cầu hủy lần thứ hai cho khoản đã hủy
 - **THEN** bị từ chối, nhật ký chỉ có một bản ghi hủy
+
+### Requirement: Hoàn tiền đơn đặt trên trang web
+Đơn trả khi nhận MUST hoàn bằng tiền mặt từ ca đang mở. Đơn đã chuyển khoản trước MUST cho chọn chuyển khoản lại (khoản chờ người duyệt trong "Cần hoàn tiền", mặc định) hoặc tiền mặt tại cửa hàng (cũng chờ duyệt). Tổng đã hoàn và đang chờ hoàn MUST NOT vượt số đã thu.
+
+#### Scenario: Đơn QR chọn tiền mặt
+- **WHEN** trả hàng đơn web đã trả trước và chọn tiền mặt
+- **THEN** hàng vào kho ngay, có khoản chờ duyệt, két và sổ quỹ chưa đổi
+
+#### Scenario: Duyệt rồi đưa tiền
+- **WHEN** quản lý của cửa hàng duyệt rồi thu ngân bấm đã đưa tiền
+- **THEN** khoản chi gắn ca hôm nay của người bấm và hiện ở sổ quỹ, bấm lần nữa bị từ chối
+
+#### Scenario: Người không được duyệt
+- **WHEN** người lập đơn trả (không phải chủ) hoặc người ngoài phạm vi đơn vị bấm duyệt
+- **THEN** bị từ chối, khoản giữ nguyên
+
+#### Scenario: Chưa duyệt thì hủy hoặc đổi cách hoàn
+- **WHEN** người duyệt hủy khoản hoặc đổi sang chuyển khoản khi chưa đưa tiền
+- **THEN** không ghi két; khoản đổi sang chuyển khoản hiện ở "Cần hoàn tiền"
+
+#### Scenario: Đơn trả khi nhận
+- **WHEN** trả hàng đơn web đã thu hộ
+- **THEN** ca ghi một khoản tiền mặt âm và sổ quỹ có dòng chi
+
+#### Scenario: Đơn QR chọn chuyển khoản
+- **WHEN** trả hàng đơn web đã trả bằng QR và chọn chuyển khoản lại
+- **THEN** tiền trong két không đổi và có một khoản chờ hoàn để người duyệt đánh dấu đã hoàn
+
+#### Scenario: Điểm, hóa đơn, hoa hồng
+- **WHEN** trả hàng đơn web của khách đã được tích điểm
+- **THEN** điểm bị thu hồi theo phần trả, có hóa đơn điều chỉnh nối hóa đơn gốc, và không phát sinh hoa hồng

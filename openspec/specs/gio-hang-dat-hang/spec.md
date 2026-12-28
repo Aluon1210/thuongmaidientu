@@ -66,7 +66,7 @@ Giỏ hàng MUST lưu biến thể và số lượng từ 1 đến 10, giữ đ�
 
 ### Requirement: Một cửa hàng giao cả đơn
 
-Đơn MUST được gán cho cửa hàng đang hoạt động gần khu vực giao nhất, cách dưới 100 km, có đủ số lượng của mọi món trong giỏ.
+Đơn MUST được gán cho cửa hàng đang hoạt động và đang nhận đơn trực tuyến, gần khu vực giao nhất, cách dưới bán kính giao trong Cài đặt, có đủ số lượng của mọi món trong giỏ.
 
 #### Scenario: Cửa hàng gần nhất thiếu một món
 
@@ -75,7 +75,7 @@ Giỏ hàng MUST lưu biến thể và số lượng từ 1 đến 10, giữ đ�
 
 #### Scenario: Không cửa hàng nào đủ
 
-- **WHEN** không cửa hàng nào trong bán kính 100 km có đủ mọi món
+- **WHEN** không cửa hàng nào trong bán kính giao có đủ mọi món
 - **THEN** không tạo đơn và trang chỉ ra món không đủ
 
 ### Requirement: Công tắc nhận đơn trực tuyến
