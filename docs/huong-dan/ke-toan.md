@@ -18,6 +18,15 @@ Ngân hàng tự báo tiền về vào máy: **sắp có**.
 
 ![Tiền về chưa khớp](anh/ke-toan-04-tien-ve-chua-khop.jpg)
 
+## Đối chiếu chuyển khoản gõ tay
+
+Mỗi ngày mở **Bán hàng** → **Đối chiếu chuyển khoản**, so từng dòng (mã giao dịch, số tiền) với sao kê ngân hàng.
+
+- Thấy tiền: bấm **Đã khớp sao kê**.
+- Không thấy: bấm **Không thấy tiền** và ghi chú. Đơn vẫn giữ nguyên, tiền két không đổi; quản lý hoặc chủ xử lý với thu ngân. Tiền về muộn thì bấm **Đã khớp sao kê**.
+
+Quản lý cửa hàng chỉ xem được cửa hàng của mình, không bấm được.
+
 ## Hoàn tiền cho khách
 
 **Cần hoàn tiền**: khách đã trả trước mà đơn bị hủy. Chuyển tiền lại cho khách ở ngân hàng **trước**, rồi mới bấm **Đã hoàn** và nhập mã giao dịch **(chưa bấm thử)**. Không sửa lại được.

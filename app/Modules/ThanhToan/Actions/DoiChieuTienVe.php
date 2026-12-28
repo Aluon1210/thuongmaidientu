@@ -3,6 +3,7 @@
 namespace App\Modules\ThanhToan\Actions;
 
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\TienIch;
 use App\Modules\ThanhToan\Events\TienDaVe;
 use App\Modules\ThanhToan\Models\TienVe;
 use Carbon\CarbonInterface;
@@ -40,6 +41,11 @@ class DoiChieuTienVe
             throw ValidationException::withMessages(['so_tien' => 'Số tiền phải lớn hơn 0.']);
         }
 
+        // Ma da ghi o thanh_toan (ke ca hoan tien) thi luc tao don se vuong chi muc khong trung: chan tu day.
+        if ($nguoi !== null && ($cau = $this->daDung($maGiaoDich)) !== null) {
+            throw ValidationException::withMessages(['ma_giao_dich' => $cau]);
+        }
+
         try {
             $khoan = TienVe::query()->create([
                 'so_tien' => $soTien,
@@ -52,11 +58,16 @@ class DoiChieuTienVe
             ]);
         } catch (UniqueConstraintViolationException) {
             if ($nguoi !== null) {
-                throw ValidationException::withMessages(['ma_giao_dich' => 'Mã giao dịch này đã dùng.']);
+                // Hai nguoi ghi cung luc: khong doc lai o day (MariaDB bao loi 1020 trong giao dich dang mo).
+                throw ValidationException::withMessages(['ma_giao_dich' => 'Mã giao dịch này đã dùng, vừa được ghi xong. Bấm lại để xem đơn nào.']);
             }
             $cu = TienVe::query()->where('ma_giao_dich', $maGiaoDich)->sole();
             if ($cu->so_tien !== $soTien) {
                 Log::warning('Bao tien ve lap lai nhung khac so tien', ['tien_ve' => $cu->id, 'so_tien_moi' => $soTien]);
+            } elseif ($cu->nguon === 'bam_tay') {
+                // Ngan hang bao dung ma va so tien da go tay: khong can ke toan doi chieu nua.
+                TienVe::query()->whereKey($cu->id)->where(fn (Builder $q) => $q->whereNull('doi_chieu')->orWhere('doi_chieu', '!=', 'khop'))
+                    ->update(['doi_chieu' => 'khop', 'doi_chieu_luc' => now(), 'nguoi_doi_chieu_id' => null]);
             }
 
             return $cu;
@@ -67,6 +78,48 @@ class DoiChieuTienVe
         }
 
         return $khoan;
+    }
+
+    private function daDung(string $maGiaoDich): ?string
+    {
+        $khoan = TienVe::query()->where('ma_giao_dich', $maGiaoDich)->first();
+        $don = $khoan->don_hang_id ?? DB::table('thanh_toan')->where('ma_giao_dich', $maGiaoDich)->value('don_hang_id');
+
+        return match (true) {
+            $don !== null => 'Mã giao dịch này đã dùng cho đơn '.TienIch::ma((int) $don).'.',
+            $khoan !== null => 'Mã giao dịch này đã dùng cho khoản '.TienIch::tien($khoan->so_tien).' ghi lúc '
+                .$khoan->nhan_luc->timezone('Asia/Ho_Chi_Minh')->format('H:i d/m/Y').', chưa gắn đơn.',
+            default => null,
+        };
+    }
+
+    /**
+     * Ket qua ke toan so khoan go tay voi sao ke. Chi danh dau: khong doi so tien, don hay tien ket.
+     * Chua doi chieu -> khop hoac khong thay; khong thay -> khop (tien ve muon); khop la cuoi.
+     *
+     * @throws ValidationException
+     */
+    public function doiChieuSaoKe(int $khoan, User $nguoi, bool $khop, string $ghiChu): bool
+    {
+        $ghiChu = trim($ghiChu);
+        if ((! $khop && $ghiChu === '') || mb_strlen($ghiChu) > 255) {
+            throw ValidationException::withMessages(['ghi_chu' => $khop ? 'Ghi chú tối đa 255 ký tự.' : 'Ghi rõ vì sao không thấy tiền, tối đa 255 ký tự.']);
+        }
+        $ketQua = $khop ? 'khop' : 'khong_thay';
+
+        return DB::transaction(function () use ($khoan, $nguoi, $khop, $ghiChu, $ketQua): bool {
+            // Dieu kien nam trong cau cap nhat: hai nguoi cung bam thi chi mot lan co tac dung.
+            $doi = TienVe::query()->whereKey($khoan)->where('nguon', 'bam_tay')->whereNotNull('don_hang_id')
+                ->where(fn (Builder $q) => $q->whereNull('doi_chieu')->when($khop, fn (Builder $q) => $q->orWhere('doi_chieu', 'khong_thay')))
+                ->update(['doi_chieu' => $ketQua, 'doi_chieu_luc' => now(), 'nguoi_doi_chieu_id' => $nguoi->id, 'ghi_chu_doi_chieu' => $ghiChu === '' ? null : $ghiChu]) === 1;
+            if ($doi) {
+                activity()->performedOn(TienVe::query()->findOrFail($khoan))->causedBy($nguoi)->event('doi_chieu')
+                    ->withProperties(['ket_qua' => $ketQua, 'ghi_chu' => $ghiChu])
+                    ->log($khop ? 'Đã khớp sao kê' : 'Không thấy tiền trong sao kê');
+            }
+
+            return $doi;
+        });
     }
 
     /** Ma tam cua gio (TQ...) hoac ma don (DH...) trong noi dung; ngan hang co the them chu truoc sau. */

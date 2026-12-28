@@ -21,7 +21,6 @@ Việc phải làm, người làm, thứ tự và trạng thái: chỉ xem [bả
 ## Chờ chủ quyết
 
 2. **Quên đóng ca:** ca hôm trước vẫn mở và vẫn bán được. Quyết trước QUAY-12.
-4. **Thu ngân tự gõ mã giao dịch chuyển khoản** (chưa nối ngân hàng): kế toán đối chiếu sao kê hằng ngày. Chủ chốt 28/12/2026 đặt ngưỡng duyệt cho giảm giá lớn và phiếu "Nộp về công ty" (đang làm, `nguong-duyet-giam-gia-nop-quy`); phần chuyển khoản chưa quyết.
 
 ## Lỗi nhỏ đã thấy, chưa có thẻ
 

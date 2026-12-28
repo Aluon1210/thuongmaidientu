@@ -79,7 +79,7 @@ class DoiChieuTienVeTest extends TestCase
         }
         $this->assertSame('TQ7K2M9QXA', TienVe::query()->sole()->ma_tham_chieu);
 
-        $this->expectExceptionMessage('Mã giao dịch này đã dùng.');
+        $this->expectExceptionMessage('Mã giao dịch này đã dùng cho khoản');
         app(DoiChieuTienVe::class)->nhan(500_000, 'TQ7K2M9QXA', 'FT2612220001', $this->thuNgan);
     }
 

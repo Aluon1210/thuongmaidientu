@@ -24,7 +24,14 @@ return new class extends Migration
             $table->timestamp('xu_ly_luc')->nullable();
             $table->foreignId('nguoi_xu_ly_id')->nullable()->constrained('users');
             $table->string('ghi_chu_xu_ly')->nullable();
+            // Ke toan doi chieu khoan go tay voi sao ke: khop, khong_thay; trong la chua doi chieu.
+            $table->string('doi_chieu', 20)->nullable();
+            $table->timestamp('doi_chieu_luc')->nullable();
+            $table->foreignId('nguoi_doi_chieu_id')->nullable()->constrained('users');
+            $table->string('ghi_chu_doi_chieu')->nullable();
             $table->timestamps();
+
+            $table->index(['nguon', 'doi_chieu']);
         });
     }
 
