@@ -91,6 +91,9 @@ Schedule::command('model:prune', ['--model' => [LuotTruyCap::class, LenhChanIp::
 // Bao nguoi truc khi hang doi dung; gui tong ket loi lap (VH-04).
 Schedule::call(KiemNhipHangDoi::chay(...))->name('kiem-nhip-hang-doi')->everyFiveMinutes();
 
+// Xoa nhat ky hoat dong qua activitylog.clean_after_days (VH-13). Thieu --force thi may chu that tu huy lenh.
+Schedule::command('activitylog:clean --force')->dailyAt('02:00')->timezone(NhacKiemKe::GIO);
+
 // Sao luu tu dong moi dem (chi chay tren server co bat scheduler).
 Schedule::command('backup:clean')->dailyAt('01:00');
 Schedule::command('backup:run')->dailyAt('01:30');

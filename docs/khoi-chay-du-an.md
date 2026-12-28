@@ -351,6 +351,8 @@ sudo install -m 644 deploy/khoinghiep-lich.cron /etc/cron.d/khoinghiep
 
 Kiểm tra: `systemctl status khoinghiep-hang-doi` báo `active (running)`; `sudo -u www-data php artisan schedule:list` liệt kê các việc.
 
+Dọn nhật ký hoạt động (VH-13): 02:00 giờ Việt Nam mỗi ngày, `activitylog:clean --force` xóa bản ghi quá `clean_after_days` trong `config/activitylog.php` (365 ngày). Lệnh lỗi thì người trực nhận thư (VH-04). Chạy tay trên máy chủ thật cũng cần `--force`; bản đã xóa chỉ còn trong bản sao lưu.
+
 Quay lui: `sudo systemctl disable --now khoinghiep-hang-doi && sudo rm /etc/cron.d/khoinghiep`.
 
 ### 9.6. Nghiệm thu
