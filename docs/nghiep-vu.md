@@ -100,9 +100,9 @@ Doanh nghiệp
 | Vai trò | Quyền mặc định |
 |---|---|
 | Chủ doanh nghiệp | Mọi quyền |
-| Quản lý | Xem, tạo, sửa, xóa đơn vị và nhân viên trong phạm vi của mình; xem bảng tổng quan (gồm lãi gộp) và xếp hạng cửa hàng; xem và xử lý đơn trực tuyến; duyệt chứng từ; mọi quyền của Thủ kho và Kế toán |
-| Kế toán | Xem đơn vị, nhân viên, bảng tổng quan (gồm lãi gộp), xếp hạng cửa hàng, đơn trực tuyến, phiếu nhập và sổ kho; thêm, sửa nhà cung cấp, xem công nợ và ghi phiếu chi (những việc này chỉ khi đang làm ở cấp công ty) |
-| Thủ kho | Xem nhà cung cấp, sản phẩm, sổ kho; tạo sản phẩm mới; lập, sửa, hoàn thành phiếu nhập trong phạm vi |
+| Quản lý | Xem, tạo, sửa, xóa đơn vị và nhân viên trong phạm vi của mình; xem bảng tổng quan (gồm lãi gộp) và xếp hạng cửa hàng; xem và xử lý đơn trực tuyến; duyệt chứng từ; xem, duyệt, từ chối, trả lời đánh giá (chỉ khi đang làm ở cấp công ty); mọi quyền của Thủ kho và Kế toán |
+| Kế toán | Xem đơn vị, nhân viên, bảng tổng quan (gồm lãi gộp), xếp hạng cửa hàng, đơn trực tuyến, phiếu nhập và sổ kho; thêm, sửa nhà cung cấp, xem công nợ và ghi phiếu chi (những việc này chỉ khi đang làm ở cấp công ty); xem giá vốn |
+| Thủ kho | Xem nhà cung cấp, sản phẩm, sổ kho; tạo sản phẩm mới; lập, sửa, hoàn thành phiếu nhập trong phạm vi; không xem giá vốn, chỉ thấy giá trên phiếu nhập do mình lập |
 | Thu ngân | Xem và xử lý đơn trực tuyến; bán tại quầy thêm ở giai đoạn 4 |
 
 ### 3.3 Phạm vi dữ liệu
@@ -175,6 +175,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 - **Phiếu chờ duyệt** (KHO-07): phiếu nhập, chuyển kho, kiểm kê đang chờ gom ở trang "Chờ duyệt" (`/admin/cho-duyet`), có số đếm trên trình đơn; người duyệt được báo chuông khi có phiếu mới.
 - **Màn hình phiếu nhập:** lập bản nháp bằng cách quét mã hoặc tìm tên, gõ giá chưa thuế, xem trước tiền thuế và tổng, rồi hoàn thành để hàng vào kho. Phiếu vượt hạn mức thì chờ duyệt: người được duyệt bấm Duyệt hoặc Từ chối kèm lý do, người lập thấy lý do trên phiếu bị trả về. Phiếu đã hoàn thành chỉ xem.
 - **Giá vốn tính theo bình quân.**
+- **Xem giá vốn là quyền riêng** (`Xem:GiaVon`, chốt 28/12/2026): Chủ, Quản lý, Kế toán có. Người không có quyền không thấy giá vốn ở Sổ kho, lãi gộp và giá trị tồn theo giá vốn ở bảng tổng quan, và giá trên phiếu nhập do người khác lập; sửa bản nháp của người khác thì phải gõ lại giá (khác 0) theo hóa đơn.
 - **Giá nhập trên phiếu là giá chưa thuế GTGT, thuế ghi riêng** (chủ chốt 23/12/2026, kế toán chưa xác nhận). Tổng tiền phiếu gồm thuế. Giá vốn, kể cả tồn đầu kỳ, là giá chưa thuế. Phiếu đã hoàn thành không sửa, không xóa.
 - **Phiếu:** nhập hàng, chuyển kho, kiểm kê. Tồn kho chỉ đổi qua phiếu.
 - **Cách chuyển kho** (KHO-06): nơi gửi lập phiếu, người duyệt được nơi gửi duyệt thì hàng rời kho; nơi nhận xác nhận mới vào tồn, theo giá vốn lúc xuất. Hàng đang trên đường không tính ở đâu. Đang chuyển không hủy được. Nhận thiếu thì vẫn nhận theo phiếu rồi kiểm kê phần thiếu ở nơi nhận (QĐ-06). Chuyển sang chuỗi khác phải do người quản lý cả hai nơi lập.

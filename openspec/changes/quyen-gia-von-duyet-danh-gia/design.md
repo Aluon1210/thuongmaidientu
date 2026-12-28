@@ -17,7 +17,7 @@ Khảo sát bằng tìm kiếm văn bản và đọc mã (worktree không có ch
 - **Tên quyền `Xem:GiaVon`** theo quy ước `HanhDong:ChuThe`, khai ở `custom_permissions`, kiểm bằng `$user->can()`. Không thêm lớp mới.
 - **Vai trò:** thêm vào `RoleSeeder::KE_TOAN`; "Quản lý" đã gồm `KE_TOAN`. Kho mã chỉ có một vai trò "Quản lý" dùng chung cho vùng, chuỗi và cửa hàng nên quản lý cửa hàng cũng thấy giá vốn.
 - **Phiếu "của chính mình"** là `nguoi_tao_id` trùng người xem. Một hàm `PhieuNhapHangResource::xemGia($phieu)` dùng cho danh sách, trang xem, trang sửa.
-- **Sửa nháp của người khác:** vẫn được (không mất quyền cũ) nhưng ô giá để trống. Đã cân nhắc chặn sửa trong `PhieuNhapHangPolicy`, bỏ vì làm thủ kho mất việc đang làm được.
+- **Sửa nháp của người khác:** vẫn được (không mất quyền cũ) nhưng ô giá để trống, bắt buộc gõ lại và khác 0 trước khi lưu hoặc gửi duyệt. Đã cân nhắc chặn sửa trong `PhieuNhapHangPolicy`, bỏ vì làm thủ kho mất việc đang làm được.
 - **Chờ duyệt:** người thiếu quyền nhận `tong_tien` là null ngay trong truy vấn `ChoDuyet`.
 - **Tổng quan:** thiếu quyền thì không chạy truy vấn giá vốn; `BaoCaoBanHang::giaTriTon` không tính giá vốn. Nhãn quyền `View:TongQuan` bỏ "(gồm lãi gộp)".
 - **Đánh giá:** không vai trò mẫu nào đang duyệt bình luận và không có vai trò quản lý nội dung, nên cấp cho "Quản lý". `DanhGiaPolicy` giữ điều kiện đơn vị gốc.
@@ -34,4 +34,4 @@ Quay lui: hoàn tác mã; quyền thừa trong cơ sở dữ liệu không gây 
 
 ## Phê duyệt
 
-Chờ phiên điều phối duyệt (chủ cho điều phối tự quyết ngày 28/12/2026).
+Phiên điều phối duyệt ngày 28/12/2026 (chủ cho điều phối tự quyết), thêm: ô giá để trống phải gõ lại, không nhận 0 hay trống; chấp nhận quản lý cửa hàng thấy giá vốn và duyệt đánh giá chỉ ở đơn vị gốc, chủ xem lại sau.

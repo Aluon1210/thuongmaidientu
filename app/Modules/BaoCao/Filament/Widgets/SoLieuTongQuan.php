@@ -60,11 +60,6 @@ class SoLieuTongQuan extends StatsOverviewWidget
     private function oDoanhThu(): array
     {
         $doanhThu = (int) $this->donTrongKy()->sum('tong_tien');
-        $doanhThuTruocThue = BaoCaoBanHang::doanhThuTruocThue($this->donTrongKy());
-        $giaVon = (int) $this->donTrongKy()
-            ->join('chi_tiet_don_hang', 'chi_tiet_don_hang.don_hang_id', '=', 'don_hang.id')
-            ->selectRaw('coalesce(sum(chi_tiet_don_hang.so_luong * chi_tiet_don_hang.gia_von), 0) as gia_von')
-            ->value('gia_von');
 
         $moTaDoanhThu = 'Đơn hoàn thành trong kỳ, đã trừ hàng trả';
         $kyTruoc = (int) BaoCaoBanHang::donHoanThanhKyTruoc($this->loc())->whereIn('don_hang.don_vi_id', $this->donViTinhSo())->sum('tong_tien');
@@ -78,9 +73,24 @@ class SoLieuTongQuan extends StatsOverviewWidget
             Stat::make('Doanh thu', TienIch::tien($doanhThu))
                 ->description($moTaDoanhThu)
                 ->url(XepHangCuaHang::canAccess() ? XepHangCuaHang::getUrl() : null),
-            Stat::make('Lãi gộp', TienIch::tien($doanhThuTruocThue - $giaVon))
-                ->description('Doanh thu đã tách thuế GTGT, trừ giá vốn'),
+            ...(self::xemGiaVon() ? [$this->oLaiGop()] : []),
         ];
+    }
+
+    private function oLaiGop(): Stat
+    {
+        $giaVon = (int) $this->donTrongKy()
+            ->join('chi_tiet_don_hang', 'chi_tiet_don_hang.don_hang_id', '=', 'don_hang.id')
+            ->selectRaw('coalesce(sum(chi_tiet_don_hang.so_luong * chi_tiet_don_hang.gia_von), 0) as gia_von')
+            ->value('gia_von');
+
+        return Stat::make('Lãi gộp', TienIch::tien(BaoCaoBanHang::doanhThuTruocThue($this->donTrongKy()) - $giaVon))
+            ->description('Doanh thu đã tách thuế GTGT, trừ giá vốn');
+    }
+
+    private static function xemGiaVon(): bool
+    {
+        return Auth::user()?->can('Xem:GiaVon') === true;
     }
 
     private function oDonBan(): Stat
@@ -126,6 +136,11 @@ class SoLieuTongQuan extends StatsOverviewWidget
 
     private function oGiaTriTon(): Stat
     {
+        if (! self::xemGiaVon()) {
+            return Stat::make('Giá trị tồn kho', TienIch::tien(BaoCaoBanHang::giaTriTon($this->donViTinhSo(), kemGiaVon: false)['gia_ban']))
+                ->description('Theo giá bán, hiện tại');
+        }
+
         $ton = BaoCaoBanHang::giaTriTon($this->donViTinhSo());
 
         return Stat::make('Giá trị tồn kho', TienIch::tien($ton['gia_von']))

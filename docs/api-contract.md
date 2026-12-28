@@ -370,7 +370,7 @@ Từ chối khi cặp đơn vị, biến thể đã có dòng **sổ kho** (trư
 - **`$duLieu`:** `tu_don_vi_id`, `den_don_vi_id` (cửa hàng hoặc kho đang hoạt động, khác nhau), `ghi_chu` (tối đa 255), `dong` = `[['bien_the_id' => …, 'so_luong' => …]]`, 1–500 dòng, không trùng mặt hàng, số lượng 1 đến 1.000.000.
 - **Ô chọn:** nơi gửi lấy `OrgUnit::queryVisibleTo($user)`; nơi nhận lấy mọi cửa hàng, kho đang hoạt động **cùng chuỗi** với nơi gửi (không lọc theo phạm vi người dùng), người bao trùm được chuỗi khác mới thấy thêm.
 - **Nút Nhận:** hiện khi `trang_thai = dang_chuyen`, `can('Update:PhieuChuyenKho')` và `canAccessUnit($phieu->denDonVi)`. Đang chuyển thì không có nút Hủy.
-- **Giá vốn:** màn hình chuyển kho **không hiện** `chiTiet.gia_von` (không cần cho việc lập, duyệt, nhận; theo mục 1 của tài liệu này). Lưu ý: hiện chưa có quyền "xem giá vốn" riêng, Thủ kho vẫn thấy giá vốn ở Sổ kho và giá nhập trên phiếu nhập.
+- **Giá vốn:** màn hình chuyển kho **không hiện** `chiTiet.gia_von` (không cần cho việc lập, duyệt, nhận; theo mục 1 của tài liệu này). Giá vốn và giá nhập trên phiếu của người khác chỉ trả cho người có quyền `Xem:GiaVon`.
 - **Nơi nhận ngừng hoạt động khi đang chuyển:** vẫn nhận được, đừng ẩn nút Nhận.
 - **Nhận thiếu:** không có ô "số thực nhận". Ghi rõ trên màn hình: nhận theo phiếu, phần thiếu thì kiểm kê ở nơi nhận.
 - **Lỗi:** `AuthorizationException`; `ValidationException`, khóa theo ô (`tu_don_vi_id`, `den_don_vi_id`, `ghi_chu`, `dong…`) hoặc `phieu` (đã xử lý, đã đổi, không đủ hàng để xuất). Câu báo hiện thẳng cho người dùng.
@@ -605,7 +605,7 @@ Chủ bỏ ngày 25/12/2026. Lớp `MaPin` và khối đặt PIN trong trang H�
 - Trạng thái: `DanhGia::TRANG_THAI`. `email` bị giấu khỏi mảng và JSON của mô hình: muốn hiện trong quản trị thì lấy thẳng thuộc tính (`->state(fn (DanhGia $record) => $record->email)`), không đưa vào biểu mẫu.
 - Điểm trung bình và số lượt tính lúc đọc; duyệt, từ chối, xóa thì đổi ngay.
 
-**Quyền.** `ViewAny`, `View`, `Update` (duyệt, từ chối, trả lời), `Delete:DanhGia`, đều chỉ có tác dụng khi đang làm ở **đơn vị gốc**. Không vai trò mẫu nào có. Khai ở `resources.manage` cho `DanhGiaResource`; không để `shield:generate` ghi đè `DanhGiaPolicy`. Không có nút tạo, nút xóa.
+**Quyền.** `ViewAny`, `View`, `Update` (duyệt, từ chối, trả lời), `Delete:DanhGia`, đều chỉ có tác dụng khi đang làm ở **đơn vị gốc**. Vai trò mẫu "Quản lý" có `ViewAny`, `View`, `Update`. Khai ở `resources.manage` cho `DanhGiaResource`; không để `shield:generate` ghi đè `DanhGiaPolicy`. Không có nút tạo, nút xóa.
 
 **Màn hình:** `/admin/danh-gia`. Nút trong bảng của Filament bị bỏ qua mà không báo gì khi dòng vừa đổi trạng thái ở máy khác; màn hình khác dùng `KiemDuyetNoiDung` (ND-07) làm theo `DanhGiaResource::thaoTac` và `excludeQueryWhenResolvingRecord()` ở `ListDanhGia`.
 

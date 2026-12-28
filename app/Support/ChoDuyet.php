@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Notification as NotificationFacade;
 
 /**
  * Phieu kho dang cho ma nguoi nay duyet duoc va mo duoc (the KHO-07). Luat duyet nam o choDuyet() cua tung lop nghiep vu.
- * Khong tra gia von.
+ * Khong tra gia von; tong tien phieu nhap chi tra cho nguoi co Xem:GiaVon.
  */
 class ChoDuyet
 {
@@ -107,7 +107,7 @@ class ChoDuyet
             }
 
             $cot = match ($loai) {
-                'phieu_nhap_hang' => 'don_vi_id, null as den_don_vi_id, tong_tien',
+                'phieu_nhap_hang' => 'don_vi_id, null as den_don_vi_id, '.($nguoi->can('Xem:GiaVon') ? 'tong_tien' : 'null as tong_tien'),
                 'phieu_chuyen_kho' => 'tu_don_vi_id as don_vi_id, den_don_vi_id, null as tong_tien',
                 default => 'don_vi_id, null as den_don_vi_id, null as tong_tien',
             };

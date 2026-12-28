@@ -50,7 +50,7 @@ Tài liệu này trả lời: **ai làm được việc gì trên hệ thống, 
 | TN6 | Kế toán | Nhân viên giữ vai trò Kế toán | Theo dõi công nợ, doanh thu, chứng từ | Hầu hết chỉ xem; ghi được nhà cung cấp và phiếu chi |
 | TN7 | Quản lý | Quản lý chuỗi, vùng, tỉnh hoặc cửa hàng | Duyệt, giao việc, xem số liệu nơi mình quản | Có đủ quyền của TN4, TN5, TN6 trong phạm vi của mình |
 | TN8 | Chủ doanh nghiệp | Vai trò `super_admin`, chỉ đặt ở đơn vị gốc | Cấu hình, danh mục hàng, phân quyền, xem toàn công ty | Mọi quyền; vẫn phải có phân công ở cửa hàng mới bán tại quầy |
-| TN9 | Người soạn nội dung | Vai trò do chủ tự tạo, có quyền bài viết ở đơn vị gốc | Viết tin, trang tĩnh, duyệt đánh giá | Vai trò mẫu chưa có; hiện chủ làm việc này |
+| TN9 | Người soạn nội dung | Vai trò do chủ tự tạo, có quyền bài viết ở đơn vị gốc | Viết tin, trang tĩnh, duyệt đánh giá | Vai trò mẫu chưa có; hiện chủ làm việc này, riêng đánh giá thì Quản lý ở đơn vị gốc cũng duyệt được |
 
 "Người giao", "người bán", "người lập phiếu", "người duyệt" là **vai trong một ca**, không phải tác nhân riêng. Ví dụ người giao là nhân viên của cửa hàng được chọn lúc xác nhận đơn.
 
@@ -1645,7 +1645,7 @@ Mọi ca làm đổi tồn trong nhóm này theo QT5 (một chỗ đổi tồn),
 **Luồng chính**
 
 1. Người xem lọc theo nơi, sản phẩm, khoảng ngày.
-2. Hệ thống hiện từng lần tăng giảm: lúc ghi, nơi, món, số lượng, tồn sau, giá vốn, chứng từ, người làm.
+2. Hệ thống hiện từng lần tăng giảm: lúc ghi, nơi, món, số lượng, tồn sau, giá vốn (chỉ người có quyền xem giá vốn), chứng từ, người làm.
 3. Người xem bấm vào chứng từ để mở phiếu hoặc đơn gốc.
 
 **Luồng khác và lỗi**
@@ -2893,7 +2893,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 | | |
 |---|---|
 | **Trạng thái** | Đã có |
-| **Tác nhân** | Chủ, Người soạn nội dung, đang làm ở đơn vị gốc |
+| **Tác nhân** | Chủ, Quản lý, Người soạn nội dung, đang làm ở đơn vị gốc |
 | **Vào từ** | Nội dung › Đánh giá, bình luận (`/admin/danh-gia`) |
 | **Điều kiện trước** | Có quyền đánh giá |
 | **Kết quả** | Đánh giá được duyệt hiện ở trang sản phẩm, điểm trung bình đổi |
@@ -3524,7 +3524,6 @@ Những điểm này lộ ra khi so luồng với mã. Tài liệu này **chưa 
 | 6 | Kế toán mẫu không xem được sản phẩm, trong khi nghiệp vụ giao kế toán xác nhận thuế suất | Cấp quyền chỉ xem sản phẩm cho Kế toán |
 | 7 | Thu ngân mẫu không có quyền khách hàng, mà đổi điểm cần biết số điểm của khách | Khi làm KH-03, chỉ trả số điểm theo số điện thoại, không mở cả hồ sơ |
 | 8 | Chủ và quản lý cấp trên không bán tại quầy được nếu không có phân công ở cửa hàng | Ghi vào hướng dẫn (VH-07) để không tưởng là lỗi |
-| 9 | Mọi người xem sổ kho đều thấy giá vốn | Chủ chốt ai được thấy giá vốn |
 
 ### 10.3 Câu hỏi chủ cần trả lời
 

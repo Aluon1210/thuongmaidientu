@@ -36,6 +36,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use UnitEnum;
 
@@ -140,7 +141,10 @@ class PhieuNhapHangResource extends Resource
                         // Textarea de ten dai tu xuong dong tren dien thoai.
                         Textarea::make('ten')->label('Mặt hàng')->rows(1)->autosize()->readOnly()->dehydrated(false)->columnSpan(['default' => 2, 'md' => 3]),
                         TextInput::make('so_luong')->label('Số lượng')->integer()->minValue(1)->maxValue(1_000_000)->required()->live(onBlur: true),
-                        TextInput::make('gia_nhap')->label('Giá chưa thuế (đ)')->integer()->minValue(0)->maxValue(1_000_000_000)->required()->live(onBlur: true),
+                        TextInput::make('gia_nhap')->label('Giá chưa thuế (đ)')->integer()->maxValue(1_000_000_000)->required()->live(onBlur: true)
+                            // O da bi de trong vi khong duoc xem gia: phai go lai, khong nhan 0.
+                            ->minValue(fn (CreatePhieuNhapHang|EditPhieuNhapHang $livewire): int => self::cheGia($livewire) ? 1 : 0)
+                            ->helperText(fn (CreatePhieuNhapHang|EditPhieuNhapHang $livewire): ?string => self::cheGia($livewire) ? 'Gõ theo hóa đơn nhà cung cấp.' : null),
                         Select::make('thue_suat')->label('Thuế suất')->options(SanPham::THUE_SUAT)->required()->selectablePlaceholder(false)->live(),
                     ])
                     ->default([])
@@ -166,7 +170,7 @@ class PhieuNhapHangResource extends Resource
                 TextColumn::make('created_at')->label('Lập lúc')->dateTime('d/m/Y H:i', self::GIO),
                 TextColumn::make('nhaCungCap.ten')->label('Nhà cung cấp')->searchable()->wrap(),
                 TextColumn::make('donVi.name')->label('Nơi nhận'),
-                TextColumn::make('tong_tien')->label('Tổng tiền')->alignEnd()->formatStateUsing(fn (int $state): string => TienIch::tien($state)),
+                TextColumn::make('tong_tien')->label('Tổng tiền')->alignEnd()->formatStateUsing(fn (int $state, PhieuNhapHang $record): string => self::xemGia($record) ? TienIch::tien($state) : '—'),
                 TextColumn::make('trang_thai')
                     ->label('Trạng thái')
                     ->badge()
@@ -186,6 +190,7 @@ class PhieuNhapHangResource extends Resource
     public static function infolist(Schema $schema): Schema
     {
         $tien = fn (int|string $state): string => TienIch::tien((int) $state);
+        $duocXem = fn (ViewPhieuNhapHang $livewire): bool => self::xemGia($livewire->getRecord());
 
         return $schema->columns(1)->components([
             Section::make('Phiếu')->columns(['default' => 2, 'md' => 4])->schema([
@@ -198,16 +203,16 @@ class PhieuNhapHangResource extends Resource
                 TextEntry::make('created_at')->label('Lập lúc')->dateTime('d/m/Y H:i', self::GIO),
                 TextEntry::make('hoan_thanh_luc')->label('Nhập kho lúc')->dateTime('d/m/Y H:i', self::GIO)->placeholder('—'),
                 TextEntry::make('ghi_chu')->label('Ghi chú')->placeholder('—'),
-                TextEntry::make('tien_hang')->label('Tiền hàng')->state(fn (PhieuNhapHang $record): string => TienIch::tien($record->tong_tien - $record->tien_thue)),
-                TextEntry::make('tien_thue')->label('Thuế GTGT')->formatStateUsing($tien),
-                TextEntry::make('tong_tien')->label('Tổng tiền')->formatStateUsing($tien)->weight('bold'),
+                TextEntry::make('tien_hang')->label('Tiền hàng')->state(fn (PhieuNhapHang $record): string => TienIch::tien($record->tong_tien - $record->tien_thue))->visible($duocXem),
+                TextEntry::make('tien_thue')->label('Thuế GTGT')->formatStateUsing($tien)->visible($duocXem),
+                TextEntry::make('tong_tien')->label('Tổng tiền')->formatStateUsing($tien)->weight('bold')->visible($duocXem),
             ]),
             Section::make('Hàng nhập')->schema([
                 RepeatableEntry::make('chiTiet')->hiddenLabel()->columns(['default' => 2, 'md' => 6])->schema([
                     TextEntry::make('ten')->label('Mặt hàng')->columnSpan(['default' => 2, 'md' => 3])
                         ->state(fn (ChiTietPhieuNhapHang $record): string => self::tenHang($record->bienThe)),
                     TextEntry::make('so_luong')->label('Số lượng'),
-                    TextEntry::make('gia_nhap')->label('Giá chưa thuế')->formatStateUsing($tien),
+                    TextEntry::make('gia_nhap')->label('Giá chưa thuế')->formatStateUsing($tien)->visible($duocXem),
                     TextEntry::make('thue_suat')->label('Thuế suất')->formatStateUsing(fn (string $state): string => SanPham::THUE_SUAT[$state] ?? $state),
                 ]),
             ]),
@@ -222,6 +227,17 @@ class PhieuNhapHangResource extends Resource
             'view' => ViewPhieuNhapHang::route('/{record}'),
             'edit' => EditPhieuNhapHang::route('/{record}/edit'),
         ];
+    }
+
+    /** Gia cua phieu: nguoi co quyen xem gia von, hoac nguoi lap phieu. */
+    public static function xemGia(Model $phieu): bool
+    {
+        return self::nguoi()->can('Xem:GiaVon') || (int) $phieu->getAttribute('nguoi_tao_id') === self::nguoi()->id;
+    }
+
+    private static function cheGia(CreatePhieuNhapHang|EditPhieuNhapHang $livewire): bool
+    {
+        return $livewire instanceof EditPhieuNhapHang && ! self::xemGia($livewire->getRecord());
     }
 
     public static function suaDuoc(PhieuNhapHang $phieu): bool

@@ -44,7 +44,7 @@ Người không có `Xem:GiaVon` MUST NOT nhận được giá nhập, tiền h�
 
 #### Scenario: Sửa bản nháp của người khác
 - **WHEN** thủ kho mở trang sửa một bản nháp do người khác lập
-- **THEN** ô giá để trống và phải gõ lại theo hóa đơn nhà cung cấp mới lưu hoặc hoàn thành được
+- **THEN** ô giá để trống; để trống hoặc gõ 0 thì không lưu và không gửi duyệt được, phải gõ lại theo hóa đơn nhà cung cấp
 
 #### Scenario: Ngoài phạm vi đơn vị
 - **WHEN** người có `Xem:GiaVon` mở phiếu của đơn vị ngoài phạm vi
