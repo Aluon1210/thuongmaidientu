@@ -60,6 +60,20 @@ return [
             'report' => false,
         ],
 
+        // VH-02: noi sao luu ben ngoai, nha cung cap nao tuong thich S3 cung duoc.
+        'sao_luu' => [
+            'driver' => 's3',
+            'key' => env('SAO_LUU_KEY'),
+            'secret' => env('SAO_LUU_SECRET'),
+            'region' => env('SAO_LUU_REGION') ?: 'us-east-1',
+            'bucket' => env('SAO_LUU_BUCKET'),
+            'endpoint' => env('SAO_LUU_ENDPOINT') ?: null,
+            'use_path_style_endpoint' => (bool) env('SAO_LUU_PATH_STYLE', false),
+            // Loi tai len phai nem ngoai le de bao duoc nguoi truc.
+            'throw' => true,
+            'report' => false,
+        ],
+
     ],
 
     /*
