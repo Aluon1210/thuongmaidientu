@@ -145,29 +145,75 @@ class RaSoatTienVaBieuMauTest extends TestCase
         $this->assertSame(1, DB::table('don_hang')->count());
     }
 
-    /**
-     * Ghi nhan hien trang (muc trung binh, chua sua): dat don tra khi nhan chi co khoa 10 giay moi tai khoan,
-     * dang ky tai khoan khong gioi han so lan. Khi them tran thi dao lai hai kiem thu nay.
-     */
-    public function test_hien_trang_dat_don_tra_khi_nhan_chua_co_tran_theo_gio(): void
+    public function test_dat_don_bi_chan_khi_qua_tran_theo_tai_khoan_va_so_dien_thoai(): void
     {
-        $khach = User::factory()->create();
+        [$khach, $dat] = $this->chuanBiDat();
+
+        for ($i = 0; $i < 5; $i++) {
+            $dat($khach, '0900000000');
+        }
+
+        // Cung tai khoan doi so, hoac tai khoan khac dung lai so: deu bi chan.
+        foreach ([[$khach, '0900000001'], [User::factory()->create(), '0900000000']] as [$ai, $so]) {
+            try {
+                $dat($ai, $so);
+                $this->fail('Phải bị chặn');
+            } catch (ValidationException $e) {
+                $this->assertMatchesRegularExpression('/thử lại sau (9|10) phút/u', $e->errors()['dat_hang'][0]);
+            }
+        }
+        $this->assertSame(5, DB::table('don_hang')->count());
+
+        $this->travel(10)->minutes();
+        $dat($khach, '0900000000');
+        $this->assertSame(6, DB::table('don_hang')->count());
+    }
+
+    public function test_dat_don_bi_chan_khi_qua_tran_theo_dia_chi_mang(): void
+    {
+        config(['gioi-han.dat_don_ip.so_lan' => 2]);
+        [, $dat] = $this->chuanBiDat();
+
+        $dat(User::factory()->create(), '0900000001');
+        $dat(User::factory()->create(), '0900000002');
+        $this->expectException(ValidationException::class);
+        $dat(User::factory()->create(), '0900000003');
+    }
+
+    public function test_dang_ky_bi_gioi_han_so_tai_khoan_moi(): void
+    {
+        $gui = function (int $i): TestResponse {
+            auth()->logout();
+
+            return $this->post(route('register.store'), [
+                'name' => 'Khach', 'email' => "khach{$i}@example.com", 'so_dien_thoai' => '0900000000', 'dia_chi' => 'x',
+                'password' => 'password', 'password_confirmation' => 'password',
+            ]);
+        };
+
+        // Gui sai khong mat luot.
+        for ($i = 0; $i < 10; $i++) {
+            $this->post(route('register.store'), [])->assertSessionHasErrors('email');
+        }
+        for ($i = 0; $i < 5; $i++) {
+            $gui($i)->assertSessionHasNoErrors();
+        }
+        $gui(5)->assertSessionHasErrors(['email' => 'Đã có nhiều tài khoản được tạo từ mạng này. Thử lại sau 60 phút.']);
+        $this->assertDatabaseMissing('users', ['email' => 'khach5@example.com']);
+    }
+
+    /** @return array{User, \Closure(User, string): int} */
+    private function chuanBiDat(): array
+    {
         DB::table('ton_kho')->update(['so_luong' => 100]);
         $cua = DB::table('org_units')->where('code', 'A02')->first(['latitude', 'longitude']);
         $gia = (int) DB::table('bien_the')->where('id', $this->op)->value('gia_ban');
 
-        for ($i = 0; $i < 12; $i++) {
-            app(DatHang::class)->handle($khach, [$this->op => 1], (float) $cua->latitude, (float) $cua->longitude,
-                ['ten' => 'A', 'so_dien_thoai' => '0900000000', 'dia_chi' => 'x'], $gia);
+        return [User::factory()->create(), function (User $khach, string $so) use ($cua, $gia): int {
             $this->travel(11)->seconds();
-        }
-        $this->assertSame(12, DB::table('don_hang')->count());
-    }
 
-    public function test_hien_trang_dang_ky_chua_gioi_han_so_lan(): void
-    {
-        for ($i = 0; $i < 30; $i++) {
-            $this->post(route('register.store'), [])->assertSessionHasErrors('email')->assertStatus(302);
-        }
+            return app(DatHang::class)->handle($khach, [$this->op => 1], (float) $cua->latitude, (float) $cua->longitude,
+                ['ten' => 'A', 'so_dien_thoai' => $so, 'dia_chi' => 'x'], $gia);
+        }];
     }
 }
