@@ -61,6 +61,14 @@ class ViewPhieuNhapHang extends ViewRecord
                 ->schema([Textarea::make('ly_do')->label('Lý do')->required()->maxLength(255)])
                 ->action($this->chay(fn (NhapHang $nhap, User $nguoi, int $id, array $data) => $nhap->tuChoi($nguoi, $id, $data['ly_do']), 'Đã từ chối, phiếu trở về bản nháp.')),
             EditAction::make()->visible(fn (PhieuNhapHang $record): bool => PhieuNhapHangResource::suaDuoc($record)),
+            Action::make('huy')
+                ->label('Hủy phiếu')
+                ->color('danger')
+                ->databaseTransaction(false)
+                ->visible(fn (PhieuNhapHang $record): bool => PhieuNhapHangResource::suaDuoc($record))
+                ->requiresConfirmation()
+                ->modalDescription('Phiếu chuyển thành "Đã hủy", không hoàn thành được nữa.')
+                ->action($this->chay(fn (NhapHang $nhap, User $nguoi, int $id) => $nhap->huy($nguoi, $id), 'Đã hủy phiếu.')),
         ];
     }
 

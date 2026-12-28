@@ -119,6 +119,24 @@ class NhapHang
     }
 
     /**
+     * Huy ban nhap lap thua, de no khong chan kiem ke.
+     *
+     * @throws AuthorizationException
+     * @throws ValidationException
+     */
+    public function huy(User $nguoi, int $id): PhieuNhapHang
+    {
+        $phieu = $this->phieuDuocSua($nguoi, $id);
+
+        DB::transaction(function () use ($nguoi, $phieu): void {
+            $this->khoaBanNhap($phieu);
+            DB::table('phieu_nhap_hang')->where('id', $phieu->id)->update(['trang_thai' => 'da_huy', 'nguoi_sua_id' => $nguoi->id, 'updated_at' => now()]);
+        }, 5);
+
+        return $phieu->refresh();
+    }
+
+    /**
      * Duyet phieu cho duyet: ghi kho trong cung giao dich.
      *
      * @throws AuthorizationException

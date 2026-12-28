@@ -20,6 +20,7 @@ use Illuminate\Validation\ValidationException;
 /**
  * Kiem ke: chup so he thong, ghi so dem, duyet roi cong phan chenh lech qua GhiKho (thiet ke: kho-11).
  * Chenh lech = so dem - so he thong luc dem, nen ban hang trong luc dem hay cho duyet khong lam sai.
+ * Hang ve ma chua vao so thi khong duoc dem, neu khong se cong hai lan (chanHangChuaVaoSo).
  */
 class KiemKe
 {
@@ -158,6 +159,7 @@ class KiemKe
                 }
             }
 
+            $this->chanHangChuaVaoSo($phieu->don_vi_id, array_keys(array_filter($tinh($dangCo), fn ($so, $bienThe): bool => $so !== null && (int) $so !== ($dangCo[$bienThe] ?? null), ARRAY_FILTER_USE_BOTH)));
             DB::table('chi_tiet_phieu_kiem_ke')->insert($moi);
             // Luu lai ma khong doi so nao thi khong thanh nguoi dem cuoi.
             if ($coDoi) {
@@ -199,6 +201,8 @@ class KiemKe
                 }
                 $moi += ['trang_thai' => 'cho_duyet'];
             }
+            // Sau cac lan khoa (MariaDB loi 1020); bi chan thi ca giao dich quay lui.
+            $this->chanHangChuaVaoSo($phieu->don_vi_id, $dong->pluck('bien_the_id')->all());
 
             DB::table('phieu_kiem_ke')->where('id', $phieu->id)->update($moi);
         }, 5);
@@ -214,8 +218,10 @@ class KiemKe
     {
         return $this->xetDuyet($nguoi, $id, 'hoan_thanh', function (\stdClass $khoa) use ($nguoi): void {
             $donVi = (int) $khoa->don_vi_id;
-            $lech = $this->lech($this->dongDaDem((int) $khoa->id));
+            $dong = $this->dongDaDem((int) $khoa->id);
+            $lech = $this->lech($dong);
             $ton = $this->kho->khoa($donVi, array_keys($lech));
+            $this->chanHangChuaVaoSo($donVi, $dong->pluck('bien_the_id')->all());
             $ghi = [];
 
             foreach ($lech as $bienThe => $chenh) {
@@ -336,6 +342,34 @@ class KiemKe
     {
         if (DB::table('phieu_kiem_ke')->where('id', $phieu->id)->lockForUpdate()->value('trang_thai') !== $trangThai) {
             $this->daXuLy();
+        }
+    }
+
+    /**
+     * Phieu nhap chua hoan thanh va phieu chuyen den chua nhan: hang co the da nam tren ke ma ton chua cong.
+     *
+     * @param  array<int, mixed>  $bienThe
+     *
+     * @throws ValidationException
+     */
+    private function chanHangChuaVaoSo(int $donVi, array $bienThe): void
+    {
+        $nguon = [
+            'Phiếu nhập' => DB::table('phieu_nhap_hang as p')->join('chi_tiet_phieu_nhap_hang as d', 'd.phieu_nhap_hang_id', '=', 'p.id')
+                ->where('p.don_vi_id', $donVi)->whereIn('p.trang_thai', ['ban_nhap', 'cho_duyet']),
+            'Phiếu chuyển' => DB::table('phieu_chuyen_kho as p')->join('chi_tiet_phieu_chuyen_kho as d', 'd.phieu_chuyen_kho_id', '=', 'p.id')
+                ->where('p.den_don_vi_id', $donVi)->where('p.trang_thai', 'dang_chuyen'),
+        ];
+
+        foreach ($nguon as $loai => $truyVan) {
+            $dong = $truyVan->whereIn('d.bien_the_id', $bienThe)->orderBy('p.id')->first(['p.id', 'd.bien_the_id']);
+
+            if ($dong !== null) {
+                throw ValidationException::withMessages(['phieu' => sprintf(
+                    '%s còn nằm trên %s #%d chưa xong. Hoàn thành, nhận hàng hoặc hủy phiếu đó, rồi xóa số đã đếm của mặt hàng này và đếm lại.',
+                    BienThe::query()->findOrFail((int) $dong->bien_the_id)->tenDayDu(), $loai, $dong->id,
+                )]);
+            }
         }
     }
 
