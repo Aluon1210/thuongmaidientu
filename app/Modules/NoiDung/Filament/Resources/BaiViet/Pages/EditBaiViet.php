@@ -34,7 +34,7 @@ class EditBaiViet extends EditRecord
     {
         return [
             Action::make('xemTruoc')->label('Xem trước bản đã lưu')
-                ->visible(fn (): bool => $this->getRecord()->loai === 'bai_viet' && ! $this->getRecord()->trashed())
+                ->visible(fn (): bool => ! $this->getRecord()->trashed())
                 ->url(fn (): string => route('bai-viet.xem-truoc', $this->getRecord()), shouldOpenInNewTab: true)
                 ->extraAttributes(['x-on:click' => 'if (window.jsMd5(JSON.stringify($wire.data).replace(/\\\\/g, "")) !== $wire.savedDataHash && ! confirm("Có thay đổi chưa lưu. Xem trước chỉ hiển thị bản đã lưu. Tiếp tục?")) $event.preventDefault()']),
             Action::make('xemWeb')->label('Xem trên trang web')

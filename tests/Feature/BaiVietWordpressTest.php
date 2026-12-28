@@ -211,11 +211,13 @@ class BaiVietWordpressTest extends TestCase
         $this->assertFalse($nhanVien->can('update', $bai));
     }
 
-    public function test_xem_truoc_tu_choi_trang_tinh_va_thung_rac(): void
+    public function test_xem_truoc_duoc_trang_tinh_nhap_va_tu_choi_thung_rac(): void
     {
         $bai = $this->luu(them: ['loai' => 'trang']);
-        $this->get(route('bai-viet.xem-truoc', $bai, false))->assertNotFound();
-        $bai->update(['loai' => 'bai_viet']);
+        // Trang tinh chua dang thi khach khong thay, nguoi soan van xem truoc duoc.
+        $this->get('/trang/'.$bai->duong_dan)->assertNotFound();
+        $this->get(route('bai-viet.xem-truoc', $bai, false))->assertOk()->assertSee($bai->tieu_de)->assertHeader('X-Robots-Tag', 'noindex');
+        Livewire::test(EditBaiViet::class, ['record' => $bai->id])->assertActionVisible('xemTruoc');
         $bai->delete();
         $this->get(route('bai-viet.xem-truoc', $bai, false))->assertNotFound();
     }

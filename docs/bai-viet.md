@@ -23,7 +23,7 @@ Hộp **Đăng** có Lưu nháp, Lưu chờ duyệt, Đăng/Hẹn giờ đăng v
 
 Lưu nháp trên bài đã đăng sẽ gỡ bài khỏi trang công khai. Xóa bài đưa vào thùng rác, khôi phục được; ảnh đang được chèn và địa chỉ bài vẫn được giữ.
 
-**Xem trước bản đã lưu** chỉ hiển thị nội dung lần lưu gần nhất. Có thay đổi chưa lưu sẽ được nhắc trước khi mở. Xem trước cần đăng nhập và quyền sửa, không công khai bản nháp, không vào sơ đồ trang và có chỉ dẫn không lập chỉ mục, không lưu đệm dùng chung. Trang tĩnh tiếp tục soạn/lưu được, chưa có đường dẫn công khai trong mô-đun tin tức.
+**Xem trước bản đã lưu** chỉ hiển thị nội dung lần lưu gần nhất. Có thay đổi chưa lưu sẽ được nhắc trước khi mở. Xem trước cần đăng nhập và quyền sửa, không công khai bản nháp, không vào sơ đồ trang và có chỉ dẫn không lập chỉ mục, không lưu đệm dùng chung. Trang tĩnh cũng xem trước được; khi đăng thì có địa chỉ công khai `/trang/...`.
 
 ## SEO
 
@@ -31,7 +31,7 @@ Hộp SEO cho nhập tiêu đề và mô tả riêng, kèm bản minh họa. B�
 
 Tin công khai có đúng một tiêu đề trang, mô tả, địa chỉ chuẩn theo `APP_URL`; kèm dữ liệu `Article` và `BreadcrumbList` với tên tác giả, ngày đăng/cập nhật và ảnh thật. Tên tác giả được hiển thị, email và thông tin nhân viên khác không hiển thị.
 
-Đổi đường dẫn giữ các địa chỉ cũ và chuyển hướng `301` một bước đến hiện hành khi bài đang công khai. Nháp, chờ duyệt, hẹn giờ chưa đến, thùng rác và trang tĩnh không trả nội dung qua địa chỉ cũ. Chức năng chỉ giữ lịch sử từ lúc nâng cấp; không phục dựng được địa chỉ từng đổi trước đó. Sơ đồ trang chỉ dùng địa chỉ hiện hành.
+Đổi đường dẫn giữ các địa chỉ cũ và chuyển hướng `301` một bước đến hiện hành khi bài đang công khai. Nháp, chờ duyệt, hẹn giờ chưa đến, và thùng rác không trả nội dung qua địa chỉ cũ. Chức năng chỉ giữ lịch sử từ lúc nâng cấp; không phục dựng được địa chỉ từng đổi trước đó. Sơ đồ trang chỉ dùng địa chỉ hiện hành.
 
 ## Dữ liệu và bảo trì
 
