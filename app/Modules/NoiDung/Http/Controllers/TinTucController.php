@@ -70,7 +70,7 @@ class TinTucController extends Controller
     public function xemTruoc(BaiViet $baiViet): Response
     {
         Gate::authorize('update', $baiViet);
-        abort_unless($baiViet->loai === 'bai_viet' && ! $baiViet->trashed(), 404);
+        abort_if($baiViet->trashed(), 404);
         $baiViet->load(['chuyenMuc', 'seo', 'nguoiViet', 'anhDaiDien.media']);
 
         return response()->view('tin-tuc.bai', ['bai' => $baiViet, 'seo' => TheSeo::baiViet($baiViet), 'xemTruoc' => true])

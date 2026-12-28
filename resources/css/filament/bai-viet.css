@@ -11,4 +11,4 @@
 .bv-thong-bao { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .dark .bv-khoi-tools { background: #27272a; color: #fafafa; border-color: #52525b; }
 .dark .bv-khoi-tools button:hover { color: #18181b; }
-@media (max-width: 640px) { .bv-khoi-tools button { width: 27px; height: 34px; } .bv-soan .tiptap { padding-right: 5.8rem !important; } }
+@media (max-width: 640px) { .bv-khoi-tools { flex-direction: column; } .bv-khoi-tools button { width: 27px; height: 34px; } .bv-soan .tiptap { padding-right: 2.75rem !important; } }
