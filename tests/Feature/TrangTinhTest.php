@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Settings\BusinessSettings;
 use App\Modules\NoiDung\Models\BaiViet;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -63,6 +64,21 @@ class TrangTinhTest extends TestCase
         DB::table('duong_dan_bai_viet')->insert(['bai_viet_id' => $bai->id, 'duong_dan' => 'cu']);
 
         $this->get(route('trang', 'cu'))->assertStatus(301)->assertRedirect(config('app.url').'/trang/moi');
+    }
+
+    public function test_cho_thay_the_ban_kinh_giao_theo_cai_dat(): void
+    {
+        $noiDung = '<p>Giao dưới [ban_kinh_giao].</p>';
+        $this->trang('giao-hang', ['noi_dung' => $noiDung]);
+        $tin = $this->trang('tin-giao', ['loai' => 'bai_viet', 'noi_dung' => $noiDung]);
+
+        $this->get(route('trang', 'giao-hang'))->assertSee('<p>Giao dưới 100 km.</p>', false)->assertDontSee('[ban_kinh_giao]');
+
+        app(BusinessSettings::class)->fill(['ban_kinh_giao_km' => 7])->save();
+        $this->get(route('trang', 'giao-hang'))->assertSee('<p>Giao dưới 7 km.</p>', false)
+            ->assertSee('<meta name="description" content="Giao dưới 7 km.">', false);
+        // Chi trang tinh moi thay.
+        $this->assertStringContainsString('[ban_kinh_giao]', $tin->noiDungHien()->toHtml());
     }
 
     /** @param array<string, mixed> $them */

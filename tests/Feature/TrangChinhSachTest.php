@@ -28,6 +28,7 @@ class TrangChinhSachTest extends TestCase
 
         $this->assertSame(6, BaiViet::withTrashed()->count());
         $this->assertSame(6, BaiViet::withTrashed()->where(['loai' => 'trang', 'trang_thai' => 'ban_nhap'])->whereNull('dang_luc')->count());
+        $this->assertStringContainsString('[ban_kinh_giao]', (string) BaiViet::query()->where('duong_dan', 'giao-hang')->value('noi_dung'));
         foreach (array_keys(BanNhapChinhSach::danhSach()) as $duongDan) {
             $this->get(route('trang', $duongDan))->assertNotFound();
         }
