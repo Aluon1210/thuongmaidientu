@@ -9,4 +9,4 @@
 
 - [x] 2.1 EXPLAIN truy vấn số giữ trên cơ sở dữ liệu đo
 - [x] 2.2 `openspec validate --all --strict`
-- [ ] 2.3 Gộp `main`, `composer ci:check`
+- [x] 2.3 Gộp `main`, `composer ci:check`

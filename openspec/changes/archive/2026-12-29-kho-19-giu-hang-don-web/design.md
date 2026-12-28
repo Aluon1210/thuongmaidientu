@@ -19,3 +19,9 @@ Khảo sát: tồn chỉ đổi qua `GhiKho`; nơi đọc để bán là `HangTa
 ## Người duyệt
 
 Trợ lý tự duyệt ngày 28/12/2026: chủ cho phép trong lời giao thẻ KHO-19; quyết định nghiệp vụ do phiên điều phối chốt, ghi ở `docs/lich-su-duyet-thay.md`.
+
+## Kết quả rà soát và kiểm thử
+
+- `composer ci:check` đạt trên bản đã gộp WEB-13 và VH-15: 1025 kiểm thử đạt, 40 ca cần MariaDB được bỏ qua trên SQLite (chạy riêng trên `khoinghiep_kiem_thu`).
+- EXPLAIN trên `khoinghiep_do_tai` (219 đơn chờ trên 100.257 đơn, 50 cửa hàng): dùng chỉ mục `(don_vi_id, trang_thai)`. Chạy ấm: số giữ khoảng 10 ms; lọc "còn hàng" trên web 17 → 75 ms; sắp theo cửa hàng gần 52 → 70 ms.
+- Chưa đi lại trên trình duyệt: thay đổi giao diện chỉ là chữ, đã kiểm bằng kiểm thử Livewire và nghiệp vụ.
