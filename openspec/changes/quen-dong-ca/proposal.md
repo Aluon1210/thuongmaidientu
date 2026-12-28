@@ -6,11 +6,11 @@ Thu ngân quên đóng ca thì ca hôm trước vẫn mở và vẫn bán đư�
 
 **Tác nhân:** thu ngân (người mở ca), quản lý cửa hàng và chủ (người theo dõi). **Mục tiêu:** mỗi ca chỉ chứa tiền bán của một ngày theo giờ `Asia/Ho_Chi_Minh`.
 
-- **BREAKING** Ca mở từ ngày trước không ghi được đơn bán mới, không xác nhận được tiền chuyển khoản mới và không gửi được yêu cầu giảm giá. Chặn ở lớp nghiệp vụ, không chỉ ở màn hình.
+- **BREAKING** Ca mở từ ngày trước không ghi được đơn bán mới, không xác nhận được tiền chuyển khoản mới, không trả hàng hoàn tiền và không gửi được yêu cầu giảm giá. Chặn ở lớp nghiệp vụ, không chỉ ở màn hình.
 - Màn "Bán hàng" (mục Bán hàng trên trang quản trị) báo "Ca mở từ ngày dd/mm chưa đóng. Đóng ca cũ rồi mở ca mới để bán tiếp.", có nút sang "Ca làm", và ẩn hộp thu tiền. Giỏ hàng giữ nguyên.
 - Màn "Ca làm" hiện cùng câu nhắc trên ca đang mở. Đóng ca muộn vẫn đếm két và chờ quản lý xác nhận như cũ.
 - Màn "Ca chờ xác nhận" liệt kê thêm ca quên đóng trong phạm vi của người duyệt, không có nút xác nhận.
-- Không đổi: cơ sở dữ liệu, quyền, cách tính tiền, nhận tiền thu hộ, đơn trực tuyến, trả hàng, hủy đơn, phiếu thu chi.
+- Không đổi: cơ sở dữ liệu, quyền, cách tính tiền, nhận tiền thu hộ, đơn trực tuyến, phần còn lại của luồng trả hàng, hủy đơn, phiếu thu chi.
 
 **Ngoài phạm vi:** quản lý đóng ca hộ; tự đóng ca lúc 0 giờ; chuông báo quản lý; cửa hàng bán qua đêm (ca mở trước 0 giờ cũng bị chặn sau 0 giờ, đúng như quyết định đã chốt).
 
@@ -28,6 +28,6 @@ Không có.
 
 ## Impact
 
-- `app/Modules/BanTaiQuay`: `Models/CaLam`, `Actions/CaLamViec`, `Actions/BanTaiQuay`, `Actions/DuyetGiamGia`, `Filament/Concerns/ThuTien`, `Filament/Pages/CaChoXacNhan`.
+- `app/Modules/BanTaiQuay`: `Models/CaLam`, `Actions/CaLamViec`, `Actions/BanTaiQuay`, `Actions/DuyetGiamGia`, `Actions/TraHang`, `Filament/Concerns/ThuTien`, `Filament/Pages/CaChoXacNhan`.
 - `resources/views/filament/pages/ban-hang.blade.php`, `ca-lam-cua-toi.blade.php`.
 - Kiểm thử ca, bán tại quầy; tài liệu `docs/dieu-phoi.md`, `docs/api-contract.md`, `docs/huong-dan/quan-ly-cua-hang.md`, `docs/ca-su-dung.md`.

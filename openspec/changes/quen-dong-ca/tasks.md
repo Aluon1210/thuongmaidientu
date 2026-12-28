@@ -1,8 +1,8 @@
 ## 1. Máy chủ
 
-- [ ] 1.1 Thêm `CaLam::quaNgay()`, câu báo dùng chung và `CaLamViec::caBanHomNay()`
-- [ ] 1.2 `BanTaiQuay::hoanThanh`, `DuyetGiamGia::gui`, `ThuTien::daNhanTien` dùng `caBanHomNay()`
-- [ ] 1.3 Kiểm thử: ca hôm nay bán được; ca hôm qua bị từ chối khi gọi thẳng lớp nghiệp vụ và qua màn hình; qua 0 giờ; đóng rồi mở ca mới thì bán được; trả hàng và nhận thu hộ trên ca cũ vẫn được
+- [ ] 1.1 Thêm `CaLam::quaNgay()`, câu báo dùng chung và `CaLamViec::caHomNay()`
+- [ ] 1.2 `BanTaiQuay::hoanThanh`, `DuyetGiamGia::gui`, `ThuTien::daNhanTien`, `TraHang::xem`, `TraHang::tra` dùng `caHomNay()`
+- [ ] 1.3 Kiểm thử: ca hôm nay bán được; ca hôm qua bị từ chối khi gọi thẳng lớp nghiệp vụ và qua màn hình; qua 0 giờ; đóng rồi mở ca mới thì bán được; trả hàng trên ca cũ bị từ chối; nhận thu hộ trên ca cũ vẫn được
 
 ## 2. Giao diện
 
