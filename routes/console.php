@@ -9,6 +9,7 @@ use App\Modules\KhachHang\Actions\GuiThuTriAn;
 use App\Modules\KhachHang\Actions\TichDiem;
 use App\Modules\Nen\Models\LenhChanIp;
 use App\Modules\Nen\Models\LuotTruyCap;
+use App\Modules\NoiDung\Actions\TaoTrangChinhSach;
 use App\Support\KiemTraTruocKhiChay;
 use App\Support\NhacKiemKe;
 use Illuminate\Foundation\Inspiring;
@@ -52,6 +53,19 @@ Artisan::command('he-thong:kiem-tra-truoc-khi-chay', function (): int {
 })->purpose('Kiem tra cau hinh may chu truoc khi chay that; chi doc');
 
 Schedule::command('don-hang:nhac-cho')->everyFiveMinutes();
+
+// Chi chay tay (the ND-04), khong co trong lich hay DatabaseSeeder.
+Artisan::command('noi-dung:tao-trang-chinh-sach', function (TaoTrangChinhSach $tao): int {
+    $so = $tao->handle();
+    if ($so === null) {
+        $this->error('Chưa có tài khoản chủ doanh nghiệp để đứng tên bài.');
+
+        return 1;
+    }
+    $this->info($so.' bản nháp vừa tạo. Vào /admin để đọc, điền chỗ trống và đăng.');
+
+    return 0;
+})->purpose('Tao sau trang chinh sach o dang ban nhap; bai da co thi bo qua');
 
 Artisan::command('hoa-don:gui-sot', function (LapHoaDon $lap) {
     $this->info($lap->guiSot().' hoa don gui duoc.');
