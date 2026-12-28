@@ -29,6 +29,9 @@ return new class extends Migration
             $table->decimal('latitude', 10, 7)->nullable();
             $table->decimal('longitude', 10, 7)->nullable();
             $table->boolean('is_active')->default(true);
+            // Cua hang moi chua nhan don web cho den khi cap tren bat; ngay trong la nhan tu luc bat.
+            $table->boolean('nhan_don_truc_tuyen')->default(false);
+            $table->date('nhan_don_tu_ngay')->nullable();
             $table->timestamps();
         });
 

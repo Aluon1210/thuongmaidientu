@@ -6,7 +6,7 @@ use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Notifications\ThuTinhTrangDon;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\KhachHang\Actions\KhachTheoSo;
-use App\Modules\Nen\Enums\OrgUnitType;
+use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Settings\BusinessSettings;
 use App\Modules\Nen\Support\TienIch;
@@ -166,16 +166,15 @@ class DatHang
      */
     private function chonCuaHang(array $gio, Collection $bienThe, float $viDo, float $kinhDo): array
     {
-        $cuaHang = DB::table('org_units')
-            ->where('type', OrgUnitType::Store->value)
-            ->where('is_active', true)
+        $banKinh = DanhMucWeb::banKinhGiao();
+        $cuaHang = OrgUnit::query()->nhanDonWeb()->toBase()
             ->get(['id', 'latitude', 'longitude'])
             ->map(fn (\stdClass $c): array => ['id' => (int) $c->id, 'km' => TienIch::kmGiua($viDo, $kinhDo, $c)])
-            ->filter(fn (array $c): bool => $c['km'] !== null && $c['km'] < DanhMucWeb::BAN_KINH_GIAO)
+            ->filter(fn (array $c): bool => $c['km'] !== null && $c['km'] < $banKinh)
             ->sortBy('km')
             ->pluck('id');
         if ($cuaHang->isEmpty()) {
-            $this->tuChoi('Nơi giao này cách mọi cửa hàng từ '.DanhMucWeb::BAN_KINH_GIAO.' km trở lên nên chưa giao được. Chọn nơi giao khác.');
+            $this->tuChoi('Nơi giao này cách mọi cửa hàng từ '.$banKinh.' km trở lên nên chưa giao được. Chọn nơi giao khác.');
         }
 
         $ton = DB::table('ton_kho')

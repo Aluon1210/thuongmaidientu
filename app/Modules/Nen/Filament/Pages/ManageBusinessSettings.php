@@ -167,6 +167,14 @@ class ManageBusinessSettings extends SettingsPage
                         Toggle::make('nhan_don_truc_tuyen')
                             ->label('Nhận đơn trên trang web')
                             ->helperText('Tắt thì khách vẫn xem được hàng nhưng không bỏ giỏ và đặt hàng được.'),
+                        TextInput::make('ban_kinh_giao_km')
+                            ->label('Chỉ giao đơn trong bán kính')
+                            ->helperText('Nơi nhận cách cửa hàng từ số này trở lên thì không đặt hàng được. Tính đường thẳng, không theo đường đi.')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(1)
+                            ->suffix('km')
+                            ->required(),
                         TextInput::make('phut_nhac_don_cho')
                             ->label('Nhắc cửa hàng khi đơn chờ xác nhận quá')
                             ->helperText('Mỗi đơn được nhắc nhiều nhất một lần trong 24 giờ.')

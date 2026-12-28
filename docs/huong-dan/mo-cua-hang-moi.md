@@ -19,7 +19,7 @@ Danh sách này **chưa được làm thật lần nào**. Vướng chỗ nào t
 
 ### Đơn vị và tài khoản
 
-- [ ] **Tạo cửa hàng**: **Cơ cấu tổ chức** → **Tạo mới đơn vị**, loại cửa hàng. Điền tên, mã không trùng, điện thoại, địa chỉ (in trên hóa đơn) và **Tỉnh / Thành phố**. **Để trống ô Tọa độ** đến ngày mở: có tọa độ và có hàng thì trang web có thể giao đơn khách cho cửa hàng ngay. *Chủ.* Xong khi: cửa hàng hiện trong cây đơn vị.
+- [ ] **Tạo cửa hàng**: **Cơ cấu tổ chức** → **Tạo mới đơn vị**, loại cửa hàng. Điền tên, mã không trùng, điện thoại, địa chỉ (in trên hóa đơn) và **Tỉnh / Thành phố**. Điền cả **Tọa độ** nếu cửa hàng sẽ giao đơn web. Ô **Nhận đơn trực tuyến** để tắt đến ngày mở. *Chủ.* Xong khi: cửa hàng hiện trong cây đơn vị.
   - Không dùng tệp nạp công ty của máy chủ cho bước này: tệp đó chỉ nạp được lần đầu, khi công ty chưa có đơn vị nào.
 - [ ] **Tạo kho riêng** cho cửa hàng, chỉ khi cửa hàng có kho tách riêng. *Chủ.* Xong khi: kho hiện trong cây đơn vị.
 - [ ] **Tạo tài khoản quản lý**: **Nhân viên** → **Tạo mới nhân viên**, phần **Phân công** chọn đúng cửa hàng mới, vai trò **Quản lý**. Mỗi người một email. *Chủ.* Xong khi: quản lý tự đăng nhập được.
@@ -50,7 +50,7 @@ Ba mục này dùng chung cho mọi cửa hàng: sửa là đổi cả công ty.
 
 - [ ] **Ngưỡng cần duyệt**: **Cài đặt** → xem mức giảm giá, nộp tiền về công ty, phiếu chi, phiếu nhập. *Chủ.* Xong khi: chủ đồng ý với các mức đang đặt và đã báo cho quản lý mới.
 - [ ] **Tài khoản nhận chuyển khoản**: **Cài đặt**, đủ ba ô ngân hàng, số tài khoản, tên. *Chủ.* Xong khi: quầy hiện mã QR và đã quét thử, chuyển số tiền nhỏ về đúng tài khoản. Chưa chọn được tài khoản thì để trống và báo thu ngân cách nhận chuyển khoản.
-- [ ] **Đơn trên trang web**: **Cài đặt** → ô **Nhận đơn trên trang web** đang bật hay tắt theo ý chủ. *Chủ.* Xong khi: đã quyết định cửa hàng mới có giao đơn web hay không. Không giao thì tiếp tục để trống tọa độ.
+- [ ] **Đơn trên trang web**: **Cài đặt** → ô **Nhận đơn trên trang web** đang bật hay tắt theo ý chủ. *Chủ.* Xong khi: đã quyết định cửa hàng mới có giao đơn web hay không. Không giao thì để tắt **Nhận đơn trực tuyến** của cửa hàng.
 
 ### Tập huấn
 
@@ -76,8 +76,8 @@ Mỗi người đọc trang của mình và làm thử ngay trên máy của c�
 - [ ] **Đóng ca**: đếm két, **Đóng ca** ([cách làm](thu-ngan.md#6-đóng-ca-đếm-két)). *Thu ngân.* Xong khi: máy báo **Khớp**.
 - [ ] **Xác nhận ca thử**: **Ca chờ xác nhận** → **Xác nhận**. *Quản lý (không phải người mở ca).* Xong khi: ca không còn trong danh sách chờ.
 - [ ] **Xem sổ quỹ**: **Sổ quỹ**, chọn cửa hàng mới. *Quản lý.* Xong khi: có một khoản thu, một khoản hoàn bằng nhau.
-- [ ] **Điền tọa độ**, nếu cửa hàng giao đơn web: **Cơ cấu tổ chức** → sửa cửa hàng. *Chủ.* Xong khi: đã lưu tọa độ.
-- [ ] **Đặt thử một đơn web** giao đến địa chỉ gần cửa hàng, nếu có giao. Máy chỉ giao từ cửa hàng cách nơi nhận dưới 100 km và còn đủ hàng; xa hơn thì khách không đặt được. *Chủ đặt, quản lý xử lý.* Xong khi: đơn hiện ở **Đơn trực tuyến** của cửa hàng mới, sau đó bấm **Hủy đơn** và ghi "đơn thử". Đừng bấm **Từ chối**: đơn sẽ sang cửa hàng khác.
+- [ ] **Bật nhận đơn web**, nếu cửa hàng giao đơn web: **Cơ cấu tổ chức** → sửa cửa hàng, kiểm tra ô **Tọa độ**, bật **Nhận đơn trực tuyến**, lưu. Muốn đặt trước thì bật sớm và chọn **Nhận đơn từ ngày**. *Chủ hoặc quản lý cấp trên.* Xong khi: đã lưu.
+- [ ] **Đặt thử một đơn web** giao đến địa chỉ gần cửa hàng, nếu có giao. Máy chỉ giao từ cửa hàng cách nơi nhận dưới bán kính giao trong **Cài đặt** (mặc định 100 km) và còn đủ hàng; xa hơn thì khách không đặt được. *Chủ đặt, quản lý xử lý.* Xong khi: đơn hiện ở **Đơn trực tuyến** của cửa hàng mới, sau đó bấm **Hủy đơn** và ghi "đơn thử". Đừng bấm **Từ chối**: đơn sẽ sang cửa hàng khác.
 - [ ] **Mở ca thật** và bắt đầu bán. *Thu ngân.* Xong khi: đơn khách đầu tiên đã ghi.
 
 ## Tuần đầu

@@ -5,6 +5,8 @@ namespace App\Modules\Nen\Filament\Resources\OrgUnits\Schemas;
 use App\Modules\Nen\Enums\OrgUnitType;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Policies\OrgUnitPolicy;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -77,6 +79,8 @@ class OrgUnitForm
                             ->maxLength(255),
                         TextInput::make('coordinates')
                             ->label('Tọa độ (vĩ độ, kinh độ)')
+                            // Thuoc tinh ao khong nam trong attributesToArray: khong nap thi luu se xoa toa do.
+                            ->afterStateHydrated(fn (TextInput $component, ?OrgUnit $record) => $component->state($record?->coordinates))
                             ->placeholder('21.0285, 105.8542')
                             ->helperText('Trên Google Maps: chuột phải vào vị trí cửa hàng, bấm vào dòng số đầu tiên để sao chép, rồi dán vào đây. Dùng để tìm cửa hàng gần khách nhất.')
                             ->regex('/^\s*-?([0-8]?\d(\.\d+)?|90(\.0+)?)\s*,\s*-?(1[0-7]\d(\.\d+)?|180(\.0+)?|\d{1,2}(\.\d+)?)\s*$/')
@@ -90,6 +94,17 @@ class OrgUnitForm
                             ->label('Đang hoạt động')
                             ->helperText('Đơn vị ngừng hoạt động thì tắt, không xóa, để giữ lịch sử.')
                             ->default(true),
+                        Toggle::make('nhan_don_truc_tuyen')
+                            ->label('Nhận đơn trực tuyến')
+                            ->helperText('Bật khi cửa hàng đã sẵn sàng giao đơn đặt trên trang web. Tắt thì trang web không tính hàng của cửa hàng này. Chỉ chủ hoặc quản lý cấp trên đổi được.')
+                            ->live()
+                            ->visible(fn (Get $get): bool => in_array($get('type'), [OrgUnitType::Store, OrgUnitType::Store->value], true))
+                            ->disabled(fn (?OrgUnit $record): bool => ! self::duocBatNhanDon($record)),
+                        DatePicker::make('nhan_don_tu_ngay')
+                            ->label('Nhận đơn từ ngày')
+                            ->helperText('Để trống là nhận ngay.')
+                            ->visible(fn (Get $get): bool => in_array($get('type'), [OrgUnitType::Store, OrgUnitType::Store->value], true) && (bool) $get('nhan_don_truc_tuyen'))
+                            ->disabled(fn (?OrgUnit $record): bool => ! self::duocBatNhanDon($record)),
                     ]),
             ]);
     }
@@ -132,6 +147,11 @@ class OrgUnitForm
 
         return OrgUnit::treeOptions(self::user(), fn (OrgUnit $unit): bool => in_array($unit->type, $type->allowedParents(), true)
             && ($record === null || $unit->_lft < $record->_lft || $unit->_lft > $record->_rgt));
+    }
+
+    private static function duocBatNhanDon(?OrgUnit $record): bool
+    {
+        return app(OrgUnitPolicy::class)->batNhanDonWeb(self::user(), $record);
     }
 
     private static function worksAtProvince(): bool

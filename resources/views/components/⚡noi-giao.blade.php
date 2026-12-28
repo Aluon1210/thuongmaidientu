@@ -127,7 +127,7 @@ new class extends Component {
         </label>
         <p class="phu" role="status">{{ $thongBao }}</p>
         <p class="loi" role="alert" x-text="loi" wire:ignore></p>
-        <p class="loi" role="alert">{{ $ngoaiVung ? 'Nơi này cách mọi cửa hàng từ '.DanhMucWeb::BAN_KINH_GIAO.' km trở lên nên chưa giao được.' : '' }}</p>
+        <p class="loi" role="alert">{{ $ngoaiVung ? 'Nơi này cách mọi cửa hàng từ '.DanhMucWeb::banKinhGiao().' km trở lên nên chưa giao được.' : '' }}</p>
     </div>
 
     @if ($gon)

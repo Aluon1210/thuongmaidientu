@@ -10,7 +10,6 @@ use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Notifications\ThuChuyenCuaHang;
 use App\Modules\DonTrucTuyen\Notifications\ThuTinhTrangDon;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
-use App\Modules\Nen\Enums\OrgUnitType;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\Role;
 use App\Modules\Nen\Models\User;
@@ -118,7 +117,7 @@ class XuLyDonHang
     }
 
     /**
-     * Cua hang nhan duoc don: dang hoat dong, du moi mon, trong ban kinh giao, tru cua hang dang giu; gan khach truoc.
+     * Cua hang nhan duoc don: dang nhan don web, du moi mon, trong ban kinh giao, tru cua hang dang giu; gan khach truoc.
      * Cua hang nhan co the ngoai pham vi cua nguoi chuyen nen chi tra ten va so km, khong tra ton.
      *
      * @return list<array{id: int, ten: string, km: float}>
@@ -145,7 +144,7 @@ class XuLyDonHang
     {
         $this->thucHien($don, $nguoi, 'cho_xac_nhan', 'chuyen_cua_hang', 'Chuyển sang cửa hàng khác', function (DonHang $don) use ($donViMoi): void {
             if ($this->cuaHangDuHang($don, $donViMoi) === []) {
-                $this->tuChoi('Cửa hàng này không nhận được đơn: không còn đủ hàng, ngoài vùng giao hoặc đã ngừng hoạt động.', 'don_vi_id');
+                $this->tuChoi('Cửa hàng này không nhận được đơn: không còn đủ hàng, ngoài vùng giao, chưa nhận đơn trực tuyến hoặc đã ngừng hoạt động.', 'don_vi_id');
             }
             $don->forceFill(['don_vi_id' => $donViMoi]);
         }, khoaThem: [$donViMoi]);
@@ -354,16 +353,17 @@ class XuLyDonHang
             return $can->every(fn (int $soLuong, int $bienThe): bool => (int) ($con[$bienThe] ?? 0) >= $soLuong);
         })->keys();
 
+        $banKinh = DanhMucWeb::banKinhGiao();
+
         return array_values(OrgUnit::query()
-            ->where('type', OrgUnitType::Store)
-            ->where('is_active', true)
+            ->nhanDonWeb()
             ->whereKey($du)
             // Da tu choi thi khong bao gio nhan lai don nay, ke ca chuyen tay.
             ->whereKeyNot([$don->don_vi_id, ...$daTuChoi])
             ->toBase()
             ->get(['id', 'name', 'latitude', 'longitude'])
             ->map(fn (\stdClass $c): array => ['id' => (int) $c->id, 'ten' => (string) $c->name, 'km' => TienIch::kmGiua((float) $viDo, (float) $kinhDo, $c)])
-            ->filter(fn (array $c): bool => $c['km'] !== null && $c['km'] < DanhMucWeb::BAN_KINH_GIAO)
+            ->filter(fn (array $c): bool => $c['km'] !== null && $c['km'] < $banKinh)
             ->sortBy('km')
             ->all());
     }

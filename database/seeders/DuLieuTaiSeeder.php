@@ -59,7 +59,7 @@ class DuLieuTaiSeeder extends Seeder
 
         for ($i = $co; $i < self::SO_CUA_HANG; $i++) {
             OrgUnit::query()->create([
-                'code' => sprintf('TAI%03d', $i), 'name' => sprintf('Cửa hàng thử tải %03d', $i), 'type' => OrgUnitType::Store,
+                'code' => sprintf('TAI%03d', $i), 'name' => sprintf('Cửa hàng thử tải %03d', $i), 'type' => OrgUnitType::Store, 'nhan_don_truc_tuyen' => true,
                 'parent_id' => $cha[$i % $cha->count()]->id, 'province_id' => $tinh[$i % count($tinh)],
                 'coordinates' => sprintf('%.4f, %.4f', 10 + ($i % 11), 105.5 + ($i % 4) * 0.7),
             ]);
