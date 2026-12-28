@@ -33,5 +33,6 @@ Hiện không còn mục nào: bốn câu hỏi đã được phiên điều ph�
 - Phông chữ tải từ `fonts.bunny.net` (dịch vụ ngoài nhận địa chỉ mạng của khách).
 - Quản lý cửa hàng không lưu được chính cửa hàng mình ở màn Đơn vị: ô "Thuộc đơn vị" báo không hợp lệ vì đơn vị cha ngoài phạm vi của họ.
 - Trang chính sách giao hàng (bài nháp trên cơ sở dữ liệu) còn ghi "100 km", không tự đổi theo Cài đặt.
-- Trả hàng đơn web QR: thu ngân chọn hoàn tiền mặt thì không qua người duyệt; đơn trả khi nhận hoàn được từ két dù người giao chưa nộp tiền thu hộ vào ca.
+- Trả hàng đơn web: đơn trả khi nhận hoàn được từ két dù người giao chưa nộp tiền thu hộ vào ca.
 - Bài "Chính sách đổi trả" (nháp trên cơ sở dữ liệu) chưa có đoạn trả hàng đơn web; đoạn mới nằm trong lệnh `noi-dung:tao-trang-chinh-sach`, chủ dán vào bài.
+- "Hủy khoản" hoàn tiền mặt chờ duyệt không bắt nhập lý do, dù hàng đã vào kho mà khách không được hoàn.
