@@ -98,12 +98,16 @@ Chỉ nhận đơn mua **tại cửa hàng này trong 7 ngày**. Phải đang m�
 
 ## 5. Đơn đặt trên trang web
 
+**(chưa bấm thử cả mục này)**
+
 Chuông trên đầu trang báo đơn mới. Bấm **Đơn trực tuyến**, mở đơn:
 
 - **Xác nhận và giao**: chọn người giao (nhập sê-ri nếu máy hỏi).
 - **Đã giao, đã thu tiền** (hoặc **Đã giao (đã trả trước)**): bấm khi khách đã nhận hàng.
 - **Giao không thành**: chỉ bấm khi hàng đã mang về cửa hàng.
-- **Chuyển cửa hàng khác** hoặc **Hủy đơn**: khi cửa hàng không giao được, ghi rõ lý do.
+- **Từ chối** (cửa hàng không nhận được đơn): ghi lý do, bấm **Từ chối đơn**. Đơn tự chuyển sang cửa hàng gần khách nhất còn đủ hàng; không còn nơi nào thì đơn bị hủy và khách được báo. Đọc câu máy hỏi trước khi bấm.
+- **Chuyển cửa hàng khác**: tự chọn nơi nhận.
+- **Hủy đơn**: ghi rõ lý do.
 
 Người giao nộp tiền về: vào **Ca làm**, mục **Tiền thu hộ chưa vào ca**, đếm đủ tiền rồi bấm **Nhận vào ca**. Nhận rồi không trả ra được.
 

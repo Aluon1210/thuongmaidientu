@@ -12,23 +12,31 @@ Mở **Bảng điều khiển**: xem đơn chờ xác nhận, đơn đang giao, 
 
 1. **Ca chờ xác nhận**.
 2. So **Dự kiến** với **Đếm được**, đọc **Ghi chú**. Đối chiếu với tiền thật được giao.
-3. Bấm **Xác nhận**. Xác nhận rồi không sửa được. Không tự xác nhận ca của chính mình.
+3. Bấm **Xác nhận** ở dòng đó, rồi **Xác nhận** lần nữa. Xác nhận rồi không sửa được. Không tự xác nhận ca của chính mình.
 
 ![Ca chờ xác nhận](anh/quan-ly-02-ca-cho-xac-nhan.jpg)
+
+![Xác nhận ca](anh/quan-ly-13-xac-nhan-ca.jpg)
 
 Lệch tiền thì hỏi thu ngân ngay trong ngày, xem lại **Đơn trong ca** và **Sổ quỹ** trước khi xác nhận.
 
 ## Sổ quỹ
 
-**Sổ quỹ** cho biết tiền mặt đầu kỳ, thu, chi, còn lại. Có nút **Lập phiếu thu**, **Lập phiếu chi**, **Nộp tiền về công ty**, **Xuất Excel**. Phiếu thu, chi vào két của một ca đang mở và phải ghi lý do.
+**Sổ quỹ** cho biết tiền mặt đầu kỳ, thu, chi, còn lại. Có nút **Lập phiếu thu**, **Lập phiếu chi**, **Nộp tiền về công ty**, **Xuất Excel**. Phiếu thu, phiếu chi và nộp tiền **(chưa bấm thử)** đều vào két của một ca **đang mở** và phải ghi lý do. Chưa ai mở ca thì máy báo "Cửa hàng chưa có ca nào đang mở. Mở ca trước."
 
 ![Sổ quỹ](anh/quan-ly-03-so-quy.jpg)
 
 ## Duyệt phiếu kho
 
-**Chờ duyệt** liệt kê phiếu nhập, chuyển kho, kiểm kê đang chờ. Mở phiếu, kiểm số lượng và giá, bấm **Duyệt** hoặc **Từ chối** (ghi lý do). Bạn không tự duyệt được phiếu mình lập hoặc đã sửa.
+1. **Chờ duyệt** liệt kê phiếu nhập, chuyển kho, kiểm kê đang chờ. Bấm **Xem và duyệt**.
+2. Kiểm số lượng và giá.
+3. Bấm **Duyệt** **(chưa bấm thử)**, hoặc **Từ chối**. Phiếu nhập và kiểm kê bắt ghi lý do, phiếu chuyển thì chỉ cần xác nhận. Phiếu bị từ chối trở về bản nháp để người lập sửa.
+
+Bạn không tự duyệt được phiếu mình lập hoặc đã sửa.
 
 ![Chờ duyệt](anh/quan-ly-04-cho-duyet.jpg)
+
+![Xem phiếu rồi duyệt](anh/quan-ly-12-xem-phieu.jpg)
 
 ## Đơn trực tuyến
 
@@ -38,19 +46,21 @@ Lệch tiền thì hỏi thu ngân ngay trong ngày, xem lại **Đơn trong ca*
 
 ## Hàng bán ở cửa hàng
 
-- **Chọn hàng cho cửa hàng**: đánh dấu mặt hàng cửa hàng mình bán. Chưa chọn thì quầy không bán được.
-- **Mức tồn tối thiểu**: đặt số ít nhất phải còn.
+- **Chọn hàng cho cửa hàng** **(chưa bấm thử bước cuối)**: tích ô ở đầu dòng mặt hàng, bấm **Đưa vào cửa hàng** → **Đưa vào**. Thêm một món thì dùng ô **Thêm nhanh một mặt hàng**. **Đưa vào rồi chưa bỏ ra được**, chọn kỹ. Hàng chưa chọn thì quầy không bán được.
+- **Mức tồn tối thiểu** **(chưa bấm thử bước lưu)**: gõ số vào cột **Mức tối thiểu**, rồi bấm **Lưu … dòng đã sửa**.
 - **Dự trù nhập hàng**: máy gợi ý số cần nhập theo sức bán.
 
 ![Chọn hàng](anh/quan-ly-11-chon-hang.jpg)
+
+![Mức tồn tối thiểu](anh/quan-ly-14-muc-ton.jpg)
 
 ![Dự trù nhập hàng](anh/quan-ly-10-du-tru-nhap.jpg)
 
 ## Nhân viên
 
-1. **Nhân viên** → **Tạo mới nhân viên**.
+1. **Nhân viên** → **Tạo mới nhân viên**. **(chưa bấm thử: cả phần này chỉ mới xem màn hình)**
 2. Điền họ tên, email, mật khẩu ban đầu, phần **Phân công** (nơi làm và vai trò: Thu ngân, Thủ kho, Kế toán, Quản lý). Bạn chỉ giao được vai trò trong quyền của mình.
-3. Bảo nhân viên đổi mật khẩu: bấm ô tròn góc trên phải → **Hồ sơ của tôi** → **Bảo mật** → **Đổi mật khẩu**.
+3. Bảo nhân viên đổi mật khẩu: bấm ô tròn góc trên phải → **Hồ sơ của tôi** → **Bảo mật** (máy hỏi lại mật khẩu đang dùng) → **Đổi mật khẩu**.
 4. Nhân viên nghỉ việc: tắt ô **Đang làm việc**. Đừng xóa, để giữ lịch sử.
 
 ![Danh sách nhân viên](anh/quan-ly-06-nhan-vien.jpg)
@@ -59,8 +69,9 @@ Lệch tiền thì hỏi thu ngân ngay trong ngày, xem lại **Đơn trong ca*
 
 ## Bảng công và chỉ tiêu
 
-- **Bảng công**: xem ngày công, giờ làm; bấm một dòng để xem từng lượt và sửa lượt quên bấm. **Xuất Excel** khi tính lương.
-- **Đặt chỉ tiêu cửa hàng**, **Chia chỉ tiêu nhân viên**: đặt số tháng, rồi chia cho từng người.
+- **Bảng công**: xem ngày công, giờ làm; bấm một dòng để xem từng lượt và sửa lượt quên bấm **(chưa bấm thử)**. **Xuất Excel** khi tính lương.
+- **Chỉ tiêu cửa hàng do cấp trên đặt** (quản lý vùng, chuỗi hoặc chủ). Quản lý một cửa hàng mở **Đặt chỉ tiêu cửa hàng** sẽ thấy trống.
+- **Chia chỉ tiêu nhân viên** **(chưa bấm thử bước lưu)**: sau khi cửa hàng đã có chỉ tiêu, bấm **Chia chỉ tiêu** ở từng người, gõ **Phần chia**, bấm **Lưu**.
 
 ![Bảng công](anh/quan-ly-08-bang-cong.jpg)
 
@@ -74,4 +85,4 @@ Lệch tiền thì hỏi thu ngân ngay trong ngày, xem lại **Đơn trong ca*
 | Không thấy nút **Duyệt** | Bạn lập hoặc đã sửa phiếu này, hoặc phiếu của nơi ngoài phạm vi. Nhờ quản lý cấp trên hoặc chủ. |
 | Thu ngân quên đóng ca hôm trước | Nhờ đúng người đó đăng nhập, đếm két và đóng ca. Chỉ người mở ca đóng được. |
 | Không thấy dữ liệu của cửa hàng | Kiểm tra ô nơi đang làm trên cùng. |
-| Đơn trực tuyến không giao được | **Chuyển cửa hàng khác** khi còn chờ xác nhận, hoặc **Hủy đơn** và ghi lý do. |
+| Đơn trực tuyến không giao được | Khi còn chờ xác nhận: **Từ chối** (đơn tự sang cửa hàng gần kế), **Chuyển cửa hàng khác**, hoặc **Hủy đơn**. Ghi rõ lý do. |
