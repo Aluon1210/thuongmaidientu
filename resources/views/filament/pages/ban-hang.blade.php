@@ -62,7 +62,9 @@
             <div style="display: flex; flex-direction: column; gap: 1rem; min-width: 0">
                 <p style="font-weight: 600" translate="no">{{ $cuaHang->name }}</p>
 
-                @if (! $ca || $ca->don_vi_id !== $cuaHang->id)
+                @if ($ca?->quaNgay())
+                    @include('filament.partials.ca-qua-ngay', ['cau' => $ca->nhacDongCa()])
+                @elseif (! $ca || $ca->don_vi_id !== $cuaHang->id)
                     <p role="status" style="font-weight: 600; color: var(--warning-600)">
                         @if ($ca) Ca đang mở ở <span translate="no">{{ $ca->donVi->name }}</span>, không phải nơi bạn đang làm. @else Bạn chưa mở ca. @endif
                         <x-filament::link :href="\App\Modules\BanTaiQuay\Filament\Pages\CaLamCuaToi::getUrl()">Sang Ca làm</x-filament::link>
@@ -160,7 +162,11 @@
                 </div>
 
                 @if ($gio['dong'] !== [])
-                    @include('filament.partials.thu-tien')
+                    @if ($ca?->quaNgay())
+                        <div style="margin-top: 1rem">@include('filament.partials.ca-qua-ngay', ['cau' => $ca->nhacDongCa()])</div>
+                    @else
+                        @include('filament.partials.thu-tien')
+                    @endif
                     <div style="margin-top: 1rem">{{ $this->xoaGio }}</div>
                 @endif
             </x-filament::section>

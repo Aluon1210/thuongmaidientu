@@ -401,7 +401,7 @@ flowchart LR
 | [UC-203](#uc-203) | Sửa, đăng, hẹn giờ, ngừng bán | Chủ | Đã có | |
 | [UC-204](#uc-204) | Quản lý kho ảnh và album | Chủ | Đã có | |
 | [UC-205](#uc-205) | In tem mã vạch | Người xem được sản phẩm | Đã có | KHO-15 (thử máy thật) |
-| [UC-206](#uc-206) | Nhập sản phẩm và tồn từ tệp | Chủ | Chưa làm | KHO-14 |
+| [UC-206](#uc-206) | Nhập sản phẩm và tồn từ tệp | Người tạo được sản phẩm | Đã có | KHO-14 |
 
 ### Nhóm 3 · Kho
 
@@ -535,7 +535,7 @@ flowchart LR
 | [UC-404](#uc-404) | Trả một đơn bằng nhiều cách | Thu ngân | Đã có | |
 | [UC-405](#uc-405) | Trả bằng QR, tự nhận báo tiền | Thu ngân | Một phần | QUAY-15 (quét thử), QUAY-16 |
 | [UC-406](#uc-406) | Giảm giá trên đơn | Thu ngân | Đã có | |
-| [UC-407](#uc-407) | Báo quản lý xem lại giảm giá, hủy đơn | Quản lý | Đã có | |
+| [UC-407](#uc-407) | Báo quản lý xem lại hủy đơn | Quản lý | Đã có | |
 | [UC-408](#uc-408) | Hủy đơn đã thu tiền trong ca | Thu ngân | Đã có | |
 | [UC-409](#uc-409) | Đổi và trả hàng | Thu ngân | Đã có | |
 | [UC-410](#uc-410) | In hóa đơn và mở két | Thu ngân | Một phần | QUAY-05 |
@@ -649,8 +649,8 @@ flowchart LR
     classDef chua fill:#f3f4f6,stroke:#6b7280,color:#374151,stroke-dasharray:4 3
     classDef tn fill:#e0e7ff,stroke:#4338ca,color:#312e81
     class U601,U603,U604 co
-    class U602 phan
-    class U605,U606,U607 chua
+    class U602,U607 phan
+    class U605,U606 chua
     class K,T,Q,C,M tn
 ```
 
@@ -662,7 +662,7 @@ flowchart LR
 | [UC-604](#uc-604) | Tra cứu, sửa hồ sơ khách | Quản lý, Chủ | Đã có | |
 | [UC-605](#uc-605) | Tích điểm và thu hồi điểm | Hệ thống | Một phần | KH-02, KH-05 |
 | [UC-606](#uc-606) | Đổi điểm thành tiền tại quầy | Thu ngân | Đã có | |
-| [UC-607](#uc-607) | Xem hạng thành viên và điểm | Khách có tài khoản, Thu ngân | Chưa làm | KH-04 |
+| [UC-607](#uc-607) | Xem hạng thành viên và điểm | Khách có tài khoản, Thu ngân | Đã có | KH-04 |
 
 ### Nhóm 7 · Nội dung trang web
 
@@ -708,7 +708,7 @@ flowchart LR
 | [UC-704](#uc-704) | Gửi đánh giá sản phẩm | Khách | Đã có | |
 | [UC-705](#uc-705) | Duyệt và trả lời đánh giá | Chủ, Người soạn nội dung | Đã có | |
 | [UC-706](#uc-706) | Bình luận dưới tin tức | Khách | Đã có | |
-| [UC-707](#uc-707) | Đọc trang chính sách | Khách | Chưa làm | ND-04 |
+| [UC-707](#uc-707) | Đọc trang chính sách | Khách | Đã có | ND-04 |
 | [UC-708](#uc-708) | Lập chỉ mục trang web | Máy tìm kiếm | Đã có | |
 
 ### Nhóm 8 · Báo cáo, chỉ tiêu, hoa hồng
@@ -830,7 +830,7 @@ Theo quyền của vai trò mẫu trong `RoleSeeder`. Chủ đổi được quy�
 | UC-314 Còn hàng ở đâu | ○ | ○ | ○ | ○ | ○ |
 | UC-401, 402, 412 Ca làm, giỏ quầy | CH | | | CH | CH |
 | UC-403 đến 406, 409, 410, 413 | *CH* | | | *CH* | *CH* |
-| UC-407 Nhận báo giảm giá, hủy đơn | | | | *●* | *●* |
+| UC-407 Nhận báo hủy đơn | | | | *●* | *●* |
 | UC-411 Tra hóa đơn | ○ | | | ○ | ○ |
 | UC-509 đến 513 Xử lý đơn trực tuyến | ● | | ○ | ● | ● |
 | UC-604 Hồ sơ khách | | | | ● | ●, xóa được |
@@ -1180,7 +1180,7 @@ Mã PIN làm chậm việc bán hàng nên chủ bỏ. Giảm giá vượt ngư�
 | Phiếu nhập vượt … phải duyệt | 20.000.000đ | [UC-305](#uc-305) | Có |
 | Số tiền mua được 1 điểm | 10.000đ | [UC-605](#uc-605) | Có |
 | 1 điểm đổi được | 100đ | [UC-606](#uc-606) | Có |
-| Mốc Bạc, Vàng, Kim cương | 5, 20, 50 triệu trong 12 tháng | [UC-607](#uc-607) | Chưa, chờ KH-04 |
+| Mốc Bạc, Vàng, Kim cương | 5, 20, 50 triệu trong 12 tháng | [UC-607](#uc-607) | Có |
 
 Đổi hạn mức phiếu nhập không tác động tới phiếu đã hoàn thành.
 **Liên quan:** `ManageBusinessSettings`, `BusinessSettings`. Kiểm thử: `CongTacNhanDonTest`.
@@ -1395,16 +1395,16 @@ Mã PIN làm chậm việc bán hàng nên chủ bỏ. Giảm giá vượt ngư�
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (KHO-14), chờ kế toán chốt thuế suất và giá vốn (QĐ-02) |
-| **Tác nhân** | Chủ |
-| **Vào từ** | Trang nhập tệp (dự kiến) |
-| **Điều kiện trước** | Có tệp theo mẫu; mã hàng trong tệp chưa có trên hệ thống |
-| **Kết quả** | Đủ sản phẩm, biến thể và tồn như trong tệp |
+| **Trạng thái** | Đã có (KHO-14). Mức thuế suất theo danh sách đang có; bảng của kế toán (QĐ-02) chưa chốt |
+| **Tác nhân** | Người có quyền tạo sản phẩm; nhập tồn cần thêm quyền nhập tồn đầu kỳ ở đơn vị gốc |
+| **Vào từ** | Hàng hóa → Sản phẩm → "Nhập từ tệp" |
+| **Điều kiện trước** | Tệp `.xlsx` theo mẫu; nhóm hàng đã có; mã hàng, mã vạch chưa có trên hệ thống |
+| **Kết quả** | Đủ sản phẩm (bản nháp), biến thể và tồn như trong tệp |
 | **Khi thất bại** | **Không thêm dòng nào** |
 
-**Luồng chính (dự kiến)**
+**Luồng chính**
 
-1. Chủ tải tệp mẫu về, điền: nhóm hàng, tên, giá trị thuộc tính, mã hàng, mã vạch, giá bán, thuế suất, số tháng bảo hành, số lượng tồn, giá vốn chưa thuế.
+1. Chủ tải tệp mẫu về, điền: nhóm hàng, tên, tên và giá trị thuộc tính, mã hàng, mã vạch, giá bán, thuế suất, số tháng bảo hành, số lượng tồn, giá vốn chưa thuế.
 2. Chủ tải tệp lên.
 3. Hệ thống đọc và hiện bảng xem trước, chưa ghi gì.
 4. Không còn lỗi thì nút "Nhập" bật.
@@ -1415,6 +1415,8 @@ Mã PIN làm chậm việc bán hàng nên chủ bỏ. Giảm giá vượt ngư�
 - **3a. Có dòng sai:** ghi rõ số dòng và lý do; nút "Nhập" vẫn khóa.
 - **3b. Mã hàng đã có trên hệ thống:** báo lỗi dòng đó. Ca này không cập nhật sản phẩm cũ.
 - **5a. Nhập lại cùng một tệp:** bị từ chối vì trùng mã hàng.
+
+**Liên quan:** `NhapTuTep`, `NhapSanPhamTuTep`, `NhapTonDauKy`. Kiểm thử: `NhapTuTepTest`.
 
 <a id="nhom-3"></a>
 ## Nhóm 3 · Kho
@@ -2025,7 +2027,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Có mã QR (QUAY-15); tự nhận báo tiền chưa làm (QUAY-16). Chờ chủ nhập tài khoản công ty (QĐ-13) |
+| **Trạng thái** | Có mã QR (QUAY-15), xác nhận tiền bấm tay và đường dẫn nhận báo (QUAY-16). Đơn chỉ xong khi bấm "Thu tiền". Nguồn báo của ngân hàng thật chờ QĐ-13 |
 | **Tác nhân** | Thu ngân; phụ: Nhà cung cấp QR |
 | **Vào từ** | Thêm cách trả "Chuyển khoản" trong hộp thu tiền |
 | **Điều kiện trước** | Có tài khoản nhận tiền của công ty đã cấu hình |
@@ -2060,38 +2062,38 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 | **Tác nhân** | Thu ngân |
 | **Vào từ** | Hộp thu tiền |
 | **Điều kiện trước** | Giỏ hợp lệ |
-| **Kết quả** | Đơn ghi số tiền giảm, và lý do nếu vượt ngưỡng |
+| **Kết quả** | Đơn ghi số tiền giảm; vượt ngưỡng thì ghi thêm lý do và người duyệt |
 | **Khi thất bại** | Đơn giữ giá gốc |
 
 **Luồng chính**
 
 1. Thu ngân nhập giảm theo % hoặc theo số tiền.
 2. Hệ thống hiện tổng sau giảm.
-3. Không vượt ngưỡng (mặc định 10%): tiếp tục thu tiền.
+3. Không vượt ngưỡng (mặc định 20% tiền hàng và 500.000đ): tiếp tục thu tiền.
 
 **Luồng khác và lỗi**
 
-- **3a. Vượt ngưỡng dù 1đ:** bắt buộc ghi lý do rồi thu tiền tiếp; quản lý được báo ([UC-407](#uc-407)).
+- **3a. Vượt một trong hai ngưỡng dù 1đ:** thu ngân ghi lý do, gửi duyệt; chưa thu tiền, chưa trừ tồn. Người có quyền duyệt bấm Duyệt thì thu tiền được, Từ chối thì bỏ hoặc sửa giảm giá. Không tự duyệt, trừ chủ; chủ bán thì không phải chờ.
 - **1a. Giảm quá tổng đơn:** từ chối.
 - **3b. Vượt ngưỡng mà không ghi lý do:** từ chối, giỏ còn nguyên.
 
 **Quy tắc:** giảm trên cả đơn, không giảm từng dòng, không có mã khuyến mãi.
 
 <a id="uc-407"></a>
-### UC-407 · Báo quản lý xem lại giảm giá, hủy đơn
+### UC-407 · Báo quản lý xem lại hủy đơn
 
 | | |
 |---|---|
 | **Trạng thái** | Đã có (QUAY-07, QUAY-08) |
 | **Tác nhân** | Quản lý, Chủ |
-| **Vào từ** | [UC-406](#uc-406) khi vượt ngưỡng, [UC-408](#uc-408) |
-| **Điều kiện trước** | Đơn đã giảm hoặc đã hủy xong |
+| **Vào từ** | [UC-408](#uc-408) |
+| **Điều kiện trước** | Đơn đã hủy xong |
 | **Kết quả** | Quản lý có một chuông kèm lý do |
 | **Khi thất bại** | Đơn vẫn giữ kết quả đã làm; gửi chuông lỗi không hủy việc bán |
 
 **Luồng chính**
 
-1. Thu ngân giảm giá vượt ngưỡng hoặc hủy đơn, có ghi lý do. Việc đó có hiệu lực ngay.
+1. Thu ngân hủy đơn, có ghi lý do. Việc đó có hiệu lực ngay.
 2. Hệ thống gửi chuông cho người có quyền duyệt ở cửa hàng đó, trừ chính người làm.
 3. Quản lý mở chuông, xem đơn, người làm và lý do.
 
@@ -2099,7 +2101,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 - **2a. Không có ai có quyền duyệt:** báo chủ, như chuông phiếu kho.
 
-**Quy tắc:** không dùng mã PIN và không duyệt trước (chủ chốt 25/12/2026). Đổi lại, giảm giá hoặc hủy đơn sai chỉ phát hiện được sau.
+**Quy tắc:** hủy đơn không dùng mã PIN và không duyệt trước (chủ chốt 25/12/2026), nên hủy sai chỉ phát hiện được sau.
 
 <a id="uc-408"></a>
 ### UC-408 · Hủy đơn đã thu tiền trong ca
@@ -2243,7 +2245,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 - **4b. Ca ngoài phạm vi:** không hiện trong danh sách và bị từ chối.
 - **4c. Hai người cùng xác nhận:** chỉ một người được.
 - **4d. Ca đóng trước khi có đếm két:** hiện “Chưa đếm”, không tính là thiếu.
-- **A. Quên đóng ca:** hôm sau không mở được ca mới cho tới khi đóng ca cũ. Cách xử lý chính thức chưa chốt, xem [mục 10](#phat-hien).
+- **A. Quên đóng ca:** từ 0 giờ hôm sau ca đó không bán, không trả hàng, không hủy đơn được: “Ca mở từ ngày dd/mm chưa đóng. Đóng ca cũ rồi mở ca mới để bán tiếp.” Thu ngân đếm két, đóng ca rồi mở ca mới. Người duyệt thấy ca ghi “Quên đóng” ở “Ca chờ xác nhận”.
 
 **Ví dụ:** đầu ca 1.000.000đ, thu tiền mặt 3.000.000đ, đếm được 3.950.000đ. Hệ thống ghi thiếu 50.000đ và chờ quản lý xác nhận.
 **Liên quan:** `CaLamViec::dong`, `CaLamViec::xacNhan`. Kiểm thử: `DemKetTest`, `CaLamTest`, `CaLamManHinhTest`.
@@ -2906,14 +2908,14 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (KH-04). Chỗ hiện tổng điểm đã có ở trang tài khoản và hồ sơ khách, nhưng chưa có điểm nào để hiện |
+| **Trạng thái** | Đã có (KH-04): hạng hiện ở hộp thu tiền, hồ sơ khách trong quản trị và trang tài khoản khách (`KhachHang::hang()`) |
 | **Tác nhân** | Khách có tài khoản; Thu ngân lúc thu tiền |
-| **Vào từ** | `/tai-khoan`; hộp thu tiền |
+| **Vào từ** | `/tai-khoan`, `/tai-khoan/thanh-vien`; hộp thu tiền |
 | **Điều kiện trước** | Khách đã xác minh số điện thoại (với trang web) |
 | **Kết quả** | Biết hạng, điểm, còn thiếu bao nhiêu để lên hạng |
 | **Khi thất bại** | Không áp dụng, chỉ xem |
 
-**Luồng chính (dự kiến)**
+**Luồng chính**
 
 1. Hệ thống cộng tiền các đơn hoàn thành trong 12 tháng gần nhất, trừ hàng trả.
 2. Hệ thống so với mốc ở Cài đặt: Bạc 5 triệu, Vàng 20 triệu, Kim cương 50 triệu.
@@ -2934,7 +2936,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Đã có. Trang tĩnh chưa có đường dẫn công khai ([UC-707](#uc-707)) |
+| **Trạng thái** | Đã có. Trang tĩnh hiện ở `/trang/{đường-dẫn}` ([UC-707](#uc-707)) |
 | **Tác nhân** | Chủ, Người soạn nội dung, đang làm ở đơn vị gốc |
 | **Vào từ** | Nội dung › Bài viết › "Soạn bài" (`/admin/bai-viet`) |
 | **Điều kiện trước** | Có quyền bài viết |
@@ -3095,16 +3097,16 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (ND-04), chờ chủ gửi nội dung sáu trang |
+| **Trạng thái** | Đã có (ND-04); chờ chủ gửi nội dung sáu trang |
 | **Tác nhân** | Khách |
 | **Vào từ** | Chân trang web |
 | **Điều kiện trước** | Trang tĩnh đã đăng |
 | **Kết quả** | Đọc được: giới thiệu, liên hệ, đổi trả, giao hàng, thanh toán, bảo vệ dữ liệu cá nhân |
 | **Khi thất bại** | Trang báo không tìm thấy |
 
-**Luồng chính (dự kiến)**
+**Luồng chính**
 
-1. Khách bấm một liên kết ở chân trang.
+1. Khách bấm một liên kết ở khối "Chính sách" tại chân trang.
 2. Hệ thống hiện trang tĩnh đang đăng.
 
 **Luồng khác và lỗi**
@@ -3680,7 +3682,7 @@ Những điểm này lộ ra khi so luồng với mã. Tài liệu này **chưa 
 
 | # | Câu hỏi | Chặn |
 |---|---|---|
-| 10 | Thu ngân quên đóng ca thì xử lý thế nào? Gợi ý trong phiếu việc: quản lý đóng hộ, ghi lý do | QUAY-12 |
+| 10 | Thu ngân quên đóng ca: đã chốt 28/12/2026, ca ngày trước bị chặn. Quản lý đóng hộ vẫn chưa làm | QUAY-12 |
 | 11 | Đơn mua trên trang web có được trả tại cửa hàng không, hoàn từ đâu? QĐ-12 chỉ nói về đơn mua tại quầy, và phiếu QUAY-10 đang để ngoài phạm vi | Trả hàng cho đơn trực tuyến |
 | 12 | Các thẻ quyết định còn mở: QĐ-01, QĐ-02, QĐ-10, QĐ-13, QĐ-14, QĐ-15, QĐ-16, QĐ-17 | Xem [phieu-viec.md](phieu-viec.md) mục 4 |
 

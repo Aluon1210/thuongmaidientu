@@ -20,7 +20,7 @@ Việc phải làm, người làm, thứ tự và trạng thái: chỉ xem [bả
 
 ## Chờ chủ quyết
 
-2. **Quên đóng ca:** ca hôm trước vẫn mở và vẫn bán được. Quyết trước QUAY-12.
+Hiện không còn mục nào: bốn câu hỏi đã được phiên điều phối quyết thay ngày 28/12/2026 (xem `lich-su-duyet-thay.md`).
 
 ## Lỗi nhỏ đã thấy, chưa có thẻ
 

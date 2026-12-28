@@ -50,23 +50,27 @@ class CaChoXacNhan extends Page implements HasTable
     {
         return $table
             ->query(fn () => app(QuyTacDuyet::class)->locDuyetDuoc(
-                CaLam::query()->with(['donVi', 'thuNgan'])->whereNotNull('dong_luc')->whereNull('xac_nhan_luc'),
+                // Them ca quen dong: chua dong va mo truoc 0 gio hom nay.
+                CaLam::query()->with(['donVi', 'thuNgan'])->whereNull('xac_nhan_luc')->where(fn ($q) => $q->whereNotNull('dong_luc')
+                    ->orWhere('mo_luc', '<', now('Asia/Ho_Chi_Minh')->startOfDay()->utc())),
                 self::nguoi(), 'don_vi_id', ['thu_ngan_id'],
             ))
             ->defaultSort('dong_luc', 'desc')
             ->stackedOnMobile()
-            ->emptyStateHeading('Không có ca nào chờ xác nhận')
+            ->emptyStateHeading('Không có ca nào chờ xác nhận hay quên đóng')
             ->columns([
                 TextColumn::make('donVi.name')->label('Cửa hàng')->wrap(),
                 TextColumn::make('thuNgan.name')->label('Thu ngân'),
-                TextColumn::make('dong_luc')->label('Đóng lúc')->dateTime('d/m/Y H:i', SanPhamForm::MUI_GIO),
+                TextColumn::make('mo_luc')->label('Mở lúc')->dateTime('d/m/Y H:i', SanPhamForm::MUI_GIO),
+                TextColumn::make('dong_luc')->label('Đóng lúc')->dateTime('d/m/Y H:i', SanPhamForm::MUI_GIO)->placeholder('Quên đóng'),
                 TextColumn::make('tien_mat_du_kien')->label('Dự kiến')->alignEnd()->placeholder('Chưa đếm')->formatStateUsing(fn (int $state): string => TienIch::tien($state)),
                 TextColumn::make('tien_mat_dem_duoc')->label('Đếm được')->alignEnd()->placeholder('Chưa đếm')->formatStateUsing(fn (int $state): string => TienIch::tien($state)),
-                TextColumn::make('chenh_lech')->label('Chênh lệch')->state(fn (CaLam $record): string => CaLam::chenhLech($record->tien_mat_du_kien, $record->tien_mat_dem_duoc)),
+                TextColumn::make('chenh_lech')->label('Chênh lệch')->state(fn (CaLam $record): ?string => $record->dong_luc === null ? null : CaLam::chenhLech($record->tien_mat_du_kien, $record->tien_mat_dem_duoc)),
                 TextColumn::make('ghi_chu')->label('Ghi chú')->wrap()->placeholder('—'),
             ])
             ->recordActions([
                 Action::make('xacNhan')->label('Xác nhận')->button()
+                    ->visible(fn (CaLam $record): bool => $record->dong_luc !== null)
                     ->requiresConfirmation()
                     ->modalHeading('Xác nhận ca?')
                     ->modalDescription(fn (CaLam $record): string => CaLam::chenhLech($record->tien_mat_du_kien, $record->tien_mat_dem_duoc).'. Xác nhận rồi thì không sửa được.')

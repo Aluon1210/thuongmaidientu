@@ -46,7 +46,7 @@ class TraHang
     public function xem(User $thuNgan, int $donGoc, array $dong = [], string $hoanBang = 'chuyen_khoan'): array
     {
         return DB::transaction(function () use ($thuNgan, $donGoc, $dong, $hoanBang): array {
-            $ca = $this->ca->caDeBan($thuNgan);
+            $ca = $this->ca->caHomNay($thuNgan, 'trả hàng');
             $goc = $this->donGoc($ca, $donGoc);
             $lap = $this->lap($goc, $dong, $hoanBang);
 
@@ -70,7 +70,7 @@ class TraHang
 
         return DB::transaction(function () use ($thuNgan, $donGoc, $dong, $lyDo, $hoanBang): DonHang {
             // Cung chieu khoa voi ban va huy: ca, don, roi ton (GhiKho khoa khi ghi).
-            $ca = $this->ca->caDeBan($thuNgan);
+            $ca = $this->ca->caHomNay($thuNgan, 'trả hàng');
             $goc = $this->donGoc($ca, $donGoc);
             $lap = $this->lap($goc, $dong, $hoanBang);
             if ($lap['chon'] === []) {

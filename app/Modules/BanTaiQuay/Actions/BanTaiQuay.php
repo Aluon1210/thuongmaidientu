@@ -98,7 +98,7 @@ class BanTaiQuay
     public function hoanThanh(User $thuNgan, array $duLieu): DonHang
     {
         $don = DB::transaction(function () use ($thuNgan, $duLieu): DonHang {
-            $ca = $this->ca->caDeBan($thuNgan);
+            $ca = $this->ca->caHomNay($thuNgan);
             $gio = $duLieu['gio'];
             if ($gio === []) {
                 $this->tuChoi('gio', 'Giỏ đang trống.');

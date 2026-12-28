@@ -204,6 +204,23 @@ class CaLamViec
     }
 
     /**
+     * caDeBan va chan ca quen dong: dung truoc moi viec thu tien vao hay chi tien ra khoi ket khi ban, tra hang.
+     *
+     * @throws AuthorizationException
+     * @throws ValidationException
+     */
+    public function caHomNay(User $nguoi, string $deLam = 'bán tiếp'): CaLam
+    {
+        $ca = $this->caDeBan($nguoi);
+
+        if ($ca->quaNgay()) {
+            throw ValidationException::withMessages(['ca' => $ca->nhacDongCa($deLam)]);
+        }
+
+        return $ca;
+    }
+
+    /**
      * Don vi dang lam viec phai la cua hang dang hoat dong, va vai tro o do duoc ban.
      *
      * @throws AuthorizationException

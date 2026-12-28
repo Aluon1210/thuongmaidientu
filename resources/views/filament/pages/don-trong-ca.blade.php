@@ -4,6 +4,9 @@
             <p role="status" style="font-weight: 600">{{ $lyDo }}</p>
         @else
             <p style="font-weight: 600" translate="no">{{ $cuaHang->name }}</p>
+            @if ($ca->quaNgay())
+                @include('filament.partials.ca-qua-ngay', ['cau' => $ca->nhacDongCa('trả hàng').' Đơn của ca này không hủy được, chỉ trả hàng.'])
+            @endif
 
             @forelse ($don as $d)
                 <x-filament::section wire:key="don-{{ $d->id }}">
@@ -20,7 +23,7 @@
                         @elseif (in_array($d->id, $daCoTra, true))
                             <p style="font-weight: 600">Đã có trả hàng, không hủy được.</p>
                         @elseif ($d->trang_thai === 'hoan_thanh')
-                            {{ ($this->huyDon)(['don' => $d->id]) }}
+                            @if (! $ca->quaNgay()) {{ ($this->huyDon)(['don' => $d->id]) }} @endif
                         @else
                             <p style="font-weight: 600; color: var(--danger-600)">Đã hủy · {{ $d->ly_do_huy }}</p>
                         @endif
