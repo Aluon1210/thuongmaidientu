@@ -95,6 +95,7 @@ class OrgScopeTest extends TestCase
 
             Livewire::test(EditOrgUnit::class, ['record' => $unit->id])
                 ->assertFormFieldIsDisabled('parent_id')
+                ->assertSee('Ô này giữ nguyên đơn vị cha hiện có.')
                 ->fillForm(['phone' => '024 2222'])
                 ->call('save')
                 ->assertHasNoFormErrors();
@@ -117,6 +118,12 @@ class OrgScopeTest extends TestCase
             ->assertHasFormErrors(['parent_id']);
 
         $this->assertSame($this->unit('A-MB')->id, $this->unit('A01')->parent_id);
+
+        // NM-13: o mo thi giu cau goi y cu.
+        $this->actAs('chu@example.com', 'DN');
+        Livewire::test(EditOrgUnit::class, ['record' => $this->unit('A01')->id])
+            ->assertSee('Chỉ hiện các đơn vị trong phạm vi của bạn')
+            ->assertDontSee('Ô này giữ nguyên đơn vị cha hiện có.');
     }
 
     public function test_active_unit_defaults_to_highest_assignment_and_can_be_switched(): void
