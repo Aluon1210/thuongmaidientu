@@ -39,6 +39,7 @@ class RoleSeeder extends Seeder
         'XuLy:TienVe',
         'View:SoQuy',
         'XuLy:HoaDon',
+        'Xem:GiaVon',
     ];
 
     /**
@@ -59,6 +60,8 @@ class RoleSeeder extends Seeder
             'ChamCong:Sua',
             'ChonHang:SanPham',
             'ViewAny:KhachHang', 'View:KhachHang', 'Update:KhachHang',
+            // Duyet, tu choi, tra loi danh gia; chi co tac dung khi dang lam o don vi goc (DanhGiaPolicy).
+            'ViewAny:DanhGia', 'View:DanhGia', 'Update:DanhGia',
             ...self::THU_KHO,
             ...self::KE_TOAN,
         ],

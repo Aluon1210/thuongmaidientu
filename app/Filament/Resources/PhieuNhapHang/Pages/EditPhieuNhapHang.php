@@ -100,11 +100,17 @@ class EditPhieuNhapHang extends EditRecord
         /** @var PhieuNhapHang $phieu */
         $phieu = $this->getRecord();
 
+        $xemGia = PhieuNhapHangResource::xemGia($phieu);
+        if (! $xemGia) {
+            // Du lieu bieu mau duoc gui ve trinh duyet.
+            unset($data['tong_tien'], $data['tien_thue']);
+        }
+
         $data['dong'] = $phieu->chiTiet()->with('bienThe.sanPham')->get()->map(fn (ChiTietPhieuNhapHang $d): array => [
             'bien_the_id' => $d->bien_the_id,
             'ten' => PhieuNhapHangResource::tenHang($d->bienThe),
             'so_luong' => $d->so_luong,
-            'gia_nhap' => $d->gia_nhap,
+            'gia_nhap' => $xemGia ? $d->gia_nhap : null,
             'thue_suat' => $d->thue_suat,
         ])->all();
 

@@ -87,17 +87,17 @@ final class BaoCaoBanHang
     }
 
     /**
-     * Gia tri ton hien tai cua cac don vi: theo gia von binh quan va theo gia ban hien tai cua bien the.
+     * Gia tri ton hien tai cua cac don vi: theo gia von binh quan (0 neu khong kem) va theo gia ban hien tai cua bien the.
      *
      * @param  EloquentBuilder<OrgUnit>  $donVi  tu phamVi(), chi lay cot id
      * @return array{gia_von: int, gia_ban: int}
      */
-    public static function giaTriTon(EloquentBuilder $donVi): array
+    public static function giaTriTon(EloquentBuilder $donVi, bool $kemGiaVon = true): array
     {
         $tong = DB::table('ton_kho')
             ->join('bien_the', 'bien_the.id', '=', 'ton_kho.bien_the_id')
             ->whereIn('ton_kho.don_vi_id', $donVi)
-            ->selectRaw('coalesce(sum(ton_kho.so_luong * ton_kho.gia_von_binh_quan), 0) as gia_von, coalesce(sum(ton_kho.so_luong * bien_the.gia_ban), 0) as gia_ban')
+            ->selectRaw(($kemGiaVon ? 'coalesce(sum(ton_kho.so_luong * ton_kho.gia_von_binh_quan), 0)' : '0').' as gia_von, coalesce(sum(ton_kho.so_luong * bien_the.gia_ban), 0) as gia_ban')
             ->first();
 
         return ['gia_von' => (int) $tong->gia_von, 'gia_ban' => (int) $tong->gia_ban];
