@@ -152,6 +152,8 @@ return new class extends Migration
             $table->integer('so_luong_dem')->nullable();
             // Ton he thong dung luc dem dong nay: chenh lech = so_luong_dem - cot nay.
             $table->integer('so_luong_he_thong_luc_dem')->nullable();
+            // Id dong so kho cuoi cung cua mat hang luc dem: nhap vao so sau moc nay thi phai dem lai.
+            $table->unsignedBigInteger('bien_dong_cuoi_id')->nullable();
 
             $table->unique(['phieu_kiem_ke_id', 'bien_the_id']);
         });

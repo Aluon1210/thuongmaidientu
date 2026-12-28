@@ -135,6 +135,63 @@ class KiemKeHangChuaVaoSoTest extends TestCase
         $this->assertTon(8);
     }
 
+    public function test_phieu_nhap_lap_va_hoan_thanh_sau_khi_dem_thi_chan_gui_va_duyet(): void
+    {
+        $kiem = $this->phieuKiem();
+        app(KiemKe::class)->ghiSoDem($this->chu(), $kiem, [$this->may => 15]);
+        $nhap = $this->phieuNhap();
+        app(NhapHang::class)->hoanThanh($this->chu(), $nhap);
+
+        $this->biChan(fn () => app(KiemKe::class)->gui($this->chu(), $kiem), "Phiếu nhập #$nhap");
+
+        // Go lai dung so do tren man hinh (bo roi ghi) la dem lai.
+        app(KiemKe::class)->ghiSoDem($this->chu(), $kiem, [$this->may => null]);
+        app(KiemKe::class)->ghiSoDem($this->chu(), $kiem, [$this->may => 15]);
+        app(KiemKe::class)->gui($this->chu(), $kiem);
+
+        $this->assertTon(15);
+    }
+
+    public function test_hang_nhan_chuyen_giua_luc_cho_duyet_thi_chan_duyet(): void
+    {
+        $kiem = $this->phieuKiem();
+        app(KiemKe::class)->ghiSoDem($this->chu(), $kiem, [$this->may => 8]);
+        app(KiemKe::class)->gui($this->chu(), $kiem);
+        $chuyen = $this->phieuChuyenDangDi();
+        app(ChuyenKho::class)->nhan($this->chu(), $chuyen);
+
+        $this->biChan(fn () => app(KiemKe::class)->duyet($this->chu(), $kiem), "Phiếu chuyển #$chuyen");
+        $this->assertTon(8);
+
+        app(KiemKe::class)->tuChoi($this->chu(), $kiem, 'Dem lai');
+        app(KiemKe::class)->ghiSoDem($this->chu(), $kiem, [$this->may => 8]);
+        app(KiemKe::class)->gui($this->chu(), $kiem);
+        $this->assertTon(8);
+    }
+
+    public function test_quet_them_sau_khi_hang_vao_so_khong_xoa_duoc_dau_dem_cu(): void
+    {
+        $kiem = $this->phieuKiem();
+        app(KiemKe::class)->congSoDem($this->chu(), $kiem, $this->may, 5);
+        $nhap = $this->phieuNhap();
+        app(NhapHang::class)->hoanThanh($this->chu(), $nhap);
+        app(KiemKe::class)->congSoDem($this->chu(), $kiem, $this->may);
+
+        $this->biChan(fn () => app(KiemKe::class)->gui($this->chu(), $kiem), "Phiếu nhập #$nhap");
+    }
+
+    public function test_nhap_hang_sau_khi_kiem_ke_da_duyet_cong_binh_thuong(): void
+    {
+        $kiem = $this->phieuKiem();
+        app(KiemKe::class)->ghiSoDem($this->chu(), $kiem, [$this->may => 6]);
+        app(KiemKe::class)->gui($this->chu(), $kiem);
+        app(KiemKe::class)->duyet($this->chu(), $kiem);
+
+        app(NhapHang::class)->hoanThanh($this->chu(), $this->phieuNhap());
+
+        $this->assertTon(16);
+    }
+
     public function test_chi_huy_duoc_phieu_nhap_con_ban_nhap(): void
     {
         $nhap = $this->phieuNhap();
