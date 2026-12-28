@@ -39,3 +39,22 @@ Hóa đơn giấy MUST in số và mã tra cứu khi đã gửi được, ngư�
 #### Scenario: Chưa gửi được
 - **WHEN** in hóa đơn của đơn chưa gửi được
 - **THEN** không có mã nào, chỉ có dòng đang gửi
+
+### Requirement: Sửa người mua của hóa đơn bị từ chối
+Người có quyền `XuLy:HoaDon` MUST sửa được tên, mã số thuế, địa chỉ, email của hóa đơn đang lỗi trong phạm vi đơn vị, theo cùng quy tắc kiểm tra như lúc thu tiền; lưu xong hóa đơn MUST vào hàng đợi gửi lại và MUST có nhật ký ghi người sửa, thời điểm, giá trị cũ và mới. Hóa đơn đã phát hành, kể cả đã phát hành ở bên truyền mà chưa nhận được câu trả lời, MUST NOT sửa được.
+
+#### Scenario: Sửa rồi gửi lại
+- **WHEN** kế toán sửa mã số thuế của hóa đơn bị từ chối rồi lưu
+- **THEN** hóa đơn được gửi lại với thông tin mới, chỉ ra một hóa đơn, có nhật ký
+
+#### Scenario: Mã số thuế sai dạng
+- **WHEN** kế toán nhập mã số thuế sai dạng
+- **THEN** không lưu, ô sai được báo lỗi
+
+#### Scenario: Thiếu quyền hoặc ngoài phạm vi
+- **WHEN** người không có quyền hoặc ở chuỗi khác gửi yêu cầu sửa
+- **THEN** máy chủ từ chối
+
+#### Scenario: Đã phát hành
+- **WHEN** yêu cầu sửa một hóa đơn đã phát hành
+- **THEN** máy chủ từ chối, dữ liệu không đổi

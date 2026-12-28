@@ -21,6 +21,7 @@ use App\Modules\Nen\Models\User;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -234,5 +235,75 @@ class HoaDonDienTuTest extends TestCase
             ->assertCanNotSeeTableRecords([$hoaDon]);
 
         $this->assertSame('da_gui', $hoaDon->refresh()->trang_thai);
+    }
+
+    /** @param array<string, string> $nguoiMua */
+    private function hoaDonBiLoi(array $nguoiMua = []): HoaDonDienTu
+    {
+        $this->duongTruyen->hong = true;
+        $hoaDon = $this->hoaDon($this->ban($nguoiMua));
+        $this->duongTruyen->hong = false;
+
+        return $hoaDon;
+    }
+
+    private function keToan(): User
+    {
+        $keToan = $this->nhanVien('ketoan@example.com')->workAt(OrgUnit::query()->whereNull('parent_id')->firstOrFail());
+        $this->actingAs($keToan);
+
+        return $keToan;
+    }
+
+    public function test_sua_nguoi_mua_roi_gui_lai_ra_dung_mot_hoa_don_va_co_nhat_ky(): void
+    {
+        $hoaDon = $this->hoaDonBiLoi(['ten' => 'Sai', 'ma_so_thue' => '0101234567']);
+        $keToan = $this->keToan();
+
+        Livewire::test(HoaDonChuaGui::class)
+            ->assertTableActionVisible('suaNguoiMua', $hoaDon)
+            ->callTableAction('suaNguoiMua', $hoaDon, ['ten' => ' Đúng ', 'ma_so_thue' => '123'])
+            ->assertHasTableActionErrors(['ma_so_thue'])
+            ->setTableActionData(['ma_so_thue' => '0309999999', 'email' => 'kt@example.com'])
+            ->callMountedTableAction()
+            ->assertHasNoTableActionErrors();
+        app(LapHoaDon::class)->gui($hoaDon->id);
+
+        $this->assertCount(1, $this->duongTruyen->daPhat);
+        $this->assertSame(['Đúng', '0309999999', 'kt@example.com'], [
+            $this->duongTruyen->daPhat[0]->nguoiMua->ten,
+            $this->duongTruyen->daPhat[0]->nguoiMua->maSoThue,
+            $this->duongTruyen->daPhat[0]->nguoiMua->email,
+        ]);
+        $this->assertSame('da_gui', $hoaDon->refresh()->trang_thai);
+        $nhatKy = DB::table('activity_log')->where('event', 'sua_nguoi_mua')->sole();
+        $this->assertSame([$keToan->id, $hoaDon->id], [(int) $nhatKy->causer_id, (int) $nhatKy->subject_id]);
+        $this->assertStringContainsString('0101234567', (string) $nhatKy->properties);
+    }
+
+    public function test_sua_nguoi_mua_bi_tu_choi_khi_thieu_quyen_ngoai_pham_vi_hoac_da_phat_hanh(): void
+    {
+        $hoaDon = $this->hoaDonBiLoi();
+        $sua = fn (User $nguoi) => app(LapHoaDon::class)->suaNguoiMua($nguoi, $hoaDon->id, ['ten' => 'Khác']);
+
+        foreach (['thungan.a01@example.com' => 'A01', 'ql.chuoib@example.com' => 'B'] as $email => $donVi) {
+            try {
+                $sua($this->lamViec($email, $donVi));
+                $this->fail('Phải từ chối.');
+            } catch (AuthorizationException) {
+            }
+        }
+
+        $keToan = $this->keToan();
+        app(LapHoaDon::class)->gui($hoaDon->id);
+        try {
+            $sua($keToan);
+            $this->fail('Phải từ chối.');
+        } catch (ValidationException $loi) {
+            $this->assertArrayHasKey('hoa_don', $loi->errors());
+        }
+
+        $this->assertNull($hoaDon->refresh()->ten_nguoi_mua);
+        $this->assertCount(1, $this->duongTruyen->daPhat);
     }
 }

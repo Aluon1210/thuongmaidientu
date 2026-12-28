@@ -9,6 +9,8 @@
 - [x] 2.2 Trang "Hóa đơn chưa gửi được", quyền `XuLy:HoaDon`
 - [x] 2.3 Số và mã tra cứu trên hóa đơn giấy
 
+- [x] 2.4 Nút "Sửa người mua" cho hóa đơn lỗi, `LapHoaDon::suaNguoiMua`, nhật ký, kiểm thử
+
 ## 3. Kiểm chứng
 
 - [x] 3.1 Kiểm thử `HoaDonDienTuTest`, ranh giới, ma trận quyền, bán tại quầy, in hóa đơn
