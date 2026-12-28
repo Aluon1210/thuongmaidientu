@@ -13,3 +13,7 @@
 
 - [x] 3.1 Kiểm thử lọc, Pint, PHPStan, `openspec validate --strict`
 - [x] 3.2 Thử màn Đơn vị và Cài đặt ở 375px, cập nhật hướng dẫn và tài liệu
+
+## Rà soát trước khi lưu trữ
+
+NM-14, 28/12/2026, mã tại `c9da14a` (`main`). Danh sách việc đã tick đủ. Chạy lại trên SQLite kiểm thử của hồ sơ: `CuaHangNhanDonTest`, `CongTacNhanDonTest`; đạt (chung một lượt 7 hồ sơ: 77 kiểm thử, 76 đạt, 1 bỏ qua). Đặc tả chính được cập nhật bằng `openspec archive`.
