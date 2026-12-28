@@ -70,6 +70,18 @@ class BaiVietManHinhTest extends TestCase
             ->assertHasFormErrors(['duong_dan']);
     }
 
+    public function test_khung_soan_giu_nguyen_cho_thay_the(): void
+    {
+        $this->lamO('chu@example.com', 'DN');
+        $noiDung = '<p>Giao dưới [ban_kinh_giao] tính từ cửa hàng.</p>';
+        $bai = $this->bai(['loai' => 'trang', 'noi_dung' => $noiDung]);
+
+        Livewire::test(EditBaiViet::class, ['record' => $bai->id])
+            ->fillForm(['tieu_de' => 'Doi ten'])->call('save')->assertHasNoFormErrors();
+
+        $this->assertSame($noiDung, $bai->refresh()->noi_dung);
+    }
+
     public function test_thung_rac_va_khoi_phuc(): void
     {
         $this->lamO('chu@example.com', 'DN');

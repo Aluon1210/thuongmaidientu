@@ -4,6 +4,7 @@ namespace App\Modules\NoiDung\Models;
 
 use App\Models\Anh;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Settings\BusinessSettings;
 use App\Modules\NoiDung\Concerns\DangLenWeb;
 use App\Modules\NoiDung\Support\NoiDungBaiViet;
 use App\Modules\NoiDung\Support\TrangTinh;
@@ -95,10 +96,19 @@ class BaiViet extends Model
         return $this->loai === 'trang' ? 'trang' : 'tin-tuc.bai';
     }
 
+    /** Cho thay the trong trang tinh, hien ra thanh ban kinh giao dang dat o Cai dat, vi du "100 km". */
+    public const CHO_BAN_KINH_GIAO = '[ban_kinh_giao]';
+
     /** Noi dung da loc, in thang ra trang duoc. */
     public function noiDungHien(): HtmlString
     {
-        return new HtmlString(NoiDungBaiViet::hien($this->noi_dung));
+        $html = NoiDungBaiViet::hien($this->noi_dung);
+        // Thay sau khi loc; gia tri la so nguyen nen khong chen duoc ma.
+        if ($this->loai === 'trang' && str_contains($html, self::CHO_BAN_KINH_GIAO)) {
+            $html = str_replace(self::CHO_BAN_KINH_GIAO, app(BusinessSettings::class)->ban_kinh_giao_km.' km', $html);
+        }
+
+        return new HtmlString($html);
     }
 
     /** @return BelongsToMany<ChuyenMuc, $this> */
