@@ -88,6 +88,8 @@ class MaTranQuyenTest extends TestCase
         'admin/phieu-kiem-ke' => 'tk kt ql qa qb hn chu',
         'admin/phieu-nhap' => 'tk kt ql qa qb hn chu',
         'admin/phieu-nhap/create' => 'tk ql qa qb hn chu',
+        // Quet ho bang dien thoai: cung quyen ban tai quay; ma ghep kiem tra o QuetHoTest.
+        'admin/quet-ho' => self::BAN_QUAY,
         'admin/san-pham' => 'tk ql qa qb hn chu',
         // Thu kho tao duoc; quan ly chi tu cap chuoi, vung, tinh tro len.
         'admin/san-pham/create' => 'tk qa qb hn chu',

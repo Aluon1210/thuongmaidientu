@@ -14,6 +14,7 @@ export default defineConfig({
                 'resources/css/ngon-ngu.css',
                 'resources/js/passkeys.js',
                 'resources/js/filament/keo-tha-khoi.js',
+                'resources/js/quet-ho.js',
                 'resources/css/filament/bai-viet.css',
             ],
             refresh: true,
