@@ -2093,7 +2093,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 - **4b. Ca ngoài phạm vi:** không hiện trong danh sách và bị từ chối.
 - **4c. Hai người cùng xác nhận:** chỉ một người được.
 - **4d. Ca đóng trước khi có đếm két:** hiện “Chưa đếm”, không tính là thiếu.
-- **A. Quên đóng ca:** hôm sau không mở được ca mới cho tới khi đóng ca cũ. Cách xử lý chính thức chưa chốt, xem [mục 10](#phat-hien).
+- **A. Quên đóng ca:** từ 0 giờ hôm sau ca đó không bán, không trả hàng, không hủy đơn được: “Ca mở từ ngày dd/mm chưa đóng. Đóng ca cũ rồi mở ca mới để bán tiếp.” Thu ngân đếm két, đóng ca rồi mở ca mới. Người duyệt thấy ca ghi “Quên đóng” ở “Ca chờ xác nhận”.
 
 **Ví dụ:** đầu ca 1.000.000đ, thu tiền mặt 3.000.000đ, đếm được 3.950.000đ. Hệ thống ghi thiếu 50.000đ và chờ quản lý xác nhận.
 **Liên quan:** `CaLamViec::dong`, `CaLamViec::xacNhan`. Kiểm thử: `DemKetTest`, `CaLamTest`, `CaLamManHinhTest`.
@@ -3530,7 +3530,7 @@ Những điểm này lộ ra khi so luồng với mã. Tài liệu này **chưa 
 
 | # | Câu hỏi | Chặn |
 |---|---|---|
-| 10 | Thu ngân quên đóng ca thì xử lý thế nào? Gợi ý trong phiếu việc: quản lý đóng hộ, ghi lý do | QUAY-12 |
+| 10 | Thu ngân quên đóng ca: đã chốt 28/12/2026, ca ngày trước bị chặn. Quản lý đóng hộ vẫn chưa làm | QUAY-12 |
 | 11 | Đơn mua trên trang web có được trả tại cửa hàng không, hoàn từ đâu? QĐ-12 chỉ nói về đơn mua tại quầy, và phiếu QUAY-10 đang để ngoài phạm vi | Trả hàng cho đơn trực tuyến |
 | 12 | Các thẻ quyết định còn mở: QĐ-01, QĐ-02, QĐ-10, QĐ-13, QĐ-14, QĐ-15, QĐ-16, QĐ-17 | Xem [phieu-viec.md](phieu-viec.md) mục 4 |
 

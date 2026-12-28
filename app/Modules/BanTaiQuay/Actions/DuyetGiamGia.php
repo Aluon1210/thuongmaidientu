@@ -47,7 +47,7 @@ class DuyetGiamGia
 
         [$yeuCau, $moi] = DB::transaction(function () use ($thuNgan, $gio, $giamGia, $kieuGiam, $lyDo): array {
             // Khoa ca truoc: bam gui hai lan thi lan sau thay yeu cau cua lan truoc.
-            $ca = $this->ca->caDeBan($thuNgan);
+            $ca = $this->ca->caHomNay($thuNgan);
             $doc = HangTaiQuay::gio($thuNgan, $gio);
             if ($gio === [] || ! $doc['hop_le']) {
                 $this->tuChoi('gio', 'Giỏ chưa hợp lệ. Xem lại giỏ rồi gửi.');

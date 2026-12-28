@@ -432,7 +432,7 @@ Từ chối khi cặp đơn vị, biến thể đã có dòng **sổ kho** (trư
 - **`dangMo(User $nguoi): ?CaLam`** — ca đang mở (ở bất kỳ cửa hàng nào), để màn hình chọn hiện nút mở hay nút đóng. Ca mở ở cửa hàng khác thì nói rõ và cho đóng.
 - **`caDeBan(User $nguoi): CaLam`** — cho QUAY-03: gọi **đầu tiên** trong giao dịch bán; trả ca đang mở ở đúng cửa hàng đang làm và khóa ca đến hết giao dịch. Chưa mở ca hoặc ca ở cửa hàng khác: khóa `ca`. Màn hình bán (QUAY-02) chỉ cần `dangMo` để nhắc mở ca.
 - **Một người một ca đang mở** trên mọi cửa hàng.
-- **Quên đóng ca:** ca vẫn mở và vẫn bán được; muốn mở ca mới phải đóng ca cũ. Chưa có đóng ca hộ.
+- **Quên đóng ca (28/12/2026, hồ sơ `quen-dong-ca`):** `CaLam::quaNgay()` là ca mở trước hôm nay (giờ `Asia/Ho_Chi_Minh`). **`caHomNay(User $nguoi, string $deLam = 'bán tiếp'): CaLam`** = `caDeBan` và từ chối ca đó (khóa `ca`); dùng trước mọi việc thu tiền vào hay chi tiền ra khi bán, trả hàng. `HuyDonTaiQuay` cũng từ chối đơn của ca đó (khóa `don`). Thu hộ và phiếu thu chi không chặn. Chưa có đóng ca hộ.
 - **Trang Filament:** thêm vào `pages.exclude` của `config/filament-shield.php` như `ChonHang`, và `canAccess()` dùng quyền trên.
 - **Kiểm thử:** `CaLamTest`, `GhiKhoCungLucTest` (MariaDB).
 

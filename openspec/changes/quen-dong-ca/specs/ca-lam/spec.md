@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Ca mở từ ngày trước không bán được
-Ca có ngày mở (theo giờ `Asia/Ho_Chi_Minh`) trước hôm nay MUST NOT ghi đơn bán mới, nhận xác nhận tiền chuyển khoản mới, gửi yêu cầu giảm giá hay hoàn tiền trả hàng; máy chủ MUST từ chối kể cả khi gọi không qua màn hình. Nhận tiền thu hộ MUST giữ nguyên như ca trong ngày.
+Ca có ngày mở (theo giờ `Asia/Ho_Chi_Minh`) trước hôm nay MUST NOT ghi đơn bán mới, nhận xác nhận tiền chuyển khoản mới, gửi yêu cầu giảm giá, hoàn tiền trả hàng hay hủy đơn của ca đó; máy chủ MUST từ chối kể cả khi gọi không qua màn hình. Nhận tiền thu hộ MUST giữ nguyên như ca trong ngày.
 
 #### Scenario: Ca hôm nay
 - **WHEN** thu ngân mở ca hôm nay rồi bán
@@ -16,6 +16,11 @@ Ca có ngày mở (theo giờ `Asia/Ho_Chi_Minh`) trước hôm nay MUST NOT ghi
 - **Trước đó** ca mở hôm qua chưa đóng
 - **WHEN** thu ngân xem trước hoặc xác nhận trả hàng
 - **THEN** bị từ chối, không có đơn trả, khoản hoàn hay thay đổi tồn
+
+#### Scenario: Hủy đơn của ca hôm trước
+- **Trước đó** đơn bán trong ca mở hôm qua, ca chưa đóng
+- **WHEN** thu ngân hủy đơn
+- **THEN** bị từ chối, được chỉ đóng ca cũ, mở ca mới rồi dùng "Trả hàng"; đơn, tiền và tồn giữ nguyên
 
 #### Scenario: Qua nửa đêm
 - **Trước đó** ca mở lúc 22 giờ, đã bán được

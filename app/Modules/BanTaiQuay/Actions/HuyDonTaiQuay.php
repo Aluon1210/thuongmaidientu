@@ -66,6 +66,10 @@ class HuyDonTaiQuay
                 $this->tuChoi('don', 'Đơn này bán trong ca của người khác. Người mở ca đó mới hủy được.');
             }
 
+            if ($ca->quaNgay()) {
+                $this->tuChoi('don', 'Ca của đơn này mở từ ngày '.$ca->mo_luc->timezone('Asia/Ho_Chi_Minh')->format('d/m').' chưa đóng nên không hủy được. Đóng ca cũ, mở ca mới rồi dùng Trả hàng.');
+            }
+
             $bienThe = $don->chiTiet()->lockForUpdate()->pluck('bien_the_id');
             $this->kho->khoa($don->don_vi_id, $bienThe);
             $this->khoDon->nhapLai($don, $thuNgan);

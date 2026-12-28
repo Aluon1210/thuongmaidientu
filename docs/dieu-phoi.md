@@ -21,7 +21,6 @@ Việc phải làm, người làm, thứ tự và trạng thái: chỉ xem [bả
 ## Chờ chủ quyết
 
 1. **Ai được thấy giá vốn:** chưa có quyền riêng; thủ kho đang thấy giá vốn ở Sổ kho và giá nhập trên phiếu nhập.
-2. **Quên đóng ca:** ca hôm trước vẫn mở và vẫn bán được. Quyết trước QUAY-12.
 3. **Ai được duyệt đánh giá:** chưa vai trò mẫu nào có quyền, nên hiện chỉ chủ duyệt được.
 4. **Thu ngân tự gõ mã giao dịch chuyển khoản** (chưa nối ngân hàng): kế toán đối chiếu sao kê hằng ngày. Chủ chốt 28/12/2026 đặt ngưỡng duyệt cho giảm giá lớn và phiếu "Nộp về công ty" (đang làm, `nguong-duyet-giam-gia-nop-quy`); phần chuyển khoản chưa quyết.
 

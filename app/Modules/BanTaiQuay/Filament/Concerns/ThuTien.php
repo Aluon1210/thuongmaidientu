@@ -156,7 +156,7 @@ trait ThuTien
             }
             $soTien = BanTaiQuay::soTien($this->soTienVe);
             DB::transaction(function () use ($soTien): void {
-                app(CaLamViec::class)->caDeBan(self::nguoi());
+                app(CaLamViec::class)->caHomNay(self::nguoi());
                 app(DoiChieuTienVe::class)->nhan((int) $soTien, $this->noiDungCk(), $this->maGiaoDich, self::nguoi());
             });
             $this->reset('maGiaoDich', 'soTienVe');

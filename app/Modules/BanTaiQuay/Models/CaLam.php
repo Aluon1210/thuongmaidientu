@@ -53,6 +53,18 @@ class CaLam extends Model
         return $this->belongsTo(User::class, 'thu_ngan_id');
     }
 
+    /** Ca mo truoc hom nay (gio Viet Nam): khong ban, khong thu, khong hoan tien tren ca do nua. */
+    public function quaNgay(): bool
+    {
+        return $this->mo_luc->timezone('Asia/Ho_Chi_Minh')->toDateString() < now('Asia/Ho_Chi_Minh')->toDateString();
+    }
+
+    /** Cau nhac dung chung cho may chu va man hinh. */
+    public function nhacDongCa(string $deLam = 'bán tiếp'): string
+    {
+        return 'Ca mở từ ngày '.$this->mo_luc->timezone('Asia/Ho_Chi_Minh')->format('d/m')." chưa đóng. Đóng ca cũ rồi mở ca mới để {$deLam}.";
+    }
+
     /** Cau noi thua thieu; dung chung cho man hinh dem ket va danh sach cho xac nhan. */
     public static function chenhLech(?int $duKien, ?int $demDuoc): string
     {

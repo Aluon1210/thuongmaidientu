@@ -146,6 +146,7 @@ Trên điện thoại:
 | Máy báo | Làm gì |
 |---|---|
 | "Bạn chưa mở ca" / "Chưa mở ca. Mở ca trước khi bán hàng." | Vào **Ca làm**, mở ca. |
+| "Ca mở từ ngày … chưa đóng" | Bấm **Đóng ca cũ**, đếm két, đóng ca, rồi mở ca mới. Đơn của ca cũ không hủy được, chỉ **Trả hàng** sau khi mở ca mới. |
 | "Ca đang mở ở …" | Chọn đúng nơi đang làm (ô trên cùng). Cần mở ca ở đây thì đóng ca cũ trước. |
 | "Không tìm thấy mã …" | Quét lại, hoặc tìm theo tên. Vẫn không có: báo quản lý. |
 | "Cửa hàng chưa chọn bán …" / "… đã ngừng bán" | Báo quản lý. |

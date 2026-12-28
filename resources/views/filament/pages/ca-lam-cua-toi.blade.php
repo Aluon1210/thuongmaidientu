@@ -19,6 +19,10 @@
                     <dd style="font-weight: 600">{{ \App\Modules\Nen\Support\TienIch::tien($ca->tien_dau_ca) }}</dd>
                 </dl>
 
+                @if ($ca->quaNgay())
+                    <p role="alert" style="margin-bottom: 1rem; font-weight: 600; color: var(--warning-600)">{{ $ca->nhacDongCa() }}</p>
+                @endif
+
                 @if ($ca->don_vi_id !== $cuaHang?->id)
                     <p role="status" style="margin-bottom: 1rem; font-weight: 600">
                         Ca này mở ở <span translate="no">{{ $ca->donVi->name }}</span>, không phải nơi bạn đang làm. Muốn mở ca ở nơi khác thì đóng ca này trước.

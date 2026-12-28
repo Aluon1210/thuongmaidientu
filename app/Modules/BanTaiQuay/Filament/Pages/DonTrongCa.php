@@ -98,7 +98,7 @@ class DonTrongCa extends Page
 
         $daCoTra = DB::table('don_hang')->whereIn('don_goc_id', $don->modelKeys())->pluck('don_goc_id')->map(intval(...))->all();
 
-        return ['cuaHang' => $cuaHang, 'don' => $don, 'cachTra' => $cachTra, 'daCoTra' => $daCoTra];
+        return ['cuaHang' => $cuaHang, 'ca' => $ca, 'don' => $don, 'cachTra' => $cachTra, 'daCoTra' => $daCoTra];
     }
 
     private static function nguoi(): User

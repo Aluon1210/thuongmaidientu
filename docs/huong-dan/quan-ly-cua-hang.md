@@ -95,6 +95,6 @@ Bạn không tự duyệt được phiếu mình lập hoặc đã sửa.
 |---|---|
 | Thu ngân quét hàng báo "Cửa hàng chưa chọn bán …" | **Chọn hàng cho cửa hàng**, đánh dấu món đó. |
 | Không thấy nút **Duyệt** | Bạn lập hoặc đã sửa phiếu này, hoặc phiếu của nơi ngoài phạm vi. Nhờ quản lý cấp trên hoặc chủ. |
-| Thu ngân quên đóng ca hôm trước | Nhờ đúng người đó đăng nhập, đếm két và đóng ca. Chỉ người mở ca đóng được. |
+| Thu ngân quên đóng ca hôm trước | Ca đó không bán, trả hàng, hủy đơn được nữa và hiện **Quên đóng** ở **Ca chờ xác nhận**. Nhờ đúng người đó đăng nhập, đếm két và đóng ca. Chỉ người mở ca đóng được. |
 | Không thấy dữ liệu của cửa hàng | Kiểm tra ô nơi đang làm trên cùng. |
 | Đơn trực tuyến không giao được | Khi còn chờ xác nhận: **Từ chối** (đơn tự sang cửa hàng gần kế), **Chuyển cửa hàng khác**, hoặc **Hủy đơn**. Ghi rõ lý do. |
