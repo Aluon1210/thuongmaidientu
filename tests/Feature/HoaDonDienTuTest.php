@@ -79,6 +79,11 @@ class HoaDonDienTuTest extends TestCase
             {
                 return $this->gui($yeuCau);
             }
+
+            public function dieuChinh(string $soHoaDonGoc, YeuCauHoaDon $yeuCau): KetQuaHoaDon
+            {
+                return $this->gui($yeuCau);
+            }
         };
         $this->app->instance(DuongTruyenHoaDon::class, $this->duongTruyen);
     }
@@ -178,7 +183,8 @@ class HoaDonDienTuTest extends TestCase
         $huy = $this->ban();
         app(HuyDonTaiQuay::class)->huy($this->thuNgan, $huy->id, 'Khách đổi ý');
 
-        $this->assertSame([$don->id, $huy->id], HoaDonDienTu::query()->orderBy('id')->pluck('don_hang_id')->all());
+        // Don tra viet tay khong co hoa don rieng; huy don ra dong dieu chinh (HD-03).
+        $this->assertSame([$don->id, $huy->id], HoaDonDienTu::query()->where('loai', 'goc')->orderBy('id')->pluck('don_hang_id')->all());
     }
 
     public function test_nguoi_mua_sai_dang_thi_khong_thu_tien(): void

@@ -3,10 +3,12 @@
 namespace App\Modules\HoaDonVanHanh\Actions;
 
 use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
+use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\HoaDonVanHanh\Jobs\GuiHoaDon;
 use App\Modules\HoaDonVanHanh\Models\HoaDonDienTu;
 use App\Modules\HoaDonVanHanh\Support\DongHoaDon;
 use App\Modules\HoaDonVanHanh\Support\DuongTruyenHoaDon;
+use App\Modules\HoaDonVanHanh\Support\KetQuaHoaDon;
 use App\Modules\HoaDonVanHanh\Support\NguoiMuaHoaDon;
 use App\Modules\HoaDonVanHanh\Support\TrangThaiHoaDon;
 use App\Modules\HoaDonVanHanh\Support\YeuCauHoaDon;
@@ -22,7 +24,7 @@ use Illuminate\Validation\ValidationException;
 use Throwable;
 
 /**
- * Lap va gui hoa don dien tu cua don ban (the HD-02).
+ * Lap va gui hoa don dien tu cua don ban (HD-02), dieu chinh khi tra, huy (HD-03).
  */
 class LapHoaDon
 {
@@ -44,7 +46,7 @@ class LapHoaDon
             return;
         }
 
-        HoaDonDienTu::query()->firstOrNew(['don_hang_id' => $donHangId])->forceFill($this->kiemNguoiMua($nguoiMua))->save();
+        HoaDonDienTu::query()->firstOrNew(['don_hang_id' => $donHangId, 'loai' => 'goc'])->forceFill($this->kiemNguoiMua($nguoiMua))->save();
     }
 
     /**
@@ -70,7 +72,8 @@ class LapHoaDon
 
         try {
             $hoaDon = HoaDonDienTu::query()->with('donHang')->findOrFail($hoaDonId);
-            if ($hoaDon->trang_thai !== 'loi') {
+            // Dong dieu chinh lay nguoi mua cua hoa don goc, khong sua rieng.
+            if ($hoaDon->trang_thai !== 'loi' || $hoaDon->loai !== 'goc') {
                 throw ValidationException::withMessages(['hoa_don' => 'Chỉ sửa được hóa đơn đang lỗi, chưa phát hành.']);
             }
 
@@ -142,6 +145,7 @@ class LapHoaDon
 
     /**
      * Gui (hoac gui lai) mot hoa don; goi bao nhieu lan cung chi ra mot hoa don. Loi ghi vao dong, khong nem ra.
+     * Dong dieu chinh ma hoa don goc chua phat hanh thi gui goc truoc (phan tra, huy gop vao goc).
      */
     public function gui(int $hoaDonId): ?HoaDonDienTu
     {
@@ -153,18 +157,53 @@ class LapHoaDon
 
         try {
             $hoaDon = HoaDonDienTu::query()->with('donHang.chiTiet')->find($hoaDonId);
-            if ($hoaDon === null || $hoaDon->trang_thai === 'da_gui') {
+            if ($hoaDon === null || in_array($hoaDon->trang_thai, ['da_gui', 'bo'], true)) {
                 return $hoaDon;
+            }
+
+            $truoc = null;
+            if ($hoaDon->loai !== 'goc') {
+                $goc = $hoaDon->hoaDonGoc()->firstOrFail();
+                if ($goc->trang_thai !== 'da_gui') {
+                    $this->gui($goc->id);
+                    $goc->refresh();
+                }
+                // Goc bi bo, hoac lan gui goc vua roi da gop phan nay.
+                if ($goc->trang_thai === 'bo') {
+                    $hoaDon->newQuery()->whereKey($hoaDonId)->update(['trang_thai' => 'bo', 'loi' => null]);
+                }
+                if ($hoaDon->refresh()->trang_thai === 'bo') {
+                    return $hoaDon;
+                }
+                $truoc = $goc->trang_thai === 'da_gui' ? $this->hoaDonBiDieuChinh($hoaDon, $goc) : null;
+                if ($truoc === null) {
+                    $hoaDon->forceFill(['loi' => 'Chờ hóa đơn trước đó phát hành.'])->save();
+
+                    return $hoaDon;
+                }
             }
 
             try {
                 // Tra truoc: lan gui truoc co the da toi noi ma mat cau tra loi.
                 $duongTruyen = app(DuongTruyenHoaDon::class);
-                $yeuCau = $this->yeuCau($hoaDon);
-                $ketQua = $duongTruyen->tra($yeuCau->maDon) ?? $duongTruyen->gui($yeuCau);
+                if ($truoc === null) {
+                    $ketQua = $duongTruyen->tra($hoaDon->donHang->ma()) ?? $this->guiGoc($hoaDon);
+                } else {
+                    $yeuCau = $this->yeuCauDieuChinh($hoaDon, $truoc);
+                    $so = (string) $truoc->so_hoa_don;
+                    $ketQua = $duongTruyen->tra($yeuCau->maDon) ?? ($hoaDon->loai === 'thay_the'
+                        ? $duongTruyen->thayThe($so, $yeuCau)
+                        : $duongTruyen->dieuChinh($so, $yeuCau));
+                }
+                if ($ketQua === null) {
+                    $hoaDon->forceFill(['trang_thai' => 'bo', 'loi' => null])->save();
+
+                    return $hoaDon;
+                }
                 $duocGui = $ketQua->trangThai === TrangThaiHoaDon::ThanhCong;
                 $hoaDon->forceFill([
                     'trang_thai' => $duocGui ? 'da_gui' : 'loi',
+                    'ky_hieu' => $ketQua->kyHieu,
                     'so_hoa_don' => $ketQua->soHoaDon,
                     'ma_tra_cuu' => $ketQua->maTraCuu,
                     'loi' => $duocGui ? null : Str::limit((string) $ketQua->loi, 490),
@@ -187,32 +226,118 @@ class LapHoaDon
     public function guiSot(): int
     {
         $duoc = 0;
-        foreach (HoaDonDienTu::query()->where('trang_thai', '!=', 'da_gui')->lazyById() as $hoaDon) {
+        // Theo id: hoa don goc va lan dieu chinh truoc duoc gui truoc.
+        foreach (HoaDonDienTu::query()->whereIn('trang_thai', ['cho_gui', 'loi'])->lazyById() as $hoaDon) {
             $duoc += (int) ($this->gui($hoaDon->id)?->trang_thai === 'da_gui');
         }
 
         return $duoc;
     }
 
-    private function yeuCau(HoaDonDienTu $hoaDon): YeuCauHoaDon
+    /**
+     * Hoa don goc chua phat hanh: tra, huy truoc do duoc gop vao (sua hoa don goc). Khong con mon nao
+     * thi tra null: bo hoa don, khong gui.
+     */
+    private function guiGoc(HoaDonDienTu $goc): ?KetQuaHoaDon
     {
+        $con = HoaDonDienTu::query()->where('hoa_don_goc_id', $goc->id);
+        // Danh dau truoc khi goi: mat cau tra loi thi lan sau tra() thay, phan da gop khong bi dieu chinh lai.
+        (clone $con)->update(['trang_thai' => 'bo', 'loi' => null]);
+        $gop = array_values(array_map(intval(...), $con->where('trang_thai', 'bo')->pluck('don_hang_id')->all()));
+
+        [$dong, $tong] = $this->conLai($goc->donHang, $gop);
+        if ($dong === [] && $gop !== []) {
+            return null;
+        }
+
+        return app(DuongTruyenHoaDon::class)->gui(new YeuCauHoaDon($goc->donHang->ma(), $this->nguoiMua($goc), $dong, $tong));
+    }
+
+    /**
+     * Hoa don ma dong nay tro toi khi gui: dieu chinh luon tro ve goc; thay the tro ve lan thay the gan
+     * nhat, con lan truoc chua gui thi tra null de cho.
+     */
+    private function hoaDonBiDieuChinh(HoaDonDienTu $hoaDon, HoaDonDienTu $goc): ?HoaDonDienTu
+    {
+        if ($hoaDon->loai !== 'thay_the') {
+            return $goc;
+        }
+        $truoc = HoaDonDienTu::query()->where('hoa_don_goc_id', $goc->id)->where('id', '<', $hoaDon->id)->where('trang_thai', '!=', 'bo');
+        if ((clone $truoc)->where('trang_thai', '!=', 'da_gui')->exists()) {
+            return null;
+        }
+
+        return $truoc->orderByDesc('id')->first() ?? $goc;
+    }
+
+    private function yeuCauDieuChinh(HoaDonDienTu $hoaDon, HoaDonDienTu $truoc): YeuCauHoaDon
+    {
+        $goc = $hoaDon->hoaDonGoc()->with('donHang.chiTiet')->firstOrFail();
         $don = $hoaDon->donHang;
+        $huy = $don->id === $goc->don_hang_id;
+
+        if ($hoaDon->loai === 'thay_the') {
+            // Noi dung dung sau lan nay: goc tru moi lan tra, huy tinh den dong nay.
+            [$dong, $tong] = $this->conLai($goc->donHang, array_values(array_map(intval(...), HoaDonDienTu::query()
+                ->where('hoa_don_goc_id', $goc->id)->where('id', '<=', $hoaDon->id)->pluck('don_hang_id')->all())));
+        } else {
+            $dau = $huy ? -1 : 1;
+            $dong = array_values($don->chiTiet->map(fn (ChiTietDonHang $d): DongHoaDon => $this->dong($d, $dau * $d->so_luong))->all());
+            $tong = $dau * (int) $don->tong_tien;
+        }
 
         return new YeuCauHoaDon(
-            maDon: $don->ma(),
-            nguoiMua: new NguoiMuaHoaDon(
-                ten: $hoaDon->ten_nguoi_mua ?? ($don->getAttribute('ten_nguoi_nhan') ?: 'Khách lẻ'),
-                maSoThue: $hoaDon->ma_so_thue,
-                diaChi: $hoaDon->dia_chi_nguoi_mua,
-                email: $hoaDon->email_nguoi_mua,
-            ),
-            dong: array_values($don->chiTiet->map(fn (ChiTietDonHang $d): DongHoaDon => new DongHoaDon(
-                tenHang: $d->ten_hang,
-                soLuong: $d->so_luong,
-                donGia: (int) $d->don_gia,
-                thueSuat: (string) $d->getAttribute('thue_suat'),
-            ))->all()),
-            tongTien: (int) $don->tong_tien,
+            // Huy don dung chung don voi hoa don goc nen can ma rieng.
+            maDon: $huy ? $don->ma().'-HUY' : $don->ma(),
+            nguoiMua: $this->nguoiMua($goc),
+            dong: $dong,
+            tongTien: $tong,
+            kyHieuGoc: $truoc->ky_hieu,
+            ngayGoc: $truoc->gui_luc,
+        );
+    }
+
+    /**
+     * Phan con lai cua don ban sau cac lan tra ($donId la don tra) va huy ($donId co chinh don ban).
+     *
+     * @param  list<int>  $donId
+     * @return array{list<DongHoaDon>, int}
+     */
+    private function conLai(DonHang $don, array $donId): array
+    {
+        if (in_array($don->id, $donId, true)) {
+            return [[], 0];
+        }
+        $tra = ChiTietDonHang::query()->whereIn('don_hang_id', $donId)->get()->groupBy('dong_goc_id')
+            ->map(fn ($d): int => (int) $d->sum('so_luong'));
+        $dong = [];
+        foreach ($don->chiTiet as $d) {
+            $soLuong = $d->so_luong + (int) ($tra[$d->id] ?? 0);
+            if ($soLuong !== 0) {
+                $dong[] = $this->dong($d, $soLuong);
+            }
+        }
+
+        return [$dong, (int) $don->tong_tien + (int) DonHang::query()->whereIn('id', $donId)->sum('tong_tien')];
+    }
+
+    private function dong(ChiTietDonHang $d, int $soLuong): DongHoaDon
+    {
+        return new DongHoaDon(
+            tenHang: $d->ten_hang,
+            soLuong: $soLuong,
+            donGia: (int) $d->don_gia,
+            thueSuat: (string) $d->getAttribute('thue_suat'),
+        );
+    }
+
+    private function nguoiMua(HoaDonDienTu $goc): NguoiMuaHoaDon
+    {
+        return new NguoiMuaHoaDon(
+            ten: $goc->ten_nguoi_mua ?? ($goc->donHang->getAttribute('ten_nguoi_nhan') ?: 'Khách lẻ'),
+            maSoThue: $goc->ma_so_thue,
+            diaChi: $goc->dia_chi_nguoi_mua,
+            email: $goc->email_nguoi_mua,
         );
     }
 }

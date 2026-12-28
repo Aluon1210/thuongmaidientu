@@ -8,11 +8,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Hoa don dien tu cua mot don ban (the HD-02).
+ * Hoa don dien tu: hoa don goc cua don ban (HD-02), dong dieu chinh khi tra, huy (HD-03).
  *
  * @property int $id
  * @property int $don_hang_id
- * @property string $trang_thai cho_gui, da_gui, loi
+ * @property string $loai goc, dieu_chinh, thay_the
+ * @property int|null $hoa_don_goc_id
+ * @property string $trang_thai cho_gui, da_gui, loi, bo
+ * @property string|null $ky_hieu
  * @property string|null $ten_nguoi_mua
  * @property string|null $ma_so_thue
  * @property string|null $dia_chi_nguoi_mua
@@ -24,14 +27,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonInterface|null $gui_luc
  * @property CarbonInterface $created_at
  * @property-read DonHang $donHang
+ * @property-read HoaDonDienTu|null $hoaDonGoc
  */
 class HoaDonDienTu extends Model
 {
     protected $table = 'hoa_don_dien_tu';
 
-    protected $fillable = ['don_hang_id'];
+    protected $fillable = ['don_hang_id', 'loai', 'hoa_don_goc_id'];
 
-    protected $attributes = ['trang_thai' => 'cho_gui', 'so_lan_gui' => 0];
+    protected $attributes = ['loai' => 'goc', 'trang_thai' => 'cho_gui', 'so_lan_gui' => 0];
 
     protected function casts(): array
     {
@@ -42,5 +46,11 @@ class HoaDonDienTu extends Model
     public function donHang(): BelongsTo
     {
         return $this->belongsTo(DonHang::class, 'don_hang_id');
+    }
+
+    /** @return BelongsTo<self, $this> */
+    public function hoaDonGoc(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'hoa_don_goc_id');
     }
 }

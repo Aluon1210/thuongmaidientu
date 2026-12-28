@@ -84,7 +84,7 @@ class HoaDon
             'dua' => ! $daHuy && $tienMat > 0 && $dua !== null && $dua >= $tienMat ? $dua : null,
             'thoi' => (int) $dua - $tienMat,
             // Don lap truoc HD-02 khong co dong nao: khong in gi.
-            'hoaDonDienTu' => HoaDonDienTu::query()->where('don_hang_id', $don->id)->first(),
+            'hoaDonDienTu' => HoaDonDienTu::query()->where(['don_hang_id' => $don->id, 'loai' => 'goc'])->first(),
             ...self::maVach($don->ma()),
         ];
     }

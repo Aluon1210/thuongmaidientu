@@ -119,6 +119,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(DonHoanThanh::class, TinhHoaHong::class);
         Event::listen(DonDaHuy::class, [TinhHoaHong::class, 'huy']);
         Event::listen(DonHoanThanh::class, LapHoaDonKhiDonXong::class);
+        Event::listen(DonDaHuy::class, [LapHoaDonKhiDonXong::class, 'huy']);
         Event::listen(TienDaVe::class, ChotDonChoTraTien::class);
         // Thu cho nguoi truc (VH-04).
         Event::listen(JobFailed::class, [BaoNguoiTruc::class, 'viecHong']);

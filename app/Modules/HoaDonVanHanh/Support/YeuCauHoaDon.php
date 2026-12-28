@@ -2,7 +2,9 @@
 
 namespace App\Modules\HoaDonVanHanh\Support;
 
-/** Du lieu gui cho ben truyen de phat hanh hoac thay the mot hoa don. */
+use Carbon\CarbonInterface;
+
+/** Du lieu gui cho ben truyen de phat hanh, dieu chinh hoac thay the mot hoa don. */
 final readonly class YeuCauHoaDon
 {
     /** @param list<DongHoaDon> $dong */
@@ -11,5 +13,8 @@ final readonly class YeuCauHoaDon
         public NguoiMuaHoaDon $nguoiMua,
         public array $dong,
         public int $tongTien,
+        // Tham chieu hoa don bi dieu chinh hoac thay the (ky hieu, so, ngay); so truyen rieng o ham goi.
+        public ?string $kyHieuGoc = null,
+        public ?CarbonInterface $ngayGoc = null,
     ) {}
 }
