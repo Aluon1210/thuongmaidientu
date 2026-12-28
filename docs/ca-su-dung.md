@@ -309,7 +309,7 @@ flowchart LR
 |---|---|---|---|---|
 | [UC-301](#uc-301) | Chọn hàng cho cửa hàng | Quản lý | Đã có | |
 | [UC-302](#uc-302) | Đặt mức tồn tối thiểu | Quản lý | Đã có | |
-| [UC-303](#uc-303) | Nhập tồn đầu kỳ | Chủ | Đã có | |
+| [UC-303](#uc-303) | Nhập tồn đầu kỳ | Chủ, Quản lý | Đã có | |
 | [UC-304](#uc-304) | Quản lý nhà cung cấp | Kế toán | Đã có | |
 | [UC-305](#uc-305) | Lập phiếu nhập hàng | Thủ kho | Đã có | |
 | [UC-306](#uc-306) | Duyệt phiếu nhập vượt hạn mức | Quản lý, Chủ | Đã có | |
@@ -1333,8 +1333,8 @@ Mọi ca làm đổi tồn trong nhóm này theo QT5 (một chỗ đổi tồn),
 | | |
 |---|---|
 | **Trạng thái** | Đã có |
-| **Tác nhân** | Chủ, đang làm ở đơn vị gốc |
-| **Vào từ** | Nút "Nhập tồn đầu kỳ" ở trang sửa sản phẩm |
+| **Tác nhân** | Chủ (từng sản phẩm, đang làm ở đơn vị gốc; hoặc từ tệp); quản lý của đơn vị hoặc cấp trên (từ tệp) |
+| **Vào từ** | Nút "Nhập tồn đầu kỳ" ở trang sửa sản phẩm, hoặc **Kho → Nhập tồn đầu kỳ** (tệp `.xlsx`, `Kho/Actions/NhapTonTuTep`) |
 | **Điều kiện trước** | Mặt hàng **chưa từng** nhập xuất ở nơi đó |
 | **Kết quả** | Có tồn và giá vốn ban đầu, sổ kho có dòng đầu tiên |
 | **Khi thất bại** | Không ghi tồn cho biến thể nào |

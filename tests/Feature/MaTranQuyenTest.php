@@ -76,6 +76,7 @@ class MaTranQuyenTest extends TestCase
         'admin/khach-hang' => self::QUAN_LY,
         'admin/kho-anh' => 'chu',
         'admin/muc-ton' => self::QUAN_LY,
+        'admin/nhap-ton-dau-ky' => self::QUAN_LY,
         'admin/nha-cung-cap' => 'tk kt ql qa qb hn chu',
         'admin/nhom-hang' => 'chu',
         'admin/org-units' => 'kt ql qa qb hn chu',
