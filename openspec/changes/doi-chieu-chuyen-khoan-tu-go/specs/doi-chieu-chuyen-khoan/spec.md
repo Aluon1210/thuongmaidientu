@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Mã giao dịch gõ tay không trùng
-Mã giao dịch chuyển khoản gõ tay MUST không trùng trong toàn công ty sau khi bỏ khoảng trắng và không phân biệt hoa thường, giữa tiền về và hoàn tiền. Khi từ chối, hệ thống MUST nêu đơn đã dùng mã đó nếu có.
+Mã giao dịch chuyển khoản thu gõ tay MUST không trùng trong toàn công ty sau khi bỏ khoảng trắng và không phân biệt hoa thường, kể cả với mã đã ghi ở `thanh_toan`. Khi từ chối, hệ thống MUST nêu đơn đã dùng mã đó nếu có.
 
 #### Scenario: Khác hoa thường và khoảng trắng
 - **Trước đó** đơn DH000001 đã dùng mã `FT0001`
@@ -12,8 +12,8 @@ Mã giao dịch chuyển khoản gõ tay MUST không trùng trong toàn công ty
 - **WHEN** hai thu ngân ghi cùng một mã cùng lúc
 - **THEN** chỉ một khoản được ghi
 
-#### Scenario: Hoàn tiền dùng lại mã
-- **WHEN** đánh dấu đã hoàn bằng mã đã ghi cho một khoản tiền về
+#### Scenario: Dùng lại mã đã ghi hoàn tiền
+- **WHEN** thu ngân gõ mã đã ghi cho một khoản hoàn tiền
 - **THEN** bị từ chối
 
 ### Requirement: Đối chiếu khoản gõ tay
