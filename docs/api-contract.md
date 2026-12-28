@@ -761,3 +761,9 @@ Hai đường dẫn công khai, không cần đăng nhập, qua lớp kiểm tra
 - **Gửi:** `LapHoaDon::gui(int $hoaDonId): ?HoaDonDienTu`, gọi lại không ra hóa đơn thứ hai; trả `null` khi nơi khác đang gửi. Lỗi ghi vào cột `loi`.
 - **Màn hình:** `/admin/hoa-don-chua-gui`, quyền `XuLy:HoaDon` (Kế toán, Quản lý), theo phạm vi đơn vị. Cơ sở dữ liệu đang chạy phải `migrate` và chạy lại `RoleSeeder`.
 - **Kiểm thử:** `HoaDonDienTuTest`.
+
+### HD-03 · Điều chỉnh hóa đơn khi trả, hủy
+
+- **Lập:** đơn trả (`DonHoanThanh`) và đơn hủy (`DonDaHuy`) ghi một dòng `loai = dieu_chinh` (hoặc `thay_the` theo `services.hoa_don_dien_tu.cach_dieu_chinh`), `hoa_don_goc_id` trỏ về gốc. Gốc chưa phát hành thì dòng thành `bo`, gốc gửi phần còn lại hoặc thành `bo`.
+- **Màn hình:** `/admin/hoa-don-chua-gui` tên "Hóa đơn điện tử", bộ lọc mặc định "Chưa gửi được".
+- **Kiểm thử:** `HoaDonDieuChinhTest`. Chờ kế toán xác nhận cách điều chỉnh.

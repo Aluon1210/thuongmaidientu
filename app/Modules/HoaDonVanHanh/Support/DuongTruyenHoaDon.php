@@ -21,4 +21,11 @@ interface DuongTruyenHoaDon
      * tra ve dung hoa don thay the da co, khong ra so thu ba.
      */
     public function thayThe(string $soHoaDonGoc, YeuCauHoaDon $yeuCau): KetQuaHoaDon;
+
+    /**
+     * Phat hanh hoa don dieu chinh cho $soHoaDonGoc (HD-03): dong va tong tien la phan chenh lech (am khi
+     * giam), hoa don goc van con hieu luc. $yeuCau->maDon la ma tham chieu rieng cua lan dieu chinh; goi
+     * lai cung cap ($soHoaDonGoc, maDon) khong ra so moi. Tu choi neu $soHoaDonGoc chua tung phat hanh.
+     */
+    public function dieuChinh(string $soHoaDonGoc, YeuCauHoaDon $yeuCau): KetQuaHoaDon;
 }

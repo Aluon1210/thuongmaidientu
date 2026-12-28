@@ -46,6 +46,8 @@ return [
         'driver' => env('HOA_DON_DIEN_TU_DRIVER', 'gia_lap'),
         'url' => env('HOA_DON_DIEN_TU_URL'),
         'khoa' => env('HOA_DON_DIEN_TU_KHOA'),
+        // HD-03: dieu_chinh (mac dinh) hoac thay_the khi tra hang, huy don. Cho ke toan xac nhan.
+        'cach_dieu_chinh' => env('HOA_DON_DIEN_TU_CACH_DIEU_CHINH', 'dieu_chinh'),
     ],
 
     // Nguoi truc nhan thu su co (VH-04); nhieu dia chi cach dau phay, de trong thi khong gui.

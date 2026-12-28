@@ -76,6 +76,12 @@ final class DuongTruyenHoaDonGiaLap implements DuongTruyenHoaDon
         return $ketQua;
     }
 
+    public function dieuChinh(string $soHoaDonGoc, YeuCauHoaDon $yeuCau): KetQuaHoaDon
+    {
+        // Gia lap luu giong thay the: kiem so goc, lap lai duoc, tra() theo ma rieng cua lan dieu chinh.
+        return $this->thayThe($soHoaDonGoc, $yeuCau);
+    }
+
     /** Lan goi gui()/thayThe() ke tiep voi maDon nay se tra ve loi mang, khong luu nhu da phat hanh. */
     public function duaVaoLoiMang(string $maDon, string $thongBao = 'Không kết nối được bên truyền.'): void
     {
@@ -109,6 +115,7 @@ final class DuongTruyenHoaDonGiaLap implements DuongTruyenHoaDon
         return KetQuaHoaDon::thanhCong(
             soHoaDon: sprintf('GL%06d', $so),
             maTraCuu: sprintf('TC%06d', $so),
+            kyHieu: '1C26TGL',
         );
     }
 }

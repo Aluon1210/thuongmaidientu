@@ -10,11 +10,12 @@ final readonly class KetQuaHoaDon
         public ?string $soHoaDon = null,
         public ?string $maTraCuu = null,
         public ?string $loi = null,
+        public ?string $kyHieu = null,
     ) {}
 
-    public static function thanhCong(string $soHoaDon, string $maTraCuu): self
+    public static function thanhCong(string $soHoaDon, string $maTraCuu, ?string $kyHieu = null): self
     {
-        return new self(TrangThaiHoaDon::ThanhCong, $soHoaDon, $maTraCuu);
+        return new self(TrangThaiHoaDon::ThanhCong, $soHoaDon, $maTraCuu, kyHieu: $kyHieu);
     }
 
     public static function loiMang(string $thongBao): self
