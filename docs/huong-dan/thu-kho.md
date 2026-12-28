@@ -64,7 +64,7 @@ Nên đếm ngoài giờ đông khách.
 | Máy báo, tình huống | Làm gì |
 |---|---|
 | "Đơn vị này đang có phiếu kiểm kê chưa xong" | Mở phiếu cũ làm tiếp, hoặc **Hủy phiếu**. |
-| "… còn nằm trên Phiếu nhập (hoặc Phiếu chuyển) #… chưa xong" | Hoàn thành, nhận hàng hoặc hủy phiếu đó, rồi xóa số đã đếm của món này (**Bỏ đếm**) và đếm lại. |
+| "… còn nằm trên Phiếu nhập (hoặc Phiếu chuyển) #… chưa xong" | Hoàn thành hoặc hủy phiếu nhập (phiếu chuyển thì nhận hàng) rồi mới đếm; món đã có số đếm thì bấm **Bỏ đếm** và đếm lại. |
 | "… vừa được người khác đếm. Tải lại phiếu rồi nhập lại." | Tải lại trang, nhập lại. |
 | "Phiếu đã được xử lý hoặc đã đổi" | Tải lại trang xem trạng thái mới. |
 | "… đếm thừa nhưng chưa có giá vốn" | Nhập món đó bằng phiếu nhập (báo quản lý). |

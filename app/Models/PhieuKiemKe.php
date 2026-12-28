@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $ghi_chu
  * @property int $nguoi_tao_id
  * @property int|null $nguoi_sua_id nguoi ghi so dem cuoi
+ * @property list<int>|null $nguoi_dem moi nguoi tung ghi so dem
  * @property int|null $nguoi_duyet_id nguoi duyet hoac tu choi
  * @property Carbon|null $duyet_luc
  * @property string|null $ly_do_tu_choi
@@ -37,7 +38,7 @@ class PhieuKiemKe extends Model
 
     protected function casts(): array
     {
-        return ['duyet_luc' => 'datetime', 'hoan_thanh_luc' => 'datetime'];
+        return ['nguoi_dem' => 'array', 'duyet_luc' => 'datetime', 'hoan_thanh_luc' => 'datetime'];
     }
 
     protected static function booted(): void

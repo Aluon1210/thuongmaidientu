@@ -144,7 +144,7 @@ erDiagram
 - **Phiếu nhập hàng:** `gia_nhap` trên dòng là giá chưa thuế GTGT và là giá vốn khi ghi kho; `thue_suat` theo dòng; `tien_thue` và `tong_tien` (gồm thuế) do `App\Actions\NhapHang` tính. Phiếu `hoan_thanh` không sửa, không xóa. `nguoi_sua_id` là người sửa cuối (không tự duyệt); `ly_do_tu_choi` ghi khi phiếu bị trả về bản nháp.
 - **Công nợ nhà cung cấp** = tổng `tong_tien` các phiếu nhập hàng `hoan_thanh` − tổng `phieu_chi_nha_cung_cap.so_tien`. Không lưu số dư. Công nợ là một số cho toàn công ty; `don_vi_id` của phiếu chi là đơn vị gốc; không chi quá số còn nợ (`App\Actions\ChiNhaCungCap`).
 - Mã trạng thái phiếu nhập hàng, phiếu kiểm kê: `ban_nhap`, `cho_duyet`, `hoan_thanh`, `da_huy`. Phiếu chuyển kho: `ban_nhap`, `cho_duyet`, `dang_chuyen`, `da_nhan`, `da_huy`.
-- `phieu_kiem_ke.loai`: `kiem_ke` hoặc `ton_dau_ky` (mặc định, do nhập tồn đầu kỳ ghi). `chi_tiet_phieu_kiem_ke.so_luong_dem` trống là chưa đếm, khác 0. Chênh lệch = `so_luong_dem` − `so_luong_he_thong_luc_dem`; khi duyệt cộng phần này vào tồn, không ghi đè bằng số đếm. `bien_dong_cuoi_id` là mốc sổ kho lúc đếm: có nhập vào sổ sau mốc thì phải đếm lại.
+- `phieu_kiem_ke.loai`: `kiem_ke` hoặc `ton_dau_ky` (mặc định, do nhập tồn đầu kỳ ghi). `chi_tiet_phieu_kiem_ke.so_luong_dem` trống là chưa đếm, khác 0. Chênh lệch = `so_luong_dem` − `so_luong_he_thong_luc_dem`; khi duyệt cộng phần này vào tồn, không ghi đè bằng số đếm. `bien_dong_cuoi_id` là mốc sổ kho lúc đếm: có nhập vào sổ sau mốc thì phải đếm lại. `phieu_kiem_ke.nguoi_dem` (JSON) là id mọi người từng ghi số đếm, chỉ thêm; những người này không tự duyệt.
 - Mọi phiếu có `nguoi_tao_id`, `nguoi_duyet_id`, `duyet_luc` để truy ai làm gì.
 
 ### 4.4 Khách hàng (tệp `2026_12_22_120200_tao_bang_khach_hang`)

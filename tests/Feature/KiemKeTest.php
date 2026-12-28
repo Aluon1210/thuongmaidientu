@@ -287,6 +287,36 @@ class KiemKeTest extends TestCase
         $this->assertSame('hoan_thanh', $this->kiemKe()->duyet($chu, $id)->trang_thai);
     }
 
+    public function test_nguoi_dem_truoc_khong_duoc_duyet_du_nguoi_khac_dem_sau(): void
+    {
+        $quanLy = $this->quanLy();
+        $id = $this->kiemKe()->batDau($this->thuKho(), $this->donVi('A02'))->id;
+        $this->kiemKe()->congSoDem($this->quanLy(), $id, $this->may);
+        // Nguoi sau cong tiep vao CUNG mat hang roi gui.
+        $this->kiemKe()->congSoDem($this->thuKho(), $id, $this->may);
+        $this->kiemKe()->gui($this->thuKho(), $id);
+        $phieu = PhieuKiemKe::query()->findOrFail($id);
+
+        $this->assertFalse($this->kiemKe()->duocDuyet($quanLy, $phieu));
+        $this->assertSame(0, $this->kiemKe()->choDuyet($this->quanLy())->count());
+        $this->assertNotContains($quanLy->id, $this->kiemKe()->nguoiNhanBao($phieu)->modelKeys());
+        $this->biTuChoi(fn () => $this->kiemKe()->duyet($this->quanLy(), $id), AuthorizationException::class);
+        $this->biTuChoi(fn () => $this->kiemKe()->tuChoi($this->quanLy(), $id, 'Đếm lại'), AuthorizationException::class);
+
+        // Nguoi khong dem thi van duyet duoc; chu dem roi van duyet duoc.
+        $khac = $this->nguoi('ql.mienbac@example.com', 'A-MB');
+        $this->assertTrue($this->kiemKe()->duocDuyet($khac, $phieu));
+        $this->assertSame(1, $this->kiemKe()->choDuyet($khac)->count());
+        $this->assertSame('ban_nhap', $this->kiemKe()->tuChoi($khac, $id, 'Đếm lại')->trang_thai);
+
+        $chu = $this->nguoi('chu@example.com', 'DN');
+        $this->kiemKe()->ghiSoDem($chu, $id, [$this->may => 4]);
+        $this->kiemKe()->gui($chu, $id);
+        // Bi tu choi roi dem lai thi nguoi dem cu van khong duoc duyet.
+        $this->biTuChoi(fn () => $this->kiemKe()->duyet($this->quanLy(), $id), AuthorizationException::class);
+        $this->assertSame('hoan_thanh', $this->kiemKe()->duyet($chu, $id)->trang_thai);
+    }
+
     public function test_ton_dau_ky_van_phan_biet_duoc_va_pham_vi_danh_sach(): void
     {
         $this->assertGreaterThan(0, PhieuKiemKe::query()->where('loai', 'ton_dau_ky')->count());

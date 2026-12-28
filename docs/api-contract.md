@@ -309,7 +309,7 @@ Từ chối khi cặp đơn vị, biến thể đã có dòng **sổ kho** (trư
 | `huy(User $nguoi, int $id)` | Bỏ phiếu nháp | `ban_nhap` → `da_huy` |
 | `duocDuyet(User $nguoi, PhieuKiemKe $phieu): bool` | Ẩn hiện nút Duyệt, Từ chối; chỉ gọi trên trang một phiếu | |
 
-- **Quyền:** `batDau` cần `Create`; `ghiSoDem`, `congSoDem`, `gui`, `huy` cần `Update`; đều phải trong phạm vi. Người lập và người ghi số đếm cuối không tự duyệt, tự từ chối (chủ thì được).
+- **Quyền:** `batDau` cần `Create`; `ghiSoDem`, `congSoDem`, `gui`, `huy` cần `Update`; đều phải trong phạm vi. Người lập và mọi người từng ghi số đếm (`phieu_kiem_ke.nguoi_dem`) không tự duyệt, tự từ chối (chủ thì được).
 - **Lỗi:** `AuthorizationException`; `ValidationException`, khóa `don_vi_id`, `ghi_chu`, `dem`, `ly_do` hoặc `phieu` (không còn đúng trạng thái, chưa đếm gì, hàng thừa chưa có giá vốn, tồn không đủ để trừ). Câu báo hiện thẳng cho người dùng.
 - **Bấm hai lần, hai người cùng bấm:** tạo, gửi, duyệt chỉ một lần có hiệu lực. `congSoDem` thì cộng đủ từng lượt (bấm hai lần là cộng hai lần); `ghiSoDem` không truyền `$soCu` thì lần sau đè lần trước.
 - **Nút Filament:** `databaseTransaction(false)`.

@@ -9,5 +9,5 @@
 
 ## 2. Nghiệm thu trên màn hình
 
-- [ ] 2.1 Thủ kho có phiếu nhập bản nháp: quét mặt hàng đó ở phiếu kiểm kê thấy lỗi nêu số phiếu (máy tính và điện thoại)
-- [ ] 2.2 Mở phiếu nhập đó, bấm "Hủy phiếu", quay lại đếm được
+- [x] 2.1 Thủ kho có phiếu nhập bản nháp: quét mặt hàng đó ở phiếu kiểm kê thấy lỗi nêu số phiếu (máy tính và điện thoại)
+- [x] 2.2 Mở phiếu nhập đó, bấm "Hủy phiếu", quay lại đếm được

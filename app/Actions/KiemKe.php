@@ -134,7 +134,7 @@ class KiemKe
         }
 
         DB::transaction(function () use ($nguoi, $phieu, $ids, $tinh, $congDon): void {
-            $this->khoaPhieu($phieu, 'ban_nhap');
+            $daDem = json_decode((string) $this->khoaPhieu($phieu, 'ban_nhap')->nguoi_dem, true) ?? [];
             sort($ids);
             $ton = $this->kho->khoa($phieu->don_vi_id, $ids);
             $cu = DB::table('chi_tiet_phieu_kiem_ke')->where('phieu_kiem_ke_id', $phieu->id)
@@ -168,9 +168,12 @@ class KiemKe
 
             $this->chanHangChuaVaoSo($phieu->don_vi_id, array_keys(array_filter($tinh($dangCo), fn ($so, $bienThe): bool => $so !== null && (int) $so !== ($dangCo[$bienThe] ?? null), ARRAY_FILTER_USE_BOTH)));
             DB::table('chi_tiet_phieu_kiem_ke')->insert($moi);
-            // Luu lai ma khong doi so nao thi khong thanh nguoi dem cuoi.
+            // Luu lai ma khong doi so nao thi khong thanh nguoi dem.
             if ($coDoi) {
-                DB::table('phieu_kiem_ke')->where('id', $phieu->id)->update(['nguoi_sua_id' => $nguoi->id, 'updated_at' => now()]);
+                DB::table('phieu_kiem_ke')->where('id', $phieu->id)->update([
+                    'nguoi_sua_id' => $nguoi->id, 'updated_at' => now(),
+                    'nguoi_dem' => json_encode(array_values(array_unique([...$daDem, $nguoi->id]))),
+                ]);
             }
         }, 5);
 
@@ -294,13 +297,13 @@ class KiemKe
      */
     public function choDuyet(User $nguoi): Builder
     {
-        return $this->quyTac->locDuyetDuoc(PhieuKiemKe::query()->trongPhamVi($nguoi)->where('trang_thai', 'cho_duyet'), $nguoi, 'don_vi_id', ['nguoi_tao_id', 'nguoi_sua_id']);
+        return $this->quyTac->locDuyetDuoc(PhieuKiemKe::query()->trongPhamVi($nguoi)->where('trang_thai', 'cho_duyet'), $nguoi, 'don_vi_id', ['nguoi_tao_id', 'nguoi_sua_id'], 'nguoi_dem');
     }
 
     /** @return EloquentCollection<int, User> */
     public function nguoiNhanBao(PhieuKiemKe $phieu): EloquentCollection
     {
-        return $this->quyTac->nguoiNhanBao($phieu->donVi, [$phieu->nguoi_tao_id, $phieu->nguoi_sua_id]);
+        return $this->quyTac->nguoiNhanBao($phieu->donVi, [$phieu->nguoi_tao_id, ...$this->nguoiGhiSo($phieu)]);
     }
 
     /** De an, hien nut Duyet va Tu choi. Khong goi lap tren tung dong danh sach. */
@@ -308,7 +311,19 @@ class KiemKe
     {
         return $phieu->trang_thai === 'cho_duyet'
             && $this->quyTac->duocDuyet($nguoi, $phieu->donVi, $phieu->nguoi_tao_id)
-            && $this->quyTac->duocDuyet($nguoi, $phieu->donVi, $phieu->nguoi_sua_id);
+            && $this->khongTuDem($nguoi, $phieu);
+    }
+
+    /** @return list<int|null> nguoi dem cuoi (phieu cu chua co nguoi_dem) va moi nguoi tung ghi so */
+    private function nguoiGhiSo(PhieuKiemKe $phieu): array
+    {
+        return [$phieu->nguoi_sua_id, ...$phieu->nguoi_dem ?? []];
+    }
+
+    /** Duyet duoc o don vi, va da ghi so dem thi chi chu duoc. */
+    private function khongTuDem(User $nguoi, PhieuKiemKe $phieu): bool
+    {
+        return $this->quyTac->duocDuyet($nguoi, $phieu->donVi, in_array($nguoi->id, $this->nguoiGhiSo($phieu), true) ? $nguoi->id : null);
     }
 
     /** @param  Closure(\stdClass): void  $kemTheo */
@@ -316,8 +331,8 @@ class KiemKe
     {
         $phieu = PhieuKiemKe::query()->with('donVi')->find($id) ?? $this->daXuLy();
 
-        // QuyTacDuyet chi chan nguoi lap; nguoi ghi so dem cuoi cung khong tu duyet (chu thi duoc).
-        if (! $this->quyTac->duocDuyet($nguoi, $phieu->donVi, $phieu->nguoi_sua_id)) {
+        // QuyTacDuyet chi chan nguoi lap; ai da ghi so dem cung khong tu duyet (chu thi duoc).
+        if (! $this->khongTuDem($nguoi, $phieu)) {
             $this->quyTac->kiem($nguoi, $phieu->donVi);
 
             throw new AuthorizationException('Bạn không được tự duyệt phiếu mình lập hoặc đếm.');
@@ -325,7 +340,7 @@ class KiemKe
 
         $this->quyTac->duyetPhieu('phieu_kiem_ke', $id, $nguoi, $trangThaiSau, function (\stdClass $khoa) use ($phieu, $kemTheo): void {
             // Phieu bi tu choi, dem lai roi gui lai giua luc kiem quyen va luc khoa.
-            if ((int) $khoa->nguoi_sua_id !== (int) $phieu->nguoi_sua_id) {
+            if ((int) $khoa->nguoi_sua_id !== (int) $phieu->nguoi_sua_id || $khoa->nguoi_dem !== $phieu->getRawOriginal('nguoi_dem')) {
                 $this->daXuLy();
             }
 
@@ -347,11 +362,11 @@ class KiemKe
     }
 
     /** Goi dau giao dich: khoa phieu truoc moi lan doc thuong (MariaDB loi 1020). */
-    private function khoaPhieu(PhieuKiemKe $phieu, string $trangThai): void
+    private function khoaPhieu(PhieuKiemKe $phieu, string $trangThai): \stdClass
     {
-        if (DB::table('phieu_kiem_ke')->where('id', $phieu->id)->lockForUpdate()->value('trang_thai') !== $trangThai) {
-            $this->daXuLy();
-        }
+        $dong = DB::table('phieu_kiem_ke')->where('id', $phieu->id)->lockForUpdate()->first();
+
+        return $dong?->trang_thai === $trangThai ? $dong : $this->daXuLy();
     }
 
     /**
@@ -375,8 +390,9 @@ class KiemKe
 
             if ($dong !== null) {
                 throw ValidationException::withMessages(['phieu' => sprintf(
-                    '%s còn nằm trên %s #%d chưa xong. Hoàn thành, nhận hàng hoặc hủy phiếu đó, rồi xóa số đã đếm của mặt hàng này và đếm lại.',
+                    '%s còn nằm trên %s #%d chưa xong. %s trước rồi mới đếm mặt hàng này; đã có số đếm thì bấm "Bỏ đếm" ở dòng đó và đếm lại.',
                     BienThe::query()->findOrFail((int) $dong->bien_the_id)->tenDayDu(), $loai, $dong->id,
+                    $loai === 'Phiếu nhập' ? 'Hoàn thành hoặc hủy phiếu đó' : 'Nhận hàng của phiếu đó',
                 )]);
             }
         }
@@ -398,7 +414,7 @@ class KiemKe
 
         if ($dong !== null) {
             throw ValidationException::withMessages(['phieu' => sprintf(
-                '%s được cộng tồn bởi %s #%d sau lúc đếm. Xóa số đã đếm của mặt hàng này và đếm lại.',
+                '%s được cộng tồn bởi %s #%d sau lúc đếm. Bấm "Bỏ đếm" ở dòng mặt hàng này rồi đếm lại.',
                 BienThe::query()->findOrFail((int) $dong->bien_the_id)->tenDayDu(),
                 ['phieu_nhap_hang' => 'Phiếu nhập', 'phieu_chuyen_kho' => 'Phiếu chuyển'][$dong->loai_chung_tu] ?? 'Phiếu tồn đầu kỳ',
                 $dong->chung_tu_id,
