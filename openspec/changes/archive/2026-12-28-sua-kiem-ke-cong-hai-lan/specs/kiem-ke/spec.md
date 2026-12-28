@@ -26,3 +26,24 @@ Hệ thống MUST từ chối ghi số đếm, gửi và duyệt phiếu kiểm 
 
 - **WHEN** hoàn thành phiếu nhập rồi đếm đúng số thực có, gửi phiếu kiểm kê
 - **THEN** tồn bằng số thực có, hàng chỉ được cộng một lần
+
+### Requirement: Hàng vào sổ sau lúc đếm thì phải đếm lại
+
+Hệ thống MUST từ chối gửi và duyệt phiếu kiểm kê khi một mặt hàng đã đếm được cộng tồn ở đơn vị đó (phiếu nhập, nhận chuyển, tồn đầu kỳ) sau lúc đếm. Lỗi MUST nêu mặt hàng và chứng từ. Bán hàng và hàng trả từ đơn MUST NOT chặn. Quét cộng dồn MUST NOT làm mất việc chặn này.
+
+#### Scenario: Nhập hàng giữa lúc đếm và lúc duyệt
+
+- **Trước đó** mặt hàng đã đếm, sau đó một phiếu nhập hoặc phiếu nhận chuyển chứa nó được hoàn thành
+- **WHEN** gửi hoặc duyệt phiếu kiểm kê
+- **THEN** bị từ chối, tồn không đổi, lỗi nêu số phiếu
+
+#### Scenario: Đếm lại
+
+- **WHEN** xóa số đã đếm, đếm lại rồi gửi
+- **THEN** gửi được, hàng chỉ được cộng một lần
+
+#### Scenario: Nhập hàng sau khi đã duyệt
+
+- **Trước đó** phiếu kiểm kê đã duyệt
+- **WHEN** hoàn thành phiếu nhập
+- **THEN** tồn cộng đúng số nhập

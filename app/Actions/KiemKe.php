@@ -21,6 +21,7 @@ use Illuminate\Validation\ValidationException;
  * Kiem ke: chup so he thong, ghi so dem, duyet roi cong phan chenh lech qua GhiKho (thiet ke: kho-11).
  * Chenh lech = so dem - so he thong luc dem, nen ban hang trong luc dem hay cho duyet khong lam sai.
  * Hang ve ma chua vao so thi khong duoc dem, neu khong se cong hai lan (chanHangChuaVaoSo).
+ * Hang vao so sau luc dem thi phai dem lai truoc khi gui, duyet (chanHangVaoSoSauDem).
  */
 class KiemKe
 {
@@ -114,7 +115,7 @@ class KiemKe
             }
 
             return [$bienThe => $tong];
-        });
+        }, congDon: true);
     }
 
     /**
@@ -122,8 +123,9 @@ class KiemKe
      *
      * @param  list<int|string>  $bienTheIds
      * @param  Closure(array<int, int|null>): array<int, int|null>  $tinh
+     * @param  bool  $congDon  cong them vao so cu thi giu moc so kho cu, vi phan da dem khong duoc dem lai
      */
-    private function luuDem(User $nguoi, PhieuKiemKe $phieu, array $bienTheIds, Closure $tinh): PhieuKiemKe
+    private function luuDem(User $nguoi, PhieuKiemKe $phieu, array $bienTheIds, Closure $tinh, bool $congDon = false): PhieuKiemKe
     {
         // whereKey ep chuoi "12abc" thanh 12 nen phai chan khoa khong phai so nguyen.
         $ids = array_values(array_filter($bienTheIds, is_int(...)));
@@ -131,13 +133,15 @@ class KiemKe
             throw ValidationException::withMessages(['dem' => 'Có mặt hàng không tồn tại.']);
         }
 
-        DB::transaction(function () use ($nguoi, $phieu, $ids, $tinh): void {
+        DB::transaction(function () use ($nguoi, $phieu, $ids, $tinh, $congDon): void {
             $this->khoaPhieu($phieu, 'ban_nhap');
             sort($ids);
             $ton = $this->kho->khoa($phieu->don_vi_id, $ids);
             $cu = DB::table('chi_tiet_phieu_kiem_ke')->where('phieu_kiem_ke_id', $phieu->id)
                 ->whereIn('bien_the_id', $ids)->lockForUpdate()->get()->keyBy('bien_the_id');
             $dangCo = $cu->map(fn (\stdClass $d): ?int => $d->so_luong_dem === null ? null : (int) $d->so_luong_dem)->all();
+            $cuoi = DB::table('bien_dong_kho')->where('don_vi_id', $phieu->don_vi_id)->whereIn('bien_the_id', $ids)
+                ->groupBy('bien_the_id')->selectRaw('bien_the_id, max(id) as id')->pluck('id', 'bien_the_id');
             $moi = [];
             $coDoi = false;
 
@@ -151,6 +155,9 @@ class KiemKe
                 $coDoi = true;
 
                 $ghi = ['so_luong_dem' => $so, 'so_luong_he_thong_luc_dem' => $so === null ? null : (int) ($ton->get($bienThe)->so_luong ?? 0)];
+                if (! $congDon || ($dangCo[$bienThe] ?? null) === null) {
+                    $ghi['bien_dong_cuoi_id'] = $so === null ? null : (int) ($cuoi[$bienThe] ?? 0);
+                }
                 if ($dong === null) {
                     // Hang khong co tren phieu luc bat dau.
                     $moi[] = ['phieu_kiem_ke_id' => $phieu->id, 'bien_the_id' => $bienThe, 'so_luong_he_thong' => 0] + $ghi;
@@ -203,6 +210,7 @@ class KiemKe
             }
             // Sau cac lan khoa (MariaDB loi 1020); bi chan thi ca giao dich quay lui.
             $this->chanHangChuaVaoSo($phieu->don_vi_id, $dong->pluck('bien_the_id')->all());
+            $this->chanHangVaoSoSauDem($phieu->don_vi_id, $phieu->id);
 
             DB::table('phieu_kiem_ke')->where('id', $phieu->id)->update($moi);
         }, 5);
@@ -222,6 +230,7 @@ class KiemKe
             $lech = $this->lech($dong);
             $ton = $this->kho->khoa($donVi, array_keys($lech));
             $this->chanHangChuaVaoSo($donVi, $dong->pluck('bien_the_id')->all());
+            $this->chanHangVaoSoSauDem($donVi, (int) $khoa->id);
             $ghi = [];
 
             foreach ($lech as $bienThe => $chenh) {
@@ -257,7 +266,7 @@ class KiemKe
         return $this->xetDuyet($nguoi, $id, 'ban_nhap', function (\stdClass $khoa) use ($lyDo): void {
             DB::table('chi_tiet_phieu_kiem_ke')->where('phieu_kiem_ke_id', $khoa->id)
                 ->whereColumn('so_luong_dem', '<>', 'so_luong_he_thong_luc_dem')
-                ->update(['so_luong_dem' => null, 'so_luong_he_thong_luc_dem' => null]);
+                ->update(['so_luong_dem' => null, 'so_luong_he_thong_luc_dem' => null, 'bien_dong_cuoi_id' => null]);
             DB::table('phieu_kiem_ke')->where('id', $khoa->id)->update(['ly_do_tu_choi' => trim($lyDo)]);
         });
     }
@@ -370,6 +379,30 @@ class KiemKe
                     BienThe::query()->findOrFail((int) $dong->bien_the_id)->tenDayDu(), $loai, $dong->id,
                 )]);
             }
+        }
+    }
+
+    /**
+     * Nhap, nhan chuyen, ton dau ky vao so sau luc dem: so he thong luc dem chua co lo nay, duyet se cong lan nua.
+     * Ban hang va hang tra tu don khong chan (kho-11).
+     *
+     * @throws ValidationException
+     */
+    private function chanHangVaoSoSauDem(int $donVi, int $phieu): void
+    {
+        $dong = DB::table('chi_tiet_phieu_kiem_ke as d')
+            ->join('bien_dong_kho as b', fn ($j) => $j->on('b.bien_the_id', '=', 'd.bien_the_id')->on('b.id', '>', 'd.bien_dong_cuoi_id'))
+            ->where('d.phieu_kiem_ke_id', $phieu)->where('b.don_vi_id', $donVi)
+            ->where('b.so_luong', '>', 0)->where('b.loai_chung_tu', '<>', 'don_hang')
+            ->orderBy('b.id')->first(['b.bien_the_id', 'b.loai_chung_tu', 'b.chung_tu_id']);
+
+        if ($dong !== null) {
+            throw ValidationException::withMessages(['phieu' => sprintf(
+                '%s được cộng tồn bởi %s #%d sau lúc đếm. Xóa số đã đếm của mặt hàng này và đếm lại.',
+                BienThe::query()->findOrFail((int) $dong->bien_the_id)->tenDayDu(),
+                ['phieu_nhap_hang' => 'Phiếu nhập', 'phieu_chuyen_kho' => 'Phiếu chuyển'][$dong->loai_chung_tu] ?? 'Phiếu tồn đầu kỳ',
+                $dong->chung_tu_id,
+            )]);
         }
     }
 

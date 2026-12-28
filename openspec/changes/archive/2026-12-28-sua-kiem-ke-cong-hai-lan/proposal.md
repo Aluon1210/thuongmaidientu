@@ -9,9 +9,10 @@ Tác nhân: người đếm, người duyệt kiểm kê, người lập phiếu
 ## What Changes
 
 - Kiểm kê từ chối ghi số đếm, gửi và duyệt khi mặt hàng được đếm còn nằm trên phiếu nhập `ban_nhap`/`cho_duyet` của đơn vị, hoặc phiếu chuyển `dang_chuyen` đến đơn vị; lỗi nêu rõ phiếu nào.
+- Gửi và duyệt cũng bị từ chối khi mặt hàng được cộng tồn (phiếu nhập, nhận chuyển, tồn đầu kỳ) sau lúc đếm; phải xóa số đã đếm và đếm lại. Bán hàng trong lúc chờ không chặn.
 - Thêm thao tác hủy phiếu nhập còn bản nháp (trạng thái `da_huy` đã có), để phiếu lập thừa không chặn kiểm kê mãi.
 
-Ngoài phạm vi: phiếu chuyển đi còn chờ duyệt (hàng chưa rời kho); phiếu nhập lập **và** hoàn thành sau lúc đếm, hoặc chỉ lập sau khi kiểm kê đã xong.
+Ngoài phạm vi: phiếu chuyển đi còn chờ duyệt (hàng chưa rời kho); phiếu nhập chỉ lập sau khi kiểm kê đã duyệt (cộng tồn bình thường).
 
 Nghiệm thu: với phiếu nhập hoặc phiếu chuyển đến còn dở, không thứ tự thao tác nào trong các kiểm thử làm tồn cộng hai lần; mặt hàng không nằm trên phiếu dở vẫn đếm bình thường.
 
@@ -28,4 +29,4 @@ Không có.
 
 ## Impact
 
-`app/Actions/KiemKe.php`, `app/Actions/NhapHang.php`, trang xem phiếu nhập (nút "Hủy phiếu"). Không đổi cơ sở dữ liệu, không thêm quyền.
+`app/Actions/KiemKe.php`, `app/Actions/NhapHang.php`, trang xem phiếu nhập (nút "Hủy phiếu"). Thêm cột `chi_tiet_phieu_kiem_ke.bien_dong_cuoi_id` (sửa tệp tạo bảng tại chỗ), không thêm quyền.

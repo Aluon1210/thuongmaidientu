@@ -13,16 +13,30 @@
 2. Chặn cả khi đếm khớp: hàng thiếu có thể che đúng phần hàng mới về.
 3. `NhapHang::huy` dùng quyền `Update:PhieuNhapHang` và khóa bản nháp sẵn có; nút ở trang xem phiếu.
 
+4. Cột `bien_dong_cuoi_id`: id dòng sổ kho cuối của đơn vị và mặt hàng lúc đếm (0 nếu chưa có, trống nếu chưa đếm). `gui` và `duyet` từ chối khi có dòng sổ mới hơn mốc, số dương, khác `don_hang`. Chặn cả dòng đếm khớp, như quyết định 2.
+5. Quét cộng dồn (`congSoDem`) giữ mốc cũ vì phần đã đếm không được đếm lại. Ghi số tổng mới (`ghiSoDem`) là đếm lại, lấy mốc mới.
+
 Đã bỏ:
 
 - Tính lại chênh lệch theo tồn lúc duyệt: hỏng luật bán trong lúc đếm, và vẫn cộng hai lần khi phiếu nhập hoàn thành sau kiểm kê.
 - Chặn từ lúc lập phiếu kiểm kê, theo cả đơn vị: một phiếu nháp chờ hàng sẽ khóa toàn bộ việc đếm.
-- Thêm cột thời điểm đếm để bắt phiếu lập và hoàn thành sau lúc đếm: phải đổi cơ sở dữ liệu, không phân biệt được hàng về trước hay sau khi đếm.
+- So thời điểm đếm với `created_at` của sổ kho: chỉ chính xác tới giây.
+- Không đổi cơ sở dữ liệu: dòng kiểm kê không lưu lúc đếm; mốc theo cả phiếu thì đếm mặt hàng khác sẽ đẩy mốc qua lô hàng vừa nhập.
+
+## Cơ sở dữ liệu
+
+Sửa tại chỗ tệp `2026_12_22_120100_tao_bang_kho.php`. Cơ sở dữ liệu `khoinghiep` đang dùng cần thêm cột trước khi chạy mã này:
+
+```sql
+ALTER TABLE chi_tiet_phieu_kiem_ke ADD bien_dong_cuoi_id BIGINT UNSIGNED NULL AFTER so_luong_he_thong_luc_dem;
+```
+
+Dòng cũ để trống nên không bị kiểm tra mốc. Quay lui: `DROP COLUMN bien_dong_cuoi_id`.
 
 ## Giới hạn
 
-- Phiếu nhập lập và hoàn thành giữa lúc đếm và lúc gửi/duyệt, hoặc lập sau khi kiểm kê xong, hệ thống không biết hàng đã có trên kệ lúc đếm hay chưa.
-- Bị chặn ở bước gửi/duyệt rồi hoàn thành phiếu nhập: số đếm cũ vẫn giữ tồn hệ thống cũ, và gõ lại đúng số đó không làm mới. Lỗi vì vậy yêu cầu xóa số đếm rồi đếm lại; hệ thống chưa ép được việc này ở `gui`, nhưng `luuDem` đã chặn mọi số ghi trong lúc phiếu còn dở.
+- Hàng đã nằm trên kệ, được đếm, rồi mới lập phiếu nhập sau khi kiểm kê đã duyệt: hệ thống không biết, vẫn cộng.
+- Gõ một số tổng khác mà không đếm lại thật thì hệ thống tin số đó.
 
 ## Duyệt
 
