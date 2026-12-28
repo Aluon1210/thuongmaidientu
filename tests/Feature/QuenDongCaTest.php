@@ -130,7 +130,7 @@ class QuenDongCaTest extends TestCase
         Livewire::test(CaChoXacNhan::class)
             ->assertCanSeeTableRecords([$cu])
             ->assertCanNotSeeTableRecords([$moi])
-            ->assertSee('Quên đóng')
+            ->assertSee('Quên đóng')->assertSee($cu->mo_luc->timezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i'))
             ->assertActionHidden(TestAction::make('xacNhan')->table($cu));
 
         // Quan ly cua hang khac khong thay.
