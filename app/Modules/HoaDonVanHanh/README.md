@@ -28,7 +28,7 @@ cũ, `thayThe` luôn ra số mới kể cả khi dùng lại đúng mã đơn g�
 thuế thật (bước 2, 3 chờ QĐ-14).
 
 HD-02: `Listeners/LapHoaDonKhiDonXong` nghe `DonHoanThanh`, `Actions/LapHoaDon` ghi và gửi (`Jobs/GuiHoaDon`), trang
-`Filament/Pages/HoaDonChuaGui` (quyền `XuLy:HoaDon`), lệnh `hoa-don:gui-sot` chạy 23:00. Điều chỉnh khi trả, hủy là HD-03.
+`Filament/Pages/HoaDonChuaGui` (quyền `XuLy:HoaDon`; gửi lại, sửa người mua của hóa đơn lỗi), lệnh `hoa-don:gui-sot` chạy 23:00. Điều chỉnh khi trả, hủy là HD-03.
 
 `Support/BaoNguoiTruc` (VH-04) gửi thư cho `NGUOI_TRUC_EMAIL` khi có lỗi máy chủ, sao lưu hỏng hay
 việc hàng đợi hỏng: lỗi giống nhau trong 15 phút chỉ một thư (thư tổng kết số lần lặp gửi sau), thông
