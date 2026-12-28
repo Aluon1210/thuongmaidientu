@@ -39,6 +39,7 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Hashing\Hasher;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Foundation\DevCommands;
 use Illuminate\Http\Request;
 use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Support\Facades\Auth;
@@ -63,6 +64,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // composer dev: nhan ket noi tu may khac cung mang LAN (dien thoai, may tinh bang), mo bang http://<IP may>:8000.
+        DevCommands::artisan('serve --host=0.0.0.0 --port=8000', 'server');
+
         $this->app->singleton(DuongTruyenHoaDon::class, function (Application $app): DuongTruyenHoaDon {
             $driver = config('services.hoa_don_dien_tu.driver');
 

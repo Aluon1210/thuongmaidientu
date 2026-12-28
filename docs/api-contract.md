@@ -474,6 +474,13 @@ Gọi **sau khi** hàm nghiệp vụ trả về (giao dịch đã xong) và **ch
 - **Đang bán ở quầy** = sản phẩm và biến thể còn kinh doanh, không cần đăng trang web.
 - **Kiểm thử:** `HangTaiQuayTest`.
 
+**Quét hộ bằng điện thoại** (`quay-quet-bang-dien-thoai`):
+
+- **Ghi giỏ:** mọi lần ghi đi qua `App\Modules\BanTaiQuay\Support\GioQuay` (khóa `gio-quay:{khóa giỏ}`). `dat(User, khóa, bien_the_id, callable(int $cu): mixed $so, ?string $nguoiQuet)` trả `array{ok, cau}` với cùng phần kiểm tra của quét tại máy; `bot(khóa, $daBan)` chỉ trừ phần đã bán sau khi thu tiền, giữ món điện thoại vừa thêm. Tên người quét ở `{khóa giỏ}.nguoi_quet` = `[bien_the_id => tên]`.
+- **Mã ghép:** `GhepQuet::tao` lưu `quet_ho.{mã 40 ký tự}` (khóa giỏ, cửa hàng, người đứng quầy) 8 giờ, khóa ngược `quet_ho_cua.{khóa giỏ}`; `ngung` xóa cả hai. `GhepQuet::mo(mã, người quét)` ném `AuthorizationException` khi mã không còn, người quét không bán được ở đúng cửa hàng đó (`cuaHangDangLam`), hoặc người đứng quầy hết ca mở ở đó.
+- **Màn hình:** `BanHang::batGhep()`, `BanHang::ngungGhep()`; khi có mã thì vẽ QR của `QuetHo::getUrl(['ma' => …])` và tự làm mới 2 giây. `QuetHo` (`/admin/quet-ho?ma=…`, ẩn khỏi menu, `canAccess` = `can(CaLamViec::QUYEN)`): `quet(string $maHang): array{ok, cau}`, không chuyển hướng. Camera ở `resources/js/quet-ho.js` (`BarcodeDetector` có sẵn, không có thì `barcode-detector/ponyfill` với `.wasm` đóng gói cùng trang).
+- **Kiểm thử:** `QuetHoTest`.
+
 ### ND-03 · Tin tức trên trang web (mục 4: truy vấn)
 
 `App\Modules\NoiDung\Support\TinTuc`, chỉ đọc, chỉ trả bài **tin tức đã đăng, đã đến giờ, không trong thùng rác**. Trang tĩnh không lọt vào.

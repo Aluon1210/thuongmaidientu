@@ -200,6 +200,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 - Trình duyệt trên iPad không kết nối trực tiếp với máy in qua USB hay Bluetooth. Vì vậy nên dùng **máy in nhiệt nối mạng LAN, loại hỗ trợ in từ trình duyệt** (dòng Epson có ePOS, hoặc Star có WebPRNT). Loại này in và mở két (két cắm vào máy in) được trên cả hai loại máy.
 - Sẽ **thử với một máy trước** khi mua hàng loạt.
 - Cửa hàng **luôn có mạng**; không làm chế độ bán khi mất mạng.
+- **Quét hộ bằng điện thoại** (chủ duyệt 28/12/2026): ở màn Bán hàng, người đứng quầy bấm "Quét bằng điện thoại" để hiện mã QR. Nhân viên cùng cửa hàng, có quyền bán, quét mã đó bằng điện thoại đã đăng nhập (camera iPhone đọc được mã QR này), rồi quét mã vạch sản phẩm bằng camera trên trang "Quét hộ". Hàng vào ngay giỏ của quầy, dòng ghi tên người quét. Điện thoại chỉ thêm hàng, không thu tiền; người bán trên đơn vẫn là người đứng quầy. Mã hết hiệu lực khi bấm "Ngừng", khi quầy đóng ca hoặc sau 8 giờ. Camera chỉ mở được khi trang chạy HTTPS.
 
 ### 6.2 Thanh toán
 

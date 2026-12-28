@@ -6,6 +6,7 @@ use App\Modules\BanTaiQuay\Actions\BanTaiQuay;
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
 use App\Modules\BanTaiQuay\Actions\DuyetGiamGia;
 use App\Modules\BanTaiQuay\Models\YeuCauGiamGia;
+use App\Modules\BanTaiQuay\Support\GioQuay;
 use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
 use App\Modules\KhachHang\Actions\DoiDiem;
 use App\Modules\KhachHang\Models\KhachHang;
@@ -125,7 +126,8 @@ trait ThuTien
                 rescue(fn () => activity()->performedOn($don)->causedBy(self::nguoi())->event('chuyen_khoan')
                     ->withProperties(['noi_dung' => $this->noiDungCk()])->log('Nội dung chuyển khoản'));
             }
-            $this->luuGio([]);
+            // Chi tru phan da ban, giu mon dien thoai quet ho them vao trong luc thu tien.
+            GioQuay::bot($this->khoaGio(), $gio);
             $this->donVuaBan = [
                 'ma' => $don->ma(),
                 'tong' => (int) $don->tong_tien,

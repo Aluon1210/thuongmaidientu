@@ -117,6 +117,20 @@
                         <p>Không có mặt hàng nào khớp "{{ trim($tuKhoa) }}".</p>
                     @endif
                 </div>
+
+                {{-- Quet ho bang dien thoai (quay-quet-bang-dien-thoai): giu man nay tu lam moi de thay mon dien thoai vua them. --}}
+                @if ($ghep)
+                    <div wire:poll.2s style="display: flex; flex-direction: column; align-items: start; gap: .5rem">
+                        <p style="font-weight: 600">Quét mã này bằng điện thoại đã đăng nhập của nhân viên cùng cửa hàng</p>
+                        <img src="{{ $ghep['qr'] }}" alt="Mã QR để quét hộ bằng điện thoại" width="200" height="200" style="background: #fff; padding: .5rem; border-radius: .5rem" />
+                        <x-filament::link :href="$ghep['url']" target="_blank" style="font-size: .875rem">Mở trang quét hộ</x-filament::link>
+                        <x-filament::button color="gray" x-on:click="xep(() => $wire.ngungGhep())">Ngừng quét bằng điện thoại</x-filament::button>
+                    </div>
+                @elseif ($ca && ! $ca->quaNgay() && $ca->don_vi_id === $cuaHang->id)
+                    <div>
+                        <x-filament::button color="gray" icon="heroicon-o-device-phone-mobile" x-on:click="xep(() => $wire.batGhep())">Quét bằng điện thoại</x-filament::button>
+                    </div>
+                @endif
             </div>
 
             <x-filament::section heading="Giỏ hàng" style="min-width: 0">
@@ -133,7 +147,7 @@
                                 <span style="font-weight: 600">{{ $d['ten'] }}</span>
                                 <strong style="white-space: nowrap">{{ \App\Modules\Nen\Support\TienIch::tien($d['thanh_tien']) }}</strong>
                             </div>
-                            <div style="font-size: .875rem">{{ $d['ma_hang'] }} · {{ \App\Modules\Nen\Support\TienIch::tien((int) $d['gia']) }}</div>
+                            <div style="font-size: .875rem">{{ $d['ma_hang'] }} · {{ \App\Modules\Nen\Support\TienIch::tien((int) $d['gia']) }}@isset($nguoiQuet[$d['bien_the_id']]) · <span translate="no">{{ $nguoiQuet[$d['bien_the_id']] }}</span> quét bằng điện thoại @endisset</div>
                             <div style="display: flex; align-items: center; gap: .5rem; flex-wrap: wrap">
                                 <x-filament::button color="gray" size="lg" :disabled="$d['so_luong'] <= 1" aria-label="Bớt một {{ $d['ten'] }}"
                                     x-on:click="xep(() => $wire.giam({{ $d['bien_the_id'] }}))">−</x-filament::button>

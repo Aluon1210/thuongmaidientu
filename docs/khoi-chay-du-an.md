@@ -69,6 +69,17 @@ Dừng các dịch vụ Docker khi không dùng:
 docker compose stop
 ```
 
+### Mở từ điện thoại, máy khác cùng mạng LAN
+
+Chạy `composer dev`: lệnh này bật máy chủ PHP (`php artisan serve`), hàng đợi và Vite, cả hai máy chủ đều nhận kết nối từ mạng LAN.
+
+1. Xem địa chỉ Wi-Fi của máy bằng `ipconfig`, ví dụ `192.168.1.125`.
+2. Trên điện thoại hoặc máy khác cùng Wi-Fi, mở `http://192.168.1.125:8000` (trang quản trị: `/admin`). Tên `khoinghiep.test` chỉ dùng được trên chính máy này.
+3. Lần đầu, Windows hỏi có cho `php.exe` và `node.exe` nhận kết nối không: chọn **Mạng riêng (Private)**. Nếu đã lỡ chặn, mở lại trong *Tường lửa Windows → Cho phép ứng dụng*.
+4. Muốn mã QR "Quét bằng điện thoại" dẫn đúng máy, mở màn Bán hàng trên máy tính bằng địa chỉ LAN ở bước 2, không dùng `khoinghiep.test`.
+
+Vite tự lấy địa chỉ LAN (ưu tiên `192.168.x`, `10.x`) để điện thoại nạp được giao diện. Trình duyệt chỉ cho mở camera trên HTTPS; qua `http://` địa chỉ LAN thì chỉ Chrome Android mở được, sau khi thêm địa chỉ vào `chrome://flags` mục *Insecure origins treated as secure*.
+
 ### Dịch tự động (tùy chọn)
 
 Bộ chọn ngôn ngữ dùng LibreTranslate `v1.11.0` chạy trên máy, nhóm Docker riêng `dich`, nên `docker compose up` thường không bật nó.
@@ -109,6 +120,7 @@ Hóa đơn in (`filament/hoa-don.blade.php`) cố ý không nạp: hóa đơn lu
 |---|---|
 | Trang web | http://khoinghiep.test |
 | Trang quản trị | http://khoinghiep.test/admin |
+| Từ máy khác cùng mạng LAN (khi chạy `composer dev`) | http://<địa chỉ Wi-Fi của máy>:8000 |
 | Hộp thư thử (Mailpit) | http://localhost:8025 |
 | Meilisearch | http://localhost:7700 |
 
