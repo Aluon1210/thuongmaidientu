@@ -20,8 +20,6 @@ return new class extends Migration
             // Lien he khach tu khai, CHUA xac minh: chi de dien san khi dat hang. So da xac minh nam o khach_hang.
             $table->string('so_dien_thoai', 20)->nullable();
             $table->string('dia_chi')->nullable();
-            // Ma PIN duyet tren may ban hang, luu dang da bam.
-            $table->string('ma_pin')->nullable();
             // Ho so nhan vien, tai khoan khach de trong. so_cccd luu dang ma hoa (ep kieu encrypted trong User).
             $table->string('ma_nhan_vien', 20)->nullable()->unique();
             $table->text('so_cccd')->nullable();

@@ -67,7 +67,6 @@ return new class extends Migration
             $table->foreignId('nguoi_ban_id')->nullable()->constrained('users');
             $table->bigInteger('tien_hang');
             $table->bigInteger('tien_giam_gia')->default(0);
-            $table->foreignId('nguoi_duyet_giam_gia_id')->nullable()->constrained('users');
             $table->string('ly_do_giam_gia')->nullable();
             $table->bigInteger('tien_tru_diem')->default(0);
             $table->bigInteger('tong_tien');
@@ -82,7 +81,6 @@ return new class extends Migration
             $table->timestamp('hoan_thanh_luc')->nullable();
             $table->timestamp('huy_luc')->nullable();
             $table->foreignId('nguoi_huy_id')->nullable()->constrained('users');
-            $table->foreignId('nguoi_duyet_huy_id')->nullable()->constrained('users');
             $table->string('ly_do_huy')->nullable();
             $table->timestamps();
 

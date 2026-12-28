@@ -40,7 +40,6 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
- * @property string|null $ma_pin Khong con dung (bo ma PIN 25/12/2026), xoa cot o lan dung lai co so du lieu
  * @property string|null $so_dien_thoai Khach tu khai, chua xac minh
  * @property string|null $dia_chi
  * @property bool $is_active
@@ -57,7 +56,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property-read Collection<int, StaffAssignment> $assignments
  */
 #[Fillable(['name', 'email', 'password', 'so_dien_thoai', 'dia_chi', 'is_active', 'ma_nhan_vien', 'so_cccd', 'ngay_cap_cccd', 'noi_cap_cccd'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'so_cccd', 'ma_pin'])]
+#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'so_cccd'])]
 class User extends Authenticatable implements FilamentUser, MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
