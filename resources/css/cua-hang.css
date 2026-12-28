@@ -15,7 +15,7 @@
   --cherry: #a9566a;
   --cherry-dam: #873d52;
   --cherry-nhat: #fbf3f5;
-  --xanh: #1e7f4f;
+  --xanh: #1b764a;
   --xanh-nhat: #e5f2ea;
   --vang: #92590a;
   --do: #b42318;
@@ -242,6 +242,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .chan-trang__cot { display: grid; gap: 24px; align-content: start; }
 .chan-trang h3 { flex-basis: 100%; color: #fff; font-size: 14px; margin-bottom: 4px; }
 .chan-trang nav a:hover { color: #fff; }
+.chan-trang .chan-trang__tin { display: none; }
 .chan-trang__cuoi { margin-top: 48px; padding-top: 20px; border-top: 1px solid #2c313a; font-size: 13px; color: #8b919b; }
 
 /* Man hinh vua: con 2 cot san pham ben canh bo loc */
@@ -280,9 +281,17 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   .dau-trang__hang { gap: 10px 6px; }
   .logo { font-size: 24px; }
   .vi-tri { padding: 4px; gap: 4px; }
-  .vi-tri b { max-width: 122px; }
-  .dau-trang__lien-ket { gap: 0; }
-  .dau-trang__lien-ket > * { padding: 8px 6px; }
+  .vi-tri b { max-width: 240px; }
+  /* Cum lien ket dung cung hang voi logo, o chon noi giao xuong hang duoi. Moi o bam 44px. */
+  .dau-trang__lien-ket { order: 1; gap: 0; }
+  .dau-trang__lien-ket > * { justify-content: center; min-width: 44px; min-height: 44px; padding: 0; }
+  .dau-trang__lien-ket > .lien-ket-tin { display: none; }
+  .noi-giao--gon { order: 2; flex-basis: 100%; }
+  .dau-trang .nn__nut { width: 44px; min-height: 44px; padding: 0; }
+  .dau-trang .nn__nut [data-nn-ma], .dau-trang .nn__mui-ten { display: none; }
+  .gio { position: relative; }
+  .gio__so { position: absolute; top: 2px; right: 0; }
+  .chan-trang .chan-trang__tin { display: flex; }
   .sp__than { padding: 12px; }
   .sp h3 { font-size: 14px; }
   .sp__gia { font-size: 16px; }
@@ -603,8 +612,8 @@ body:has(.ct-dinh) .chan-trang { padding-bottom: 96px; }
 .bai__noi-dung td, .bai__noi-dung th { padding: 6px 10px; border: 1px solid var(--vien); }
 @media (max-width: 860px) { .luoi-tin { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .luoi-tin { grid-template-columns: minmax(0, 1fr); } }
-/* May rat hep: o khu vuc co lai, khong de lien ket "Tin tuc" day gio hang xuong dong. */
-@media (max-width: 359px) { .vi-tri b { max-width: 68px; } }
+/* May rat hep (320px): thu logo de cum lien ket khong xuong hang. */
+@media (max-width: 359px) { .logo { font-size: 19px; } .dau-trang__hang { column-gap: 2px; } }
 
 /* Giao dien toi: hinh san pham ve cho nen sang nen giu o nen sang, chi ha do choi. */
 .dark .sp__anh[style], .dark .ct-anh { background: color-mix(in srgb, var(--nen) 85%, #000); }

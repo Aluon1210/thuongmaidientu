@@ -18,7 +18,7 @@
                     <option value="dark">Tối</option>
                 </select>
             </div>
-            <a href="{{ route('tin-tuc') }}" aria-label="Tin tức" @if (request()->routeIs('tin-tuc*')) aria-current="page" @endif>
+            <a href="{{ route('tin-tuc') }}" aria-label="Tin tức" class="lien-ket-tin" @if (request()->routeIs('tin-tuc*')) aria-current="page" @endif>
                 <svg class="bt" aria-hidden="true"><use href="#i-tin"/></svg><span>Tin tức</span>
             </a>
             @if (\App\Modules\Nen\Settings\BusinessSettings::dangNhanDon())

@@ -52,6 +52,10 @@
                 <p>Một giá ở mọi cửa hàng, đã gồm thuế GTGT.</p>
             </div>
             <div class="chan-trang__cot">
+                {{-- Dien thoai: dau trang khong du cho nen lien ket Tin tuc nam o day. --}}
+                <nav class="chan-trang__tin" aria-label="Tin tức">
+                    <a href="{{ route('tin-tuc') }}">Tin tức</a>
+                </nav>
                 <nav aria-label="Danh mục sản phẩm">
                     <h3>Mua sắm</h3>
                     @foreach (\App\Modules\DonTrucTuyen\Support\DanhMucWeb::nhom() as $idNhom => $nhomChan)
