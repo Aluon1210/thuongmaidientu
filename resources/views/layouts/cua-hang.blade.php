@@ -12,8 +12,7 @@
     @endisset
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link rel="stylesheet" href="https://fonts.bunny.net/css?family=be-vietnam-pro:400,500,600,700|bricolage-grotesque:500,600,700&display=swap">
+    @fonts(['be-vietnam-pro', 'bricolage-grotesque'])
     {{-- Dat lop .dark truoc khi ve trang de khong nhay trang. Dung chung khoa voi @fluxAppearance: khong co khoa = theo may. --}}
     <script>
         (() => {

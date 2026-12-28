@@ -132,7 +132,6 @@ final class BanNhapChinhSach
                 <li>Nhân viên được phân quyền, theo cửa hàng và công việc của họ.</li>
                 <li>Để bảo hành ở mọi cửa hàng, nhân viên có quyền tra cứu hóa đơn tìm được đơn của cửa hàng khác khi nhập đúng số điện thoại, mã hóa đơn hoặc số sê-ri.</li>
                 <li>Đơn vị cung cấp dịch vụ cần thiết: máy chủ [ĐƠN VỊ VÀ NƠI ĐẶT MÁY CHỦ], gửi thư [ĐƠN VỊ GỬI THƯ], hóa đơn điện tử [ĐƠN VỊ HÓA ĐƠN ĐIỆN TỬ].</li>
-                <li>Phông chữ của trang được tải từ fonts.bunny.net, nên dịch vụ này nhận địa chỉ IP của bạn khi bạn mở trang.</li>
                 <li>Cơ quan nhà nước khi pháp luật yêu cầu.</li>
                 </ul>
                 <p>Chúng tôi không bán dữ liệu cá nhân của bạn.</p>
