@@ -10,6 +10,8 @@ Chọn trang đúng với công việc của bạn:
 | Kế toán | [Kế toán](ke-toan.md) |
 | Chủ doanh nghiệp | [Chủ doanh nghiệp](chu-doanh-nghiep.md) |
 
+Mở thêm cửa hàng: làm theo [danh sách kiểm mở cửa hàng mới](mo-cua-hang-moi.md).
+
 Dấu **(chưa bấm thử)** nghĩa là bước đó viết theo phần mềm nhưng chưa ai làm trọn trên máy: làm cẩn thận, thấy khác thì báo quản lý.
 
 Ảnh trong các trang chụp trên bản thử với dữ liệu mẫu. Tên hàng, tên người, số tiền ở cửa hàng bạn sẽ khác.
