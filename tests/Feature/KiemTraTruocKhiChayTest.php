@@ -20,6 +20,7 @@ class KiemTraTruocKhiChayTest extends TestCase
             'app.key' => 'base64:'.base64_encode(str_repeat('k', 32)),
             'app.url' => 'https://vi-du.test',
             'queue.default' => 'redis',
+            'services.hoa_don_dien_tu.driver' => 'ban_that',
         ]);
     }
 
@@ -49,6 +50,17 @@ class KiemTraTruocKhiChayTest extends TestCase
             $this->assertStringContainsString($chu, $loi);
         }
         $this->artisan('he-thong:kiem-tra-truoc-khi-chay')->assertFailed();
+    }
+
+    public function test_bao_khi_hoa_don_dien_tu_con_chay_gia_lap(): void
+    {
+        Redis::shouldReceive('connection->ping')->andReturn(true);
+        config(['services.hoa_don_dien_tu.driver' => 'gia_lap']);
+
+        $this->assertStringContainsString('HOA_DON_DIEN_TU_DRIVER', implode("\n", KiemTraTruocKhiChay::loi()));
+
+        config(['app.env' => 'local']);
+        $this->assertStringNotContainsString('HOA_DON_DIEN_TU_DRIVER', implode("\n", KiemTraTruocKhiChay::loi()));
     }
 
     public function test_bao_khi_khong_ket_noi_duoc_va_thu_muc_khong_ghi_duoc(): void

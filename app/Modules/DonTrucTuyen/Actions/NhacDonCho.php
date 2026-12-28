@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Cache;
  */
 class NhacDonCho
 {
-    /** Moi don nhac nhieu nhat mot lan trong khoang nay. */
+    /** Moi cua hang duoc nhac mot don nhieu nhat mot lan trong khoang nay. */
     private const NHAC_LAI_SAU_GIO = 24;
 
     public function __construct(private BusinessSettings $caiDat) {}
@@ -27,7 +27,8 @@ class NhacDonCho
             ->where('created_at', '<=', now()->subMinutes($this->caiDat->phut_nhac_don_cho));
 
         foreach ($don->lazyById(200) as $d) {
-            $khoa = 'nhac-don-cho:'.$d->id;
+            // Kem cua hang dang giu: don chuyen noi khac thi noi moi van duoc nhac.
+            $khoa = 'nhac-don-cho:'.$d->id.':'.$d->don_vi_id;
             if (! Cache::add($khoa, true, now()->addHours(self::NHAC_LAI_SAU_GIO))) {
                 continue;
             }
