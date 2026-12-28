@@ -6,7 +6,7 @@
 
 - **Yêu cầu giảm giá là bảng riêng `yeu_cau_giam_gia`, không tạo đơn chờ trong `don_hang`.** Đơn chờ trong `don_hang` phải lọc khỏi báo cáo, tra cứu, đơn trực tuyến, tồn; bảng riêng không đụng chỗ nào trong số đó.
 - Trạng thái: `cho_duyet`, `da_duyet`, `tu_choi`, `da_dung`, `da_huy`. Lượt duyệt gắn với thu ngân, cửa hàng, giỏ, tiền hàng và số tiền giảm; lệch một thứ thì phải gửi lại.
-- `hoanThanh` khóa dòng yêu cầu đã duyệt, ghi `don_hang.nguoi_duyet_giam_gia_id` (dùng lại cột sẵn có), lý do lấy từ yêu cầu. Mọi yêu cầu khác còn mở của thu ngân tại cửa hàng thành `da_huy`; đóng ca và xóa cả giỏ cũng vậy.
+- `hoanThanh` khóa dòng yêu cầu đã duyệt, gắn `don_hang_id` vào đó (người duyệt nằm ở yêu cầu, không thêm cột cho `don_hang`), lý do lấy từ yêu cầu. Mọi yêu cầu khác còn mở của thu ngân tại cửa hàng thành `da_huy`; đóng ca và xóa cả giỏ cũng vậy.
 - "Vượt" là lớn hơn hẳn. Chủ bán hoặc lập phiếu thì không phải chờ (cùng quy tắc phiếu chi). Quản lý tự bán vẫn cần người khác duyệt.
 - Phiếu nộp: chỉ đổi điều kiện `cho_duyet` trong `PhieuThuChi::lap`.
 - Màn hình tự đổi bằng hỏi lại máy chủ (`wire:poll`), chỉ khi đang chờ. Tải lại trang thì ô giảm giá được điền lại từ yêu cầu còn mở.

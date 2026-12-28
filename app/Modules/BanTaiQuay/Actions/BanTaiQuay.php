@@ -153,7 +153,6 @@ class BanTaiQuay
                 'tien_hang' => $doc['tong'],
                 'tien_giam_gia' => $giam,
                 'ly_do_giam_gia' => $lyDo === '' ? null : $lyDo,
-                'nguoi_duyet_giam_gia_id' => $duyet?->nguoi_duyet_id,
                 'tong_tien' => $phaiTra,
                 'hoan_thanh_luc' => now(),
             ])->save();

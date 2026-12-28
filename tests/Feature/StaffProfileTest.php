@@ -99,7 +99,6 @@ class StaffProfileTest extends TestCase
         $this->assertNotSame(self::CCCD, $raw);
         $this->assertStringNotContainsString(self::CCCD, (string) $raw);
         $this->assertArrayNotHasKey('so_cccd', $cashier->fresh()->toArray());
-        $this->assertArrayNotHasKey('ma_pin', $cashier->fresh()->toArray());
 
         $this->actAs('ql.a01@example.com', 'A01');
         Livewire::test(EditUser::class, ['record' => $cashier->getRouteKey()])

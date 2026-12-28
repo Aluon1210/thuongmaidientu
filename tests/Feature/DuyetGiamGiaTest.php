@@ -11,6 +11,7 @@ use App\Modules\BanTaiQuay\Filament\Pages\DuyetGiamGiaQuay;
 use App\Modules\BanTaiQuay\Filament\Pages\SoQuyTienMat;
 use App\Modules\BanTaiQuay\Models\YeuCauGiamGia;
 use App\Modules\DonTrucTuyen\Models\DonHang;
+use App\Modules\Nen\Filament\Pages\ManageBusinessSettings;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Settings\BusinessSettings;
 use Database\Seeders\DemoOrgSeeder;
@@ -84,7 +85,7 @@ class DuyetGiamGiaTest extends TestCase
 
         $don = $this->ban(300_000);
         $this->assertSame([300_000, 'Hàng trưng bày'], [(int) $don->tien_giam_gia, $don->getAttribute('ly_do_giam_gia')]);
-        $this->assertSame($quanLy->id, (int) $don->getAttribute('nguoi_duyet_giam_gia_id'));
+        $this->assertSame($quanLy->id, YeuCauGiamGia::query()->value('nguoi_duyet_id'));
         $this->assertSame(['da_dung', $don->id], [YeuCauGiamGia::query()->value('trang_thai'), (int) YeuCauGiamGia::query()->value('don_hang_id')]);
         $this->assertSame(['gui_duyet_giam_gia', 'duyet_giam_gia'], DB::table('activity_log')->where('event', 'like', '%giam_gia')->orderBy('id')->pluck('event')->all());
         $this->assertLoi('giam_gia', fn () => $this->ban(300_000));
@@ -161,6 +162,29 @@ class DuyetGiamGiaTest extends TestCase
 
         app(BusinessSettings::class)->fill(['phieu_nop_can_duyet' => 100])->save();
         $this->assertSame('cho_duyet', $trangThai($lap(101)));
+    }
+
+    public function test_doi_muc_o_trang_cai_dat_thi_man_ban_ap_dung(): void
+    {
+        $this->actingAs($this->nhanVien('thungan.a01@example.com'));
+        Livewire::test(ManageBusinessSettings::class)->assertForbidden();
+
+        $this->actingAs($this->lamViec('chu@example.com', 'DN'));
+        foreach ([['discount_approval_percent' => 101], ['discount_approval_percent' => -1], ['giam_gia_can_duyet' => '-1']] as $sai) {
+            Livewire::test(ManageBusinessSettings::class)->fillForm($sai)->call('save')->assertHasFormErrors(array_keys($sai));
+        }
+        Livewire::test(ManageBusinessSettings::class)
+            ->assertSee('phải chờ quản lý duyệt')
+            ->fillForm(['discount_approval_percent' => 50, 'giam_gia_can_duyet' => '1.200.000', 'phieu_nop_can_duyet' => '2.000.000'])
+            ->call('save')->assertHasNoFormErrors();
+        $caiDat = app(BusinessSettings::class)->refresh();
+        $this->assertSame([50, 1_200_000, 2_000_000], [$caiDat->discount_approval_percent, $caiDat->giam_gia_can_duyet, $caiDat->phieu_nop_can_duyet]);
+
+        // 30% = 300.000d: truoc phai duyet, gio thu duoc ngay.
+        $this->actingAs($this->thuNgan = $this->lamViec('ql.a01@example.com', 'A02'));
+        $this->ban(300_000);
+        $this->assertSame(1, $this->soDon());
+        $this->assertLoi('giam_gia', fn () => $this->ban(500_001));
     }
 
     private function ban(int $giam, int $so = 1): DonHang

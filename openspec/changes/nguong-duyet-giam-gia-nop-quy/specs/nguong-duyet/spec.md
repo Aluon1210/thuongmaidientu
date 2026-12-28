@@ -28,3 +28,14 @@ Phiếu nộp trên mức ở Cài đặt MUST chờ duyệt và MUST NOT trừ 
 #### Scenario: Trên và dưới ngưỡng
 - **WHEN** lập phiếu nộp 10.000.000đ rồi phiếu 10.000.001đ
 - **THEN** phiếu đầu trừ quỹ ngay, phiếu sau chờ duyệt
+
+### Requirement: Mức ngưỡng nhập ở trang Cài đặt
+Chỉ người vào được trang Cài đặt MUST sửa được mức phần trăm (0 đến 100), mức giảm thẳng và mức phiếu nộp (không âm, hiện dấu chấm ngăn hàng nghìn). Mức mới MUST áp dụng ngay cho lần bán và lập phiếu sau đó.
+
+#### Scenario: Nới mức
+- **WHEN** chủ lưu mức 50% và 1.200.000đ
+- **THEN** đơn giảm 30% (300.000đ) thu tiền được ngay
+
+#### Scenario: Không có quyền
+- **WHEN** thu ngân mở trang Cài đặt
+- **THEN** bị từ chối

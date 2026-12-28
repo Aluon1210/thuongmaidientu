@@ -17,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Danh sach nam o config/trustedproxy.php. Khong tin X-Forwarded-Host.
+        $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO | Request::HEADER_X_FORWARDED_PORT);
+
         // Header bao mat cho moi trang, ke ca /admin.
         $middleware->append(SecurityHeaders::class);
 

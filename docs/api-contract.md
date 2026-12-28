@@ -495,7 +495,8 @@ Gọi **sau khi** hàm nghiệp vụ trả về (giao dịch đã xong) và **ch
 
 ### QUAY-06 · Mã PIN duyệt tại máy (đã bỏ)
 
-Chủ bỏ ngày 25/12/2026. Lớp `MaPin` và khối đặt PIN trong trang Hồ sơ đã gỡ; `users.ma_pin` để trống, không đọc, không ghi. Hủy đơn không gọi `QuyTacDuyet::kiem`. Từ 28/12/2026 giảm giá vượt ngưỡng phải duyệt trước: `DuyetGiamGia::gui`, `duyet` (gọi `QuyTacDuyet::kiem`); `BanTaiQuay::hoanThanh` từ chối ở khóa `giam_gia` khi chưa có lượt duyệt khớp. Xem hồ sơ `nguong-duyet-giam-gia-nop-quy`.
+Chủ bỏ ngày 25/12/2026. Lớp `MaPin` và khối đặt PIN trong trang Hồ sơ đã gỡ; ba cột cơ sở dữ liệu liên quan đã xóa ngày 28/12/2026. Hủy đơn không gọi `QuyTacDuyet::kiem`. Từ 28/12/2026 giảm giá vượt ngưỡng phải duyệt trước: `DuyetGiamGia::gui`, `duyet` (gọi `QuyTacDuyet::kiem`); `BanTaiQuay::hoanThanh` từ chối ở khóa `giam_gia` khi chưa có lượt duyệt khớp. Xem hồ sơ `nguong-duyet-giam-gia-nop-quy`.
+
 
 ### QUAY-11 · Tra cứu hóa đơn và bảo hành (mục 1, 2 máy chủ, 4)
 

@@ -102,7 +102,6 @@ erDiagram
     varchar email UK
     timestamp email_verified_at
     varchar password
-    varchar ma_pin
     varchar ma_nhan_vien UK
     text so_cccd
     date ngay_cap_cccd
@@ -369,7 +368,6 @@ erDiagram
     bigint nguoi_ban_id FK "→ users"
     bigint tien_hang
     bigint tien_giam_gia
-    bigint nguoi_duyet_giam_gia_id FK "→ users"
     bigint tien_tru_diem
     bigint tong_tien
     varchar ghi_chu
@@ -383,7 +381,6 @@ erDiagram
     timestamp hoan_thanh_luc
     timestamp huy_luc
     bigint nguoi_huy_id FK "→ users"
-    bigint nguoi_duyet_huy_id FK "→ users"
     varchar ly_do_huy
   }
   chi_tiet_don_hang {
