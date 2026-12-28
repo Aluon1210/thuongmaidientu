@@ -42,10 +42,7 @@ class OrgUnitForm
                             ->searchable()
                             ->helperText('Chỉ hiện các đơn vị trong phạm vi của bạn và hợp lệ với loại đã chọn.')
                             ->hidden(fn (Get $get): bool => $get('type') === OrgUnitType::Company || $get('type') === OrgUnitType::Company->value)
-                            // Quan ly khong tu chuyen don vi cua chinh minh sang cho khac; quan ly tinh khong chuyen cua hang.
-                            ->disabled(fn (?OrgUnit $record): bool => $record !== null
-                                && ! self::user()->isOwner()
-                                && ($record->is(self::user()->activeUnit()) || self::worksAtProvince())),
+                            ->disabled(fn (?OrgUnit $record): bool => self::khoaDonViCha($record)),
 
                         // Gan tinh la trao quyen xem cua hang, nen chi chu doi duoc (o bi khoa khong duoc luu).
                         Select::make('province_id')
@@ -140,13 +137,21 @@ class OrgUnitForm
             return [];
         }
 
-        // Don vi cha nam ngoai pham vi quan ly tinh: chi hien ten, o da khoa.
-        if ($record?->parent !== null && self::worksAtProvince()) {
+        // O khoa van bi kiem tra theo danh sach, ma don vi cha co the nam ngoai pham vi: chi giu gia tri hien co.
+        if ($record?->parent !== null && self::khoaDonViCha($record)) {
             return [$record->parent->id => $record->parent->name];
         }
 
         return OrgUnit::treeOptions(self::user(), fn (OrgUnit $unit): bool => in_array($unit->type, $type->allowedParents(), true)
             && ($record === null || $unit->_lft < $record->_lft || $unit->_lft > $record->_rgt));
+    }
+
+    /** Quan ly khong tu chuyen don vi cua chinh minh sang cho khac; quan ly tinh khong chuyen cua hang. */
+    private static function khoaDonViCha(?OrgUnit $record): bool
+    {
+        return $record !== null
+            && ! self::user()->isOwner()
+            && ($record->is(self::user()->activeUnit()) || self::worksAtProvince());
     }
 
     private static function duocBatNhanDon(?OrgUnit $record): bool

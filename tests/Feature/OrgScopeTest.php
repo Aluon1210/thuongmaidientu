@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Modules\Nen\Enums\OrgUnitType;
 use App\Modules\Nen\Filament\Pages\ManageBusinessSettings;
 use App\Modules\Nen\Filament\Resources\OrgUnits\OrgUnitResource;
+use App\Modules\Nen\Filament\Resources\OrgUnits\Pages\EditOrgUnit;
 use App\Modules\Nen\Filament\Resources\OrgUnits\Pages\ListOrgUnits;
 use App\Modules\Nen\Filament\Resources\Users\Pages\CreateUser;
 use App\Modules\Nen\Filament\Resources\Users\Pages\ListUsers;
@@ -82,6 +83,40 @@ class OrgScopeTest extends TestCase
         $this->actingAs($manager)
             ->get(OrgUnitResource::getUrl('edit', ['record' => $this->unit('A01')]))
             ->assertOk();
+    }
+
+    /** NM-12: don vi cha nam ngoai pham vi nguoi sua thi van luu duoc ho so, va khong chuyen duoc di noi khac. */
+    public function test_manager_can_save_own_unit_but_not_move_it(): void
+    {
+        foreach (['ql.a01@example.com' => 'A01', 'ql.chuoia@example.com' => 'A'] as $email => $code) {
+            $this->actAs($email, $code);
+            $unit = $this->unit($code);
+            $parent = $unit->parent_id;
+
+            Livewire::test(EditOrgUnit::class, ['record' => $unit->id])
+                ->assertFormFieldIsDisabled('parent_id')
+                ->fillForm(['phone' => '024 2222'])
+                ->call('save')
+                ->assertHasNoFormErrors();
+
+            // Gui thang don vi cha khac, khong qua o chon.
+            Livewire::test(EditOrgUnit::class, ['record' => $unit->id])
+                ->set('data.parent_id', $this->unit('B-MT')->id)
+                ->call('save')
+                ->assertHasFormErrors(['parent_id']);
+
+            $unit->refresh();
+            $this->assertSame(['024 2222', $parent], [$unit->phone, $unit->parent_id]);
+        }
+
+        // Nguoi duoc doi van chi chon duoc don vi trong pham vi.
+        Livewire::test(EditOrgUnit::class, ['record' => $this->unit('A01')->id])
+            ->assertFormFieldIsEnabled('parent_id')
+            ->set('data.parent_id', $this->unit('B-MT')->id)
+            ->call('save')
+            ->assertHasFormErrors(['parent_id']);
+
+        $this->assertSame($this->unit('A-MB')->id, $this->unit('A01')->parent_id);
     }
 
     public function test_active_unit_defaults_to_highest_assignment_and_can_be_switched(): void
