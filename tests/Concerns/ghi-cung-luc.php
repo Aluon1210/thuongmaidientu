@@ -1,6 +1,6 @@
 <?php
 
-// Mot "nguoi bam nut" chay o tien trinh rieng cho GhiKhoCungLucTest: xac-nhan <don> <nguoi> | khach-huy <don> <khach> | nhap-ton <don vi> <nguoi> <bien the> | duyet <phieu nhap> <nguoi> <bien the> | hoan-thanh <phieu nhap> <chu> | duyet-nhap, tu-choi-nhap <phieu nhap> <chu> | chi <nha cung cap> <nguoi> <so tien> | duyet-kiem-ke <phieu> <chu> | kiem-ke <don vi> <chu> | cong-dem <phieu> <chu> <bien the> | duyet-chuyen, nhan-chuyen <phieu> <chu> | dat-muc <don vi> <chu> <bien the> | mo-ca <don vi> <nguoi> | chuyen <don> <nguoi> <don vi moi> | tu-choi <don> <chu> <don vi da thay> | gui-danh-gia <san pham> <khach> | tra-loi <danh gia> <chu> | doi-diem <khach> <thu ngan> <so diem> <don, 0 la lap don moi> | vao-lam <don vi> <nguoi> | tra-quay <don> <thu ngan> <don vi> <dong> <so> | dong-ca <ca> <thu ngan> <so dem> | xac-nhan-ca <ca> <quan ly> | giao-xong <don> <nguoi giao> | nhan-thu-ho <khoan> <thu ngan> <don vi> | tien-ve <ma giao dich> <nguoi> | chan-ip <ip> <chu>.
+// Mot "nguoi bam nut" chay o tien trinh rieng cho GhiKhoCungLucTest: xac-nhan <don> <nguoi> | khach-huy <don> <khach> | nhap-ton <don vi> <nguoi> <bien the> | duyet <phieu nhap> <nguoi> <bien the> | hoan-thanh <phieu nhap> <chu> | duyet-nhap, tu-choi-nhap <phieu nhap> <chu> | chi <nha cung cap> <nguoi> <so tien> | duyet-kiem-ke <phieu> <chu> | kiem-ke <don vi> <chu> | cong-dem <phieu> <chu> <bien the> | duyet-chuyen, nhan-chuyen <phieu> <chu> | dat-muc <don vi> <chu> <bien the> | mo-ca <don vi> <nguoi> | chuyen <don> <nguoi> <don vi moi> | tu-choi <don> <chu> <don vi da thay> | gui-danh-gia <san pham> <khach> | tra-loi <danh gia> <chu> | doi-diem <khach> <thu ngan> <so diem> <don, 0 la lap don moi> | vao-lam <don vi> <nguoi> | tra-quay <don> <thu ngan> <don vi> <dong> <so> | dong-ca <ca> <thu ngan> <so dem> | xac-nhan-ca <ca> <quan ly> | giao-xong <don> <nguoi giao> | nhan-thu-ho <khoan> <thu ngan> <don vi> | tien-ve <ma giao dich> <nguoi> | duyet-hoan-mat <khoan> <chu> | chi-hoan-mat <khoan> <thu ngan> <don vi> | chan-ip <ip> <chu>.
 
 use App\Actions\ChiNhaCungCap;
 use App\Actions\ChonSanPham;
@@ -11,6 +11,7 @@ use App\Actions\NhapHang;
 use App\Actions\NhapTonDauKy;
 use App\Modules\BanTaiQuay\Actions\BanTaiQuay;
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
+use App\Modules\BanTaiQuay\Actions\HoanTienMat;
 use App\Modules\BanTaiQuay\Actions\HuyDonTaiQuay;
 use App\Modules\BanTaiQuay\Actions\TraHang;
 use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
@@ -96,6 +97,10 @@ try {
         app(XuLyDonHang::class)->hoanThanh($don, $nguoi->workAt($don->donVi));
     } elseif ($viec === 'nhan-thu-ho') {
         app(CaLamViec::class)->nhanThuHo($nguoi->workAt(OrgUnit::query()->findOrFail((int) $argv[4])), (int) $doiTuong);
+    } elseif ($viec === 'duyet-hoan-mat') {
+        app(HoanTienMat::class)->duyet($nguoi, (int) $doiTuong);
+    } elseif ($viec === 'chi-hoan-mat') {
+        app(HoanTienMat::class)->chi($nguoi->workAt(OrgUnit::query()->findOrFail((int) $argv[4])), (int) $doiTuong);
     } elseif ($viec === 'dong-ca') {
         app(CaLamViec::class)->dong($nguoi, (int) $doiTuong, $argv[4]);
     } elseif ($viec === 'xac-nhan-ca') {

@@ -68,7 +68,7 @@
                                 </label>
                                 <label style="display: flex; gap: .5rem; align-items: center; min-height: 2.75rem">
                                     <x-filament::input.radio wire:model.live="hoanBang" name="hoan_bang" value="tien_mat" />
-                                    Tiền mặt từ ca
+                                    Tiền mặt tại cửa hàng (chờ duyệt)
                                 </label>
                             </fieldset>
                         @endif

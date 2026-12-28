@@ -30,7 +30,7 @@ class CongViecCuaToi
                 'cua_hang' => $ca->donVi->name,
                 'mo_luc' => $ca->mo_luc->timezone(self::GIO)->format('H:i d/m'),
                 'tien_dau_ca' => (int) $ca->tien_dau_ca,
-                'da_thu' => (int) DB::table('thanh_toan')->where('ca_lam_id', $ca->id)->whereIn('hinh_thuc', GhiThanhToan::TRONG_KET)->sum('so_tien'),
+                'da_thu' => (int) DB::table('thanh_toan')->where(['ca_lam_id' => $ca->id, 'trang_thai' => 'da_thanh_toan'])->whereIn('hinh_thuc', GhiThanhToan::TRONG_KET)->sum('so_tien'),
             ],
             'hom_nay' => self::donDaBan($nguoi, $homNay, $homNay->addDay()),
             'thang_nay' => self::donDaBan($nguoi, $homNay->startOfMonth(), $homNay->startOfMonth()->addMonth()),

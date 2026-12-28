@@ -63,7 +63,7 @@ final class BanNhapChinhSach
                 <h2>Hoàn tiền đơn đặt trên trang web</h2>
                 <ul>
                 <li>Đơn trả tiền khi nhận hàng: cửa hàng hoàn tiền mặt.</li>
-                <li>Đơn đã chuyển khoản QR trước: bạn chọn nhận tiền mặt tại cửa hàng, hoặc được chuyển khoản lại sau khi người có thẩm quyền duyệt, trong [THỜI GIAN HOÀN TIỀN].</li>
+                <li>Đơn đã chuyển khoản QR trước: bạn chọn nhận tiền mặt tại cửa hàng đã trả hàng, hoặc được chuyển khoản lại. Cả hai cách đều phải được người có thẩm quyền duyệt trước, nên có thể bạn chưa nhận tiền ngay khi trả hàng; thời gian trong [THỜI GIAN HOÀN TIỀN].</li>
                 </ul>
                 <p>Chúng tôi chưa nhận trả hàng qua người giao. Cần hỏi thêm, liên hệ [SỐ ĐIỆN THOẠI].</p>
                 <h2>Điểm thưởng khi trả hàng</h2>

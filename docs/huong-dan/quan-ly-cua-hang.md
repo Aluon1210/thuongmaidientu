@@ -60,7 +60,13 @@ Bạn không tự duyệt được phiếu mình lập hoặc đã sửa.
 
 Trả tại **cửa hàng đã giao đơn**, trong 7 ngày từ lúc giao, ở màn **Đổi, trả hàng** như đơn quầy. Tồn cộng lại vào cửa hàng, điểm của khách bị trừ, hóa đơn điện tử được điều chỉnh.
 
-Đơn khách đã chuyển khoản trước mà chọn **Chuyển khoản lại** thì khoản đó nằm ở **Cần hoàn tiền** (người đối chiếu tiền của doanh nghiệp): chuyển tiền xong mới bấm **Đã hoàn** và nhập mã giao dịch. Thu ngân chọn **Tiền mặt từ ca** thì khoản chi hiện ở sổ quỹ; nên xem lại lý do.
+Đơn khách đã chuyển khoản trước mà chọn **Chuyển khoản lại** thì khoản đó nằm ở **Cần hoàn tiền** (người đối chiếu tiền của doanh nghiệp): chuyển tiền xong mới bấm **Đã hoàn** và nhập mã giao dịch. Thu ngân chọn **Tiền mặt tại cửa hàng** thì bạn nhận chuông và phải duyệt:
+
+1. Mở **Hoàn tiền mặt**. Xem đơn, số tiền, khách, lý do, người trả hàng.
+2. Bấm **Duyệt** để thu ngân đưa tiền. Khoản chi chỉ vào sổ quỹ khi thu ngân bấm **Đã đưa tiền mặt cho khách**.
+3. Khách muốn nhận chuyển khoản thì bấm **Đổi sang chuyển khoản**. Không hoàn nữa thì bấm **Hủy khoản**: khách không được trả khoản này, hàng đã trả vẫn ở trong kho.
+
+Không tự duyệt đơn trả do chính bạn làm (trừ chủ).
 
 ## Hàng bán ở cửa hàng
 

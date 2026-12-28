@@ -3,6 +3,7 @@
 namespace App\Modules\ThanhToan\Actions;
 
 use App\Modules\Nen\Models\User;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -63,13 +64,13 @@ class GhiThanhToan
         ]);
     }
 
-    /** Khoan chuyen khoan tra lai khach, cho nguoi duyet chuyen tay (QD-21). $soTien duong. */
-    public function choHoan(int $don, int $soTien, ?int $caLam = null): void
+    /** Khoan tra lai khach cho duyet: chuyen khoan (chuyen tay, QD-21) hoac tien mat. $soTien duong. */
+    public function choHoan(int $don, int $soTien, ?int $caLam = null, string $hinhThuc = 'chuyen_khoan'): void
     {
         DB::table('thanh_toan')->insert([
             'don_hang_id' => $don,
             'ca_lam_id' => $caLam,
-            'hinh_thuc' => 'chuyen_khoan',
+            'hinh_thuc' => $hinhThuc,
             'trang_thai' => 'cho_thanh_toan',
             'so_tien' => -$soTien,
             'created_at' => now(),
@@ -106,6 +107,41 @@ class GhiThanhToan
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages(['ma_giao_dich' => 'Mã giao dịch này đã dùng.']);
         }
+    }
+
+    /** Cac buoc cua khoan hoan tien mat. Dieu kien nam trong cau cap nhat: bam hai lan chi mot lan doi. */
+    public function duyetHoanMat(int $khoan, int $nguoi): bool
+    {
+        return $this->khoanHoanMat($khoan, ['cho_thanh_toan'])
+            ->update(['trang_thai' => 'da_duyet', 'nguoi_duyet_id' => $nguoi, 'duyet_luc' => now(), 'updated_at' => now()]) === 1;
+    }
+
+    public function huyHoanMat(int $khoan, int $nguoi): bool
+    {
+        return $this->khoanHoanMat($khoan, ['cho_thanh_toan', 'da_duyet'])
+            ->update(['trang_thai' => 'that_bai', 'nguoi_duyet_id' => $nguoi, 'duyet_luc' => now(), 'updated_at' => now()]) === 1;
+    }
+
+    /** Doi sang chuyen khoan: thanh khoan cho o "Can hoan tien", nguoi bam "Da hoan" la nguoi duyet. */
+    public function hoanMatSangChuyenKhoan(int $khoan): bool
+    {
+        return $this->khoanHoanMat($khoan, ['cho_thanh_toan', 'da_duyet'])
+            ->update(['hinh_thuc' => 'chuyen_khoan', 'trang_thai' => 'cho_thanh_toan', 'nguoi_duyet_id' => null, 'duyet_luc' => null, 'updated_at' => now()]) === 1;
+    }
+
+    /** Dua tien: chi khoan da duyet cua cua hang nay, ghi vao ca cua nguoi dua. */
+    public function chiHoanMat(int $khoan, int $donVi, int $caLam, int $nguoi): bool
+    {
+        return $this->khoanHoanMat($khoan, ['da_duyet'])
+            ->whereIn('don_hang_id', fn ($q) => $q->select('id')->from('don_hang')->where('don_vi_id', $donVi))
+            ->update(['trang_thai' => 'da_thanh_toan', 'ca_lam_id' => $caLam, 'nguoi_thu_id' => $nguoi, 'thanh_toan_luc' => now(), 'updated_at' => now()]) === 1;
+    }
+
+    /** @param  list<string>  $trangThai */
+    private function khoanHoanMat(int $khoan, array $trangThai): Builder
+    {
+        return DB::table('thanh_toan')->where(['id' => $khoan, 'hinh_thuc' => 'tien_mat'])
+            ->whereIn('trang_thai', $trangThai)->where('so_tien', '<', 0);
     }
 
     public function daThuHo(int $don, ?int $nguoiThu, ?int $caLam): void

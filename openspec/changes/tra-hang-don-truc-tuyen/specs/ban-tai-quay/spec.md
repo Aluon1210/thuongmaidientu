@@ -23,7 +23,23 @@ Hệ thống MUST cho thu ngân đang mở ca trả hàng của đơn đã hoàn
 ## ADDED Requirements
 
 ### Requirement: Hoàn tiền đơn đặt trên trang web
-Đơn trả khi nhận MUST hoàn bằng tiền mặt từ ca đang mở. Đơn đã chuyển khoản trước MUST cho chọn chuyển khoản lại (khoản chờ người duyệt trong "Cần hoàn tiền", mặc định) hoặc tiền mặt từ ca. Tổng đã hoàn và đang chờ hoàn MUST NOT vượt số đã thu.
+Đơn trả khi nhận MUST hoàn bằng tiền mặt từ ca đang mở. Đơn đã chuyển khoản trước MUST cho chọn chuyển khoản lại (khoản chờ người duyệt trong "Cần hoàn tiền", mặc định) hoặc tiền mặt tại cửa hàng (cũng chờ duyệt). Tổng đã hoàn và đang chờ hoàn MUST NOT vượt số đã thu.
+
+#### Scenario: Đơn QR chọn tiền mặt
+- **WHEN** trả hàng đơn web đã trả trước và chọn tiền mặt
+- **THEN** hàng vào kho ngay, có khoản chờ duyệt, két và sổ quỹ chưa đổi
+
+#### Scenario: Duyệt rồi đưa tiền
+- **WHEN** quản lý của cửa hàng duyệt rồi thu ngân bấm đã đưa tiền
+- **THEN** khoản chi gắn ca hôm nay của người bấm và hiện ở sổ quỹ, bấm lần nữa bị từ chối
+
+#### Scenario: Người không được duyệt
+- **WHEN** người lập đơn trả (không phải chủ) hoặc người ngoài phạm vi đơn vị bấm duyệt
+- **THEN** bị từ chối, khoản giữ nguyên
+
+#### Scenario: Chưa duyệt thì hủy hoặc đổi cách hoàn
+- **WHEN** người duyệt hủy khoản hoặc đổi sang chuyển khoản khi chưa đưa tiền
+- **THEN** không ghi két; khoản đổi sang chuyển khoản hiện ở "Cần hoàn tiền"
 
 #### Scenario: Đơn trả khi nhận
 - **WHEN** trả hàng đơn web đã thu hộ

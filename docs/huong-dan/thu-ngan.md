@@ -105,7 +105,7 @@ Chỉ nhận đơn mua **tại cửa hàng này** hoặc đơn đặt trên tran
 **Đơn đặt trên trang web:**
 
 - Khách trả tiền khi nhận: đưa lại **tiền mặt** từ két.
-- Khách đã chuyển khoản trước: chọn **Hoàn tiền bằng**. **Chuyển khoản lại (chờ duyệt)** thì **không đưa tiền mặt**; hỏi số tài khoản khách và ghi vào **Lý do trả**, người có quyền sẽ chuyển ở mục **Cần hoàn tiền**. **Tiền mặt từ ca** thì đưa tiền ngay.
+- Khách đã chuyển khoản trước: chọn **Hoàn tiền bằng**. **Chuyển khoản lại (chờ duyệt)** thì **không đưa tiền mặt**; hỏi số tài khoản khách và ghi vào **Lý do trả**, người có quyền sẽ chuyển ở mục **Cần hoàn tiền**. **Tiền mặt tại cửa hàng (chờ duyệt)** thì **cũng chưa đưa tiền**, hãy nói với khách là phải chờ quản lý duyệt. Duyệt xong, mở **Hoàn tiền mặt**, thấy **Đã duyệt, đưa tiền** thì đưa đủ tiền rồi bấm **Đã đưa tiền mặt cho khách**. Khoản chi ghi vào ca đang mở của bạn.
 - Đơn chưa giao xong thì chưa trả được.
 
 ### Bấm nhầm đơn vừa bán
