@@ -8,6 +8,16 @@ Mở **Bảng điều khiển**: xem **Hết và sắp hết hàng** và cửa h
 
 ![Bảng điều khiển](anh/thu-kho-01-tong-quan.jpg)
 
+## Nhập tồn đầu kỳ khi mở cửa hàng hoặc kho
+
+Việc của **quản lý hoặc chủ**; thủ kho đếm và điền tệp. Dùng cho hàng đã nằm sẵn ở đó mà máy chưa ghi gì. Hàng mua mới thì dùng phiếu nhập.
+
+1. **Kho** → **Nhập tồn đầu kỳ** → **Tải tệp mẫu**.
+2. Mỗi dòng một món: **Mã hàng hoặc mã vạch**, **Số lượng** (lớn hơn 0), **Giá vốn chưa thuế** một cái (hàng tặng ghi 0). Định dạng cột mã là "Văn bản" để không mất số 0 ở đầu.
+3. Chọn **Nơi nhập tồn**, tải tệp lên.
+4. Xem số dòng, tổng số lượng, tổng giá trị. Dòng sai hiện ở đầu bảng kèm số dòng: sửa trong tệp rồi tải lại. Còn một dòng sai thì không dòng nào được ghi.
+5. Bấm **Ghi tồn** và xác nhận. Ghi rồi không nhập lại được; lệch thì **Kiểm kê**.
+
 ## Nhập hàng khi nhà cung cấp giao
 
 1. **Phiếu nhập hàng** → **Lập phiếu nhập**.
@@ -63,6 +73,7 @@ Nên đếm ngoài giờ đông khách.
 
 | Máy báo, tình huống | Làm gì |
 |---|---|
+| "Mặt hàng đã có tồn hoặc nhập xuất ở nơi này" (khi nhập tồn đầu kỳ) | Bỏ dòng đó khỏi tệp; hàng mới về thì lập phiếu nhập, số sai thì kiểm kê. |
 | "Đơn vị này đang có phiếu kiểm kê chưa xong" | Mở phiếu cũ làm tiếp, hoặc **Hủy phiếu**. |
 | "… còn nằm trên Phiếu nhập (hoặc Phiếu chuyển) #… chưa xong" | Hoàn thành hoặc hủy phiếu nhập (phiếu chuyển thì nhận hàng) rồi mới đếm; món đã có số đếm thì bấm **Bỏ đếm** và đếm lại. |
 | "… vừa được người khác đếm. Tải lại phiếu rồi nhập lại." | Tải lại trang, nhập lại. |

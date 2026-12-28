@@ -25,6 +25,8 @@ Lớp mới đặt trong `App\Modules\Kho`. Cách dùng chung cho mọi mô-đun
 - [UC-315](../../../docs/ca-su-dung.md#uc-315) Nhắc kiểm kê
 - [UC-316](../../../docs/ca-su-dung.md#uc-316) Xem danh sách chờ duyệt
 
+Nhập tồn đầu kỳ từ tệp: `Actions/NhapTonTuTep`, `Filament/Pages/NhapTonDauKyTuTep`.
+
 ## Mã đang chạy thuộc mô-đun này
 
 Còn nằm ở chỗ cũ, tính từ `app/`:

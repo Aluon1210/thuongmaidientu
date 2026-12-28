@@ -8,15 +8,13 @@ use App\Models\NhomHang;
 use App\Models\SanPham;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\DocTepXlsx;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use OpenSpout\Common\Entity\Cell\FormulaCell;
 use OpenSpout\Common\Entity\Row;
-use OpenSpout\Reader\XLSX\Options;
-use OpenSpout\Reader\XLSX\Reader;
 use OpenSpout\Writer\XLSX\Writer;
 use Throwable;
 
@@ -78,7 +76,7 @@ class NhapTuTep
     public function doc(string $duongDan): array
     {
         try {
-            $tho = $this->docTho($duongDan);
+            $tho = DocTepXlsx::dong($duongDan, self::TOI_DA_DONG, array_search('thue_suat', array_keys(self::COT), true));
         } catch (Throwable) {
             return ['dong' => [], 'loi' => [0 => ['Không đọc được tệp. Hãy dùng tệp .xlsx theo mẫu.']]];
         }
@@ -251,56 +249,6 @@ class NhapTuTep
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages(['tep' => 'Có mã hàng, mã vạch hoặc đường dẫn vừa được người khác dùng. Hãy tải tệp lên lại.']);
         }
-    }
-
-    /** @return array<int, array<int, string>> khoa la so dong trong tep */
-    private function docTho(string $duongDan): array
-    {
-        $tuyChon = new Options;
-        $tuyChon->SHOULD_PRESERVE_EMPTY_ROWS = true;
-        $doc = new Reader($tuyChon);
-        $doc->open($duongDan);
-        $dong = [];
-
-        try {
-            foreach ($doc->getSheetIterator() as $trang) {
-                foreach ($trang->getRowIterator() as $so => $hang) {
-                    $o = [];
-                    foreach ($hang->getCells() as $i => $cell) {
-                        $o[$i] = $this->chu($cell instanceof FormulaCell ? $cell->getComputedValue() : $cell->getValue(), $i);
-                    }
-                    ksort($o);
-                    $dong[$so] = $o === [] ? [] : array_replace(array_fill(0, array_key_last($o) + 1, ''), $o);
-
-                    // Chan tep qua lon: du de doc() bao loi.
-                    if (count($dong) > self::TOI_DA_DONG * 2) {
-                        break;
-                    }
-                }
-
-                break;
-            }
-        } finally {
-            $doc->close();
-        }
-
-        return $dong;
-    }
-
-    private function chu(mixed $giaTri, int $cot): string
-    {
-        // O phan tram cua Excel: 10% luu la 0.1.
-        if (is_float($giaTri) && $giaTri > 0 && $giaTri < 1 && $cot === array_search('thue_suat', array_keys(self::COT), true)) {
-            $giaTri = round($giaTri * 100, 4);
-        }
-
-        return match (true) {
-            is_float($giaTri) && floor($giaTri) === $giaTri => number_format($giaTri, 0, '', ''),
-            is_scalar($giaTri) => trim((string) $giaTri),
-            $giaTri === null => '',
-            // Ngay thang: de nguyen thanh chu sai cho kiem tra bat.
-            default => '?',
-        };
     }
 
     private function chuan(string $chu): string

@@ -2,7 +2,7 @@
 
 Dùng mỗi lần mở thêm một cửa hàng. In ra hoặc chép thành bản riêng rồi đánh dấu từng ô. Mở cửa hàng chỉ cần nhập liệu trên trang quản trị (địa chỉ kết thúc bằng `/admin`).
 
-Mỗi bước ghi **ai làm** và **xong khi** nào. Tên in đậm là tên menu hoặc nút trên màn hình. **Chủ** phải chọn nơi làm là **doanh nghiệp** (ô trên cùng) khi tạo cửa hàng và nhập tồn đầu kỳ.
+Mỗi bước ghi **ai làm** và **xong khi** nào. Tên in đậm là tên menu hoặc nút trên màn hình. **Chủ** phải chọn nơi làm là **doanh nghiệp** (ô trên cùng) khi tạo cửa hàng.
 
 Danh sách này **chưa được làm thật lần nào**. Vướng chỗ nào thì ghi lại để sửa trang này.
 
@@ -29,12 +29,12 @@ Danh sách này **chưa được làm thật lần nào**. Vướng chỗ nào t
 ### Hàng hóa và tồn đầu kỳ
 
 - [ ] **Chọn hàng cửa hàng sẽ bán**: **Chọn hàng cho cửa hàng**, tích mặt hàng → **Đưa vào cửa hàng**. Đưa vào rồi chưa bỏ ra được. Hàng chưa chọn thì quầy không bán được. *Quản lý.* Xong khi: danh sách đủ các món định bày.
-- [ ] **Thêm mặt hàng chưa có trong hệ thống**: **Sản phẩm** → **Tạo mới sản phẩm** hoặc **Nhập từ tệp**. Tệp chỉ nhận mã hàng mới; mã đã có thì bị báo lỗi và không dòng nào được ghi. *Chủ.* Xong khi: tìm thấy mặt hàng ở **Sản phẩm**, rồi quay lại bước chọn hàng.
+- [ ] **Thêm mặt hàng chưa có trong hệ thống**: **Sản phẩm** → **Tạo mới sản phẩm** hoặc **Nhập từ tệp**. Tệp này chỉ nhận mã hàng mới; mã đã có thì bị báo lỗi và không dòng nào được ghi (tồn của hàng đã có nhập bằng **Nhập tồn đầu kỳ** ở bước dưới). *Chủ.* Xong khi: tìm thấy mặt hàng ở **Sản phẩm**, rồi quay lại bước chọn hàng.
 - [ ] **Đưa hàng về cửa hàng** theo đúng nguồn của hàng. Mỗi lô chỉ ghi **một** cách, ghi hai lần là tồn bị gấp đôi.
 
   | Hàng từ đâu | Làm ở đâu | Ai |
   |---|---|---|
-  | Đã nằm sẵn ở cửa hàng, chưa có trên máy | **Sản phẩm** → mở mặt hàng → **Nhập tồn đầu kỳ** (số lượng, giá vốn). Mặt hàng mới thì điền luôn trong tệp **Nhập từ tệp** | Chủ |
+  | Đã nằm sẵn ở cửa hàng, chưa có trên máy | Mặt hàng đã có trong danh mục: **Kho** → **Nhập tồn đầu kỳ**, một tệp cho cả cửa hàng ([cách làm](thu-kho.md#nhập-tồn-đầu-kỳ-khi-mở-cửa-hàng-hoặc-kho)). Mặt hàng mới: điền luôn trong tệp **Nhập từ tệp** | Chủ hoặc quản lý (mặt hàng mới: chủ) |
   | Chuyển từ kho hoặc cửa hàng khác | **Chuyển kho** ([cách làm](thu-kho.md#chuyển-hàng-giữa-kho-và-cửa-hàng)) | Thủ kho, quản lý duyệt |
   | Mua mới của nhà cung cấp | **Phiếu nhập hàng** ([cách làm](thu-kho.md#nhập-hàng-khi-nhà-cung-cấp-giao)) | Thủ kho |
 
