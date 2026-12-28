@@ -50,6 +50,12 @@
             <div>
                 <a class="logo logo--sang" href="{{ route('home') }}">{{ config('app.name', 'Laravel') }}<span>.</span></a>
                 <p>Một giá ở mọi cửa hàng, đã gồm thuế GTGT.</p>
+                @php($caiDat = app(\App\Modules\Nen\Settings\BusinessSettings::class))
+                @if ($caiDat->xac_nhan_lien_ket && $caiDat->xac_nhan_anh)
+                    <a class="chan-trang__xac-nhan" href="{{ $caiDat->xac_nhan_lien_ket }}" target="_blank" rel="noopener noreferrer">
+                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($caiDat->xac_nhan_anh) }}" alt="Biểu tượng xác nhận của cơ quan quản lý (mở trang xác nhận ở thẻ mới)">
+                    </a>
+                @endif
             </div>
             <div class="chan-trang__cot">
                 {{-- Dien thoai: dau trang khong du cho nen lien ket Tin tuc nam o day. --}}

@@ -7,6 +7,7 @@ use App\Modules\Nen\Support\GuiThu;
 use App\Modules\ThanhToan\Support\MaQrChuyenKhoan;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -159,6 +160,30 @@ class ManageBusinessSettings extends SettingsPage
                             ->maxValue(10_080)
                             ->suffix('phút')
                             ->required(),
+                    ]),
+
+                Section::make('Biểu tượng xác nhận của cơ quan quản lý')
+                    ->columnSpanFull()
+                    ->description('Chỉ điền sau khi được cấp. Đủ cả liên kết và ảnh thì chân trang web mới hiện biểu tượng.')
+                    ->schema([
+                        TextInput::make('xac_nhan_lien_ket')
+                            ->label('Liên kết trang xác nhận')
+                            ->rule('url:http,https')
+                            ->validationMessages(['url' => 'Liên kết phải bắt đầu bằng http:// hoặc https://.'])
+                            ->maxLength(500)
+                            ->requiredWith('xac_nhan_anh'),
+                        FileUpload::make('xac_nhan_anh')
+                            ->label('Ảnh biểu tượng')
+                            ->helperText('Ảnh được cấp: PNG, JPG hoặc WebP, tối đa 1 MB.')
+                            ->disk('public')
+                            ->directory('xac-nhan')
+                            ->visibility('public')
+                            ->image()
+                            ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
+                            ->rule('extensions:png,jpg,jpeg,webp')
+                            ->maxSize(1024)
+                            ->preventFilePathTampering()
+                            ->requiredWith('xac_nhan_lien_ket'),
                     ]),
 
                 // Khoi an thi Filament khong nhan du lieu cua no: nguoi khac duoc vao trang cung khong doi duoc.
