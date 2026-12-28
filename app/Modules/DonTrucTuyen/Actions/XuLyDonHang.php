@@ -21,6 +21,7 @@ use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification as NotificationFacade;
@@ -239,6 +240,8 @@ class XuLyDonHang
         NotificationFacade::sendNow($nguoi, Notification::make()
             ->title($viec.' '.$don->ma())
             ->body($don->donVi->name.' · '.TienIch::tien($don->tong_tien))
+            // Ma don trong du lieu de danh dau da doc dung thong bao khi don da co nguoi nhan.
+            ->viewData(['don_hang_id' => $don->id])
             ->actions([Action::make('xem')->label('Xem đơn')->url(DonHangResource::getUrl('view', ['record' => $don->id], panel: 'admin'))->markAsRead()])
             ->toDatabase());
     }
@@ -315,6 +318,14 @@ class XuLyDonHang
             return $khoa->trang_thai;
             // Hai don tru cung dong ton mot luc: MariaDB bao loi 1020 cho nguoi sau, thu lai la doc duoc ton moi.
         }, 5);
+
+        // Don het cho nhan thi chuong "Don moi" cua don do xong. Lam truoc khi nguoi goi gui "Khach huy don".
+        if ($tu === 'cho_xac_nhan' && $moi !== $tu) {
+            rescue(fn () => DatabaseNotification::query()
+                ->whereNull('read_at')
+                ->where('data->viewData->don_hang_id', $don->id)
+                ->update(['read_at' => now()]));
+        }
 
         // Ngoai giao dich: giao dich thu lai may lan thi van mot thu. Chuyen cua hang khong doi trang thai nen khong gui.
         if ($moi !== $tu) {
