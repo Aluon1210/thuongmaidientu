@@ -2,6 +2,7 @@
 
 namespace App\Modules\DonTrucTuyen\Filament\Resources\DonHang;
 
+use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\Pages\ListDonHang;
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\Pages\ViewDonHang;
 use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
@@ -11,9 +12,13 @@ use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\SoDienThoai;
 use App\Modules\Nen\Support\TienIch;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Textarea;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -23,6 +28,9 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
+use Spatie\Activitylog\Models\Activity;
 use UnitEnum;
 
 /**
@@ -107,7 +115,64 @@ class DonHangResource extends Resource
                 TextColumn::make('nguoiGiao.name')->label('Người giao')->placeholder('—')->visibleFrom('md'),
                 TextColumn::make('donVi.name')->label('Cửa hàng')->visibleFrom('md'),
             ])
-            ->recordActions([ViewAction::make()->label('Mở')]);
+            ->recordActions([
+                ViewAction::make()->label('Mở'),
+                self::hopTuChoi(Action::make('tuChoi'), [Hidden::make('don_vi')])
+                    // XuLyDonHang tu mo giao dich.
+                    ->databaseTransaction(false)
+                    ->authorize(fn (DonHang $record): bool => Gate::allows('xuLy', $record))
+                    ->visible(fn (DonHang $record): bool => $record->trang_thai === 'cho_xac_nhan')
+                    // Cua hang giu don luc nguoi bam nhin thay dong nay, chot khi mo hop.
+                    ->mountUsing(fn (Schema $schema, DonHang $record, ListDonHang $livewire) => $schema->fill(['don_vi' => $livewire->donViDaThay[$record->id] ?? $record->don_vi_id]))
+                    ->action(function (DonHang $record, array $data, ListDonHang $livewire): void {
+                        /** @var User $nguoi */
+                        $nguoi = Auth::user();
+
+                        try {
+                            app(XuLyDonHang::class)->tuChoiNhan((clone $record)->forceFill(['don_vi_id' => (int) $data['don_vi']]), $nguoi, $data['ly_do']);
+                        } catch (ValidationException $loi) {
+                            Notification::make()->danger()->title($loi->getMessage())->persistent()->send();
+
+                            return;
+                        }
+
+                        Notification::make()->success()->title(self::daTuChoi($record->refresh()))->send();
+                        $livewire->dispatch('refresh-sidebar');
+                    }),
+            ]);
+    }
+
+    /**
+     * Hop tu choi nhan don, dung chung cho danh sach va trang chi tiet (the WEB-12).
+     *
+     * @param  list<Hidden>  $them
+     */
+    public static function hopTuChoi(Action $action, array $them = []): Action
+    {
+        return $action
+            ->label('Từ chối')
+            ->color('danger')
+            ->icon(Heroicon::OutlinedXCircle)
+            ->modalHeading('Từ chối đơn')
+            ->modalSubmitActionLabel('Từ chối đơn')
+            ->modalDescription(function (DonHang $record): string {
+                /** @var User $nguoi */
+                $nguoi = Auth::user();
+                $noi = app(XuLyDonHang::class)->cuaHangNhanDuoc($record, $nguoi)[0] ?? null;
+
+                return $noi === null
+                    ? 'Không còn cửa hàng nào nhận được: đơn sẽ bị hủy và khách được báo.'
+                    : 'Đơn sẽ chuyển sang '.$noi['ten'].'. Cửa hàng đó và khách được báo.';
+            })
+            ->schema([...$them, Textarea::make('ly_do')->label('Lý do')->required()->maxLength(255)]);
+    }
+
+    /** Loi bao sau khi tu choi, doc tu don da tai lai. */
+    public static function daTuChoi(DonHang $don): string
+    {
+        return $don->trang_thai === 'da_huy'
+            ? 'Đã từ chối. Không còn cửa hàng nào nhận được nên đơn đã hủy.'
+            : 'Đã từ chối. Đơn chuyển sang '.$don->donVi->name.'.';
     }
 
     public static function infolist(Schema $schema): Schema
@@ -138,6 +203,17 @@ class DonHangResource extends Resource
                 $luc('huy_luc', 'Hủy lúc'),
                 TextEntry::make('ly_do_huy')->label('Lý do')->visible(fn (DonHang $record): bool => filled($record->getAttribute('ly_do_huy'))),
             ]),
+            Section::make('Cửa hàng đã từ chối')
+                ->visible(fn (DonHang $record): bool => XuLyDonHang::lanTuChoi($record)->isNotEmpty())
+                ->schema([
+                    TextEntry::make('tu_choi')
+                        ->hiddenLabel()
+                        ->listWithLineBreaks()
+                        ->state(fn (DonHang $record): array => XuLyDonHang::lanTuChoi($record)
+                            ->map(fn (Activity $a): string => ($a->properties['old']['cua_hang'] ?? '—').' · '
+                                .$a->created_at?->timezone(self::GIO)->format('d/m/Y H:i').' · '.($a->properties['attributes']['ly_do'] ?? ''))
+                            ->all()),
+                ]),
             Section::make('Hàng')->schema([
                 RepeatableEntry::make('chiTiet')->label('Các món')->hiddenLabel()->columns(['default' => 2, 'md' => 6])->schema([
                     TextEntry::make('ten_hang')->label('Món')->columnSpan(['default' => 2, 'md' => 2]),

@@ -1,6 +1,6 @@
 <?php
 
-// Mot "nguoi bam nut" chay o tien trinh rieng cho GhiKhoCungLucTest: xac-nhan <don> <nguoi> | khach-huy <don> <khach> | nhap-ton <don vi> <nguoi> <bien the> | duyet <phieu nhap> <nguoi> <bien the> | hoan-thanh <phieu nhap> <chu> | duyet-nhap, tu-choi-nhap <phieu nhap> <chu> | chi <nha cung cap> <nguoi> <so tien> | duyet-kiem-ke <phieu> <chu> | kiem-ke <don vi> <chu> | cong-dem <phieu> <chu> <bien the> | duyet-chuyen, nhan-chuyen <phieu> <chu> | dat-muc <don vi> <chu> <bien the> | mo-ca <don vi> <nguoi> | chuyen <don> <nguoi> <don vi moi> | gui-danh-gia <san pham> <khach> | tra-loi <danh gia> <chu> | doi-diem <khach> <thu ngan> <so diem> <don, 0 la lap don moi> | vao-lam <don vi> <nguoi> | tra-quay <don> <thu ngan> <don vi> <dong> <so> | dong-ca <ca> <thu ngan> <so dem> | xac-nhan-ca <ca> <quan ly> | giao-xong <don> <nguoi giao> | nhan-thu-ho <khoan> <thu ngan> <don vi> | chan-ip <ip> <chu>.
+// Mot "nguoi bam nut" chay o tien trinh rieng cho GhiKhoCungLucTest: xac-nhan <don> <nguoi> | khach-huy <don> <khach> | nhap-ton <don vi> <nguoi> <bien the> | duyet <phieu nhap> <nguoi> <bien the> | hoan-thanh <phieu nhap> <chu> | duyet-nhap, tu-choi-nhap <phieu nhap> <chu> | chi <nha cung cap> <nguoi> <so tien> | duyet-kiem-ke <phieu> <chu> | kiem-ke <don vi> <chu> | cong-dem <phieu> <chu> <bien the> | duyet-chuyen, nhan-chuyen <phieu> <chu> | dat-muc <don vi> <chu> <bien the> | mo-ca <don vi> <nguoi> | chuyen <don> <nguoi> <don vi moi> | tu-choi <don> <chu> <don vi da thay> | gui-danh-gia <san pham> <khach> | tra-loi <danh gia> <chu> | doi-diem <khach> <thu ngan> <so diem> <don, 0 la lap don moi> | vao-lam <don vi> <nguoi> | tra-quay <don> <thu ngan> <don vi> <dong> <so> | dong-ca <ca> <thu ngan> <so dem> | xac-nhan-ca <ca> <quan ly> | giao-xong <don> <nguoi giao> | nhan-thu-ho <khoan> <thu ngan> <don vi> | chan-ip <ip> <chu>.
 
 use App\Actions\ChiNhaCungCap;
 use App\Actions\ChonSanPham;
@@ -48,6 +48,9 @@ try {
     } elseif ($viec === 'chuyen') {
         // Nguoi chuyen la chu, lam viec o don vi goc.
         app(XuLyDonHang::class)->chuyen(DonHang::query()->findOrFail($doiTuong), $nguoi->workAt(OrgUnit::query()->whereNull('parent_id')->firstOrFail()), (int) $argv[4]);
+    } elseif ($viec === 'tu-choi') {
+        $don = DonHang::query()->findOrFail($doiTuong)->forceFill(['don_vi_id' => (int) $argv[4]]);
+        app(XuLyDonHang::class)->tuChoiNhan($don, $nguoi->workAt(OrgUnit::query()->whereNull('parent_id')->firstOrFail()), 'Bận');
     } elseif ($viec === 'gui-danh-gia') {
         app(GuiDanhGia::class)->handle($nguoi, (int) $doiTuong, ['so_sao' => 5], '127.0.0.1');
     } elseif ($viec === 'tra-loi') {

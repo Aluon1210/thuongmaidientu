@@ -7,12 +7,14 @@ use App\Modules\DonTrucTuyen\Events\DonHoanThanh;
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\DonHangResource;
 use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
+use App\Modules\DonTrucTuyen\Notifications\ThuChuyenCuaHang;
 use App\Modules\DonTrucTuyen\Notifications\ThuTinhTrangDon;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\Nen\Enums\OrgUnitType;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\Role;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\GuiThu;
 use App\Modules\Nen\Support\TienIch;
 use App\Modules\ThanhToan\Actions\GhiThanhToan;
 use Closure;
@@ -24,12 +26,14 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification as NotificationFacade;
 use Illuminate\Validation\ValidationException;
+use Spatie\Activitylog\Models\Activity;
 
 /**
  * Cua hang xu ly don truc tuyen (thiet ke: man-hinh-don-truc-tuyen).
  * cho_xac_nhan -> dang_giao (tru ton) -> hoan_thanh (thu tien, bao hanh) hoac giao_that_bai (nhap lai);
  * cho_xac_nhan -> da_huy (cua hang hoac chinh khach dat). Moi ham khoa dong don va kiem tra lai trang thai, quyen, pham vi.
- * Khi con cho_xac_nhan, don chuyen duoc sang cua hang khac con du hang (the WEB-04).
+ * Khi con cho_xac_nhan, don chuyen duoc sang cua hang khac con du hang (the WEB-04),
+ * hoac cua hang tu choi nhan de don tu sang cua hang gan ke tiep (the WEB-12).
  */
 class XuLyDonHang
 {
@@ -144,10 +148,66 @@ class XuLyDonHang
                 $this->tuChoi('Cửa hàng này không nhận được đơn: không còn đủ hàng, ngoài vùng giao hoặc đã ngừng hoạt động.', 'don_vi_id');
             }
             $don->forceFill(['don_vi_id' => $donViMoi]);
-        }, donViMoi: $donViMoi);
+        }, khoaThem: [$donViMoi]);
 
         // Don da chuyen: loi thong bao chi ghi nhat ky.
         rescue(fn () => self::baoCuaHang($don->refresh(), 'Đơn chuyển đến'));
+    }
+
+    /**
+     * Cua hang khong nhan don: don sang cua hang gan khach nhat con du hang va chua tu choi; het thi huy (the WEB-12).
+     * $don la don nhu nguoi bam dang thay: da sang cua hang khac thi khong lam gi.
+     *
+     * @throws AuthorizationException
+     * @throws ValidationException
+     */
+    public function tuChoiNhan(DonHang $don, User $nguoi, string $lyDo): void
+    {
+        $lyDo = $this->lyDo($lyDo);
+        // Doc truoc giao dich de biet phai khoa ton nhung cua hang nao; trong giao dich chi chon trong so nay.
+        $ung = array_column($this->cuaHangDuHang(DonHang::query()->findOrFail($don->id)), 'id');
+        $noiMoi = null;
+
+        $this->thucHien($don, $nguoi, 'cho_xac_nhan', 'tu_choi_nhan', 'Cửa hàng từ chối đơn', function (DonHang $don) use ($nguoi, $lyDo, $ung, &$noiMoi): array {
+            $them = ['old' => ['don_vi_id' => (int) $don->don_vi_id, 'cua_hang' => $don->donVi->name], 'attributes' => ['ly_do' => $lyDo]];
+            $noiMoi = array_find($this->cuaHangDuHang($don), fn (array $c): bool => in_array($c['id'], $ung, true));
+            if ($noiMoi === null) {
+                $this->ghiHuy($nguoi, 'Không cửa hàng nào nhận được đơn')($don);
+            } else {
+                $don->forceFill(['don_vi_id' => $noiMoi['id']]);
+            }
+
+            return $them;
+        }, khoaThem: $ung);
+
+        // Don bi huy: thucHien da gui thu "Da huy don".
+        if ($noiMoi === null) {
+            return;
+        }
+
+        // Don da chuyen: loi thong bao chi ghi nhat ky.
+        rescue(function () use ($don, $noiMoi): void {
+            $moi = DonHang::query()->findOrFail($don->id);
+            rescue(fn () => self::baoCuaHang($moi, 'Đơn chuyển đến'));
+            GuiThu::choCuaHang($noiMoi['id'], self::QUYEN, new ThuChuyenCuaHang($moi->id, $noiMoi['ten'], null, choCuaHang: true));
+            // Don cu khong co toa do giao: so km do tu cua hang cu, khong phai tu khach.
+            $km = $moi->vi_do_giao === null ? null : $noiMoi['km'];
+            GuiThu::toi(User::query()->whereKey($moi->nguoi_tao_id)->get(), new ThuChuyenCuaHang($moi->id, $noiMoi['ten'], $km));
+        });
+    }
+
+    /**
+     * Cac lan cua hang tu choi don nay, cu truoc.
+     *
+     * @return Collection<int, Activity>
+     */
+    public static function lanTuChoi(DonHang $don): Collection
+    {
+        return Activity::query()
+            ->where(['subject_type' => $don->getMorphClass(), 'subject_id' => $don->id, 'event' => 'tu_choi_nhan'])
+            ->orderBy('id')
+            ->get()
+            ->toBase();
     }
 
     /**
@@ -197,22 +257,23 @@ class XuLyDonHang
     }
 
     /**
-     * @param  Closure(DonHang): void  $ghi
+     * @param  Closure(DonHang): mixed  $ghi  tra mang {old, attributes} neu can ghi them vao nhat ky
      * @param  (Closure(DonHang): bool)|null  $duocLam  Bo trong: nhan vien co quyen va pham vi tren cua hang cua don.
+     * @param  list<int>  $khoaThem  cua hang co the nhan don: khoa ton cung cua hang dang giu
      */
-    private function thucHien(DonHang $don, User $nguoi, string $tu, string $suKien, string $moTa, Closure $ghi, ?Closure $duocLam = null, ?int $donViMoi = null): void
+    private function thucHien(DonHang $don, User $nguoi, string $tu, string $suKien, string $moTa, Closure $ghi, ?Closure $duocLam = null, array $khoaThem = []): void
     {
         // Nhan vien bam tren man hinh cu: don da sang cua hang khac thi khong lam gi. Khach huy thi van duoc.
         $noiDaThay = $duocLam === null ? (int) $don->don_vi_id : null;
         $duocLam ??= fn (DonHang $don): bool => $this->duocXuLy($nguoi, $don);
 
-        $moi = DB::transaction(function () use ($don, $nguoi, $tu, $suKien, $moTa, $ghi, $duocLam, $donViMoi, $noiDaThay): string {
+        $moi = DB::transaction(function () use ($don, $nguoi, $tu, $suKien, $moTa, $ghi, $duocLam, $khoaThem, $noiDaThay): string {
             $khoa = DonHang::query()->lockForUpdate()->findOrFail($don->id);
             // Khoa ton truoc moi lan doc thuong: MariaDB 11.8 chup du lieu o lan doc thuong dau tien, khoa sau do
             // mot dong nguoi khac vua sua thi bao loi 1020, dong nguoi bam cung luc thi het luot thu lai.
-            // Chuyen don khoa ton ca hai cua hang theo thu tu id: hai don chuyen nguoc chieu khong khoa cheo nhau.
+            // Chuyen don khoa ton cac cua hang theo thu tu id: hai don chuyen nguoc chieu khong khoa cheo nhau.
             $bienThe = ChiTietDonHang::query()->where('don_hang_id', $khoa->id)->lockForUpdate()->pluck('bien_the_id');
-            $noiKhoa = array_unique(array_filter([(int) $khoa->don_vi_id, $donViMoi]));
+            $noiKhoa = array_unique([(int) $khoa->don_vi_id, ...$khoaThem]);
             sort($noiKhoa);
             foreach ($noiKhoa as $donVi) {
                 $this->kho->khoa($donVi, $bienThe);
@@ -229,7 +290,7 @@ class XuLyDonHang
             }
 
             $noiCu = (int) $khoa->don_vi_id;
-            $ghi($khoa);
+            $them = $ghi($khoa);
             $khoa->save();
 
             $cu = ['trang_thai' => $tu];
@@ -238,6 +299,11 @@ class XuLyDonHang
                 $ten = OrgUnit::query()->whereKey([$noiCu, $khoa->don_vi_id])->pluck('name', 'id');
                 $cu += ['don_vi_id' => $noiCu, 'cua_hang' => $ten[$noiCu] ?? null];
                 $moi += ['don_vi_id' => (int) $khoa->don_vi_id, 'cua_hang' => $ten[$khoa->don_vi_id] ?? null];
+            }
+
+            if (is_array($them)) {
+                $cu = array_merge($cu, $them['old']);
+                $moi = array_merge($moi, $them['attributes']);
             }
 
             activity()
@@ -281,6 +347,7 @@ class XuLyDonHang
         $ton = $chi === null
             ? DB::table('ton_kho')->whereIn('bien_the_id', $can->keys())->get(['don_vi_id', 'bien_the_id', 'so_luong'])->groupBy('don_vi_id')
             : collect([$chi => $this->kho->khoa($chi, $can->keys())->values()]);
+        $daTuChoi = self::lanTuChoi($don)->map(fn (Activity $a): int => (int) ($a->properties['old']['don_vi_id'] ?? 0))->all();
         $du = $ton->filter(function (Collection $dong) use ($can): bool {
             $con = $dong->pluck('so_luong', 'bien_the_id');
 
@@ -290,8 +357,9 @@ class XuLyDonHang
         return array_values(OrgUnit::query()
             ->where('type', OrgUnitType::Store)
             ->where('is_active', true)
-            ->whereKeyNot($don->don_vi_id)
             ->whereKey($du)
+            // Da tu choi thi khong bao gio nhan lai don nay, ke ca chuyen tay.
+            ->whereKeyNot([$don->don_vi_id, ...$daTuChoi])
             ->toBase()
             ->get(['id', 'name', 'latitude', 'longitude'])
             ->map(fn (\stdClass $c): array => ['id' => (int) $c->id, 'ten' => (string) $c->name, 'km' => TienIch::kmGiua((float) $viDo, (float) $kinhDo, $c)])
