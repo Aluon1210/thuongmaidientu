@@ -40,7 +40,9 @@ class OrgUnitForm
                             ->default(fn (): ?int => self::user()->activeUnit()?->id)
                             ->required()
                             ->searchable()
-                            ->helperText('Chỉ hiện các đơn vị trong phạm vi của bạn và hợp lệ với loại đã chọn.')
+                            ->helperText(fn (?OrgUnit $record): string => self::khoaDonViCha($record)
+                                ? 'Ô này giữ nguyên đơn vị cha hiện có. Chỉ chủ hoặc quản lý cấp trên đổi được.'
+                                : 'Chỉ hiện các đơn vị trong phạm vi của bạn và hợp lệ với loại đã chọn.')
                             ->hidden(fn (Get $get): bool => $get('type') === OrgUnitType::Company || $get('type') === OrgUnitType::Company->value)
                             ->disabled(fn (?OrgUnit $record): bool => self::khoaDonViCha($record)),
 
