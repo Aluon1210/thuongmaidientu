@@ -2,10 +2,12 @@
 
 namespace App\Modules\DonTrucTuyen\Filament\Resources\DonHang\Pages;
 
+use App\Modules\DonTrucTuyen\Actions\KhoCuaDon;
 use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\DonHangResource;
 use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
+use App\Modules\DonTrucTuyen\Support\GiuHang;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\TienIch;
 use Closure;
@@ -96,6 +98,27 @@ class ViewDonHang extends ViewRecord
     public function getTitle(): string
     {
         return 'Đơn '.$this->record->ma();
+    }
+
+    /**
+     * So dang giu cho don khac tai cua hang cua don; doc mot lan cho ca don.
+     *
+     * @return array<int, int> [bien_the_id => so]
+     */
+    public function giuChoDonKhac(): array
+    {
+        $donVi = $this->record->don_vi_id;
+
+        return once(function () use ($donVi): array {
+            $can = app(KhoCuaDon::class)->soLuongCanDung($this->record);
+            $giu = GiuHang::theo([$donVi], $can->keys())[$donVi] ?? [];
+            // So dang giu gom ca don dang xem.
+            foreach ($giu as $bienThe => $so) {
+                $giu[$bienThe] = $so - $can[$bienThe];
+            }
+
+            return $giu;
+        });
     }
 
     protected function getHeaderActions(): array
