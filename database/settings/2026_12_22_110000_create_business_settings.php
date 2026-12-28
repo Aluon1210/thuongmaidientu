@@ -10,7 +10,7 @@ return new class extends SettingsMigration
 {
     public function up(): void
     {
-        $this->migrator->add('business.discount_approval_percent', 10);
+        $this->migrator->add('business.discount_approval_percent', 20);
         $this->migrator->add('business.purchase_approval_amount', 20_000_000);
         $this->migrator->add('business.loyalty_amount_per_point', 10_000);
         $this->migrator->add('business.loyalty_point_value', 100);

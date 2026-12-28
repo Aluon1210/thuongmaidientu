@@ -4,6 +4,7 @@ namespace App\Modules\BanTaiQuay\Filament\Pages;
 
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
 use App\Modules\BanTaiQuay\Filament\Concerns\ThuTien;
+use App\Modules\BanTaiQuay\Models\YeuCauGiamGia;
 use App\Modules\BanTaiQuay\Support\HangTaiQuay;
 use App\Modules\Nen\Models\User;
 use BackedEnum;
@@ -115,6 +116,8 @@ class BanHang extends Page
             ->modalDescription('Mọi mặt hàng đã quét sẽ bị bỏ.')
             ->action(function (): void {
                 $this->luuGio([]);
+                YeuCauGiamGia::huyCua(self::nguoi()->id, app(CaLamViec::class)->cuaHangDangLam(self::nguoi())->id);
+                $this->reset('giamGia', 'kieuGiam', 'lyDoGiam');
                 $this->ketQua = null;
             });
     }

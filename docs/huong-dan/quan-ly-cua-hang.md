@@ -20,9 +20,21 @@ Mở **Bảng điều khiển**: xem đơn chờ xác nhận, đơn đang giao, 
 
 Lệch tiền thì hỏi thu ngân ngay trong ngày, xem lại **Đơn trong ca** và **Sổ quỹ** trước khi xác nhận.
 
+## Duyệt giảm giá
+
+Thu ngân giảm **quá 20% tiền hàng** hoặc **quá 500.000đ** (chủ đổi ở **Cài đặt**) thì bạn nhận chuông.
+
+1. Bấm chuông, hoặc **Duyệt giảm giá** ở menu. Khách đang đứng chờ, nên xử lý ngay.
+2. Xem cửa hàng, thu ngân, hàng, số giảm, lý do.
+3. Bấm **Duyệt** hoặc **Từ chối**, rồi **Xác nhận**. Màn hình thu ngân tự đổi.
+
+Yêu cầu do chính bạn gửi thì người khác phải duyệt.
+
 ## Sổ quỹ
 
 **Sổ quỹ** cho biết tiền mặt đầu kỳ, thu, chi, còn lại. Có nút **Lập phiếu thu**, **Lập phiếu chi**, **Nộp tiền về công ty**, **Xuất Excel**. Phiếu thu, phiếu chi và nộp tiền **(chưa bấm thử)** đều vào két của một ca **đang mở** và phải ghi lý do. Chưa ai mở ca thì máy báo "Cửa hàng chưa có ca nào đang mở. Mở ca trước."
+
+**Phiếu nộp về công ty quá 10.000.000đ** (và phiếu chi quá mức ở **Cài đặt**) phải chờ cấp trên hoặc chủ duyệt, chưa trừ quỹ. **Chưa đưa tiền đi khi phiếu còn "Chờ duyệt".** Người duyệt bấm chuông hoặc mở **Sổ quỹ** của cửa hàng, bấm **Duyệt** hoặc **Từ chối**. Phiếu bị từ chối vẫn hiện trong sổ, không tính tiền; sửa bằng cách lập phiếu mới. Ca đóng rồi thì chỉ còn từ chối được.
 
 ![Sổ quỹ](anh/quan-ly-03-so-quy.jpg)
 

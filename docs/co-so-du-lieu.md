@@ -219,6 +219,7 @@ erDiagram
 - **Thanh toán:** hình thức `tien_mat`, `chuyen_khoan` (kể cả QR), `the_ngan_hang`, `vi_dien_tu`, `thu_ho`; trạng thái `cho_thanh_toan`, `da_thanh_toan`, `that_bai`. `ma_giao_dich` không trùng để ngân hàng báo lặp lại không ghi tiền hai lần. Bảng `tien_ve` (QUAY-16) giữ mọi khoản chuyển khoản đã về, cũng không trùng mã giao dịch; `don_hang_id` trống và chưa xử lý là tiền chưa khớp. Tiền thu hộ tính vào ca của người giao.
 - **Điểm:** số điểm hiện có = tổng `lich_su_diem.so_diem`; mỗi đơn mỗi lý do chỉ một dòng (ràng buộc không trùng `don_hang_id`, `ly_do`), `nguoi_tao_id` trống là hệ thống tự cộng; hạng thành viên tính từ đơn trong 12 tháng. Không lưu số dư.
 - **Ca làm:** theo từng thu ngân; một người một ca đang mở, bảng không có ràng buộc nên `CaLamViec::mo()` khóa dòng người dùng để giữ; chênh lệch két = `tien_mat_dem_duoc` − `tien_mat_du_kien`, không lưu riêng.
+- **Duyệt giảm giá** (28/12/2026): `yeu_cau_giam_gia` giữ yêu cầu chờ duyệt ở quầy (`cho_duyet`, `da_duyet`, `tu_choi`, `da_dung`, `da_huy`); đơn đã bán ghi người duyệt ở `yeu_cau_giam_gia.nguoi_duyet_id` (nối bằng `don_hang_id`).
 - Mã trạng thái đơn: `cho_xac_nhan`, `dang_giao`, `hoan_thanh`, `giao_that_bai`, `da_huy`. Đơn trực tuyến: trừ tồn khi sang `dang_giao`, cộng lại khi `giao_that_bai`; `ly_do_huy` giữ cả lý do hủy và lý do giao không thành.
 - **Thông báo trong trang quản trị** nằm ở bảng `notifications` có sẵn của Laravel.
 

@@ -3,6 +3,7 @@
 namespace App\Modules\BanTaiQuay\Actions;
 
 use App\Modules\BanTaiQuay\Models\CaLam;
+use App\Modules\BanTaiQuay\Models\YeuCauGiamGia;
 use App\Modules\Nen\Actions\QuyTacDuyet;
 use App\Modules\Nen\Enums\OrgUnitType;
 use App\Modules\Nen\Models\OrgUnit;
@@ -87,6 +88,7 @@ class CaLamViec
                 'tien_mat_dem_duoc' => $dem,
                 'ghi_chu' => $ghiChu === '' ? null : $ghiChu,
             ])->save();
+            YeuCauGiamGia::huyCua($nguoi->id, $khoa->don_vi_id);
 
             return $khoa;
         }, 5);

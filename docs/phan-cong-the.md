@@ -157,7 +157,7 @@ Việc còn chờ chủ xem [phiếu việc mục 4](phieu-viec.md#4-việc-củ
   - **QĐ-07** (chủ chốt 24/12/2026): quản lý đặt mức tồn tối thiểu cho cửa hàng của mình.
   - **QĐ-08** (chủ chốt 24/12/2026): người tư vấn bán và người thu tiền có thể khác nhau; mặc định là người lập đơn.
   - **QĐ-09** (chủ chốt 24/12/2026): không cho bán tại quầy khi tồn về âm, giống đơn trực tuyến.
-  - **QĐ-11** (chủ chốt 24/12/2026): chỉ hủy đơn đã thu tiền khi ca còn mở; ca đã đóng thì dùng trả hàng. **Chủ đổi 25/12/2026:** bỏ mã PIN; giảm giá vượt ngưỡng và hủy đơn thì thu ngân làm luôn kèm lý do, quản lý được báo để xem lại. QUAY-06 bỏ.
+  - **QĐ-11** (chủ chốt 24/12/2026): chỉ hủy đơn đã thu tiền khi ca còn mở; ca đã đóng thì dùng trả hàng. **Chủ đổi 25/12/2026:** bỏ mã PIN; giảm giá vượt ngưỡng và hủy đơn thì thu ngân làm luôn kèm lý do, quản lý được báo để xem lại. QUAY-06 bỏ. **Chủ đổi 28/12/2026:** giảm giá vượt ngưỡng phải được quản lý duyệt trước khi thu tiền (vẫn không PIN); hủy đơn giữ nguyên.
   - **QĐ-12** (chủ chốt 24/12/2026): trả trong 7 ngày, tại cửa hàng đã bán, hoàn tiền từ ca đang mở.
   - **QĐ-18** (chủ chốt 24/12/2026): tạm giữ mốc hạng 5, 20, 50 triệu; xem lại sau ba tháng.
   - **QĐ-20** (chủ chốt 24/12/2026): khách chọn tỉnh, phường và bấm "dùng vị trí của tôi".

@@ -10,6 +10,7 @@ use App\Modules\BanTaiQuay\Filament\Pages\DonTrongCa;
 use App\Modules\BanTaiQuay\Support\CongViecCuaToi;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Settings\BusinessSettings;
 use App\Modules\ThanhToan\Actions\DoiChieuTienVe;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
@@ -120,6 +121,9 @@ class TraNhieuCachTest extends TestCase
 
     public function test_don_khong_dong_van_nam_trong_ca_va_huy_duoc(): void
     {
+        // Don 0 dong can giam 100%: nang muc duyet de khong phai qua buoc duyet.
+        app(BusinessSettings::class)->fill(['discount_approval_percent' => 100, 'giam_gia_can_duyet' => 1_000_000_000])->save();
+
         $don = $this->ban([['tien_mat', '']], ['giam_gia' => '100', 'kieu_giam' => 'phan_tram', 'tong_da_xem' => 0, 'ly_do_giam_gia' => 'Tặng']);
 
         $this->assertSame([['tien_mat', 0]], $this->dong($don->id));

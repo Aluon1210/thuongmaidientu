@@ -58,7 +58,12 @@ class PhieuThuChi
             $this->tuChoi('ma_lap', 'Mở lại biểu mẫu rồi lập.');
         }
 
-        $choDuyet = $loai === 'chi' && $tien > $this->caiDat->phieu_chi_can_duyet && ! $nguoi->isOwner();
+        $muc = match ($loai) {
+            'chi' => $this->caiDat->phieu_chi_can_duyet,
+            'nop_ve_cong_ty' => $this->caiDat->phieu_nop_can_duyet,
+            default => null,
+        };
+        $choDuyet = $muc !== null && $tien > $muc && ! $nguoi->isOwner();
 
         [$id, $moi] = DB::transaction(function () use ($nguoi, $ca, $loai, $tien, $lyDo, $maLap, $choDuyet): array {
             $khoa = CaLam::query()->lockForUpdate()->findOrFail($ca);
@@ -89,7 +94,7 @@ class PhieuThuChi
         }, 5);
 
         if ($moi && $choDuyet) {
-            $this->baoNguoiDuyet($can->donVi, $nguoi, $tien, $lyDo);
+            $this->baoNguoiDuyet($can->donVi, $nguoi, self::LOAI[$loai], $tien, $lyDo);
         }
 
         return $id;
@@ -145,10 +150,10 @@ class PhieuThuChi
     }
 
     /** Goi sau giao dich: gui loi khong duoc lam hong phieu da luu. */
-    private function baoNguoiDuyet(OrgUnit $donVi, User $nguoiLap, int $soTien, string $lyDo): void
+    private function baoNguoiDuyet(OrgUnit $donVi, User $nguoiLap, string $loai, int $soTien, string $lyDo): void
     {
         rescue(fn () => NotificationFacade::sendNow($this->quyTac->nguoiNhanBao($donVi, [$nguoiLap->id]), Notification::make()
-            ->title('Phiếu chi chờ duyệt · '.TienIch::tien($soTien))
+            ->title($loai.' chờ duyệt · '.TienIch::tien($soTien))
             ->body($donVi->name.' · '.$lyDo)
             ->actions([Action::make('xem')->label('Mở sổ quỹ')->url(route('filament.admin.pages.so-quy', ['donVi' => $donVi->id]))->markAsRead()])
             ->toDatabase()));

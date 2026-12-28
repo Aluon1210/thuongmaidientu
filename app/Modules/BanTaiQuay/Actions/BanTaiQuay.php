@@ -3,7 +3,7 @@
 namespace App\Modules\BanTaiQuay\Actions;
 
 use App\Actions\GhiKho;
-use App\Modules\BanTaiQuay\Support\ChuongQuay;
+use App\Modules\BanTaiQuay\Models\YeuCauGiamGia;
 use App\Modules\BanTaiQuay\Support\HangTaiQuay;
 use App\Modules\DonTrucTuyen\Actions\KhoCuaDon;
 use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
@@ -37,6 +37,7 @@ class BanTaiQuay
         private DoiDiem $doiDiem,
         private DoiChieuTienVe $doiChieu,
         private LapHoaDon $hoaDon,
+        private DuyetGiamGia $duyetGiam,
     ) {}
 
     /**
@@ -81,7 +82,9 @@ class BanTaiQuay
 
     public static function vuotNguong(int $tienHang, int $tienGiam): bool
     {
-        return $tienGiam * 100 > $tienHang * app(BusinessSettings::class)->discount_approval_percent;
+        $caiDat = app(BusinessSettings::class);
+
+        return $tienGiam * 100 > $tienHang * $caiDat->discount_approval_percent || $tienGiam > $caiDat->giam_gia_can_duyet;
     }
 
     /**
@@ -115,6 +118,14 @@ class BanTaiQuay
             $lyDo = $giam > 0 ? trim((string) ($duLieu['ly_do_giam_gia'] ?? '')) : '';
             if (mb_strlen($lyDo) > 255 || ($lyDo === '' && self::vuotNguong($doc['tong'], $giam))) {
                 $this->tuChoi('ly_do_giam_gia', 'Giảm vượt mức: ghi lý do, tối đa 255 ký tự.');
+            }
+            $duyet = null;
+            if (DuyetGiamGia::canDuyet($thuNgan, $doc['tong'], $giam)) {
+                $duyet = $this->duyetGiam->cuaGio($thuNgan->id, $ca->don_vi_id, $gio, $doc['tong'], $giam, khoa: true);
+                if ($duyet?->trang_thai !== 'da_duyet') {
+                    $this->tuChoi('giam_gia', 'Giảm vượt mức: cần quản lý duyệt đúng giỏ và số giảm này trước khi thu tiền.');
+                }
+                $lyDo = $duyet->ly_do;
             }
             $soDiem = self::soDiem($duLieu['so_diem'] ?? '');
             if ($soDiem === null) {
@@ -190,13 +201,11 @@ class BanTaiQuay
             // Truoc su kien: lop nghe gui hoa don doc thong tin nguoi mua (HD-02).
             $this->hoaDon->ghiNguoiMua($don->id, $duLieu['nguoi_mua'] ?? []);
             DonHoanThanh::dispatch($don->id);
+            $duyet?->forceFill(['trang_thai' => 'da_dung', 'don_hang_id' => $don->id])->save();
+            YeuCauGiamGia::huyCua($thuNgan->id, $ca->don_vi_id);
 
             return $don;
         }, 5);
-
-        if (self::vuotNguong((int) $don->tien_hang, (int) $don->tien_giam_gia)) {
-            ChuongQuay::bao($don, 'Giảm giá vượt mức', 'giảm '.TienIch::tien((int) $don->tien_giam_gia).' trên '.TienIch::tien((int) $don->tien_hang).' · '.$don->getAttribute('ly_do_giam_gia'), (int) $don->nguoi_ban_id);
-        }
 
         return $don;
     }

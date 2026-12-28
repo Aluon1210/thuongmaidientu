@@ -209,9 +209,10 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 ### 6.3 Giảm giá, hủy, đổi trả
 
 - Chỉ giảm giá **trên từng đơn**, không có chương trình khuyến mãi.
-- Thu ngân giảm trong ngưỡng (mặc định 10%). **Vượt ngưỡng thì thu ngân vẫn tự giảm được nhưng phải ghi lý do**, và quản lý nhận chuông để xem lại.
+- Thu ngân giảm trong ngưỡng (mặc định không quá 20% tiền hàng **và** không quá 500.000đ). **Vượt một trong hai thì phải được quản lý duyệt trước khi thu tiền** (chủ chốt 28/12/2026); quản lý duyệt trên máy của mình, không tự duyệt, trừ chủ.
+- **Phiếu nộp tiền về công ty** vượt 10.000.000đ phải chờ duyệt (chủ chốt 28/12/2026).
 - **Hủy đơn đã thu tiền:** thu ngân tự hủy, phải ghi lý do, chỉ khi ca còn mở; quản lý nhận chuông để xem lại. Ca đã đóng thì dùng trả hàng.
-- **Không dùng mã PIN duyệt tại máy** (chủ chốt 25/12/2026), để không làm chậm việc bán hàng. Đổi lại, giảm giá hoặc hủy đơn sai chỉ phát hiện được sau, qua chuông và lý do.
+- **Không dùng mã PIN duyệt tại máy** (chủ chốt 25/12/2026), Hủy đơn sai chỉ phát hiện được sau, qua chuông và lý do.
 - **Trả hàng:** trong 7 ngày, tại cửa hàng đã bán, hoàn tiền từ ca đang mở.
 
 ### 6.4 Ca làm và chốt két
@@ -279,7 +280,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 
 "Quyền duyệt" là một quyền chung cho cả ba việc, vai trò Quản lý có sẵn; quyền và phạm vi phải đến từ cùng một phân công. Người lập phiếu kho (nhập hàng, chuyển kho, kiểm kê) không tự duyệt phiếu của mình, trừ chủ. Phiếu nhập: người sửa cuối cũng không tự duyệt; so hạn mức với tổng tiền gồm thuế, bằng hạn mức thì không cần duyệt; từ chối phải có lý do và phiếu về bản nháp.
 
-Giảm giá vượt ngưỡng và hủy đơn đã thu tiền không cần duyệt trước: thu ngân ghi lý do, quản lý được báo để xem lại (mục 6.3).
+Giảm giá vượt ngưỡng phải duyệt trước; hủy đơn đã thu tiền thì không, quản lý được báo để xem lại (mục 6.3).
 
 Người duyệt xem mọi phiếu kho đang chờ ở một danh sách, theo đơn vị đang làm việc; chỉ gồm phiếu mình duyệt được.
 
@@ -288,7 +289,9 @@ Người duyệt xem mọi phiếu kho đang chờ ở một danh sách, theo đ
 | Mục | Giá trị hiện tại |
 |---|---|
 | Nhận đơn trên trang web (tắt thì khách vẫn xem hàng, không đặt được) | Tắt |
-| Thu ngân giảm giá vượt (%) thì cần duyệt | 10 |
+| Giảm giá ở quầy vượt (% tiền hàng) thì cần duyệt | 20 |
+| Hoặc giảm giá ở quầy vượt | 500.000đ |
+| Phiếu nộp tiền về công ty vượt thì cần duyệt | 10.000.000đ |
 | Phiếu nhập có tổng tiền vượt thì cần duyệt | 20.000.000đ |
 | Nhắc cửa hàng khi đơn chờ xác nhận quá | 60 phút |
 | Mua bao nhiêu tiền được 1 điểm | 10.000đ |

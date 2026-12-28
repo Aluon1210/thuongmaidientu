@@ -8,6 +8,7 @@ use App\Filament\Pages\PhieuChoDuyet;
 use App\Modules\BanTaiQuay\Filament\Pages\BanHang;
 use App\Modules\BanTaiQuay\Filament\Pages\CaLamCuaToi;
 use App\Modules\BanTaiQuay\Filament\Pages\DonTrongCa;
+use App\Modules\BanTaiQuay\Filament\Pages\DuyetGiamGiaQuay;
 use App\Modules\BanTaiQuay\Filament\Pages\SoQuyTienMat;
 use App\Modules\BanTaiQuay\Filament\Pages\TraCuuBaoHanh;
 use App\Modules\BaoCao\Filament\Pages\TongQuan;
@@ -283,6 +284,8 @@ return [
             TraCuuBaoHanh::class,
             // Dung quyen View:SoQuy o muc custom_permissions (QUAY-17).
             SoQuyTienMat::class,
+            // Dung quyen duyet chung cua QuyTacDuyet.
+            DuyetGiamGiaQuay::class,
             // Dung quyen XuLy:HoaDon o muc custom_permissions (HD-02).
             HoaDonChuaGui::class,
         ],

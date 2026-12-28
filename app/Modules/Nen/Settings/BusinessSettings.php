@@ -31,8 +31,14 @@ class BusinessSettings extends Settings
 
     public ?string $xac_nhan_anh = null;
 
-    /** Thu ngan giam gia vuot muc nay (%) thi can quan ly duyet. */
+    /** Thu ngan giam gia vuot muc nay (% tien hang) thi can quan ly duyet. */
     public int $discount_approval_percent;
+
+    /** Giam gia vuot so tien nay cung can duyet, du chua vuot muc %. */
+    public int $giam_gia_can_duyet = 500_000;
+
+    /** Phieu nop tien ve cong ty tren muc nay thi phai co nguoi duyet. */
+    public int $phieu_nop_can_duyet = 10_000_000;
 
     /** Phieu chi tien mat tren muc nay thi phai co nguoi duyet (QUAY-17). */
     public int $phieu_chi_can_duyet = 1_000_000;

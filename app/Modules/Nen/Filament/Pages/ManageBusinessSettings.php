@@ -16,6 +16,7 @@ use Filament\Pages\SettingsPage;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Filament\Support\RawJs;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -141,6 +142,21 @@ class ManageBusinessSettings extends SettingsPage
         }
     }
 
+    /** O so tien co dau cham ngan hang nghin; dau cham bi bo truoc khi kiem va luu. */
+    private static function oTien(string $ten, string $nhan, string $giaiThich): TextInput
+    {
+        return TextInput::make($ten)
+            ->label($nhan)
+            ->helperText($giaiThich)
+            ->mask(RawJs::make("\$money(\$input, ',', '.', 0)"))
+            ->stripCharacters('.')
+            ->numeric()
+            ->integer()
+            ->minValue(0)
+            ->suffix('đ')
+            ->required();
+    }
+
     public function form(Schema $schema): Schema
     {
         return $schema
@@ -211,31 +227,22 @@ class ManageBusinessSettings extends SettingsPage
 
                 Section::make('Ngưỡng cần duyệt')
                     ->columnSpanFull()
-                    ->description('Phiếu nhập, phiếu chi vượt ngưỡng thì phải có quản lý duyệt. Giảm giá vượt ngưỡng thì thu ngân ghi lý do và quản lý được báo.')
+                    ->description('Vượt mức nào dưới đây thì phải có người duyệt. Bằng đúng mức thì không cần.')
                     ->columns(2)
                     ->schema([
                         TextInput::make('discount_approval_percent')
-                            ->label('Thu ngân giảm giá vượt')
+                            ->label('Giảm giá ở quầy vượt (% giá trị đơn)')
+                            ->helperText('Thu ngân giảm quá mức này phải chờ quản lý duyệt.')
                             ->numeric()
                             ->integer()
                             ->minValue(0)
                             ->maxValue(100)
                             ->suffix('%')
                             ->required(),
-                        TextInput::make('phieu_chi_can_duyet')
-                            ->label('Phiếu chi tiền mặt vượt')
-                            ->numeric()
-                            ->integer()
-                            ->minValue(0)
-                            ->suffix('đ')
-                            ->required(),
-                        TextInput::make('purchase_approval_amount')
-                            ->label('Phiếu nhập hàng có tổng tiền (gồm thuế) vượt')
-                            ->numeric()
-                            ->integer()
-                            ->minValue(0)
-                            ->suffix('đ')
-                            ->required(),
+                        self::oTien('giam_gia_can_duyet', 'Hoặc giảm thẳng ở quầy vượt', 'Thu ngân giảm quá số tiền này phải chờ quản lý duyệt, dù chưa quá mức %.'),
+                        self::oTien('phieu_nop_can_duyet', 'Phiếu nộp tiền về công ty vượt', 'Phiếu nộp lớn hơn số này phải chờ duyệt mới trừ quỹ.'),
+                        self::oTien('phieu_chi_can_duyet', 'Phiếu chi tiền mặt vượt', 'Phiếu chi lớn hơn số này phải chờ duyệt mới trừ quỹ.'),
+                        self::oTien('purchase_approval_amount', 'Phiếu nhập hàng có tổng tiền (gồm thuế) vượt', 'Phiếu nhập lớn hơn số này phải chờ duyệt mới vào kho.'),
                     ]),
 
                 Section::make('Dự trù nhập hàng')
