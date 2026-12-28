@@ -120,12 +120,11 @@ final class DanhMucWeb
             ->get(['san_pham_id', 'thuoc_tinh_1', 'thuoc_tinh_2', 'gia_ban'])
             ->groupBy('san_pham_id');
 
-        $conHang = DB::table('ton_kho')
+        $conHang = GiuHang::conHang(DB::table('ton_kho'), array_keys($cuaHang))
             ->join('bien_the', 'bien_the.id', '=', 'ton_kho.bien_the_id')
             ->where('bien_the.dang_hoat_dong', true)
             ->whereIn('bien_the.san_pham_id', $id)
             ->whereIn('ton_kho.don_vi_id', array_keys($cuaHang))
-            ->where('ton_kho.so_luong', '>', 0)
             ->distinct()
             ->get(['bien_the.san_pham_id', 'ton_kho.don_vi_id'])
             ->groupBy('san_pham_id');
@@ -333,11 +332,10 @@ final class DanhMucWeb
 
         $seo = DB::table('seo')->where('model_type', (new SanPham)->getMorphClass())->where('model_id', $sp->id)->first(['title', 'description']);
 
-        $kho = DB::table('ton_kho')
-            ->whereIn('bien_the_id', $bienThe->pluck('id'))
-            ->whereIn('don_vi_id', $idCuaHang)
-            ->where('so_luong', '>', 0)
-            ->get(['bien_the_id', 'don_vi_id'])
+        $kho = GiuHang::conHang(DB::table('ton_kho'), $idCuaHang)
+            ->whereIn('ton_kho.bien_the_id', $bienThe->pluck('id'))
+            ->whereIn('ton_kho.don_vi_id', $idCuaHang)
+            ->get(['ton_kho.bien_the_id', 'ton_kho.don_vi_id'])
             ->groupBy('bien_the_id');
 
         $idAnh = collect([$sp->anh_dai_dien_id])

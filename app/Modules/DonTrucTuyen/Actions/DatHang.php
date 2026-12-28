@@ -2,9 +2,11 @@
 
 namespace App\Modules\DonTrucTuyen\Actions;
 
+use App\Actions\GhiKho;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Notifications\ThuTinhTrangDon;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
+use App\Modules\DonTrucTuyen\Support\GiuHang;
 use App\Modules\KhachHang\Actions\KhachTheoSo;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
@@ -21,7 +23,7 @@ use Throwable;
 
 /**
  * Tao don truc tuyen thu ho tu gio hang (thiet ke: mua-hang-va-tai-khoan-khach).
- * Gia, gia von, thue suat doc lai tu co so du lieu. Khong tru ton kho: cua hang xac nhan moi tru.
+ * Gia, gia von, thue suat doc lai tu co so du lieu. Khong tru ton kho: cua hang xac nhan moi tru; don cho xac nhan giu hang (GiuHang).
  * Dat xong thi bao cua hang duoc gan va gui thu cho khach. Tra bang QR (the WEB-03) thi doi tien ve
  * (ChotDonChoTraTien) roi moi bao.
  */
@@ -70,7 +72,7 @@ class DatHang
         }
 
         try {
-            $don = DB::transaction(fn (): int => $this->tao($khach, $gio, $viDo, $kinhDo, $nguoiNhan, $tongDaXem, $traQr));
+            $don = DB::transaction(fn (): int => $this->tao($khach, $gio, $viDo, $kinhDo, $nguoiNhan, $tongDaXem, $traQr), 5);
         } catch (Throwable $e) {
             $khoa->release();
 
@@ -84,6 +86,9 @@ class DatHang
         if ($traQr) {
             return $don;
         }
+
+        // Don moi giu hang: trang web khong hien con nhu cu.
+        DanhMucWeb::xoaDem();
 
         // Don da luu: loi thong bao chi ghi nhat ky, khong lam hong viec dat hang.
         rescue(fn () => XuLyDonHang::baoCuaHang(DonHang::query()->findOrFail($don), 'Đơn mới'));
@@ -177,17 +182,15 @@ class DatHang
             $this->tuChoi('Nơi giao này cách mọi cửa hàng từ '.$banKinh.' km trở lên nên chưa giao được. Chọn nơi giao khác.');
         }
 
-        $ton = DB::table('ton_kho')
-            ->whereIn('don_vi_id', $cuaHang)
-            ->whereIn('bien_the_id', array_keys($gio))
-            ->get(['don_vi_id', 'bien_the_id', 'so_luong', 'gia_von_binh_quan'])
-            ->groupBy('don_vi_id');
+        // Khoa ton moi cua hang theo thu tu id (nhu chuyen don) truoc khi doc so dang giu: hai khach khong giu trung.
+        $ton = $cuaHang->sort()->mapWithKeys(fn (int $id): array => [$id => app(GhiKho::class)->khoa($id, array_keys($gio))]);
+        $giu = GiuHang::theo($cuaHang->all(), array_keys($gio));
 
         // Ghi nho mon thieu cua cua hang dap ung duoc nhieu mon nhat (bang nhau thi gan hon) de bao khach.
         $itThieuNhat = array_keys($gio);
         foreach ($cuaHang as $id) {
-            $taiDay = ($ton->get($id) ?? collect())->keyBy('bien_the_id');
-            $thieu = array_keys(array_filter($gio, fn (int $soLuong, int $b): bool => ($taiDay->get($b)->so_luong ?? 0) < $soLuong, ARRAY_FILTER_USE_BOTH));
+            $taiDay = $ton[$id];
+            $thieu = array_keys(array_filter($gio, fn (int $soLuong, int $b): bool => ($taiDay->get($b)->so_luong ?? 0) - ($giu[$id][$b] ?? 0) < $soLuong, ARRAY_FILTER_USE_BOTH));
             if ($thieu === []) {
                 return [$id, $taiDay];
             }

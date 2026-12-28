@@ -110,7 +110,7 @@
                     @foreach ($timThay as $h)
                         <x-filament::button wire:key="tim-{{ $h['bien_the_id'] }}" color="gray" size="lg" :disabled="$h['so_con'] < 1"
                             x-on:click="xep(() => $wire.chon({{ $h['bien_the_id'] }}))" style="justify-content: start; text-align: left">
-                            {{ $h['ten'] }} · {{ \App\Modules\Nen\Support\TienIch::tien($h['gia']) }} · {{ $h['so_con'] < 1 ? 'hết hàng' : 'còn '.$h['so_con'] }}
+                            {{ $h['ten'] }} · {{ \App\Modules\Nen\Support\TienIch::tien($h['gia']) }} · {{ $h['so_con'] > 0 ? 'còn '.$h['so_con'] : ($h['dang_giu'] > 0 ? 'đang giữ cho đơn trực tuyến' : 'hết hàng') }}
                         </x-filament::button>
                     @endforeach
                     @if (trim($tuKhoa) !== '' && $timThay === [])

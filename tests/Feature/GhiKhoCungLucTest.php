@@ -107,6 +107,26 @@ class GhiKhoCungLucTest extends TestCase
         $this->assertSame(0, $this->ton('A02', $this->op));
     }
 
+    public function test_quay_va_don_web_cung_lay_cai_cuoi_thi_chi_mot_ben_duoc(): void
+    {
+        // Chi A02 ban kinh giao con hang.
+        DB::table('ton_kho')->where(['don_vi_id' => $this->donVi('A02'), 'bien_the_id' => $this->op])->update(['so_luong' => 1]);
+        $gia = (int) DB::table('bien_the')->where('id', $this->op)->value('gia_ban');
+        app(CaLamViec::class)->mo($this->lamViec('ql.a01@example.com', 'A02'), 0);
+        $quanLy = $this->nhanVien('ql.a01@example.com')->id;
+
+        $ketQua = $this->chayCungLuc('A02', $this->op, [
+            ['dat-hang', $this->donVi('A02'), User::factory()->create()->id, $this->op, $gia],
+            ['dat-hang', $this->donVi('A02'), User::factory()->create()->id, $this->op, $gia],
+            ['ban-quay', $this->donVi('A02'), $quanLy, $this->op, $gia, $quanLy],
+        ]);
+
+        // Hoac quay ban (ton 0, khong don cho) hoac mot don web giu (ton 1).
+        $cho = DB::table('don_hang')->where('trang_thai', 'cho_xac_nhan')->count();
+        $this->assertSame(1, $cho + DB::table('don_hang')->where('kenh', 'tai_quay')->count(), implode(' | ', $ketQua));
+        $this->assertSame($cho, $this->ton('A02', $this->op), implode(' | ', $ketQua));
+    }
+
     public function test_hai_may_cung_huy_mot_don_quay_chi_nhap_lai_mot_lan(): void
     {
         $thuNgan = $this->lamViec('ql.a01@example.com', 'A02');

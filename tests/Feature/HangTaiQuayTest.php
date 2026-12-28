@@ -38,7 +38,7 @@ class HangTaiQuayTest extends TestCase
 
         $this->assertNull($kq['loi']);
         $this->assertSame([$this->op, 120_000, 5], [$kq['hang']['bien_the_id'] ?? null, $kq['hang']['gia'] ?? null, $kq['hang']['so_con'] ?? null]);
-        $this->assertSame(['bien_the_id', 'ten', 'ma_hang', 'ma_vach', 'gia', 'so_con'], array_keys($kq['hang'] ?? []));
+        $this->assertSame(['bien_the_id', 'ten', 'ma_hang', 'ma_vach', 'gia', 'so_con', 'dang_giu'], array_keys($kq['hang'] ?? []));
         $this->assertSame($this->op, HangTaiQuay::quet($nguoi, $kq['hang']['ma_hang'] ?? '')['hang']['bien_the_id'] ?? null);
     }
 

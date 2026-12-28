@@ -3,11 +3,13 @@
 namespace App\Modules\BanTaiQuay\Support;
 
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
+use App\Modules\DonTrucTuyen\Support\GiuHang;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\TienIch;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -24,7 +26,7 @@ class HangTaiQuay
     /**
      * Khop dung ma vach, roi dung ma hang.
      *
-     * @return array{hang: array{bien_the_id: int, ten: string, ma_hang: string, ma_vach: string|null, gia: int, so_con: int}|null, loi: string|null}
+     * @return array{hang: array{bien_the_id: int, ten: string, ma_hang: string, ma_vach: string|null, gia: int, so_con: int, dang_giu: int}|null, loi: string|null}
      *
      * @throws AuthorizationException
      */
@@ -34,6 +36,9 @@ class HangTaiQuay
         $ma = trim($ma);
         $d = $ma === '' ? null : (self::matHang($donVi)->where('bien_the.ma_vach', $ma)->first()
             ?? self::matHang($donVi)->where('bien_the.ma_hang', $ma)->first());
+        if ($d !== null) {
+            self::ganDangGiu($donVi, collect([$d]));
+        }
 
         $loi = match (true) {
             $d === null => "Không tìm thấy mã \"{$ma}\".",
@@ -46,7 +51,7 @@ class HangTaiQuay
     /**
      * Mat hang cua hang ban duoc co ten chua tu khoa, ke ca mon da het (so_con 0) de thu ngan biet.
      *
-     * @return list<array{bien_the_id: int, ten: string, ma_hang: string, ma_vach: string|null, gia: int, so_con: int}>
+     * @return list<array{bien_the_id: int, ten: string, ma_hang: string, ma_vach: string|null, gia: int, so_con: int, dang_giu: int}>
      *
      * @throws AuthorizationException
      */
@@ -59,14 +64,14 @@ class HangTaiQuay
             return [];
         }
 
-        return array_values(self::matHang($donVi)
+        return array_values(self::ganDangGiu($donVi, self::matHang($donVi)
             ->where('san_pham.ten', 'like', "%{$tuKhoa}%")
             ->where('san_pham.dang_hoat_dong', true)
             ->where('bien_the.dang_hoat_dong', true)
             ->whereNotNull('ton_kho.id')
             ->orderBy('san_pham.ten')->orderBy('bien_the.id')
             ->limit(self::TOI_DA_TEN)
-            ->get()
+            ->get())
             ->map(self::hang(...))
             ->all());
     }
@@ -88,7 +93,7 @@ class HangTaiQuay
             throw ValidationException::withMessages(['gio' => 'Một đơn tối đa '.self::TOI_DA_DONG.' mặt hàng.']);
         }
 
-        $hang = self::matHang($donVi)->whereIn('bien_the.id', array_map(intval(...), array_keys($gio)))->get()->keyBy('id');
+        $hang = self::ganDangGiu($donVi, self::matHang($donVi)->whereIn('bien_the.id', array_map(intval(...), array_keys($gio)))->get())->keyBy('id');
         $dong = [];
 
         foreach ($gio as $id => $soLuong) {
@@ -107,7 +112,7 @@ class HangTaiQuay
                 'ma_hang' => $d === null ? '' : (string) $d->ma_hang,
                 'gia' => $gia,
                 'so_luong' => (int) $so,
-                'so_con' => (int) ($d->so_luong ?? 0),
+                'so_con' => $d === null ? 0 : self::conBan($d),
                 'thanh_tien' => (int) $gia * (int) $so,
                 'loi' => $loi,
                 'bao_hanh' => (int) ($d->so_thang_bao_hanh ?? 0),
@@ -132,13 +137,33 @@ class HangTaiQuay
         return match (true) {
             ! ($d->sp_ban && $d->bt_ban) => "{$ten} đã ngừng bán.",
             $d->ton_id === null => "Cửa hàng chưa chọn bán {$ten}.",
-            (int) $d->so_luong < 1 => "{$ten} đã hết hàng.",
-            (int) $d->so_luong < $can => "{$ten} chỉ còn {$d->so_luong}.",
-            default => null,
+            self::conBan($d) >= $can => null,
+            $d->dang_giu === 0 && self::conBan($d) === 0 => "{$ten} đã hết hàng.",
+            $d->dang_giu === 0 => "{$ten} chỉ còn ".self::conBan($d).'.',
+            self::conBan($d) === 0 => "{$ten} không còn để bán: tồn ".(int) $d->so_luong.", {$d->dang_giu} đang giữ cho đơn trực tuyến.",
+            default => "{$ten} chỉ còn ".self::conBan($d).", {$d->dang_giu} đang giữ cho đơn trực tuyến.",
         };
     }
 
-    /** @return array{bien_the_id: int, ten: string, ma_hang: string, ma_vach: string|null, gia: int, so_con: int} */
+    private static function conBan(\stdClass $d): int
+    {
+        return max(0, (int) $d->so_luong - $d->dang_giu);
+    }
+
+    /**
+     * Gan so dang giu cho don truc tuyen vao tung mat hang.
+     *
+     * @param  Collection<int, \stdClass>  $hang
+     * @return Collection<int, \stdClass>
+     */
+    private static function ganDangGiu(int $donVi, Collection $hang): Collection
+    {
+        $giu = GiuHang::theo([$donVi], $hang->pluck('id'))[$donVi] ?? [];
+
+        return $hang->each(fn (\stdClass $d) => $d->dang_giu = $giu[(int) $d->id] ?? 0);
+    }
+
+    /** @return array{bien_the_id: int, ten: string, ma_hang: string, ma_vach: string|null, gia: int, so_con: int, dang_giu: int} */
     private static function hang(\stdClass $d): array
     {
         return [
@@ -147,7 +172,8 @@ class HangTaiQuay
             'ma_hang' => (string) $d->ma_hang,
             'ma_vach' => $d->ma_vach === null ? null : (string) $d->ma_vach,
             'gia' => (int) $d->gia_ban,
-            'so_con' => (int) $d->so_luong,
+            'so_con' => self::conBan($d),
+            'dang_giu' => $d->dang_giu,
         ];
     }
 

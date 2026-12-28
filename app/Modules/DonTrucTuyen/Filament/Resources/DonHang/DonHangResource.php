@@ -223,9 +223,13 @@ class DonHangResource extends Resource
                     TextEntry::make('bao_hanh_den')->label('Bảo hành đến')->date('d/m/Y')->placeholder('—'),
                     TextEntry::make('con_lai')
                         ->label('Còn tại cửa hàng')
-                        ->state(fn (ChiTietDonHang $record, ViewDonHang $livewire): int => (int) DB::table('ton_kho')
-                            ->where(['bien_the_id' => $record->bien_the_id, 'don_vi_id' => $livewire->record->don_vi_id])
-                            ->value('so_luong'))
+                        ->state(function (ChiTietDonHang $record, ViewDonHang $livewire): string {
+                            $don = $livewire->record;
+                            $ton = (int) DB::table('ton_kho')->where(['bien_the_id' => $record->bien_the_id, 'don_vi_id' => $don->don_vi_id])->value('so_luong');
+                            $khac = $livewire->giuChoDonKhac()[$record->bien_the_id] ?? 0;
+
+                            return $khac > 0 ? "{$ton} ({$khac} đang giữ cho đơn khác)" : (string) $ton;
+                        })
                         ->visible(fn (ViewDonHang $livewire): bool => $livewire->record->trang_thai === 'cho_xac_nhan'),
                 ]),
             ]),

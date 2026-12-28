@@ -271,12 +271,11 @@ final class LocSanPham
     /** @param  list<int>  $idCuaHang */
     private function conHangTai(Builder $q, array $idCuaHang): Builder
     {
-        return $q->whereExists(fn (Builder $s) => $s->from('ton_kho')
+        return $q->whereExists(fn (Builder $s) => GiuHang::conHang($s->from('ton_kho'), $idCuaHang)
             ->join('bien_the as b', 'b.id', '=', 'ton_kho.bien_the_id')
             ->whereColumn('b.san_pham_id', 'san_pham.id')
             ->where('b.dang_hoat_dong', true)
-            ->whereIn('ton_kho.don_vi_id', $idCuaHang)
-            ->where('ton_kho.so_luong', '>', 0));
+            ->whereIn('ton_kho.don_vi_id', $idCuaHang));
     }
 
     /**
@@ -320,10 +319,9 @@ final class LocSanPham
             $khi .= ' when '.(int) $id.' then '.array_search($k, $muc, true);
         }
 
-        $gan = DB::table('ton_kho')
+        $gan = GiuHang::conHang(DB::table('ton_kho'), array_keys($km))
             ->join('bien_the as b', 'b.id', '=', 'ton_kho.bien_the_id')
             ->where('b.dang_hoat_dong', true)
-            ->where('ton_kho.so_luong', '>', 0)
             ->whereIn('ton_kho.don_vi_id', array_keys($km))
             ->groupBy('b.san_pham_id')
             // @phpstan-ignore argument.type (chi noi hang so cua ma va so tu co so du lieu)

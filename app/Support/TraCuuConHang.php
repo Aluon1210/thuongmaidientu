@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Modules\DonTrucTuyen\Support\GiuHang;
 use App\Modules\Nen\Enums\OrgUnitType;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\TienIch;
@@ -75,18 +76,21 @@ class TraCuuConHang
         $cuaHang = DB::table('ton_kho')
             ->join('org_units', 'org_units.id', '=', 'ton_kho.don_vi_id')
             ->where('ton_kho.bien_the_id', $bienTheId)
-            ->where('ton_kho.so_luong', '>', 0)
             ->where('org_units.type', OrgUnitType::Store->value)
             ->where('org_units.is_active', true)
-            ->get(['org_units.id', 'org_units.name', 'org_units.address', 'org_units.phone', 'org_units.latitude', 'org_units.longitude', 'ton_kho.so_luong'])
+            ->get(['org_units.id', 'org_units.name', 'org_units.address', 'org_units.phone', 'org_units.latitude', 'org_units.longitude', 'ton_kho.so_luong']);
+        // Con ban duoc: tru hang dang giu cho don truc tuyen (the KHO-19).
+        $giu = GiuHang::theo($cuaHang->pluck('id')->all(), [$bienTheId]);
+        $cuaHang = $cuaHang
             ->map(fn (\stdClass $c): array => [
                 'ten' => (string) $c->name,
                 'dia_chi' => $c->address === null ? null : (string) $c->address,
                 'dien_thoai' => $c->phone === null ? null : (string) $c->phone,
-                'so_con' => (int) $c->so_luong,
+                'so_con' => (int) $c->so_luong - ($giu[(int) $c->id][$bienTheId] ?? 0),
                 'km' => $coViTri ? TienIch::kmGiua($noi->latitude, $noi->longitude, $c) : null,
                 'la_noi_dang_lam' => (int) $c->id === $noi?->id,
             ])
+            ->filter(fn (array $c): bool => $c['so_con'] > 0)
             // Gan truoc, khong tinh duoc khoang cach thi xep cuoi theo ten.
             ->sortBy([fn (array $a, array $b): int => [$a['km'] === null, $a['km'], $a['ten']] <=> [$b['km'] === null, $b['km'], $b['ten']]])
             ->all();

@@ -10,6 +10,7 @@ use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Notifications\ThuChuyenCuaHang;
 use App\Modules\DonTrucTuyen\Notifications\ThuTinhTrangDon;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
+use App\Modules\DonTrucTuyen\Support\GiuHang;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\Role;
 use App\Modules\Nen\Models\User;
@@ -319,6 +320,9 @@ class XuLyDonHang
             // Hai don tru cung dong ton mot luc: MariaDB bao loi 1020 cho nguoi sau, thu lai la doc duoc ton moi.
         }, 5);
 
+        // Trang thai hoac cua hang doi thi so dang giu doi.
+        DanhMucWeb::xoaDem();
+
         // Don het cho nhan thi chuong "Don moi" cua don do xong. Lam truoc khi nguoi goi gui "Khach huy don".
         if ($tu === 'cho_xac_nhan' && $moi !== $tu) {
             rescue(fn () => DatabaseNotification::query()
@@ -358,10 +362,11 @@ class XuLyDonHang
             ? DB::table('ton_kho')->whereIn('bien_the_id', $can->keys())->get(['don_vi_id', 'bien_the_id', 'so_luong'])->groupBy('don_vi_id')
             : collect([$chi => $this->kho->khoa($chi, $can->keys())->values()]);
         $daTuChoi = self::lanTuChoi($don)->map(fn (Activity $a): int => (int) ($a->properties['old']['don_vi_id'] ?? 0))->all();
-        $du = $ton->filter(function (Collection $dong) use ($can): bool {
+        $giu = GiuHang::theo($ton->keys()->all(), $can->keys());
+        $du = $ton->filter(function (Collection $dong, int $donVi) use ($can, $giu): bool {
             $con = $dong->pluck('so_luong', 'bien_the_id');
 
-            return $can->every(fn (int $soLuong, int $bienThe): bool => (int) ($con[$bienThe] ?? 0) >= $soLuong);
+            return $can->every(fn (int $soLuong, int $bienThe): bool => (int) ($con[$bienThe] ?? 0) - ($giu[$donVi][$bienThe] ?? 0) >= $soLuong);
         })->keys();
 
         $banKinh = DanhMucWeb::banKinhGiao();
