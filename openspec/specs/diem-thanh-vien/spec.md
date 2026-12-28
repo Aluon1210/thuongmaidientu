@@ -1,8 +1,10 @@
+# diem-thanh-vien Specification
+
 ## Purpose
 
 Giúp khách xem điểm và tiến độ hạng trong tài khoản, nhận biết khi cần xác minh số điện thoại.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Luôn tìm thấy thông tin thành viên
 
@@ -27,11 +29,11 @@ Số dư MUST bằng tổng sổ điểm của khách liên kết. Lịch sử M
 
 #### Scenario: Không suy ra điểm từ đơn
 - **WHEN** khách có đơn hoàn thành nhưng sổ điểm rỗng
-- **THEN** vẫn hiển thị 0 điểm, không tạo điểm mới và không hứa điểm dùng được khi thanh toán
+- **THEN** vẫn hiển thị 0 điểm và việc mở trang không ghi sổ điểm
 
 ### Requirement: Hạng và tiến độ theo kỳ
 
-Hệ thống MUST tính hạng từ chi tiêu ròng 12 tháng gần nhất theo cấu hình hiện có, không lưu hạng hoặc số dư mới.
+Trang MUST hiện hạng và chi tiêu giống hộp thu tiền (`KhachHang::hang()`), không lưu hạng hoặc số dư mới.
 
 #### Scenario: Đơn hết kỳ
 - **WHEN** đơn mua duy nhất vượt ngưỡng Vàng nhưng đã hoàn thành cách đây 13 tháng

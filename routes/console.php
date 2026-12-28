@@ -3,6 +3,8 @@
 use App\Modules\BaoCao\Actions\TinhHoaHong;
 use App\Modules\DonTrucTuyen\Actions\ChotDonChoTraTien;
 use App\Modules\DonTrucTuyen\Actions\NhacDonCho;
+use App\Modules\HoaDonVanHanh\Actions\LapHoaDon;
+use App\Modules\HoaDonVanHanh\Support\KiemNhipHangDoi;
 use App\Modules\KhachHang\Actions\GuiThuTriAn;
 use App\Modules\KhachHang\Actions\TichDiem;
 use App\Modules\Nen\Models\LenhChanIp;
@@ -38,6 +40,12 @@ Artisan::command('thu:sinh-nhat', function (GuiThuTriAn $thu) {
 
 Schedule::command('don-hang:nhac-cho')->everyFiveMinutes();
 
+Artisan::command('hoa-don:gui-sot', function (LapHoaDon $lap) {
+    $this->info($lap->guiSot().' hoa don gui duoc.');
+})->purpose('Gui not hoa don dien tu con sot; chay lai khong ra hoa don moi');
+// Cuoi ngay (HD-02).
+Schedule::command('hoa-don:gui-sot')->dailyAt('23:00')->timezone(NhacKiemKe::GIO);
+
 Artisan::command('don-hang:het-han-qr', function (ChotDonChoTraTien $chot) {
     $this->info($chot->quetQuaHan().' don qua han tra tien.');
 })->purpose('Dong don tra bang QR da qua 15 phut');
@@ -52,6 +60,9 @@ Schedule::command('kiem-ke:nhac')->lastDayOfMonth('08:00')->timezone(NhacKiemKe:
 
 // Giam sat truy cap (VH-11): luot truy cap giu 7 ngay, lich su chan 90 ngay; model:prune xoa theo lo.
 Schedule::command('model:prune', ['--model' => [LuotTruyCap::class, LenhChanIp::class]])->hourly();
+
+// Bao nguoi truc khi hang doi dung; gui tong ket loi lap (VH-04).
+Schedule::call(KiemNhipHangDoi::chay(...))->name('kiem-nhip-hang-doi')->everyFiveMinutes();
 
 // Sao luu tu dong moi dem (chi chay tren server co bat scheduler).
 Schedule::command('backup:clean')->dailyAt('01:00');

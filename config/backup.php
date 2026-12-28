@@ -11,6 +11,9 @@ use Spatie\Backup\Tasks\Cleanup\Strategies\DefaultStrategy;
 use Spatie\Backup\Tasks\Monitor\HealthChecks\MaximumAgeInDays;
 use Spatie\Backup\Tasks\Monitor\HealthChecks\MaximumStorageInMegabytes;
 
+// VH-02: luon giu ban o dia cuc bo; co SAO_LUU_BUCKET thi them ban o noi luu tru ben ngoai.
+$noiLuu = env('SAO_LUU_BUCKET') ? ['local', 'sao_luu'] : ['local'];
+
 return [
 
     'backup' => [
@@ -36,7 +39,9 @@ return [
                  *
                  * Directories used by the backup process will automatically be excluded.
                  */
+                // .env (chua APP_KEY) khong bao gio vao ban sao luu; cat rieng theo khoi-chay-du-an.md.
                 'exclude' => [
+                    base_path('.env'),
                     base_path('vendor'),
                     base_path('node_modules'),
                     storage_path('framework'),
@@ -57,7 +62,8 @@ return [
                  * Set to `null` to include complete absolute path
                  * Example: base_path()
                  */
-                'relative_path' => null,
+                // Duong dan trong tep nen tinh tu goc du an de khoi phuc duoc sang may khac.
+                'relative_path' => base_path(),
             ],
 
             /*
@@ -164,14 +170,13 @@ return [
             /*
              * The disk names on which the backups will be stored.
              */
-            'disks' => [
-                'local',
-            ],
+            'disks' => $noiLuu,
 
             /*
              * Determines whether to allow backups to continue when some targets fail instead of failing completely.
              */
-            'continue_on_failure' => false,
+            // Mot noi hong thi van luu noi con lai, va van bao nguoi truc.
+            'continue_on_failure' => true,
         ],
 
         /*
@@ -221,13 +226,15 @@ return [
      * the `Spatie\Backup\Notifications\Notifications` classes.
      */
     'notifications' => [
+        // Tat thu co san cua goi: thu loi kem ca vet goi ham (co the lo mat khau). Su co sao luu do
+        // BaoNguoiTruc gui cho NGUOI_TRUC_EMAIL, da che du lieu (VH-04).
         'notifications' => [
-            BackupHasFailedNotification::class => ['mail'],
-            UnhealthyBackupWasFoundNotification::class => ['mail'],
-            CleanupHasFailedNotification::class => ['mail'],
-            BackupWasSuccessfulNotification::class => ['mail'],
-            HealthyBackupWasFoundNotification::class => ['mail'],
-            CleanupWasSuccessfulNotification::class => ['mail'],
+            BackupHasFailedNotification::class => [],
+            UnhealthyBackupWasFoundNotification::class => [],
+            CleanupHasFailedNotification::class => [],
+            BackupWasSuccessfulNotification::class => [],
+            HealthyBackupWasFoundNotification::class => [],
+            CleanupWasSuccessfulNotification::class => [],
         ],
 
         /*
@@ -298,23 +305,12 @@ return [
     'monitor_backups' => [
         [
             'name' => env('BACKUP_NAME', 'khoinghiep'),
-            'disks' => ['local'],
+            'disks' => $noiLuu,
             'health_checks' => [
                 MaximumAgeInDays::class => 1,
                 MaximumStorageInMegabytes::class => 5000,
             ],
         ],
-
-        /*
-        [
-            'name' => 'name of the second app',
-            'disks' => ['local', 's3'],
-            'health_checks' => [
-                \Spatie\Backup\Tasks\Monitor\HealthChecks\MaximumAgeInDays::class => 1,
-                \Spatie\Backup\Tasks\Monitor\HealthChecks\MaximumStorageInMegabytes::class => 5000,
-            ],
-        ],
-        */
     ],
 
     'cleanup' => [

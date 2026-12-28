@@ -51,9 +51,13 @@ Route::controller(TinTucController::class)->prefix('tin-tuc')->group(function ()
     Route::get('{duongDan}', 'bai')->name('tin-tuc.bai');
 });
 
+// Trang tinh (the ND-04): gioi thieu, lien he, chinh sach.
+Route::get('trang/{duongDan}', [TinTucController::class, 'trang'])->name('trang');
+
 // SetActiveOrgUnit: khoi "Cong viec cua toi" cua nhan vien xet quyen theo cua hang dang lam.
 Route::middleware(['auth', SetActiveOrgUnit::class])->prefix('tai-khoan')->group(function () {
     Route::livewire('/', 'pages::tai-khoan')->name('tai-khoan');
+    Route::livewire('thanh-vien', 'pages::thanh-vien')->name('thanh-vien');
     Route::livewire('cham-cong', 'pages::cham-cong')->name('cham-cong');
     Route::livewire('don-hang', 'pages::don-hang')->name('don-hang');
     Route::livewire('don-hang/{don}', 'pages::chi-tiet-don')->whereNumber('don')->name('don-hang.xem');

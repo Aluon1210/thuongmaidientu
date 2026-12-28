@@ -19,10 +19,10 @@ final class TheSeo
     {
         $seo = self::trang(
             $bai->seo?->title ?: $bai->tieu_de,
-            $bai->seo?->description ?: self::moTa((string) $bai->noiDungHien()),
-            self::diaChi('tin-tuc.bai', $bai->duong_dan),
+            $bai->seo?->description ?: self::moTa((string) $bai->noiDungHien()) ?: $bai->tieu_de,
+            self::diaChi($bai->tenDuongDan(), $bai->duong_dan),
             $bai->anhDaiDien?->getFirstMediaUrl('tep'),
-            'article',
+            $bai->loai === 'trang' ? 'website' : 'article',
         );
         $seo->published_time = $bai->dang_luc;
         $seo->modified_time = $bai->updated_at;

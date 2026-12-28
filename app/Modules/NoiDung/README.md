@@ -14,5 +14,5 @@ Lớp mới đặt trong `App\Modules\NoiDung`. Cách dùng chung cho mọi mô-
 - [UC-704](../../../docs/ca-su-dung.md#uc-704) Gửi đánh giá sản phẩm
 - [UC-705](../../../docs/ca-su-dung.md#uc-705) Duyệt và trả lời đánh giá
 - [UC-706](../../../docs/ca-su-dung.md#uc-706) Bình luận dưới tin tức
-- [UC-707](../../../docs/ca-su-dung.md#uc-707) Đọc trang chính sách (chưa làm)
+- [UC-707](../../../docs/ca-su-dung.md#uc-707) Đọc trang chính sách
 - [UC-708](../../../docs/ca-su-dung.md#uc-708) Lập chỉ mục trang web

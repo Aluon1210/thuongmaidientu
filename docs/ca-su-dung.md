@@ -249,7 +249,7 @@ flowchart LR
 | [UC-203](#uc-203) | Sửa, đăng, hẹn giờ, ngừng bán | Chủ | Đã có | |
 | [UC-204](#uc-204) | Quản lý kho ảnh và album | Chủ | Đã có | |
 | [UC-205](#uc-205) | In tem mã vạch | Người xem được sản phẩm | Đã có | KHO-15 (thử máy thật) |
-| [UC-206](#uc-206) | Nhập sản phẩm và tồn từ tệp | Chủ | Chưa làm | KHO-14 |
+| [UC-206](#uc-206) | Nhập sản phẩm và tồn từ tệp | Người tạo được sản phẩm | Đã có | KHO-14 |
 
 ### Nhóm 3 · Kho
 
@@ -510,7 +510,7 @@ flowchart LR
 | [UC-604](#uc-604) | Tra cứu, sửa hồ sơ khách | Quản lý, Chủ | Đã có | |
 | [UC-605](#uc-605) | Tích điểm và thu hồi điểm | Hệ thống | Một phần | KH-02, KH-05 |
 | [UC-606](#uc-606) | Đổi điểm thành tiền tại quầy | Thu ngân | Đã có | |
-| [UC-607](#uc-607) | Xem hạng thành viên và điểm | Khách có tài khoản, Thu ngân | Một phần | KH-04 |
+| [UC-607](#uc-607) | Xem hạng thành viên và điểm | Khách có tài khoản, Thu ngân | Đã có | KH-04 |
 
 ### Nhóm 7 · Nội dung trang web
 
@@ -556,7 +556,7 @@ flowchart LR
 | [UC-704](#uc-704) | Gửi đánh giá sản phẩm | Khách | Đã có | |
 | [UC-705](#uc-705) | Duyệt và trả lời đánh giá | Chủ, Người soạn nội dung | Đã có | |
 | [UC-706](#uc-706) | Bình luận dưới tin tức | Khách | Đã có | |
-| [UC-707](#uc-707) | Đọc trang chính sách | Khách | Chưa làm | ND-04 |
+| [UC-707](#uc-707) | Đọc trang chính sách | Khách | Đã có | ND-04 |
 | [UC-708](#uc-708) | Lập chỉ mục trang web | Máy tìm kiếm | Đã có | |
 
 ### Nhóm 8 · Báo cáo, chỉ tiêu, hoa hồng
@@ -1243,16 +1243,16 @@ Mã PIN làm chậm việc bán hàng nên chủ bỏ. Giảm giá vượt ngư�
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (KHO-14), chờ kế toán chốt thuế suất và giá vốn (QĐ-02) |
-| **Tác nhân** | Chủ |
-| **Vào từ** | Trang nhập tệp (dự kiến) |
-| **Điều kiện trước** | Có tệp theo mẫu; mã hàng trong tệp chưa có trên hệ thống |
-| **Kết quả** | Đủ sản phẩm, biến thể và tồn như trong tệp |
+| **Trạng thái** | Đã có (KHO-14). Mức thuế suất theo danh sách đang có; bảng của kế toán (QĐ-02) chưa chốt |
+| **Tác nhân** | Người có quyền tạo sản phẩm; nhập tồn cần thêm quyền nhập tồn đầu kỳ ở đơn vị gốc |
+| **Vào từ** | Hàng hóa → Sản phẩm → "Nhập từ tệp" |
+| **Điều kiện trước** | Tệp `.xlsx` theo mẫu; nhóm hàng đã có; mã hàng, mã vạch chưa có trên hệ thống |
+| **Kết quả** | Đủ sản phẩm (bản nháp), biến thể và tồn như trong tệp |
 | **Khi thất bại** | **Không thêm dòng nào** |
 
-**Luồng chính (dự kiến)**
+**Luồng chính**
 
-1. Chủ tải tệp mẫu về, điền: nhóm hàng, tên, giá trị thuộc tính, mã hàng, mã vạch, giá bán, thuế suất, số tháng bảo hành, số lượng tồn, giá vốn chưa thuế.
+1. Chủ tải tệp mẫu về, điền: nhóm hàng, tên, tên và giá trị thuộc tính, mã hàng, mã vạch, giá bán, thuế suất, số tháng bảo hành, số lượng tồn, giá vốn chưa thuế.
 2. Chủ tải tệp lên.
 3. Hệ thống đọc và hiện bảng xem trước, chưa ghi gì.
 4. Không còn lỗi thì nút "Nhập" bật.
@@ -1263,6 +1263,8 @@ Mã PIN làm chậm việc bán hàng nên chủ bỏ. Giảm giá vượt ngư�
 - **3a. Có dòng sai:** ghi rõ số dòng và lý do; nút "Nhập" vẫn khóa.
 - **3b. Mã hàng đã có trên hệ thống:** báo lỗi dòng đó. Ca này không cập nhật sản phẩm cũ.
 - **5a. Nhập lại cùng một tệp:** bị từ chối vì trùng mã hàng.
+
+**Liên quan:** `NhapTuTep`, `NhapSanPhamTuTep`, `NhapTonDauKy`. Kiểm thử: `NhapTuTepTest`.
 
 <a id="nhom-3"></a>
 ## Nhóm 3 · Kho
@@ -2754,14 +2756,14 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Một phần (KH-04): hạng hiện ở hộp thu tiền và hồ sơ khách trong quản trị (`KhachHang::hang()`); trang tài khoản khách chưa hiện hạng |
+| **Trạng thái** | Đã có (KH-04): hạng hiện ở hộp thu tiền, hồ sơ khách trong quản trị và trang tài khoản khách (`KhachHang::hang()`) |
 | **Tác nhân** | Khách có tài khoản; Thu ngân lúc thu tiền |
-| **Vào từ** | `/tai-khoan`; hộp thu tiền |
+| **Vào từ** | `/tai-khoan`, `/tai-khoan/thanh-vien`; hộp thu tiền |
 | **Điều kiện trước** | Khách đã xác minh số điện thoại (với trang web) |
 | **Kết quả** | Biết hạng, điểm, còn thiếu bao nhiêu để lên hạng |
 | **Khi thất bại** | Không áp dụng, chỉ xem |
 
-**Luồng chính (dự kiến)**
+**Luồng chính**
 
 1. Hệ thống cộng tiền các đơn hoàn thành trong 12 tháng gần nhất, trừ hàng trả.
 2. Hệ thống so với mốc ở Cài đặt: Bạc 5 triệu, Vàng 20 triệu, Kim cương 50 triệu.
@@ -2782,7 +2784,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Đã có. Trang tĩnh chưa có đường dẫn công khai ([UC-707](#uc-707)) |
+| **Trạng thái** | Đã có. Trang tĩnh hiện ở `/trang/{đường-dẫn}` ([UC-707](#uc-707)) |
 | **Tác nhân** | Chủ, Người soạn nội dung, đang làm ở đơn vị gốc |
 | **Vào từ** | Nội dung › Bài viết › "Soạn bài" (`/admin/bai-viet`) |
 | **Điều kiện trước** | Có quyền bài viết |
@@ -2943,16 +2945,16 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 
 | | |
 |---|---|
-| **Trạng thái** | Chưa làm (ND-04), chờ chủ gửi nội dung sáu trang |
+| **Trạng thái** | Đã có (ND-04); chờ chủ gửi nội dung sáu trang |
 | **Tác nhân** | Khách |
 | **Vào từ** | Chân trang web |
 | **Điều kiện trước** | Trang tĩnh đã đăng |
 | **Kết quả** | Đọc được: giới thiệu, liên hệ, đổi trả, giao hàng, thanh toán, bảo vệ dữ liệu cá nhân |
 | **Khi thất bại** | Trang báo không tìm thấy |
 
-**Luồng chính (dự kiến)**
+**Luồng chính**
 
-1. Khách bấm một liên kết ở chân trang.
+1. Khách bấm một liên kết ở khối "Chính sách" tại chân trang.
 2. Hệ thống hiện trang tĩnh đang đăng.
 
 **Luồng khác và lỗi**

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Modules\DonTrucTuyen\Livewire\TrangMuaHang;
+use App\Modules\DonTrucTuyen\Support\GioHang;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\Role;
 use App\Modules\Nen\Models\User;
@@ -156,6 +157,35 @@ class DanhGiaManHinhTest extends TestCase
         }
         $this->assertSame(0, DanhGia::query()->count());
         $this->get(route('cua-hang'))->assertOk()->assertSee('Sản phẩm này không còn bán');
+    }
+
+    public function test_thao_tac_khi_san_pham_het_ban_thi_sang_cua_hang_va_khong_them_vao_gio(): void
+    {
+        $bienThe = (int) DB::table('bien_the')
+            ->where('san_pham_id', DB::table('san_pham')->where('duong_dan', self::MA)->value('id'))->value('id');
+        $thaoTac = [
+            fn (Testable $t) => $t->set('bt', (string) $bienThe),
+            fn (Testable $t) => $t->call('muaNgay'),
+            fn (Testable $t) => $t->call('themVaoGio', self::MA),
+            fn (Testable $t) => $t->call('themBienThe', $bienThe),
+            fn (Testable $t) => $t->call('dongChon'),
+        ];
+        $go = [['trang_thai' => 'ban_nhap'], ['dang_hoat_dong' => false]];
+
+        foreach ($go as $thayDoi) {
+            foreach ($thaoTac as $lam) {
+                DB::table('san_pham')->where('duong_dan', self::MA)->update(['trang_thai' => 'da_dang', 'dang_hoat_dong' => true]);
+                session()->forget('khong_con_ban');
+                $trang = $this->trang();
+                DB::table('san_pham')->where('duong_dan', self::MA)->update($thayDoi);
+
+                $lam($trang)->assertRedirect(route('cua-hang'));
+                $this->assertSame('Sản phẩm này không còn bán.', session('khong_con_ban'));
+                $this->assertSame(0, GioHang::tongSoLuong());
+            }
+        }
+        // Mo trang lan dau van la 404 cho may tim kiem.
+        $this->get(route('san-pham', self::MA))->assertNotFound();
     }
 
     private function daXuLy(User $nguoi): string

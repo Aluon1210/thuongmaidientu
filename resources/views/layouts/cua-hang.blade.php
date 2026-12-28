@@ -14,6 +14,29 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link rel="stylesheet" href="https://fonts.bunny.net/css?family=be-vietnam-pro:400,500,600,700|bricolage-grotesque:500,600,700&display=swap">
+    {{-- Dat lop .dark truoc khi ve trang de khong nhay trang. Dung chung khoa voi @fluxAppearance: khong co khoa = theo may. --}}
+    <script>
+        (() => {
+            const khoa = 'flux.appearance';
+            const toi = matchMedia('(prefers-color-scheme: dark)');
+            const doc = () => { try { return localStorage.getItem(khoa) || 'system'; } catch { return 'system'; } };
+            const apDung = (chon = doc()) => {
+                document.documentElement.classList.toggle('dark', chon === 'dark' || (chon === 'system' && toi.matches));
+                document.querySelectorAll('[data-giao-dien]').forEach((o) => { o.value = chon; });
+            };
+            apDung();
+            toi.addEventListener('change', () => apDung());
+            addEventListener('storage', () => apDung());
+            document.addEventListener('DOMContentLoaded', () => apDung());
+            document.addEventListener('livewire:navigated', () => apDung());
+            document.addEventListener('change', (e) => {
+                if (! e.target.matches('[data-giao-dien]')) return;
+                const chon = e.target.value;
+                try { chon === 'system' ? localStorage.removeItem(khoa) : localStorage.setItem(khoa, chon); } catch {}
+                apDung(chon);
+            });
+        })();
+    </script>
     @vite('resources/css/cua-hang.css')
     @include('partials.ngon-ngu')
 </head>
@@ -28,12 +51,26 @@
                 <a class="logo logo--sang" href="{{ route('home') }}">{{ config('app.name', 'Laravel') }}<span>.</span></a>
                 <p>Một giá ở mọi cửa hàng, đã gồm thuế GTGT.</p>
             </div>
-            <nav aria-label="Danh mục sản phẩm">
-                <h3>Mua sắm</h3>
-                @foreach (\App\Modules\DonTrucTuyen\Support\DanhMucWeb::nhom() as $idNhom => $nhomChan)
-                    <a href="{{ route('cua-hang', ['nhom' => $idNhom]) }}">{{ $nhomChan['ten'] }}</a>
-                @endforeach
-            </nav>
+            <div class="chan-trang__cot">
+                {{-- Dien thoai: dau trang khong du cho nen lien ket Tin tuc nam o day. --}}
+                <nav class="chan-trang__tin" aria-label="Tin tức">
+                    <a href="{{ route('tin-tuc') }}">Tin tức</a>
+                </nav>
+                <nav aria-label="Danh mục sản phẩm">
+                    <h3>Mua sắm</h3>
+                    @foreach (\App\Modules\DonTrucTuyen\Support\DanhMucWeb::nhom() as $idNhom => $nhomChan)
+                        <a href="{{ route('cua-hang', ['nhom' => $idNhom]) }}">{{ $nhomChan['ten'] }}</a>
+                    @endforeach
+                </nav>
+                @if ($trangTinh = \App\Modules\NoiDung\Support\TrangTinh::chanTrang())
+                    <nav aria-label="Chính sách">
+                        <h3>Chính sách</h3>
+                        @foreach ($trangTinh as $trang)
+                            <a href="{{ route('trang', $trang['duong_dan']) }}">{{ $trang['tieu_de'] }}</a>
+                        @endforeach
+                    </nav>
+                @endif
+            </div>
         </div>
     </footer>
 </body>

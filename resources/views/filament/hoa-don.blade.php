@@ -66,6 +66,12 @@
     </div>
 
     <footer>
+        @if ($hoaDonDienTu?->trang_thai === 'da_gui')
+            <p style="margin-top: 2mm">Hóa đơn điện tử số {{ $hoaDonDienTu->so_hoa_don }}</p>
+            <p>Mã tra cứu: <strong>{{ $hoaDonDienTu->ma_tra_cuu }}</strong></p>
+        @elseif ($hoaDonDienTu !== null)
+            <p style="margin-top: 2mm">Hóa đơn điện tử đang gửi</p>
+        @endif
         <div class="vach" style="width: {{ $rong }}mm">{!! $svg !!}</div>
         <p>{{ $don->ma() }}</p>
     </footer>

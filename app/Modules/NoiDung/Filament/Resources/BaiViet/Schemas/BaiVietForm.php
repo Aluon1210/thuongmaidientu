@@ -39,8 +39,8 @@ final class BaiVietForm
                                 $set('duong_dan', Str::slug((string) $state));
                             }
                         }),
-                    TextInput::make('duong_dan')->label('Đường dẫn')->prefix('/tin-tuc/')
-                        ->helperText('Tự tạo từ tiêu đề. Đổi đường dẫn vẫn giữ liên kết cũ của tin đã đăng.')
+                    TextInput::make('duong_dan')->label('Đường dẫn')->prefix(fn (Get $get): string => $get('loai') === 'trang' ? '/trang/' : '/tin-tuc/')
+                        ->helperText('Tự tạo từ tiêu đề. Đổi đường dẫn vẫn giữ liên kết cũ của bài đã đăng.')
                         ->required()->maxLength(255)->regex('/^[a-z0-9]+(-[a-z0-9]+)*$/')->unique(ignoreRecord: true)->live(onBlur: true)
                         ->validationMessages(['unique' => 'Đường dẫn này đã được dùng, kể cả bài trong thùng rác.', 'regex' => 'Chỉ dùng chữ thường không dấu, số và gạch ngang.']),
                     Text::make('Kéo tay nắm ⠿ để sắp xếp khối; nút ↑ ↓ hoặc Alt + ↑/↓ để di chuyển bằng bàn phím. Lưu bài trước khi xem trước.'),
@@ -90,7 +90,7 @@ final class BaiVietForm
                     $noiDung = $get('../noi_dung');
                     $html = is_array($noiDung) ? RichContentRenderer::make($noiDung)->toHtml() : (string) $noiDung;
                     $moTa = $get('description') ?: TheSeo::moTa($html) ?: 'Nhập nội dung hoặc mô tả để xem minh họa.';
-                    $url = TheSeo::diaChi('tin-tuc.bai', ['duongDan' => $get('../duong_dan') ?: 'duong-dan-bai']);
+                    $url = TheSeo::diaChi($get('../loai') === 'trang' ? 'trang' : 'tin-tuc.bai', ['duongDan' => $get('../duong_dan') ?: 'duong-dan-bai']);
 
                     return new HtmlString('<div style="padding:1rem;border:1px solid #a1a1aa;border-radius:.5rem;overflow-wrap:anywhere"><small>'.e($url).'</small><div style="font-size:1.1rem;color:#2563eb">'.e($tieuDe.' - '.config('app.name')).'</div><p>'.e($moTa).'</p></div>');
                 }),

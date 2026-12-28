@@ -135,6 +135,8 @@ new #[Layout('layouts::cua-hang')] #[Title('Tài khoản')] class extends Compon
 
         <p class="thong-bao" role="status">{{ $thongBao }}</p>
 
+            <x-the-thanh-vien />
+
             @if ($cv = $this->congViec)
                 @php
                     $nguoi = auth()->user();

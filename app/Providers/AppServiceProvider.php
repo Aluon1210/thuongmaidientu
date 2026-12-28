@@ -16,6 +16,8 @@ use App\Modules\DonTrucTuyen\Events\DonDaHuy;
 use App\Modules\DonTrucTuyen\Events\DonHoanThanh;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
+use App\Modules\HoaDonVanHanh\Listeners\LapHoaDonKhiDonXong;
+use App\Modules\HoaDonVanHanh\Support\BaoNguoiTruc;
 use App\Modules\HoaDonVanHanh\Support\DuongTruyenHoaDon;
 use App\Modules\HoaDonVanHanh\Support\DuongTruyenHoaDonGiaLap;
 use App\Modules\KhachHang\Actions\GuiThuTriAn;
@@ -38,6 +40,7 @@ use Illuminate\Contracts\Hashing\Hasher;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
+use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -46,6 +49,9 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use RuntimeException;
+use Spatie\Backup\Events\BackupHasFailed;
+use Spatie\Backup\Events\CleanupHasFailed;
+use Spatie\Backup\Events\UnhealthyBackupWasFound;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -112,7 +118,12 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(DonDaHuy::class, [TichDiem::class, 'thuHoi']);
         Event::listen(DonHoanThanh::class, TinhHoaHong::class);
         Event::listen(DonDaHuy::class, [TinhHoaHong::class, 'huy']);
+        Event::listen(DonHoanThanh::class, LapHoaDonKhiDonXong::class);
         Event::listen(TienDaVe::class, ChotDonChoTraTien::class);
+        // Thu cho nguoi truc (VH-04).
+        Event::listen(JobFailed::class, [BaoNguoiTruc::class, 'viecHong']);
+        Event::listen([BackupHasFailed::class, CleanupHasFailed::class], [BaoNguoiTruc::class, 'saoLuuHong']);
+        Event::listen(UnhealthyBackupWasFound::class, [BaoNguoiTruc::class, 'saoLuuKhongDat']);
 
         // Moi lan tim nguoi dung de dang nhap (mat khau, passkey, "ghi nho", phien dang mo) deu bo qua tai khoan da tat.
         Auth::provider('active-users', fn (Application $app, array $config): EloquentUserProvider => (new EloquentUserProvider($app->make(Hasher::class), $config['model']))

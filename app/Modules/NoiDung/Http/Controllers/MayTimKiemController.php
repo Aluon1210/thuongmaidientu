@@ -6,6 +6,7 @@ use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\Nen\Http\Controllers\Controller;
 use App\Modules\NoiDung\Support\TheSeo;
 use App\Modules\NoiDung\Support\TinTuc;
+use App\Modules\NoiDung\Support\TrangTinh;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Spatie\Sitemap\Sitemap;
@@ -45,6 +46,11 @@ class MayTimKiemController extends Controller
         }
         foreach (TinTuc::choSoDo() as $bai) {
             $trang = Url::create(TheSeo::diaChi('tin-tuc.bai', $bai->duong_dan));
+            $soDo->add($bai->updated_at === null ? $trang : $trang->setLastModificationDate($bai->updated_at));
+        }
+
+        foreach (TrangTinh::choSoDo() as $bai) {
+            $trang = Url::create(TheSeo::diaChi('trang', $bai->duong_dan));
             $soDo->add($bai->updated_at === null ? $trang : $trang->setLastModificationDate($bai->updated_at));
         }
 
