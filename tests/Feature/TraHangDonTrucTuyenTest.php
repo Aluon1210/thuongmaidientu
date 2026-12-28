@@ -132,13 +132,19 @@ class TraHangDonTrucTuyenTest extends TestCase
 
         $don = $this->donDaGiao();
         DB::table('don_hang')->where('id', $don->id)->update(['created_at' => now()->subDays(30)]);
-        $this->travel(TraHang::SO_NGAY)->days();
+        // Qua ngay thi phai dong ca cu, mo ca moi moi tra duoc (quen-dong-ca).
+        $sang = function (int $ngay): void {
+            app(CaLamViec::class)->dong($this->thuNgan, (int) DB::table('ca_lam')->whereNull('dong_luc')->value('id'), 0);
+            $this->travel($ngay)->days();
+            app(CaLamViec::class)->mo($this->thuNgan, 100_000);
+        };
+        $sang(TraHang::SO_NGAY);
         $this->tra($don, 1);
-        $this->travel(1)->days();
+        $sang(1);
         $this->biTuChoi(fn () => $this->tra($don, 1), 'don');
         $this->travelBack();
 
-        app(CaLamViec::class)->dong($this->thuNgan, (int) DB::table('ca_lam')->value('id'), 0);
+        app(CaLamViec::class)->dong($this->thuNgan, (int) DB::table('ca_lam')->whereNull('dong_luc')->value('id'), 0);
         $this->actingAs($this->thuNgan = $this->lamViec('ql.a01@example.com', 'A01'));
         app(CaLamViec::class)->mo($this->thuNgan, 0);
         $this->biTuChoi(fn () => $this->tra($don, 1), 'don');
