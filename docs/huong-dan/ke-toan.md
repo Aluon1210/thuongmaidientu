@@ -11,8 +11,8 @@ Việc của bạn: tiền mặt, tiền chuyển khoản, trả nhà cung cấp
 ## Tiền chuyển khoản chưa khớp đơn
 
 1. **Tiền về chưa khớp** liệt kê khoản tiền chưa gắn được với đơn nào.
-2. Thấy tiền trên sao kê mà máy chưa có: **Nhập tiền đã về**, chép số tiền, nội dung (đúng như sao kê, có mã đơn) và mã giao dịch ngân hàng.
-3. Xử lý xong bên ngoài (trả lại, đối chiếu): bấm **Đã xử lý**, ghi đã làm thế nào.
+2. Thấy tiền trên sao kê mà máy chưa có: **Nhập tiền đã về** **(chưa bấm thử bước ghi)**, chép số tiền, nội dung (đúng như sao kê, có mã đơn) và mã giao dịch ngân hàng.
+3. Xử lý xong bên ngoài (trả lại, đối chiếu): bấm **Đã xử lý**, ghi đã làm thế nào **(chưa bấm thử)**.
 
 Ngân hàng tự báo tiền về vào máy: **sắp có**.
 
@@ -20,19 +20,23 @@ Ngân hàng tự báo tiền về vào máy: **sắp có**.
 
 ## Hoàn tiền cho khách
 
-**Cần hoàn tiền**: khách đã trả trước mà đơn bị hủy. Chuyển tiền lại cho khách ở ngân hàng **trước**, rồi mới bấm **Đã hoàn** và nhập mã giao dịch. Không sửa lại được.
+**Cần hoàn tiền**: khách đã trả trước mà đơn bị hủy. Chuyển tiền lại cho khách ở ngân hàng **trước**, rồi mới bấm **Đã hoàn** và nhập mã giao dịch **(chưa bấm thử)**. Không sửa lại được.
 
 ![Cần hoàn tiền](anh/ke-toan-03-can-hoan-tien.jpg)
 
 ## Nhà cung cấp và công nợ
 
-**Nhà cung cấp**: thêm mới, sửa, xem cột **Còn nợ**. Mở một nhà cung cấp để xem phiếu nhập và lập phiếu chi trả nợ. Phiếu chi vượt ngưỡng phải có quản lý duyệt.
+- Thêm mới: **Nhà cung cấp** → **Tạo mới nhà cung cấp**, điền tên, bấm **Tạo**.
+- Xem nợ: cột **Còn nợ**.
+- Trả nợ: bấm **Công nợ** ở dòng nhà cung cấp → **Ghi phiếu chi**, điền **Số tiền**, **Hình thức**, **Ngày chi** **(chưa bấm thử bước ghi)**. Số nợ tính toàn công ty; ghi phiếu chi **không** lấy tiền từ két. Phiếu chi vượt ngưỡng phải có quản lý duyệt.
 
 ![Nhà cung cấp](anh/ke-toan-02-nha-cung-cap.jpg)
 
+![Công nợ](anh/ke-toan-07-cong-no.jpg)
+
 ## Hóa đơn điện tử
 
-**Hóa đơn chưa gửi được** hiện hóa đơn lỗi và lý do. Sai thông tin người mua thì **Sửa người mua**.
+**Hóa đơn chưa gửi được** hiện hóa đơn lỗi và lý do. Sai thông tin người mua thì **Sửa người mua** **(chưa bấm thử)**.
 **Kết nối nhà cung cấp hóa đơn điện tử thật: sắp có.** Hiện máy chạy bản thử, số hóa đơn không có giá trị với cơ quan thuế.
 
 ![Hóa đơn chưa gửi](anh/ke-toan-05-hoa-don-chua-gui.jpg)

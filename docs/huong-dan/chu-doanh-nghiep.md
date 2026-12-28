@@ -13,7 +13,7 @@ Bạn thấy và làm được mọi việc ở mọi cửa hàng, gồm cả vi
 
 ## Mở cửa hàng, thêm người
 
-Làm theo thứ tự:
+Làm theo thứ tự **(chưa bấm thử bước lưu)**:
 
 1. **Cơ cấu tổ chức** → **Tạo mới đơn vị**: chuỗi, vùng, cửa hàng, kho.
 2. **Nhân viên** → **Tạo mới nhân viên** và phân công đúng nơi, đúng vai trò (xem [cách làm](quan-ly-cua-hang.md#nhân-viên)).
@@ -28,13 +28,13 @@ Làm theo thứ tự:
 
 ## Vai trò và quyền
 
-**Vai trò**: mỗi vai trò được làm những việc gì. Năm vai trò có sẵn đủ dùng; chỉ sửa khi thật cần, vì sửa là đổi quyền của mọi người đang giữ vai trò đó.
+**Vai trò**: mỗi vai trò được làm những việc gì. Năm vai trò có sẵn đủ dùng; chỉ sửa khi thật cần, vì sửa là đổi quyền của mọi người đang giữ vai trò đó. **(chưa bấm thử)**
 
 ![Vai trò](anh/chu-04-vai-tro.jpg)
 
 ## Cài đặt
 
-**Cài đặt**:
+**Cài đặt**, sửa xong bấm **Lưu thay đổi** **(chưa bấm thử bước lưu)**:
 
 - Bật, tắt nhận đơn trên trang web; thời gian nhắc đơn chờ.
 - **Tài khoản nhận chuyển khoản** (ngân hàng, số tài khoản, tên): điền đủ ba ô thì quầy mới hiện mã QR. Mã QR dùng với tài khoản thật của cửa hàng: **sắp có**, cần bạn điền và quét thử một lần số tiền nhỏ trước.
@@ -44,8 +44,8 @@ Làm theo thứ tự:
 
 ## Chỉ tiêu và hoa hồng
 
-- **Đặt chỉ tiêu cửa hàng**: chỉ tiêu doanh số mỗi tháng.
-- **Quy tắc hoa hồng**: mức theo nhóm hàng hoặc từng sản phẩm. Chưa đặt mức thì hoa hồng là 0.
+- **Đặt chỉ tiêu cửa hàng**: bấm **Đặt chỉ tiêu** ở từng cửa hàng, gõ số tiền tháng này, bấm **Lưu** **(chưa bấm thử bước lưu)**.
+- **Quy tắc hoa hồng**: bấm **Đặt mức** ở nhóm hàng, chọn **Phần trăm** hoặc **Số tiền trên mỗi sản phẩm**, ngày áp dụng, bấm **Lưu** **(chưa bấm thử bước lưu)**. Riêng một sản phẩm: **Đặt riêng cho sản phẩm**. Chưa đặt mức thì hoa hồng là 0.
 
 ![Đặt chỉ tiêu](anh/chu-08-chi-tieu.jpg)
 
