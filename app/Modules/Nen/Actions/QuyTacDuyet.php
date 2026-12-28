@@ -50,9 +50,10 @@ class QuyTacDuyet
      *
      * @param  Builder<TModel>  $query
      * @param  list<string>  $cotKhongTuDuyet  cot nguoi lap, nguoi sua: khong duoc la chinh $nguoi (tru chu)
+     * @param  string|null  $cotDanhSach  cot JSON cac id cung khong tu duyet
      * @return Builder<TModel>
      */
-    public function locDuyetDuoc(Builder $query, User $nguoi, string $cotDonVi, array $cotKhongTuDuyet): Builder
+    public function locDuyetDuoc(Builder $query, User $nguoi, string $cotDonVi, array $cotKhongTuDuyet, ?string $cotDanhSach = null): Builder
     {
         $phanCong = $nguoi->is_active ? $this->phanCong($nguoi) : collect();
 
@@ -75,6 +76,10 @@ class QuyTacDuyet
 
         foreach ($cotKhongTuDuyet as $cot) {
             $query->where(fn (Builder $q) => $q->whereNull($cot)->orWhere($cot, '!=', $nguoi->id));
+        }
+
+        if ($cotDanhSach !== null) {
+            $query->where(fn (Builder $q) => $q->whereNull($cotDanhSach)->orWhereJsonDoesntContain($cotDanhSach, $nguoi->id));
         }
 
         return $query;

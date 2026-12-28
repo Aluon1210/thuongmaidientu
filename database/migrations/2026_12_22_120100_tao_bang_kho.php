@@ -136,6 +136,8 @@ return new class extends Migration
             $table->foreignId('nguoi_tao_id')->constrained('users');
             // Nguoi ghi so dem cuoi: cung nhu nguoi lap, khong tu duyet.
             $table->foreignId('nguoi_sua_id')->nullable()->constrained('users');
+            // Id moi nguoi tung ghi so dem (chi them): khong ai trong so nay tu duyet.
+            $table->json('nguoi_dem')->nullable();
             $table->foreignId('nguoi_duyet_id')->nullable()->constrained('users');
             $table->timestamp('duyet_luc')->nullable();
             $table->string('ly_do_tu_choi')->nullable();
