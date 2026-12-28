@@ -202,6 +202,35 @@ class RaSoatTienVaBieuMauTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => 'khach5@example.com']);
     }
 
+    public function test_qua_trung_gian_tin_cay_moi_khach_duoc_dem_rieng(): void
+    {
+        config(['gioi-han.dang_ky_ip.so_lan' => 1, 'trustedproxy.proxies' => '10.0.0.0/8']);
+
+        $this->dangKyTu('10.0.0.1', '203.0.113.1', 1)->assertSessionHasNoErrors();
+        $this->dangKyTu('10.0.0.1', '203.0.113.2', 2)->assertSessionHasNoErrors();
+        // Khach tu chen them dia chi vao dau chuoi van bi tinh theo dia chi trung gian noi vao cuoi.
+        $this->dangKyTu('10.0.0.1', '198.51.100.9, 203.0.113.1', 3)->assertSessionHasErrors('email');
+    }
+
+    public function test_chua_khai_bao_trung_gian_thi_gia_mao_x_forwarded_for_khong_lach_duoc_tran(): void
+    {
+        config(['gioi-han.dang_ky_ip.so_lan' => 1, 'trustedproxy.proxies' => null]);
+
+        $this->dangKyTu('10.0.0.1', '203.0.113.1', 1)->assertSessionHasNoErrors();
+        $this->dangKyTu('10.0.0.1', '203.0.113.2', 2)->assertSessionHasErrors('email');
+    }
+
+    private function dangKyTu(string $noiGoi, string $chuyenTiep, int $i): TestResponse
+    {
+        auth()->logout();
+
+        return $this->withServerVariables(['REMOTE_ADDR' => $noiGoi])->withHeader('X-Forwarded-For', $chuyenTiep)
+            ->post(route('register.store'), [
+                'name' => 'Khach', 'email' => "khach{$i}@example.com", 'so_dien_thoai' => '0900000000', 'dia_chi' => 'x',
+                'password' => 'password', 'password_confirmation' => 'password',
+            ]);
+    }
+
     /** @return array{User, \Closure(User, string): int} */
     private function chuanBiDat(): array
     {

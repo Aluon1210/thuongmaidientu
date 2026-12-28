@@ -32,4 +32,3 @@ Việc phải làm, người làm, thứ tự và trạng thái: chỉ xem [bả
 - Kiểm kê: hàng đã nằm trên kệ lúc đếm, sau khi duyệt xong mới lập phiếu nhập thì vẫn cộng hai lần; phần mềm không biết được, phải dặn thủ kho.
 - Dữ liệu thử của VH-07 (lần 2): nhà cung cấp "Nhà cung cấp THỬ VH-07" (đã tắt), phiếu nhập #5, phiếu chuyển #5, kiểm kê #13 (đều đã hủy). A01 còn một ca 24/12 "Chưa đếm" chờ xác nhận, có từ trước.
 - Dữ liệu thử kiểm kê (28/12, A01): sản phẩm #58 "Hàng THỬ kiểm kê (bỏ qua)", biến thể #210 `THU-KK-01`, nhà cung cấp "NCC THỬ kiểm kê", phiếu nhập #6 (hủy), #7 (hoàn thành, tồn 1), kiểm kê #14 (hủy).
-- Trần số lần đặt đơn và đăng ký tính theo địa chỉ mạng: trên máy chủ thật phải khai báo máy chủ trung gian tin cậy, nếu không mọi khách bị tính chung một địa chỉ.

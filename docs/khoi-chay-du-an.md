@@ -296,6 +296,8 @@ NGUOI_TRUC_EMAIL=<email người trực>
 
 Xóa giá trị thử của `MEILISEARCH_KEY`, để trống `TAI_KHOAN_DU_AN_*`. `HOA_DON_DIEN_TU_DRIVER=gia_lap` **không phát hành hóa đơn điện tử thật**; đổi khi đã có hợp đồng bên truyền.
 
+`TRUSTED_PROXIES`: để trống nếu khách gọi thẳng vào nginx như tệp mẫu; nếu phía trước còn bộ cân bằng tải, CDN hay nginx `proxy_pass`, điền địa chỉ hoặc dải CIDR của chúng (cách nhau dấu phẩy, không dùng `*`; lớp đó phải chuyển tiếp tên miền trong `Host`), nếu không mọi khách bị tính chung một địa chỉ.
+
 ### 9.3. Cài lần đầu
 
 ```bash
