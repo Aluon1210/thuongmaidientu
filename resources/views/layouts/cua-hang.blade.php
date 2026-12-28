@@ -14,6 +14,29 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link rel="stylesheet" href="https://fonts.bunny.net/css?family=be-vietnam-pro:400,500,600,700|bricolage-grotesque:500,600,700&display=swap">
+    {{-- Dat lop .dark truoc khi ve trang de khong nhay trang. Dung chung khoa voi @fluxAppearance: khong co khoa = theo may. --}}
+    <script>
+        (() => {
+            const khoa = 'flux.appearance';
+            const toi = matchMedia('(prefers-color-scheme: dark)');
+            const doc = () => { try { return localStorage.getItem(khoa) || 'system'; } catch { return 'system'; } };
+            const apDung = (chon = doc()) => {
+                document.documentElement.classList.toggle('dark', chon === 'dark' || (chon === 'system' && toi.matches));
+                document.querySelectorAll('[data-giao-dien]').forEach((o) => { o.value = chon; });
+            };
+            apDung();
+            toi.addEventListener('change', () => apDung());
+            addEventListener('storage', () => apDung());
+            document.addEventListener('DOMContentLoaded', () => apDung());
+            document.addEventListener('livewire:navigated', () => apDung());
+            document.addEventListener('change', (e) => {
+                if (! e.target.matches('[data-giao-dien]')) return;
+                const chon = e.target.value;
+                try { chon === 'system' ? localStorage.removeItem(khoa) : localStorage.setItem(khoa, chon); } catch {}
+                apDung(chon);
+            });
+        })();
+    </script>
     @vite('resources/css/cua-hang.css')
     @include('partials.ngon-ngu')
 </head>
