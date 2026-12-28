@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
+use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\DonHangResource;
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\Pages\ListDonHang;
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\Pages\ViewDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
@@ -154,6 +155,26 @@ class TuChoiDonTest extends TestCase
             ->callAction('tuChoi', ['ly_do' => 'Bận'])
             ->assertHasNoFormErrors();
         $this->assertNotSame($noiHai, (int) $this->don->refresh()->don_vi_id);
+    }
+
+    public function test_quan_ly_cua_hang_tu_choi_thi_don_ra_khoi_pham_vi_ma_man_hinh_khong_loi(): void
+    {
+        $quanLy = $this->lamViec('ql.a01@example.com', 'A01');
+        $this->actingAs($quanLy);
+        [$mot, $hai] = [$this->don('A01', [[$this->op, 1]]), $this->don('A01', [[$this->op, 1]])];
+
+        Livewire::test(ViewDonHang::class, ['record' => $mot->id])
+            ->callAction('tuChoi', ['ly_do' => 'Bận'])
+            ->assertNotified()
+            ->assertRedirect(DonHangResource::getUrl('index'));
+        Livewire::test(ListDonHang::class)
+            ->callAction(TestAction::make('tuChoi')->table($hai), ['ly_do' => 'Bận'])
+            ->assertNotified()
+            ->assertCanNotSeeTableRecords([$hai]);
+
+        foreach ([$mot, $hai] as $don) {
+            $this->assertNotSame($this->donVi('A01'), (int) $don->refresh()->don_vi_id);
+        }
     }
 
     private function xuLy(): XuLyDonHang
