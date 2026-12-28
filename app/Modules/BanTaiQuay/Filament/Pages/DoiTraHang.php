@@ -109,7 +109,11 @@ class DoiTraHang extends Page
                 if (is_string($xem)) {
                     return $xem;
                 }
-                $cho = $xem['chon_cach'] && $this->hoanBang === 'chuyen_khoan' ? ' (chờ người duyệt chuyển, không đưa tiền mặt)' : '';
+                $cho = match (true) {
+                    ! $xem['chon_cach'] || $xem['hoan'] === 0 => '',
+                    $this->hoanBang === 'tien_mat' => ' (chờ quản lý duyệt, chưa đưa tiền)',
+                    default => ' (chờ người duyệt chuyển, không đưa tiền mặt)',
+                };
 
                 return 'Hàng trở về kho. Trả lại khách: '.self::cachHoan($xem['khoan']).$cho.'. Không hoàn tác được.';
             })
@@ -128,8 +132,12 @@ class DoiTraHang extends Page
                 $dong = DB::table('thanh_toan')->where('don_hang_id', $tra->id)->orderBy('id')->get();
                 $khoan = array_values($dong->map(fn (\stdClass $k): array => [(string) $k->hinh_thuc, -(int) $k->so_tien])->all());
                 $this->reset('tuKhoa', 'timThay', 'don', 'so', 'lyDo', 'hoanBang', 'thongBao');
-                $this->daTra = 'Đã trả '.$tra->ma().'. '.($dong->contains('trang_thai', 'cho_thanh_toan')
-                    ? 'Chờ người duyệt chuyển khoản lại khách (mục Cần hoàn tiền): ' : 'Trả lại khách: ').self::cachHoan($khoan).'.';
+                $cho = $dong->firstWhere('trang_thai', 'cho_thanh_toan')?->hinh_thuc;
+                $this->daTra = 'Đã trả '.$tra->ma().'. '.match ($cho) {
+                    'tien_mat' => 'Chưa đưa tiền: chờ quản lý duyệt ở mục Hoàn tiền mặt: ',
+                    'chuyen_khoan' => 'Chờ người duyệt chuyển khoản lại khách (mục Cần hoàn tiền): ',
+                    default => 'Trả lại khách: ',
+                }.self::cachHoan($khoan).'.';
                 Notification::make()->success()->title($this->daTra)->send();
             });
     }

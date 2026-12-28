@@ -4,6 +4,8 @@
 - [x] 1.2 Màn đổi trả, "Đơn trong ca", "Cần hoàn tiền"
 - [x] 1.3 Trang đơn hàng của khách
 
+- [x] 1.4 Hoàn tiền mặt đơn đã trả trước phải duyệt: cột `thanh_toan`, `HoanTienMat`, trang "Hoàn tiền mặt"
+
 ## 2. Kiểm thử và tài liệu
 
 - [x] 2.1 Kiểm thử các kịch bản, có chạy đồng thời

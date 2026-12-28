@@ -9,6 +9,7 @@ use App\Modules\BanTaiQuay\Filament\Pages\BanHang;
 use App\Modules\BanTaiQuay\Filament\Pages\CaLamCuaToi;
 use App\Modules\BanTaiQuay\Filament\Pages\DonTrongCa;
 use App\Modules\BanTaiQuay\Filament\Pages\DuyetGiamGiaQuay;
+use App\Modules\BanTaiQuay\Filament\Pages\HoanTienMatQuay;
 use App\Modules\BanTaiQuay\Filament\Pages\SoQuyTienMat;
 use App\Modules\BanTaiQuay\Filament\Pages\TraCuuBaoHanh;
 use App\Modules\BaoCao\Filament\Pages\TongQuan;
@@ -289,6 +290,8 @@ return [
             SoQuyTienMat::class,
             // Dung quyen duyet chung cua QuyTacDuyet.
             DuyetGiamGiaQuay::class,
+            // Dung quyen Duyet:ChungTu hoac CaLamViec::QUYEN.
+            HoanTienMatQuay::class,
             // Dung quyen XuLy:HoaDon o muc custom_permissions (HD-02).
             HoaDonChuaGui::class,
         ],

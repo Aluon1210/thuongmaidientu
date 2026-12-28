@@ -103,7 +103,7 @@ class DonHang extends Model
     /** Con khoan hoan cho duyet. */
     public function choHoan(): bool
     {
-        return DB::table('thanh_toan')->where(['don_hang_id' => $this->id, 'trang_thai' => 'cho_thanh_toan'])->where('so_tien', '<', 0)->exists();
+        return DB::table('thanh_toan')->where('don_hang_id', $this->id)->whereIn('trang_thai', ['cho_thanh_toan', 'da_duyet'])->where('so_tien', '<', 0)->exists();
     }
 
     public function ma(): string

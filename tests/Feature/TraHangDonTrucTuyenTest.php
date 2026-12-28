@@ -118,8 +118,12 @@ class TraHangDonTrucTuyenTest extends TestCase
         $this->assertTrue(app(GhiThanhToan::class)->daHoan((int) $khoan->id, $this->thuNgan, 'HOAN1'));
 
         $this->biTuChoi(fn () => $this->tra($don, 1, 'vi_dien_tu'), 'don');
-        $this->tra($don, 2, 'tien_mat');
-        $this->assertSame($tienTruoc - 200_000, $this->tienCa());
+        $mat = $this->tra($don, 2, 'tien_mat');
+        // Tien mat cung cho duyet: ket chua doi, chua co trong so quy.
+        $this->assertSame($tienTruoc, $this->tienCa());
+        $khoanMat = DB::table('thanh_toan')->where('don_hang_id', $mat->id)->sole();
+        $this->assertSame(['tien_mat', 'cho_thanh_toan', -200_000], [$khoanMat->hinh_thuc, $khoanMat->trang_thai, (int) $khoanMat->so_tien]);
+        $this->assertSame(0, app(SoQuy::class)->ngay($this->donVi('A02'), now('Asia/Ho_Chi_Minh')->toDateString())['chi']);
         $this->assertSame(0, (int) DB::table('thanh_toan')->sum('so_tien'));
     }
 

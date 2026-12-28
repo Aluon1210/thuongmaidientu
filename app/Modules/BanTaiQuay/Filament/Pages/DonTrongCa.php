@@ -94,7 +94,9 @@ class DonTrongCa extends Page
             // Don da huy co them dong am: chi giu khoan cung dau voi don.
             ->map(fn ($khoan, $id) => $khoan->filter(fn ($k) => ($k->so_tien > 0) === ($don->find($id)?->tong_tien > 0)))
             ->filter(fn ($khoan) => $khoan->contains(fn ($k) => $k->hinh_thuc !== 'tien_mat'))
-            ->map(fn ($khoan) => $khoan->map(fn ($k) => (GhiThanhToan::TAI_QUAY[$k->hinh_thuc] ?? $k->hinh_thuc).' '.TienIch::tien(abs((int) $k->so_tien)).($k->trang_thai === 'cho_thanh_toan' ? ' (chờ duyệt)' : ''))->implode(' · '));
+            ->map(fn ($khoan) => $khoan->map(fn ($k) => (GhiThanhToan::TAI_QUAY[$k->hinh_thuc] ?? $k->hinh_thuc).' '.TienIch::tien(abs((int) $k->so_tien)).match ($k->trang_thai) {
+                'cho_thanh_toan' => ' (chờ duyệt)', 'da_duyet' => ' (đã duyệt, chưa đưa tiền)', 'that_bai' => ' (đã hủy)', default => ''
+            })->implode(' · '));
 
         $daCoTra = DB::table('don_hang')->whereIn('don_goc_id', $don->modelKeys())->pluck('don_goc_id')->map(intval(...))->all();
 

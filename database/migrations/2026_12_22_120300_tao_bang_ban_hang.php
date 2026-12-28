@@ -127,7 +127,7 @@ return new class extends Migration
         });
 
         // Hinh thuc: tien_mat, chuyen_khoan, the_ngan_hang, vi_dien_tu, thu_ho.
-        // Trang thai: cho_thanh_toan, da_thanh_toan, that_bai.
+        // Trang thai: cho_thanh_toan, da_duyet (hoan tien mat da duyet, chua dua), da_thanh_toan, that_bai.
         Schema::create('thanh_toan', function (Blueprint $table) {
             $table->id();
             $table->foreignId('don_hang_id')->constrained('don_hang');
@@ -139,6 +139,9 @@ return new class extends Migration
             $table->string('ma_giao_dich', 100)->nullable()->unique();
             $table->foreignId('nguoi_thu_id')->nullable()->constrained('users');
             $table->timestamp('thanh_toan_luc')->nullable();
+            // Nguoi duyet khoan hoan tien mat cua don web da tra truoc.
+            $table->foreignId('nguoi_duyet_id')->nullable()->constrained('users');
+            $table->timestamp('duyet_luc')->nullable();
             $table->timestamps();
         });
 

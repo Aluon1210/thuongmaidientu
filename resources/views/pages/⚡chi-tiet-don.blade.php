@@ -45,7 +45,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Compone
             ->get(['id', 'ten_hang', 'so_luong', 'don_gia', 'bao_hanh_den', 'so_seri']);
     }
 
-    /** @return array{nhan: string|null, mon: array<int, int>, tien: int, cho: bool} mon theo thu tu dong */
+    /** @return array{nhan: string|null, mon: array<int, int>, tien: int, khoan: string} mon theo thu tu dong */
     #[Computed]
     public function traHang(): array
     {
@@ -57,7 +57,14 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Compone
             'nhan' => DonCuaKhach::daTra([$this->don->id])[$this->don->id] ?? null,
             'mon' => $theoDong->all(),
             'tien' => -(int) DB::table('don_hang')->whereIn('id', $idTra)->sum('tong_tien'),
-            'cho' => DB::table('thanh_toan')->whereIn('don_hang_id', $idTra)->where('trang_thai', 'cho_thanh_toan')->exists(),
+            // Cau noi them ve khoan hoan chua xong hoac da huy.
+            'khoan' => DB::table('thanh_toan')->whereIn('don_hang_id', $idTra)->where('so_tien', '<', 0)
+                ->whereIn('trang_thai', ['cho_thanh_toan', 'da_duyet', 'that_bai'])->get(['hinh_thuc', 'trang_thai'])
+                ->map(fn ($k) => match (true) {
+                    $k->trang_thai === 'that_bai' => ', khoản hoàn đã bị hủy, hãy liên hệ cửa hàng',
+                    $k->hinh_thuc === 'tien_mat' => ', cửa hàng sẽ đưa tiền mặt cho bạn tại quầy sau khi duyệt',
+                    default => ', cửa hàng sẽ chuyển khoản lại bạn',
+                })->unique()->implode(''),
         ];
     }
 
@@ -158,7 +165,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Compone
 
             @if ($this->traHang['nhan'])
                 <p class="hop-bao" role="status">
-                    {{ $this->traHang['nhan'] }}. Tiền hoàn {{ TienIch::tien($this->traHang['tien']) }}{{ $this->traHang['cho'] ? ', cửa hàng sẽ chuyển khoản lại bạn.' : '.' }}
+                    {{ $this->traHang['nhan'] }}. Tiền hoàn {{ TienIch::tien($this->traHang['tien']) }}{{ $this->traHang['khoan'] }}.
                 </p>
             @endif
 

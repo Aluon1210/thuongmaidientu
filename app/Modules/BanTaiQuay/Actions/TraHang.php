@@ -3,11 +3,13 @@
 namespace App\Modules\BanTaiQuay\Actions;
 
 use App\Modules\BanTaiQuay\Models\CaLam;
+use App\Modules\BanTaiQuay\Support\ChuongQuay;
 use App\Modules\DonTrucTuyen\Actions\KhoCuaDon;
 use App\Modules\DonTrucTuyen\Events\DonHoanThanh;
 use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\TienIch;
 use App\Modules\ThanhToan\Actions\GhiThanhToan;
 use Brick\Math\BigInteger;
 use Brick\Math\RoundingMode;
@@ -68,7 +70,7 @@ class TraHang
             $this->tuChoi('ly_do', 'Ghi lý do trả, tối đa 255 ký tự.');
         }
 
-        return DB::transaction(function () use ($thuNgan, $donGoc, $dong, $lyDo, $hoanBang): DonHang {
+        $don = DB::transaction(function () use ($thuNgan, $donGoc, $dong, $lyDo, $hoanBang): DonHang {
             // Cung chieu khoa voi ban va huy: ca, don, roi ton (GhiKho khoa khi ghi).
             $ca = $this->ca->caHomNay($thuNgan, 'trả hàng');
             $goc = $this->donGoc($ca, $donGoc);
@@ -113,11 +115,11 @@ class TraHang
             }
 
             $this->khoDon->nhapLai($don, $thuNgan);
-            // Don web hoan bang chuyen khoan: tien o tai khoan cong ty nen cho nguoi duyet chuyen tay (QD-21).
-            $choDuyet = $goc->kenh === 'truc_tuyen';
+            // Don web da tra truoc: chuyen khoan hay tien mat deu cho duyet moi dua tien (QD-21, chu chot 28/12/2026).
+            $choDuyet = $goc->kenh === 'truc_tuyen' && $goc->daTraTruoc() > 0;
             foreach ($lap['khoan'] as [$hinhThuc, $soTien]) {
-                $choDuyet && $hinhThuc === 'chuyen_khoan'
-                    ? $this->thanhToan->choHoan($don->id, $soTien, $ca->id)
+                $choDuyet && $soTien > 0
+                    ? $this->thanhToan->choHoan($don->id, $soTien, $ca->id, $hinhThuc)
                     : $this->thanhToan->taiQuay($don->id, $hinhThuc, -$soTien, $ca->id, $thuNgan->id);
             }
             // Diem: the KH-05 nghe su kien nay va doc tien_tru_diem am cua don tra.
@@ -125,6 +127,14 @@ class TraHang
 
             return $don;
         }, 5);
+
+        // Sau giao dich: gui chuong loi khong duoc lam hong don tra da luu.
+        $cho = (int) DB::table('thanh_toan')->where(['don_hang_id' => $don->id, 'hinh_thuc' => 'tien_mat', 'trang_thai' => 'cho_thanh_toan'])->sum('so_tien');
+        if ($cho < 0) {
+            ChuongQuay::bao($don, 'Hoàn tiền mặt chờ duyệt', TienIch::tien(-$cho).' · '.$thuNgan->name, $thuNgan->id, 'hoan-tien-mat', 'Mở trang duyệt');
+        }
+
+        return $don;
     }
 
     private function donGoc(CaLam $ca, int $id): DonHang
@@ -203,8 +213,8 @@ class TraHang
     {
         $dong = DB::table('thanh_toan')->whereIn('don_hang_id', [$donGoc->id, ...$idCu])
             ->orderBy('id')->lockForUpdate()->get(['hinh_thuc', 'so_tien', 'trang_thai'])
-            // Khoan cho hoan (am) cung tinh la da hoan.
-            ->filter(fn (\stdClass $k): bool => $k->trang_thai === 'da_thanh_toan' || ($k->trang_thai === 'cho_thanh_toan' && $k->so_tien < 0));
+            // Khoan cho hoan, da duyet (am) cung tinh la da hoan.
+            ->filter(fn (\stdClass $k): bool => $k->trang_thai === 'da_thanh_toan' || (in_array($k->trang_thai, ['cho_thanh_toan', 'da_duyet'], true) && $k->so_tien < 0));
 
         if ($donGoc->kenh === 'truc_tuyen') {
             if ($hoan > (int) $dong->sum('so_tien')) {
