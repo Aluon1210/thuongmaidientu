@@ -1,4 +1,0 @@
-- [x] 1.1 Bảng `phieu_thu_chi`, cài đặt ngưỡng, quyền
-- [x] 1.2 `PhieuThuChi`, `SoQuy`, tính tiền két
-- [x] 1.3 Trang sổ quỹ và xuất Excel
-- [x] 1.4 Kiểm thử, ma trận quyền, chạy thử trên trình duyệt kể cả rộng 375

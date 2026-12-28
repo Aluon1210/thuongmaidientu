@@ -26,11 +26,11 @@ Trang MUST lấy giá thấp nhất và các giá trị thuộc tính từ nhữ
 
 ### Requirement: Tồn kho và khoảng cách theo cửa hàng
 
-Trang MUST tính còn hàng từ tồn kho lớn hơn 0 tại cửa hàng đang hoạt động, và chọn cửa hàng còn hàng gần khu vực giao nhất theo tọa độ. Kho không được tính là nơi còn hàng.
+Trang MUST tính còn hàng từ tồn kho lớn hơn 0 tại cửa hàng đang hoạt động và đang nhận đơn trực tuyến, và chọn cửa hàng còn hàng gần khu vực giao nhất theo tọa độ. Kho không được tính là nơi còn hàng.
 
 #### Scenario: Còn hàng gần khách
 
-- **WHEN** cửa hàng còn hàng gần nhất cách khu vực giao dưới 100 km
+- **WHEN** cửa hàng còn hàng gần nhất cách khu vực giao dưới bán kính giao trong Cài đặt
 - **THEN** trang hiện tên cửa hàng, số km và cho thêm vào giỏ
 
 #### Scenario: Hết hàng
