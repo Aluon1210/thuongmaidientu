@@ -66,6 +66,11 @@ return [
 
         'mariadb' => [
             'driver' => 'mariadb',
+            // backup:run: chup nhat quan, khong khoa bang luc dang ban. DB_DUMP_PATH la thu muc chua mariadb-dump.
+            'dump' => [
+                'use_single_transaction' => true,
+                'dump_binary_path' => env('DB_DUMP_PATH', ''),
+            ],
             'url' => env('DB_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3306'),

@@ -170,3 +170,66 @@ Kết quả đúng là `3306/tcp -> 127.0.0.1:3306`.
 - Đặt `APP_URL` đúng tên miền thật, vì địa chỉ ảnh được ghép từ giá trị này.
 - Đặt `upload_max_filesize` của PHP từ 5M trở lên (`post_max_size` lớn hơn mức đó).
 - Ảnh nằm ở thư mục `storage/app/public`, không nằm trong cơ sở dữ liệu. Bản sao lưu theo `config/backup.php` đã gồm thư mục này; nếu sao lưu bằng cách khác thì nhớ lấy cả thư mục đó.
+
+## 8. Sao lưu và khôi phục (VH-02)
+
+### Sao lưu gồm gì, chạy lúc nào
+
+- Mỗi ngày (cần `php artisan schedule:run` chạy mỗi phút): 01:00 dọn bản cũ, 01:30 sao lưu, 03:00 kiểm tra. Một tệp `.zip` gồm bản xuất cơ sở dữ liệu (`db-dumps/`) và ảnh tải lên (`storage/app/public`).
+- Không gồm `.env`, `APP_KEY`, mã nguồn (đã ở Git), `vendor`, `node_modules`.
+- Luôn lưu trên máy ở `storage/app/private/khoinghiep`. Điền `SAO_LUU_*` trong `.env` thì lưu thêm một bản ở nơi lưu trữ tương thích S3, nên là nhà cung cấp khác với máy chủ.
+- Bản sao lưu mới nhất quá 1 ngày, quá 5000 MB hoặc không kết nối được ở bất kỳ nơi nào thì người trực (`NGUOI_TRUC_EMAIL`) nhận thư.
+- Máy chủ cần có lệnh `mariadb-dump` (gói `mariadb-client`); nằm ngoài `PATH` thì ghi thư mục chứa nó vào `DB_DUMP_PATH`.
+
+### Cất `APP_KEY` và mật khẩu sao lưu
+
+Số CCCD trong cơ sở dữ liệu được mã hóa bằng `APP_KEY`. **Mất `APP_KEY` thì không đọc lại được**, dù còn bản sao lưu. Tệp `.zip` được mã hóa bằng `BACKUP_ARCHIVE_PASSWORD`; mất mật khẩu thì không mở được tệp.
+
+Chủ cất cả hai giá trị ngoài máy chủ và ngoài nơi lưu bản sao lưu: trong trình quản lý mật khẩu của chủ, kèm một bản giấy cất nơi an toàn. Đổi giá trị nào thì cập nhật cả hai chỗ, và giữ giá trị cũ cho các bản sao lưu cũ.
+
+### Đặt nơi lưu trữ (làm một lần)
+
+1. Tạo thùng chứa **riêng tư** và một khóa truy cập chỉ có quyền trên thùng đó.
+2. Ghi vào `.env` trên máy chủ: `SAO_LUU_KEY`, `SAO_LUU_SECRET`, `SAO_LUU_BUCKET`, `SAO_LUU_REGION`, `SAO_LUU_ENDPOINT` (địa chỉ S3 của nhà cung cấp), `SAO_LUU_PATH_STYLE=true` nếu nhà cung cấp yêu cầu, và `BACKUP_ARCHIVE_PASSWORD`. Chạy `php artisan config:clear` (hoặc `config:cache` nếu đang dùng).
+3. Chạy `php artisan backup:run`, rồi `php artisan backup:list`: cả `local` và `sao_luu` phải có bản mới và ở trạng thái khỏe.
+
+### Khôi phục lên máy khác
+
+1. Cài máy theo mục 1 và 2 (hoặc tài liệu máy chủ), **chưa** chạy dữ liệu mẫu. Trong `.env` ghi đúng `APP_KEY` cũ, `BACKUP_ARCHIVE_PASSWORD`, `SAO_LUU_*` và thông tin cơ sở dữ liệu mới. Không chạy `php artisan key:generate`.
+2. Tải bản mới nhất (hoặc tải bằng trang quản lý của nhà cung cấp):
+
+   ```powershell
+   php artisan tinker --execute "file_put_contents('sao-luu.zip', Storage::disk('sao_luu')->readStream(collect(Storage::disk('sao_luu')->files('khoinghiep'))->sort()->last()));"
+   ```
+
+3. Giải nén. Lệnh đứng chờ: gõ mật khẩu sao lưu rồi nhấn Enter.
+
+   ```powershell
+   php -r '$z = new ZipArchive; ($z->open($argv[1]) === true && $z->setPassword(trim(fgets(STDIN))) && $z->extractTo($argv[2])) or exit(1);' sao-luu.zip khoi-phuc
+   ```
+
+4. Nạp cơ sở dữ liệu. **Lệnh này ghi đè các bảng đang có**, kiểm tra kỹ tên máy và tên cơ sở dữ liệu trước khi chạy. Trên máy chủ Linux:
+
+   ```bash
+   mariadb -h <máy> -u <người dùng> -p <cơ sở dữ liệu> < khoi-phuc/db-dumps/mariadb-khoinghiep.sql
+   ```
+
+   MariaDB chạy trong Docker (PowerShell; không dùng `Get-Content | docker exec` vì hỏng chữ có dấu):
+
+   ```powershell
+   docker cp khoi-phuc/db-dumps/mariadb-khoinghiep.sql <tên container>:/tmp/khoi-phuc.sql
+   ```
+
+   ```powershell
+   docker exec <tên container> sh -c 'mariadb -uroot -p$MARIADB_ROOT_PASSWORD khoinghiep < /tmp/khoi-phuc.sql'
+   ```
+
+5. Chép nội dung `khoi-phuc/storage/app/public` vào `storage/app/public`, rồi chạy `php artisan storage:link`, `php artisan optimize:clear` và `php artisan queue:restart`.
+6. Kiểm tra: đăng nhập trang quản trị, mở hồ sơ một nhân viên có CCCD (đọc được là đúng `APP_KEY`), mở một sản phẩm có ảnh.
+7. Xóa `sao-luu.zip`, thư mục `khoi-phuc` và `/tmp/khoi-phuc.sql`: chúng chứa dữ liệu khách hàng và nhân viên.
+
+### Kết quả khôi phục thử
+
+Ngày 28/12/2026, trên máy phát triển, giữa hai MariaDB 11.8 tạm trong Docker với dữ liệu mẫu nhỏ (60 bảng, 10 tài khoản, 1 ảnh): sao lưu khoảng 3 giây; khôi phục từ lúc tạo MariaDB trống đến lúc kiểm xong **13 giây**. Đăng nhập được, đọc đúng CCCD với cùng `APP_KEY` (khóa khác thì không đọc được), mở được ảnh.
+
+Chưa đo: thời gian dựng máy chủ, tải tệp từ nơi lưu trữ thật và dữ liệu thật. Khi có máy chủ (VH-01) và nơi lưu trữ (QĐ-17), khôi phục thử lại và ghi số phút vào đây.
