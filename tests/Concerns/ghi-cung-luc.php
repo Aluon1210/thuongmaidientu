@@ -1,6 +1,6 @@
 <?php
 
-// Mot "nguoi bam nut" chay o tien trinh rieng cho GhiKhoCungLucTest: xac-nhan <don> <nguoi> | khach-huy <don> <khach> | nhap-ton <don vi> <nguoi> <bien the> | duyet <phieu nhap> <nguoi> <bien the> | hoan-thanh <phieu nhap> <chu> | duyet-nhap, tu-choi-nhap <phieu nhap> <chu> | chi <nha cung cap> <nguoi> <so tien> | duyet-kiem-ke <phieu> <chu> | kiem-ke <don vi> <chu> | cong-dem <phieu> <chu> <bien the> | duyet-chuyen, nhan-chuyen <phieu> <chu> | dat-muc <don vi> <chu> <bien the> | mo-ca <don vi> <nguoi> | chuyen <don> <nguoi> <don vi moi> | tu-choi <don> <chu> <don vi da thay> | gui-danh-gia <san pham> <khach> | tra-loi <danh gia> <chu> | doi-diem <khach> <thu ngan> <so diem> <don, 0 la lap don moi> | vao-lam <don vi> <nguoi> | tra-quay <don> <thu ngan> <don vi> <dong> <so> | dong-ca <ca> <thu ngan> <so dem> | xac-nhan-ca <ca> <quan ly> | giao-xong <don> <nguoi giao> | nhan-thu-ho <khoan> <thu ngan> <don vi> | chan-ip <ip> <chu>.
+// Mot "nguoi bam nut" chay o tien trinh rieng cho GhiKhoCungLucTest: xac-nhan <don> <nguoi> | khach-huy <don> <khach> | nhap-ton <don vi> <nguoi> <bien the> | duyet <phieu nhap> <nguoi> <bien the> | hoan-thanh <phieu nhap> <chu> | duyet-nhap, tu-choi-nhap <phieu nhap> <chu> | chi <nha cung cap> <nguoi> <so tien> | duyet-kiem-ke <phieu> <chu> | kiem-ke <don vi> <chu> | cong-dem <phieu> <chu> <bien the> | duyet-chuyen, nhan-chuyen <phieu> <chu> | dat-muc <don vi> <chu> <bien the> | mo-ca <don vi> <nguoi> | chuyen <don> <nguoi> <don vi moi> | tu-choi <don> <chu> <don vi da thay> | gui-danh-gia <san pham> <khach> | tra-loi <danh gia> <chu> | doi-diem <khach> <thu ngan> <so diem> <don, 0 la lap don moi> | vao-lam <don vi> <nguoi> | tra-quay <don> <thu ngan> <don vi> <dong> <so> | dong-ca <ca> <thu ngan> <so dem> | xac-nhan-ca <ca> <quan ly> | giao-xong <don> <nguoi giao> | nhan-thu-ho <khoan> <thu ngan> <don vi> | tien-ve <ma giao dich> <nguoi> | chan-ip <ip> <chu>.
 
 use App\Actions\ChiNhaCungCap;
 use App\Actions\ChonSanPham;
@@ -24,6 +24,7 @@ use App\Modules\Nen\Models\User;
 use App\Modules\NoiDung\Actions\GuiDanhGia;
 use App\Modules\NoiDung\Actions\KiemDuyetNoiDung;
 use App\Modules\NoiDung\Models\DanhGia;
+use App\Modules\ThanhToan\Actions\DoiChieuTienVe;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -101,6 +102,12 @@ try {
         app(CaLamViec::class)->xacNhan($nguoi, (int) $doiTuong);
     } elseif ($viec === 'chan-ip') {
         app(ChanIp::class)->chan($nguoi->workAt(OrgUnit::query()->whereNull('parent_id')->firstOrFail()), $doiTuong, 'cùng lúc', 60, '10.0.0.1');
+    } elseif ($viec === 'tien-ve') {
+        DB::transaction(function () use ($doiTuong, $nguoi): void {
+            // Cho tien trinh cha tha khoa roi ca hai cung ghi mot ma.
+            DB::table('users')->where('id', $nguoi->id)->sharedLock()->get();
+            app(DoiChieuTienVe::class)->nhan(1000, 'x', $doiTuong, $nguoi);
+        });
     } elseif ($viec === 'mo-ca') {
         app(CaLamViec::class)->mo($nguoi->workAt(OrgUnit::query()->findOrFail($doiTuong)), 100);
     } elseif ($viec === 'dat-muc') {

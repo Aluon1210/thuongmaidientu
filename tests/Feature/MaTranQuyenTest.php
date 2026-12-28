@@ -65,6 +65,7 @@ class MaTranQuyenTest extends TestCase
         'admin/dat-quy-tac-hoa-hong' => 'chu',
         'admin/doanh-so-cua-toi' => 'tn tk kt ql qa qb hn chu',
         'admin/doanh-so-nhan-vien' => self::QUAN_LY,
+        'admin/doi-chieu-chuyen-khoan' => 'kt ql qa qb hn chu',
         'admin/doi-tra-hang' => self::BAN_QUAY,
         'admin/don-hang' => 'tn kt ql qa qb hn chu',
         'admin/don-trong-ca' => self::BAN_QUAY,

@@ -16,4 +16,4 @@ Lớp mới đặt trong `App\Modules\ThanhToan`. Cách dùng chung cho mọi m�
 
 ## Mã
 
-`Actions/GhiThanhToan`, `Actions/DoiChieuTienVe` (đối chiếu tiền về), `Support/MaQrChuyenKhoan` (mã QR chuyển khoản theo chuẩn VietQR), trang `Filament/Pages/TienVeChuaKhop` và `HoanTien`, sự kiện `Events/TienDaVe`, `Http/Controllers/BaoTienVeController`.
+`Actions/GhiThanhToan`, `Actions/DoiChieuTienVe` (đối chiếu tiền về), `Support/MaQrChuyenKhoan` (mã QR chuyển khoản theo chuẩn VietQR), trang `Filament/Pages/TienVeChuaKhop`, `DoiChieuChuyenKhoan` (đối chiếu sao kê khoản gõ tay) và `HoanTien`, sự kiện `Events/TienDaVe`, `Http/Controllers/BaoTienVeController`.

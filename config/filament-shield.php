@@ -24,6 +24,7 @@ use App\Modules\Nen\Filament\Pages\BangCongNhanVien;
 use App\Modules\Nen\Filament\Pages\GiamSatTruyCap;
 use App\Modules\NoiDung\Filament\Resources\BinhLuan\BinhLuanResource;
 use App\Modules\NoiDung\Filament\Resources\DanhGia\DanhGiaResource;
+use App\Modules\ThanhToan\Filament\Pages\DoiChieuChuyenKhoan;
 use App\Modules\ThanhToan\Filament\Pages\TienVeChuaKhop;
 use BezhanSalleh\FilamentShield\Resources\Roles\RoleResource;
 use Filament\Widgets\AccountWidget;
@@ -272,6 +273,8 @@ return [
             ConHang::class,
             // Dung quyen XuLy:TienVe o muc custom_permissions.
             TienVeChuaKhop::class,
+            // Cung dung quyen XuLy:TienVe.
+            DoiChieuChuyenKhoan::class,
             // Dung quyen duyet chung cua QuyTacDuyet (KHO-07).
             PhieuChoDuyet::class,
             // Dung CaLamViec::QUYEN (QUAY-01).
@@ -339,7 +342,7 @@ return [
         'TraCuu:DonHang' => 'Tra cứu hóa đơn và bảo hành (mọi cửa hàng)',
         'Duyet:ChungTu' => 'Duyệt phiếu kho, giảm giá, hủy đơn',
         'ChamCong:Sua' => 'Xem bảng công và sửa giờ chấm công của nhân viên',
-        'XuLy:TienVe' => 'Xem và xử lý tiền chuyển khoản chưa khớp đơn (chỉ ở đơn vị gốc)',
+        'XuLy:TienVe' => 'Tiền chuyển khoản: đơn vị gốc xử lý và đối chiếu sao kê; cửa hàng chỉ xem đối chiếu',
         'XuLy:HoaDon' => 'Xem hóa đơn điện tử chưa gửi được và gửi lại',
         'View:TongQuan' => 'Xem bảng tổng quan (gồm lãi gộp)',
         'View:DoanhSoTheoNguoiBan' => 'Xem doanh số từng nhân viên',
