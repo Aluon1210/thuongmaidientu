@@ -69,8 +69,17 @@ class TrangSanPhamTest extends TestCase
         DB::table('ton_kho')->whereIn('bien_the_id', $bienThe)->delete();
         DB::table('ton_kho')->insert(['bien_the_id' => $bienThe[0], 'don_vi_id' => DB::table('org_units')->where('code', 'A11')->value('id'), 'so_luong' => 5]);
 
+        DB::table('org_units')->where('code', 'A11')->update(['phone' => '024 3333 4444']);
+
         Livewire::test('pages::san-pham', ['duongDan' => self::MA])
-            ->assertSee('Hết quanh phường Cầu Giấy')->assertDontSee('Hết quanh bạn');
+            ->assertSee('Hết quanh phường Cầu Giấy')->assertDontSee('Hết quanh bạn')
+            ->assertSee('Đổi nơi giao')
+            ->assertSeeHtml('<a class="nut nut-vien" href="tel:02433334444">');
+    }
+
+    public function test_giao_duoc_thi_khong_moi_doi_noi_giao(): void
+    {
+        Livewire::test('pages::san-pham', ['duongDan' => self::MA])->assertSee('Mua ngay')->assertDontSee('Đổi nơi giao');
     }
 
     public function test_them_vao_gio_va_het_hang_thi_khoa_nut(): void
@@ -98,7 +107,11 @@ class TrangSanPhamTest extends TestCase
             $id[$ten] = DB::table('bien_the')->insertGetId(array_merge($goc, ['id' => null, 'thuoc_tinh_1' => $a, 'thuoc_tinh_2' => $b, 'ma_hang' => "THU-$i", 'ma_vach' => null, 'dang_hoat_dong' => true]));
         }
 
+        DB::table('bien_the')->whereIn('id', [$id['512 Đen'], $id['512 Trắng']])->update(['gia_ban' => 30_000_000]);
+
         $trang = Livewire::withQueryParams(['bt' => (string) $id['512 Đen']])->test('pages::san-pham', ['duongDan' => self::MA]);
+        // Gia chi ghi o hai nut dung luong; hai nut mau cung gia nen khong ghi.
+        $this->assertSame(2, substr_count($trang->html(), '<small class="so">'));
         [$dungLuong, $mau] = $trang->instance()->nhomChon;
 
         $this->assertSame([$id['256 Đen'], $id['512 Đen']], array_column($dungLuong['luaChon'], 'id'));
