@@ -248,7 +248,11 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
     {
         $nhom = $this->danhMuc['nhom'][$this->nhom] ?? null;
         $coSan = $this->luaChon();
-        $ds = [];
+        // "Con hang, giao duoc" dung dau: la nhom quyet dinh mua duoc hay khong.
+        $ds = [['khoa' => 'kho', 'bien' => 'kho', 'ten' => 'Còn hàng, giao được', 'lua_chon' => [
+            'giao' => 'Giao được đến '.Str::lcfirst($this->noiGiao['ten']),
+            'gan' => 'Còn trong 5 km quanh '.(\App\Modules\DonTrucTuyen\Support\NoiGiao::daChon() ? 'bạn' : Str::lcfirst($this->noiGiao['ten'])),
+        ]]];
 
         if ($nhom) {
             $ds[] = ['khoa' => 'con', 'bien' => 'con', 'ten' => $nhom['nhan_con'], 'lua_chon' => $nhom['con']];
@@ -273,10 +277,6 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
             array_map(fn (int $t) => $t ? $t.' tháng' : 'Không bảo hành', $baoHanh),
         )];
         $ds[] = ['khoa' => 'sao', 'bien' => 'sao', 'ten' => 'Đánh giá', 'lua_chon' => ['4.5' => 'Từ 4,5 sao', '4' => 'Từ 4 sao']];
-        $ds[] = ['khoa' => 'kho', 'bien' => 'kho', 'ten' => 'Còn hàng', 'lua_chon' => [
-            'giao' => 'Giao được đến '.Str::lcfirst($this->noiGiao['ten']),
-            'gan' => 'Còn trong 5 km quanh '.(\App\Modules\DonTrucTuyen\Support\NoiGiao::daChon() ? 'bạn' : Str::lcfirst($this->noiGiao['ten'])),
-        ]];
 
         return $ds;
     }
@@ -405,19 +405,13 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
             <p class="dau-nhom__phu">@include('partials.dang-xem-quanh', ['tenKhu' => Str::lcfirst($this->noiGiao['ten'])])</p>
         @endif
 
-        <div class="chip-nhom" role="group" aria-label="{{ $nhomDangXem['nhan_con'] ?? 'Danh mục' }}">
-            @if ($nhomDangXem)
+        @if ($nhomDangXem)
+            <div class="chip-nhom" role="group" aria-label="{{ $nhomDangXem['nhan_con'] }}">
                 @foreach ($nhomDangXem['con'] as $idCon => $tenCon)
                     <button type="button" wire:key="chip-{{ $idCon }}" wire:click="batCon('{{ $idCon }}')" aria-pressed="{{ in_array($idCon, $con, true) ? 'true' : 'false' }}">{{ $tenCon }}</button>
                 @endforeach
-            @else
-                @foreach ($dsNhom as $idNhom => $n)
-                    <a href="{{ route('cua-hang', ['nhom' => $idNhom]) }}" wire:key="chip-{{ $idNhom }}" wire:click.prevent="chonNhom('{{ $idNhom }}')">
-                        <svg class="bt-nho" aria-hidden="true"><use href="#{{ $n['bieu_tuong'] }}"/></svg>{{ $n['ten'] }}
-                    </a>
-                @endforeach
-            @endif
-        </div>
+            </div>
+        @endif
 
         <div class="bo-cuc">
             <aside
@@ -435,7 +429,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
                 </div>
 
                 <div class="bo-loc__than">
-                    <nav class="cay" aria-labelledby="tieu-de-cay">
+                    <nav @class(['cay', 'cay--goc' => ! $nhomDangXem]) aria-labelledby="tieu-de-cay">
                         <h2 id="tieu-de-cay">Danh mục</h2>
                         <ul>
                             <li>
@@ -465,7 +459,8 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
                     </nav>
 
                     @foreach ($trang['nhomLoc'] as $nl)
-                        <details class="nhom-loc" open wire:ignore.self wire:key="loc-{{ $nl['khoa'] }}">
+                        {{-- Khoa theo danh muc de doi danh muc thi lai chi mo hai nhom dau. --}}
+                        <details class="nhom-loc" @if ($loop->index < 2) open @endif wire:ignore.self wire:key="loc-{{ $nhom }}-{{ $nl['khoa'] }}">
                             <summary>
                                 {{ $nl['ten'] }}
                                 @if ($soDangChon = $trang['soChon'][$nl['khoa']])
@@ -473,19 +468,24 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
                                 @endif
                                 <svg class="bt-nho" aria-hidden="true"><use href="#i-xuong"/></svg>
                             </summary>
-                            <fieldset>
+                            <fieldset x-data="{ het: false }" x-bind:class="{ 'het': het }">
                                 <legend class="an-chu">{{ $nl['ten'] }}</legend>
                                 @foreach ($nl['lua_chon'] as $giaTri => $nhan)
                                     @php
                                         $giaTri = (string) $giaTri;
                                         $soLuong = $trang['dem'][$nl['khoa']][$giaTri] ?? 0;
+                                        $dangTick = in_array($giaTri, $this->{$nl['bien']}, true);
                                     @endphp
-                                    <label class="lua-chon" wire:key="lc-{{ $nl['khoa'] }}-{{ $giaTri }}">
-                                        <input type="checkbox" value="{{ $giaTri }}" wire:model.live="{{ $nl['bien'] }}" @disabled($soLuong === 0 && ! in_array($giaTri, $this->{$nl['bien']}, true))>
+                                    {{-- Lua chon dang tick luon hien, du nam ngoai 6 cai dau. --}}
+                                    <label @class(['lua-chon', 'lua-chon--thua' => $loop->index >= 6 && ! $dangTick]) wire:key="lc-{{ $nl['khoa'] }}-{{ $giaTri }}">
+                                        <input type="checkbox" value="{{ $giaTri }}" wire:model.live="{{ $nl['bien'] }}" @disabled($soLuong === 0 && ! $dangTick)>
                                         <span>{{ $nhan }}</span>
                                         <small class="so">{{ $soLuong }}</small>
                                     </label>
                                 @endforeach
+                                @if (count($nl['lua_chon']) > 6)
+                                    <button type="button" class="chu-lien-ket xem-them-loc" x-on:click="het = ! het" x-bind:aria-expanded="het" x-text="het ? 'Thu gọn' : 'Xem thêm'">Xem thêm</button>
+                                @endif
                             </fieldset>
                             @if ($nl['khoa'] === 'gia')
                                 <form class="gia-tu-chon" wire:submit="apDungGia">
