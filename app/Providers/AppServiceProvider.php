@@ -30,13 +30,18 @@ use App\Modules\NoiDung\Models\BinhLuan;
 use App\Modules\NoiDung\Models\ChuyenMuc;
 use App\Modules\NoiDung\Models\DanhGia;
 use App\Modules\ThanhToan\Events\TienDaVe;
+use BezhanSalleh\FilamentShield\Resources\Roles\Pages\ListRoles;
 use Carbon\CarbonImmutable;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Support\Facades\FilamentView;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Auth\EloquentUserProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Hashing\Hasher;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\DevCommands;
@@ -95,6 +100,14 @@ class AppServiceProvider extends ServiceProvider
                 $o->extraAttributes(['translate' => 'no'], merge: true);
             }
         };
+        // Nut nho va bang vai tro cua Shield (khong sua duoc trong thu vien): VH-17.
+        FilamentView::registerRenderHook(PanelsRenderHook::STYLES_AFTER, fn (): View => view('filament.nut-bam'));
+        Table::configureUsing(function (Table $table): void {
+            if ($table->getLivewire() instanceof ListRoles) {
+                $table->stackedOnMobile();
+            }
+        });
+
         TextColumn::configureUsing($giuNguyen);
         TextEntry::configureUsing($giuNguyen);
 

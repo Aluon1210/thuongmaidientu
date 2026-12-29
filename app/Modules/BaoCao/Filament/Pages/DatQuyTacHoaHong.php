@@ -65,6 +65,8 @@ class DatQuyTacHoaHong extends Page implements HasTable
     {
         return $table
             ->query(fn (): Builder => NhomHang::query())
+            // Man hinh hep: moi dong thanh mot the, nut cuoi dong khong bi day ra ngoai khung.
+            ->stackedOnMobile()
             ->emptyStateHeading('Chưa có nhóm hàng nào.')
             ->columns([
                 TextColumn::make('ten')->label('Nhóm hàng')
