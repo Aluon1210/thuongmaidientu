@@ -256,6 +256,53 @@ class DatHangTest extends TestCase
         Livewire::test('noi-giao')->assertSee('cách mọi cửa hàng từ 100 km');
     }
 
+    public function test_gio_noi_cua_hang_se_giao_khop_voi_luc_dat_va_khong_ghi_gi(): void
+    {
+        // A01 gan hon nhung khong co mon, nen phai noi cua hang co du hang.
+        GioHang::them($this->bienThe);
+        $ten = DB::table('org_units')->where('code', 'A02')->value('name');
+
+        $trang = $this->dien(User::factory()->create())
+            ->assertSee('Tổng cộng')->assertSee('Giao đến đâu?')
+            ->assertSeeHtmlInOrder(['Giao bởi', e($ten), 'cửa hàng gọi xác nhận trước khi giao']);
+        $this->assertSame(0, DB::table('don_hang')->count());
+
+        $trang->call('datHang')->assertHasNoErrors();
+        $this->assertSame($this->donVi('A02'), (int) DB::table('don_hang')->value('don_vi_id'));
+    }
+
+    public function test_gio_bao_thieu_ngay_canh_mon(): void
+    {
+        $air = $this->bienTheCua('iphone-air-256gb');
+        GioHang::them($air);
+        GioHang::them($this->bienThe);
+
+        $trang = $this->dien(User::factory()->create())
+            ->assertDontSee('Giao bởi')->assertSee('có đủ cả giỏ');
+        $this->assertSame([$air], $trang->instance()->giaoHang['thieu']);
+        $this->assertSame(1, substr_count($trang->html(), 'Không đủ hàng để giao cùng giỏ này'));
+    }
+
+    public function test_bo_mon_roi_hoan_tac_thi_mon_tro_lai_dung_so_luong(): void
+    {
+        GioHang::them($this->bienThe);
+        GioHang::dat($this->bienThe, 3);
+
+        $trang = $this->dien(User::factory()->create())
+            ->call('doiSoLuong', $this->bienThe, 0)
+            ->assertSee('Giỏ hàng đang trống')->assertSee('Đã bỏ')->assertSee('Hoàn tác');
+        $this->assertSame([], GioHang::lay());
+
+        $trang->call('hoanTac')->assertHasNoErrors()->assertDontSee('Đã bỏ');
+        $this->assertSame([$this->bienThe => 3], GioHang::lay());
+
+        // Mon ngung ban giua chung thi noi ro, khong im lang.
+        $trang->call('doiSoLuong', $this->bienThe, 0);
+        DB::table('bien_the')->where('id', $this->bienThe)->update(['dang_hoat_dong' => false]);
+        $trang->call('hoanTac')->assertHasErrors('hoan_tac');
+        $this->assertSame([], GioHang::lay());
+    }
+
     private function phuong(string $tinh): int
     {
         return (int) array_key_first(TinhPhuong::phuong((int) array_search($tinh, TinhPhuong::tinh(), true)));
