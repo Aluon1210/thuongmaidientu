@@ -1307,3 +1307,50 @@ Chủ bỏ mã PIN ngày 25/12/2026 vì làm chậm việc bán hàng. Mục 1, 
 **Làm:** (1) tính còn hàng từng phiên bản trong hộp chọn bằng cùng cách của trang chi tiết; dòng bị khóa ghi "Hết quanh bạn". (2) thêm `.ct-kho{position:relative}`, soát các khung `overflow:auto` khác chứa `.an-chu`. (3) thông báo tự tắt sau khoảng 4 giây, có nút đóng và liên kết "Xem giỏ hàng".
 **Được sửa:** `TrangMuaHang.php`, `partials/hop-chon.blade.php`, `resources/css/cua-hang.css`, `components/dau-trang.blade.php`, kiểm thử · **Không làm:** đổi danh sách phiên bản thành nút chọn theo nhóm, đổi `NoiGiao` hay giỏ hàng (thuộc WEB-14).
 **Xong khi:** kiểm thử: phiên bản chỉ còn ở cửa hàng ngoài vùng giao thì hộp chọn khóa dòng đó; trang chi tiết 1280px có `scrollHeight` sát chân trang; thông báo tự tắt và có nút đóng. Ảnh 390px và 1280px. `composer ci:check` đạt.
+
+## 12. Trang khách: 15 lỗi "Nên sửa" của bản rà soát thiết kế (phiên điều phối lập 29/12/2026)
+
+**Dùng để:** sửa 15 lỗi mức "Nên sửa" trong bản rà soát thiết kế trang khách (`.impeccable/critique/2026-12-29T04-47-38Z__127-0-0-1.md`). Đợt 20. Chia thẻ theo tệp để năm thẻ chạy song song; `resources/css/cua-hang.css` dùng chung, mỗi thẻ chỉ sửa khối luật của phần mình và thêm luật mới vào cuối khối đó.
+
+| Mã | Module | Việc | Điểm | Người giữ |
+|---|---|---|---|---|
+| WEB-16 | WEB · Mua hàng | Giỏ hàng nói ai giao, tổng cộng, hoàn tác khi bỏ món, kiểm tra giao được ngay khi có nơi giao | 3 | – |
+| WEB-17 | WEB · Mua hàng | Trang chi tiết: giá đúng hàng lựa chọn, giá và nút mua trong màn đầu điện thoại, không thành ngõ cụt khi hết quanh | 2 | – |
+| WEB-18 | WEB · Mua hàng | Trang chủ và trang cửa hàng: bớt danh sách cửa hàng, bỏ danh mục lặp, bộ lọc gọn | 2 | – |
+| WEB-19 | WEB · Mua hàng | Thêm nhanh chọn theo nhóm như trang chi tiết, tên phiên bản không lặp, lỗi thêm giỏ nói đúng một lý do | 3 | – |
+| WEB-20 | WEB · Mua hàng | Đầu trang điện thoại gọn, ẩn khi cuộn xuống; chỗ hỏi trợ giúp | 2 | – |
+
+### WEB-16 · Giỏ hàng nói ai giao, tổng cộng, hoàn tác khi bỏ món, kiểm tra giao được sớm (3)
+
+**Lỗi:** "Tạm tính" không có tổng cuối; giỏ không nói cửa hàng nào giao, không nói cửa hàng sẽ gọi xác nhận; bấm "Xóa" là mất món, không hoàn tác; thiếu hàng hay ngoài vùng chỉ lộ ra khi bấm đặt (`⚡gio-hang.blade.php:145,152,165-175`, `DatHang::chonCuaHang`).
+**Quyết định (điều phối tự chốt 29/12):** đổi "Tạm tính" thành "Tổng cộng" (chưa có phí giao nên không thêm dòng phí). Khi đã có nơi giao, chạy bản chỉ đọc của `DatHang::chonCuaHang` (không ghi gì, không giữ hàng) và hiện "Giao bởi {cửa hàng} ({km} km) · cửa hàng gọi xác nhận trước khi giao", hoặc báo thiếu cạnh đúng món. Bỏ món thì hiện "Đã bỏ {tên}. Hoàn tác" khoảng 5 giây. Thêm tiêu đề "Giao đến đâu?" cho khối địa chỉ.
+**Được sửa:** `⚡gio-hang.blade.php`, `DatHang.php` (chỉ tách phần chọn cửa hàng thành hàm dùng chung, không đổi cách chọn hay cách tính tiền), khối CSS giỏ hàng, kiểm thử · **Không làm:** phí giao, đổi luật chọn cửa hàng, `NoiGiao`, các trang khác.
+**Xong khi:** kiểm thử: giỏ có nơi giao hiện đúng cửa hàng sẽ giao (khớp cửa hàng mà đặt hàng chọn); thiếu hàng báo cạnh món; bỏ món rồi hoàn tác thì món trở lại đúng số lượng. Ảnh 390px và 1280px. `composer ci:check` đạt.
+
+### WEB-17 · Trang chi tiết: giá đúng hàng, mua được ngay màn đầu, không ngõ cụt (2)
+
+**Lỗi:** giá ghi ở nhóm màu (5 nút cùng một giá) thay vì nhóm dung lượng là nơi giá đổi (`⚡san-pham.blade.php:326`); trên 390px giá ở khoảng y 630, nút "Mua ngay" ở y 1.077, thanh mua dính chỉ hiện sau khi cuộn qua nút (`:238`); khi hết quanh khách thì hai nút khóa, không có gì làm tiếp (`:334-357`).
+**Làm:** chỉ ghi giá (hoặc phần chênh "+X đ") ở nhóm lựa chọn có giá khác nhau. Thanh mua dính hiện bất cứ lúc nào khối nút mua không nằm trong màn hình (trên hoặc dưới), dùng `IntersectionObserver`. Khi không giao được: thêm nút "Đổi nơi giao" (mở hộp chọn nơi giao, sự kiện `mo-noi-giao`) và liên kết gọi cửa hàng gần nhất còn hàng (số điện thoại thật của cửa hàng trong dữ liệu).
+**Được sửa:** `⚡san-pham.blade.php`, khối CSS `.ct-*`, kiểm thử · **Không làm:** gợi ý món tương tự, đổi cách tính giao được, hộp chọn ở thẻ sản phẩm (WEB-19).
+**Xong khi:** kiểm thử: giá chỉ hiện ở nhóm có giá khác nhau; khi không giao được có "Đổi nơi giao" và số gọi cửa hàng. Ảnh 390px cho thấy thanh mua ngay khi mở trang. `composer ci:check` đạt.
+
+### WEB-18 · Trang chủ và trang cửa hàng gọn hơn (2)
+
+**Lỗi:** trang chủ liệt kê cả 50 cửa hàng, ở 390px chiếm gần nửa trang (`⚡trang-chu.blade.php:234-251`); danh mục lặp ở thanh danh mục, ô danh mục, cây bên trái và chip (`⚡trang-chu.blade.php:89-93,152-165`, `⚡cua-hang.blade.php:374-378,405-417,435-462`); bộ lọc mở sẵn cả 7 nhóm, khoảng 2.160px, nhóm màu 17 lựa chọn, "Còn hàng, giao được" nằm cuối (`⚡cua-hang.blade.php:465`, `nhomLoc()` 247-282).
+**Quyết định (điều phối tự chốt 29/12):** trang chủ hiện 3 cửa hàng gần nhất, phần còn lại thu trong nút "Xem tất cả {n} cửa hàng" mở ngay tại chỗ (chưa làm trang tìm cửa hàng riêng). Trang chủ bỏ thanh danh mục trùng với ô danh mục (giữ ô). Trang cửa hàng trên máy tính: cây bên trái bỏ cấp đầu khi thanh danh mục đang hiện; chip chỉ cho danh mục con. Bộ lọc: "Còn hàng, giao được" lên đầu; chỉ mở hai nhóm đầu; nhóm nhiều hơn 6 lựa chọn hiện 6 và nút "Xem thêm".
+**Được sửa:** `⚡trang-chu.blade.php`, `⚡cua-hang.blade.php` (trừ câu "Đang xem quanh" của WEB-14), khối CSS trang chủ, cửa hàng, bộ lọc, kiểm thử · **Không làm:** trang tìm cửa hàng, đổi cách lọc hay đếm, thẻ sản phẩm.
+**Xong khi:** kiểm thử: trang chủ hiện 3 cửa hàng và nút xem tất cả; bộ lọc giao được đứng đầu; lọc theo màu ẩn sau "Xem thêm" vẫn hoạt động. Ảnh 390px và 1280px. `composer ci:check` đạt.
+
+### WEB-19 · Thêm nhanh chọn theo nhóm, tên phiên bản không lặp, lỗi thêm giỏ rõ một lý do (3)
+
+**Lỗi:** hộp thêm nhanh liệt kê phẳng 10 dòng kiểu "iPhone 17 256GB - 512GB / Tím", khác trang chi tiết chọn dung lượng rồi màu (`partials/hop-chon.blade.php:50-58`); tên phiên bản lặp hoặc mâu thuẫn "iPhone 17 256GB - 256GB" (`TienIch::tenBienThe`); thêm giỏ lỗi thì báo gộp ba lý do (`TrangMuaHang::themBienThe`, `GioHang::them` trả `bool`).
+**Làm:** hộp thêm nhanh dùng nút chọn theo nhóm thuộc tính như `.ct-chon` của trang chi tiết, giữ cách tính "giao được" của WEB-15. `TienIch::tenBienThe` bỏ giá trị thuộc tính đã có trong tên sản phẩm. `GioHang::them` trả lý do (ví dụ một enum hoặc chuỗi mã) để báo đúng một câu: "Mỗi món tối đa {n} chiếc", "Giỏ tối đa {n} món", "Món này vừa ngừng bán". Cập nhật mọi nơi gọi.
+**Được sửa:** `partials/hop-chon.blade.php`, `TrangMuaHang.php`, `GioHang.php`, `TienIch.php` (chỉ `tenBienThe`), khối CSS hộp chọn, kiểm thử · **Không làm:** đổi tên sản phẩm trong dữ liệu, trang chi tiết (WEB-17), giỏ hàng (WEB-16).
+**Xong khi:** kiểm thử: hộp chọn có nhóm dung lượng và màu, phiên bản ngoài vùng giao vẫn khóa; `tenBienThe` không lặp giá trị đã có trong tên; ba lý do lỗi ra ba câu khác nhau. `composer ci:check` đạt.
+
+### WEB-20 · Đầu trang điện thoại gọn, ẩn khi cuộn xuống; chỗ hỏi trợ giúp (2)
+
+**Lỗi:** trên điện thoại phần dính (đầu trang khoảng 170px cộng thanh mua khoảng 70px) chiếm khoảng 240/844px; đầu trang dành 2 trong 4 chỗ cho ngôn ngữ và sáng tối (`components/dau-trang.blade.php:12-34`); không có chỗ hỏi trợ giúp nào ngoài số cửa hàng trong "Còn ở đâu" (`layouts/cua-hang.blade.php:47-80`).
+**Quyết định (điều phối tự chốt 29/12):** dưới 640px, hàng nơi giao và tìm kiếm ẩn khi cuộn xuống, hiện lại khi cuộn lên; chọn ngôn ngữ và sáng tối chuyển xuống chân trang, đầu trang giữ giỏ và tài khoản. Thêm cài đặt "Số điện thoại hỗ trợ" (để trống mặc định, chủ tự điền ở trang cài đặt kinh doanh) — chỉ hiện ở chân trang khi đã điền; không bịa số. Chân trang liệt kê các trang tĩnh đang có (`trang/{duongDan}`) như hiện nay.
+**Được sửa:** `components/dau-trang.blade.php`, `layouts/cua-hang.blade.php`, `BusinessSettings` và tệp thay đổi cài đặt cho trường mới, trang cài đặt kinh doanh (thêm một ô), khối CSS đầu trang và chân trang, kiểm thử · **Không làm:** viết nội dung chính sách giao hàng hay đổi trả, đổi giỏ hàng (WEB-16) hay trang chi tiết (WEB-17).
+**Xong khi:** kiểm thử: điện thoại không còn nút ngôn ngữ và sáng tối trên đầu trang mà có ở chân trang; số hỗ trợ chỉ hiện khi đã điền. Ảnh 390px khi cuộn xuống và cuộn lên. `composer ci:check` đạt.
