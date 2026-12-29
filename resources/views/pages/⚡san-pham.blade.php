@@ -342,7 +342,8 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
                             @elseif ($gan['km'] === null)
                                 Còn ở <span translate="no">{{ $gan['ten'] }}</span>
                             @else
-                                Hết quanh bạn · còn ở {{ $gan['ten'] }}
+                                {{-- Chua chon noi giao thi noi ro dang tinh quanh phuong mac dinh, nhu the san pham. --}}
+                                Hết quanh {{ \App\Modules\DonTrucTuyen\Support\NoiGiao::daChon() ? 'bạn' : \Illuminate\Support\Str::lcfirst($this->noiGiao['ten']) }} · còn ở {{ $gan['ten'] }}
                             @endif
                         </span>
                     </p>

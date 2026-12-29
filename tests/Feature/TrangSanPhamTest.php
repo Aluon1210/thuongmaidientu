@@ -62,6 +62,17 @@ class TrangSanPhamTest extends TestCase
         $trang->set('bt', (string) $bienThe[1])->assertSee('12.345.000đ');
     }
 
+    public function test_chua_chon_noi_giao_thi_het_quanh_ghi_ro_phuong_dang_xem(): void
+    {
+        $bienThe = DB::table('bien_the')->join('san_pham', 'san_pham.id', '=', 'bien_the.san_pham_id')
+            ->where('san_pham.duong_dan', self::MA)->pluck('bien_the.id');
+        DB::table('ton_kho')->whereIn('bien_the_id', $bienThe)->delete();
+        DB::table('ton_kho')->insert(['bien_the_id' => $bienThe[0], 'don_vi_id' => DB::table('org_units')->where('code', 'A11')->value('id'), 'so_luong' => 5]);
+
+        Livewire::test('pages::san-pham', ['duongDan' => self::MA])
+            ->assertSee('Hết quanh phường Cầu Giấy')->assertDontSee('Hết quanh bạn');
+    }
+
     public function test_them_vao_gio_va_het_hang_thi_khoa_nut(): void
     {
         $trang = Livewire::test('pages::san-pham', ['duongDan' => self::MA]);
