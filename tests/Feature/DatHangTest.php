@@ -6,6 +6,7 @@ use App\Modules\DonTrucTuyen\Support\GioHang;
 use App\Modules\DonTrucTuyen\Support\NoiGiao;
 use App\Modules\DonTrucTuyen\Support\TinhPhuong;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Settings\BusinessSettings;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;
@@ -153,7 +154,7 @@ class DatHangTest extends TestCase
 
     public function test_khach_chua_dang_nhap_thay_du_bieu_mau_va_chu_da_go_con_nguyen(): void
     {
-        $caiDat = app(\App\Modules\Nen\Settings\BusinessSettings::class);
+        $caiDat = app(BusinessSettings::class);
         $caiDat->nhan_tien_ngan_hang = '970436';
         $caiDat->nhan_tien_so_tai_khoan = '0011001234567';
         $caiDat->nhan_tien_chu_tai_khoan = 'CONG TY KHOI NGHIEP';
