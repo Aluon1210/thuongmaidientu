@@ -17,5 +17,6 @@ return new class extends SettingsMigration
         $this->migrator->add('business.tier_silver_spend', 5_000_000);
         $this->migrator->add('business.tier_gold_spend', 20_000_000);
         $this->migrator->add('business.tier_diamond_spend', 50_000_000);
+        $this->migrator->add('business.so_dien_thoai_ho_tro', null);
     }
 };

@@ -235,7 +235,7 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
     $gia = number_format($chon['gia'], 0, ',', '.').'đ';
 @endphp
 
-<div x-data="{ dinh: false }" x-on:scroll.window.passive="dinh = $refs.mua?.getBoundingClientRect().bottom < 0">
+<div x-data="{ dinh: false }">
     <x-dau-trang>
         <livewire:noi-giao gon />
 
@@ -317,13 +317,14 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
                     </div>
 
                     @foreach ($this->nhomChon as $nhom)
+                        {{-- Chi ghi gia o nhom ma chon gia tri khac thi gia doi. --}}
+                        @php($khacGia = count(array_unique(array_column($nhom['luaChon'], 'gia'))) > 1)
                         <div class="ct-chon" role="group" aria-labelledby="nhom-{{ $loop->index }}" wire:key="nhom-{{ $loop->index }}">
                             <b id="nhom-{{ $loop->index }}">{{ $nhom['ten'] }}</b>
                             @foreach ($nhom['luaChon'] as $l)
                                 <button type="button" wire:key="chon-{{ $loop->parent->index }}-{{ $loop->index }}" wire:click="$set('bt', '{{ $l['id'] }}')" aria-pressed="{{ $l['chon'] ? 'true' : 'false' }}">
                                     <span>{{ $l['nhan'] }}</span>
-                                    {{-- Gia chi ghi o hang cuoi de khong lap lai. --}}
-                                    @if ($loop->parent->last)
+                                    @if ($khacGia)
                                         <small class="so">{{ number_format($l['gia'], 0, ',', '.') }}đ</small>
                                     @endif
                                 </button>
@@ -348,8 +349,19 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
                         </span>
                     </p>
 
+                    {{-- Khong giao duoc nhung con hang o dau do: cho khach doi noi giao hoac goi hoi. --}}
+                    @if ($nhanDon && $gan && ! $giaoDuoc)
+                        <div class="ct-nut" wire:key="nut-khac">
+                            <button type="button" class="nut nut-chinh" x-on:click="$dispatch('mo-noi-giao')">Đổi nơi giao</button>
+                            @if ($goi = $cuaHang->first(fn (array $d) => $d['con'] && $d['c']->phone))
+                                <a class="nut nut-vien" href="tel:{{ preg_replace('/[^0-9+]/', '', $goi['c']->phone) }}">Gọi <span translate="no">{{ $goi['c']->name }} · {{ $goi['c']->phone }}</span></a>
+                            @endif
+                        </div>
+                    @endif
+
                     @if ($nhanDon)
-                        <div class="ct-nut" x-ref="mua">
+                        {{-- Thanh mua dinh hien khi khoi nut nay nam ngoai man hinh, tren hay duoi. --}}
+                        <div class="ct-nut" wire:key="nut-mua" x-init="new IntersectionObserver(([e]) => dinh = ! e.isIntersecting).observe($el)">
                             <button type="button" class="nut nut-chinh ct-mua-ngay" wire:click="muaNgay" wire:loading.attr="disabled" @disabled(! $giaoDuoc)>Mua ngay</button>
                             <button type="button" class="nut nut-vien" wire:click="themBienThe({{ $chon['id'] }})" wire:loading.attr="disabled" @disabled(! $giaoDuoc)>
                                 <svg class="bt" aria-hidden="true"><use href="#i-tui"/></svg>Thêm vào giỏ
