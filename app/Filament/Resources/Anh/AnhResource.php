@@ -93,6 +93,8 @@ class AnhResource extends Resource
         return $table
             ->modifyQueryUsing(fn ($query) => $query->with(['media', 'album']))
             ->defaultSort('id', 'desc')
+            // Man hinh hep: moi dong thanh mot the, nut cuoi dong khong bi day ra ngoai khung.
+            ->stackedOnMobile()
             ->emptyStateHeading('Không có ảnh nào')
             ->emptyStateDescription('Bấm "Tải ảnh lên" để thêm ảnh, hoặc đổi từ khóa và bộ lọc.')
             ->columns([

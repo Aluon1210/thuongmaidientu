@@ -104,7 +104,7 @@ class DonHangResource extends Resource
                             ->where('so_dien_thoai_nhan', 'like', '%'.SoDienThoai::chuanHoa($search).'%')
                             ->when($so > 0, fn (Builder $q) => $q->orWhere('id', $so)));
                     }),
-                TextColumn::make('created_at')->label('Đặt lúc')->dateTime('d/m/Y H:i', self::GIO)->visibleFrom('md'),
+                TextColumn::make('created_at')->label('Đặt lúc')->dateTime('d/m/Y H:i', self::GIO)->wrap()->visibleFrom('md'),
                 TextColumn::make('ten_nguoi_nhan')->label('Người nhận')->description(fn (DonHang $record): ?string => $record->getAttribute('so_dien_thoai_nhan'))->wrap(),
                 TextColumn::make('tong_tien')->label('Tổng tiền')->alignEnd()->formatStateUsing(fn (int $state): string => TienIch::tien($state)),
                 TextColumn::make('trang_thai')
@@ -112,8 +112,10 @@ class DonHangResource extends Resource
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => DonCuaKhach::TRANG_THAI[$state] ?? $state)
                     ->color(fn (string $state): string => self::MAU[$state] ?? 'gray'),
-                TextColumn::make('nguoiGiao.name')->label('Người giao')->placeholder('—')->visibleFrom('md'),
-                TextColumn::make('donVi.name')->label('Cửa hàng')->visibleFrom('md'),
+                TextColumn::make('nguoiGiao.name')->label('Người giao')->placeholder('—')->wrap()->visibleFrom('md')
+                    // Don cho xac nhan chua co nguoi giao: bo cot de nut cuoi dong khong bi day khuat o 1280px.
+                    ->visible(fn (ListDonHang $livewire): bool => $livewire->activeTab !== 'cho'),
+                TextColumn::make('donVi.name')->label('Cửa hàng')->wrap()->visibleFrom('md'),
             ])
             ->recordActions([
                 ViewAction::make()->label('Mở'),

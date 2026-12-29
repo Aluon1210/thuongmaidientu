@@ -79,6 +79,8 @@ class NhomHangResource extends Resource
         return $table
             ->modifyQueryUsing(fn ($query) => $query->with('cha')->withCount('sanPham'))
             ->defaultSort('ten')
+            // Man hinh hep: moi dong thanh mot the, nut cuoi dong khong bi day ra ngoai khung.
+            ->stackedOnMobile()
             ->emptyStateHeading('Không có nhóm hàng nào')
             ->columns([
                 TextColumn::make('ten')->label('Tên nhóm')->searchable()->sortable(),

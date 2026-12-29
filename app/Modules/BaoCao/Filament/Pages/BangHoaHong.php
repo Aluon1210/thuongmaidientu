@@ -59,6 +59,8 @@ class BangHoaHong extends Page implements HasTable
         return $table
             // Thang nam trong truy van gom nen doc thang tu bo loc ngay o day (baseQuery khong thay duoc truy van).
             ->query(fn (): Builder => $this->truyVan($this->thangDangXem()))
+            // Man hinh hep: moi dong thanh mot the, nut cuoi dong khong bi day ra ngoai khung.
+            ->stackedOnMobile()
             ->emptyStateHeading('Chưa có hoa hồng trong tháng này.')
             ->defaultSort('nhan_vien')
             ->columns([

@@ -96,6 +96,8 @@ class ChiaChiTieuNhanVien extends Page implements HasTable
     {
         return $table
             ->query(fn (): Builder => $this->nhanVienTaiCuaHang())
+            // Man hinh hep: moi dong thanh mot the, nut cuoi dong khong bi day ra ngoai khung.
+            ->stackedOnMobile()
             ->emptyStateHeading('Chọn một cửa hàng trong phạm vi để chia chỉ tiêu.')
             ->columns([
                 TextColumn::make('name')->label('Nhân viên')

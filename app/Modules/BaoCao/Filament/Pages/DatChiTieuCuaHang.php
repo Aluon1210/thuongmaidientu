@@ -56,6 +56,8 @@ class DatChiTieuCuaHang extends Page implements HasTable
     {
         return $table
             ->query(fn (): Builder => $this->cuaHangTrongPhamVi())
+            // Man hinh hep: moi dong thanh mot the, nut cuoi dong khong bi day ra ngoai khung.
+            ->stackedOnMobile()
             ->emptyStateHeading('Không có cửa hàng nào trong phạm vi bạn là cấp trên.')
             ->columns([
                 TextColumn::make('name')->label('Cửa hàng')->description(fn (OrgUnit $record): string => $record->code),
