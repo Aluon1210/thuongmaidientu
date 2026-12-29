@@ -1237,3 +1237,38 @@ Chủ bỏ mã PIN ngày 25/12/2026 vì làm chậm việc bán hàng. Mục 1, 
 **Làm:** theo `/openspec-propose` (đổi cách tính tồn), tự duyệt rồi `openspec-apply-change`: một chỗ tính số đang giữ dùng chung; quầy báo rõ "còn 1, 1 đang giữ cho đơn trực tuyến"; giữ chỉ mục phù hợp cho truy vấn đơn chờ theo cửa hàng.
 **Được sửa:** `app/Actions/GhiKho.php` hoặc nơi tính tồn dùng chung, `HangTaiQuay`, `DatHang` (chọn cửa hàng), `openspec/`, kiểm thử · **Không làm:** đổi sổ kho, trừ tồn sớm, đổi phần thông báo của `XuLyDonHang`.
 **Xong khi:** kiểm thử: còn 2, đơn web chờ giữ 2 thì quầy không bán được và báo lý do; hủy đơn thì quầy bán được; xác nhận đơn trừ tồn đúng một lần; `openspec validate --all --strict` đạt.
+
+## 10. Sửa nút khuất trên trang quản trị và chặn lấy hàng đang giữ (phiên điều phối lập 29/12/2026)
+
+**Dùng để:** sửa các lỗi thấy khi rà nút trên 58 trang quản trị và 10 trang khách ở 1280px và 375px, sáng và tối, với vai chủ, thu ngân và khách; và vá chỗ hở còn lại của KHO-19. Đợt 18.
+
+| Mã | Module | Việc | Điểm | Người giữ |
+|---|---|---|---|---|
+| VH-16 | ADMIN · Nhân viên và hệ thống | Thanh trên cùng trang quản trị gọn trên điện thoại | 2 | – |
+| VH-17 | CHUNG · Nền móng mã nguồn | Nút cuối dòng của bảng và thẻ chuyển trang không bị khuất | 3 | – |
+| KHO-20 | ADMIN · Kho | Chuyển kho không lấy hàng đang giữ cho đơn trực tuyến | 2 | – |
+
+### VH-16 · Thanh trên cùng trang quản trị gọn trên điện thoại (2)
+
+**Nhiệm vụ:** ở màn 375px người dùng vẫn đọc được đơn vị đang làm việc, mở được tìm kiếm, đổi ngôn ngữ và mở menu tài khoản.
+**Lỗi:** ở 375px thanh trên cùng chật: ô chọn đơn vị chỉ còn chữ "C", ô tìm kiếm bị ép, ảnh đại diện bị cắt mép phải.
+**Làm:** sắp lại hai thành phần chèn vào thanh trên cùng (`AdminPanelProvider` móc `GLOBAL_SEARCH_BEFORE` chọn đơn vị và `USER_MENU_BEFORE` chọn ngôn ngữ): trên màn hẹp chọn đơn vị thu thành nút có tên rút gọn hoặc biểu tượng mở danh sách, chọn ngôn ngữ chuyển vào menu tài khoản hoặc thu nhỏ; màn rộng giữ như cũ. Dùng lớp sẵn có của Filament, không thêm giao diện riêng.
+**Được sửa:** `app/Providers/Filament/AdminPanelProvider.php`, `resources/views/components/chon-ngon-ngu.blade.php`, khung chọn đơn vị, kiểm thử · **Không làm:** đổi luồng `active-unit.switch`, đổi quyền theo đơn vị.
+**Xong khi:** ảnh 375px và 1280px, sáng và tối, thấy đủ tên đơn vị (hoặc mở ra thấy), tìm kiếm, ngôn ngữ, ảnh đại diện không bị cắt; đổi đơn vị trên 375px vẫn đúng; `OrgScopeTest` đạt.
+
+### VH-17 · Nút cuối dòng của bảng và thẻ chuyển trang không bị khuất (3)
+
+**Nhiệm vụ:** ở 1280px và 375px mọi nút thao tác của dòng trong bảng bấm được mà không phải đoán có nút bị khuất.
+**Lỗi:** 1280px: danh sách Đơn hàng trực tuyến cắt mất nút "Xem / Xác nhận / Từ chối". 375px: nút cuối dòng nằm ngoài khung ở Đặt chỉ tiêu cửa hàng, Đặt quy tắc hoa hồng, Chia chỉ tiêu nhân viên, Kho ảnh, Nhóm hàng, Vai trò (`shield/roles`), Bảng hoa hồng. Thẻ chuyển trang "Thuế và bảo hành" (`SanPhamForm`) và "Lịch sử chặn" (`GiamSatTruyCap`) nằm ngoài khung ở 375px. Vài nút chỉ cao 16–20px.
+**Làm:** với bảng nhiều nút, gom vào `ActionGroup` hoặc cho cột phụ `visibleFrom('md')` / `toggleable`; giữ nút chính của dòng hiện ngay. Thẻ chuyển trang cho cuộn ngang hoặc rút ngắn nhãn. Nút nhỏ đưa về cỡ bấm tối thiểu 24px theo lớp của Filament. Không đổi hành vi nút.
+**Được sửa:** `DonHangResource`, ba trang `BaoCao` nêu trên, `AnhResource`, `NhomHangResource`, bảng hoa hồng, `SanPhamForm`, `GiamSatTruyCap`, kiểm thử trang · **Không làm:** đổi quyền, đổi nghiệp vụ của nút, viết lại bảng.
+**Xong khi:** quét lại các trang trên ở 1280px và 375px không còn nút ngoài khung; ảnh chụp mỗi trang; kiểm thử trang liên quan và `composer ci:check` đạt.
+
+### KHO-20 · Chuyển kho không lấy hàng đang giữ cho đơn trực tuyến (2)
+
+**Nhiệm vụ:** hàng đã giữ cho đơn trực tuyến chờ xác nhận (KHO-19) không bị phiếu chuyển kho mang đi.
+**Lỗi:** `ChuyenKho::xuat` chỉ so với `ton_kho.so_luong`, chưa trừ số đang giữ của `GiuHang::theo`; chuyển đi rồi thì đơn trực tuyến không xác nhận được.
+**Quyết định (điều phối tự chốt 29/12):** chuyển kho chỉ xuất được phần "còn bán được" (tồn trừ đang giữ), báo rõ "còn X, Y đang giữ cho đơn trực tuyến". Kiểm kê ghi số đếm thật nên không chặn, chỉ cảnh báo khi tồn sau kiểm kê nhỏ hơn số đang giữ. Tìm thêm chỗ xuất kho khác (trả nhà cung cấp nếu có) và áp cùng quy tắc.
+**Làm:** theo `/openspec-update-change` trên đặc tả `giu-hang-don-truc-tuyen` hoặc `/openspec-propose` mới, tự duyệt rồi làm; khóa tồn trước khi đọc số giữ như `DatHang`.
+**Được sửa:** `app/Actions/ChuyenKho.php`, `app/Actions/KiemKe.php` (cảnh báo), `GiuHang` nếu cần, `openspec/`, kiểm thử · **Không làm:** đổi sổ kho, trừ tồn sớm, đổi cách tính giữ hàng.
+**Xong khi:** kiểm thử: còn 3, giữ 2 thì chuyển 2 bị từ chối kèm lý do, chuyển 1 được; kiểm kê về 1 khi giữ 2 vẫn lưu và có cảnh báo; `openspec validate --all --strict` và `composer ci:check` đạt.
