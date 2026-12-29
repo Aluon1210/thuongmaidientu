@@ -171,36 +171,60 @@ class DatHang
      */
     private function chonCuaHang(array $gio, Collection $bienThe, float $viDo, float $kinhDo): array
     {
+        $tim = $this->timCuaHang($gio, $viDo, $kinhDo, khoa: true);
+        if ($tim === null) {
+            $this->tuChoi('Nơi giao này cách mọi cửa hàng từ '.DanhMucWeb::banKinhGiao().' km trở lên nên chưa giao được. Chọn nơi giao khác.');
+        }
+        if ($tim['thieu'] === []) {
+            return [$tim['id'], $tim['ton']];
+        }
+
+        $ten = array_map(fn (int $b): string => TienIch::tenBienThe($bienThe[$b]), $tim['thieu']);
+        $this->tuChoi('Không cửa hàng nào giao được đến nơi này có đủ: '.implode('; ', $ten).'. Giảm số lượng, bỏ món hoặc đổi nơi giao.');
+    }
+
+    /**
+     * Luat chon cua hang, dung chung cho dat hang va gio hang (WEB-16). Khong ghi gi; chi khoa ton khi $khoa.
+     * Khong cua hang nao du thi "thieu" la mon thieu cua cua hang dap ung duoc nhieu mon nhat (bang nhau thi gan hon).
+     *
+     * @param  array<int, int>  $gio
+     * @return array{id: int|null, km: float|null, ton: Collection<int|string, \stdClass>, thieu: list<int>}|null null khi moi cua hang ngoai ban kinh
+     */
+    public function timCuaHang(array $gio, float $viDo, float $kinhDo, bool $khoa = false): ?array
+    {
         $banKinh = DanhMucWeb::banKinhGiao();
-        $cuaHang = OrgUnit::query()->nhanDonWeb()->toBase()
+        $km = OrgUnit::query()->nhanDonWeb()->toBase()
             ->get(['id', 'latitude', 'longitude'])
             ->map(fn (\stdClass $c): array => ['id' => (int) $c->id, 'km' => TienIch::kmGiua($viDo, $kinhDo, $c)])
             ->filter(fn (array $c): bool => $c['km'] !== null && $c['km'] < $banKinh)
             ->sortBy('km')
-            ->pluck('id');
-        if ($cuaHang->isEmpty()) {
-            $this->tuChoi('Nơi giao này cách mọi cửa hàng từ '.$banKinh.' km trở lên nên chưa giao được. Chọn nơi giao khác.');
+            ->pluck('km', 'id');
+        if ($km->isEmpty()) {
+            return null;
         }
+        $cuaHang = $km->keys();
 
-        // Khoa ton moi cua hang theo thu tu id (nhu chuyen don) truoc khi doc so dang giu: hai khach khong giu trung.
-        $ton = $cuaHang->sort()->mapWithKeys(fn (int $id): array => [$id => app(GhiKho::class)->khoa($id, array_keys($gio))]);
+        // Khi dat: khoa ton moi cua hang theo thu tu id (nhu chuyen don) truoc khi doc so dang giu: hai khach khong giu trung.
+        // Gio hang chi doc: gom moi cua hang vao mot truy van.
+        $ton = $khoa
+            ? $cuaHang->sort()->mapWithKeys(fn (int $id): array => [$id => app(GhiKho::class)->khoa($id, array_keys($gio))])
+            : DB::table('ton_kho')->whereIn('don_vi_id', $cuaHang->all())->whereIn('bien_the_id', array_keys($gio))->get()
+                ->groupBy('don_vi_id')->map(fn (Collection $dong): Collection => $dong->keyBy('bien_the_id'));
         $giu = GiuHang::theo($cuaHang->all(), array_keys($gio));
 
-        // Ghi nho mon thieu cua cua hang dap ung duoc nhieu mon nhat (bang nhau thi gan hon) de bao khach.
         $itThieuNhat = array_keys($gio);
         foreach ($cuaHang as $id) {
-            $taiDay = $ton[$id];
+            $taiDay = $ton[$id] ?? collect();
             $thieu = array_keys(array_filter($gio, fn (int $soLuong, int $b): bool => ($taiDay->get($b)->so_luong ?? 0) - ($giu[$id][$b] ?? 0) < $soLuong, ARRAY_FILTER_USE_BOTH));
             if ($thieu === []) {
-                return [$id, $taiDay];
+                return ['id' => $id, 'km' => $km[$id], 'ton' => $taiDay, 'thieu' => []];
             }
             if (count($thieu) < count($itThieuNhat)) {
                 $itThieuNhat = $thieu;
             }
         }
 
-        $ten = array_map(fn (int $b): string => TienIch::tenBienThe($bienThe[$b]), $itThieuNhat);
-        $this->tuChoi('Không cửa hàng nào giao được đến nơi này có đủ: '.implode('; ', $ten).'. Giảm số lượng, bỏ món hoặc đổi nơi giao.');
+        return ['id' => null, 'km' => null, 'ton' => collect(), 'thieu' => $itThieuNhat];
     }
 
     /**

@@ -6,6 +6,7 @@ use App\Modules\ThanhToan\Support\MaQrChuyenKhoan;
 use App\Modules\Nen\Settings\BusinessSettings;
 use App\Modules\DonTrucTuyen\Support\GioHang;
 use App\Modules\DonTrucTuyen\Support\NoiGiao;
+use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Support\SoDienThoai;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -51,6 +52,10 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
         $this->tongDaXem = $this->gio['tong'];
     }
 
+    /** @var array{id: int, ten: string, so_luong: int, lan: string}|null mon vua bo, de hoan tac (WEB-16). */
+    #[Locked]
+    public ?array $daBo = null;
+
     public function updated(): void
     {
         session([self::BAN_NHAP => $this->only(['ten', 'so_dien_thoai', 'dia_chi', 'ghi_chu', 'cachTra'])]);
@@ -68,9 +73,54 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
         return GioHang::chiTiet();
     }
 
+    /**
+     * Ban chi doc cua luat chon cua hang luc dat: khong khoa, khong giu hang (WEB-16).
+     *
+     * @return array{ten: string|null, km: float|null, thieu: list<int>}|null null khi chua co noi giao hoac gio trong
+     */
+    #[Computed]
+    public function giaoHang(): ?array
+    {
+        $noi = NoiGiao::choGio();
+        if ($noi === null || ! $this->gio['dong']) {
+            return null;
+        }
+        $tim = app(DatHang::class)->timCuaHang(GioHang::lay(), $noi['vi_do'], $noi['kinh_do']);
+
+        return [
+            'ten' => isset($tim['id']) ? OrgUnit::query()->whereKey($tim['id'])->value('name') : null,
+            'km' => $tim['km'] ?? null,
+            'thieu' => $tim['thieu'] ?? [],
+        ];
+    }
+
+    public function hoanTac(): void
+    {
+        if ($this->daBo === null) {
+            return;
+        }
+        // Qua them() de van chan mon ngung ban va gio day; dat() khong lam gi neu them() tu choi.
+        GioHang::them($this->daBo['id']);
+        GioHang::dat($this->daBo['id'], $this->daBo['so_luong']);
+        $con = isset(GioHang::lay()[$this->daBo['id']]);
+        $this->daBo = null;
+        $this->lamMoi();
+        if (! $con) {
+            $this->addError('hoan_tac', 'Món này không thêm lại được: đã ngừng bán hoặc giỏ đã đầy.');
+        }
+    }
+
     public function doiSoLuong(int $id, int $soLuong): void
     {
+        if ($soLuong < 1 && ($d = collect($this->gio['dong'])->firstWhere('id', $id))) {
+            $this->daBo = ['id' => $id, 'ten' => $d['ten'], 'so_luong' => $d['so_luong'], 'lan' => uniqid()];
+        }
         GioHang::dat($id, $soLuong);
+        $this->lamMoi();
+    }
+
+    private function lamMoi(): void
+    {
         unset($this->gio);
         $this->tongDaXem = $this->gio['tong'];
         $this->resetErrorBag();
@@ -118,7 +168,10 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
     }
 }; ?>
 
-@php $gio = $this->gio; @endphp
+@php
+    $gio = $this->gio;
+    $giao = BusinessSettings::dangNhanDon() ? $this->giaoHang : null;
+@endphp
 
 <div>
     <x-dau-trang />
@@ -129,6 +182,23 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
         @if ($gio['boDi'])
             <p class="hop-bao" role="status">{{ $gio['boDi'] }} món không còn bán đã được bỏ khỏi giỏ.</p>
         @endif
+
+        @error('hoan_tac') <p class="loi" role="alert">{{ $message }}</p> @enderror
+        <div role="status">
+            @if ($daBo)
+                {{-- Tu tat sau 5 giay; dung chuot hay ban phim vao thi cho. --}}
+                <div
+                    class="thong-bao" wire:key="da-bo-{{ $daBo['lan'] }}"
+                    x-data="{ hien: true, hen: null, dem() { this.hen = setTimeout(() => this.hien = false, 5000) } }"
+                    x-init="dem()" x-show="hien"
+                    x-on:mouseenter="clearTimeout(hen)" x-on:mouseleave="clearTimeout(hen); dem()"
+                    x-on:focusin="clearTimeout(hen)" x-on:focusout="clearTimeout(hen); dem()"
+                >
+                    <span>Đã bỏ {{ $daBo['ten'] }}.</span>
+                    <button type="button" class="hoan-tac" wire:click="hoanTac">Hoàn tác</button>
+                </div>
+            @endif
+        </div>
 
         @if (! BusinessSettings::dangNhanDon())
             <div class="trong">
@@ -149,6 +219,9 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
                                 <div>
                                     <b>{{ $d['ten'] }}</b>
                                     <span class="phu so">{{ number_format($d['gia'], 0, ',', '.') }}đ</span>
+                                    @if (in_array($d['id'], $giao['thieu'] ?? [], true))
+                                        <span class="loi thieu">Không đủ hàng để giao cùng giỏ này. Giảm số lượng, bỏ món hoặc đổi nơi giao.</span>
+                                    @endif
                                 </div>
                                 <div class="so-luong">
                                     <button type="button" class="nut-tron" wire:click="doiSoLuong({{ $d['id'] }}, {{ $d['so_luong'] - 1 }})" aria-label="Bớt một {{ $d['ten'] }}" @disabled($d['so_luong'] <= 1)>−</button>
@@ -163,6 +236,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
                 </section>
 
                 <form class="the bieu-mau" wire:submit="datHang" novalidate>
+                    <h2>Giao đến đâu?</h2>
                     <livewire:noi-giao />
                     @error('noi_giao') <p class="loi" role="alert">{{ $message }}</p> @enderror
 
@@ -174,7 +248,16 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
                         </label>
                     @endforeach
 
-                    <p class="tong"><span>Tạm tính</span><b class="so">{{ number_format($gio['tong'], 0, ',', '.') }}đ</b></p>
+                    <p class="tong"><span>Tổng cộng</span><b class="so">{{ number_format($gio['tong'], 0, ',', '.') }}đ</b></p>
+                    <div role="status">
+                        @if ($giao && $giao['ten'] !== null)
+                            <p>Giao bởi <b translate="no">{{ $giao['ten'] }}</b> ({{ number_format($giao['km'], 1, ',', '.') }} km) · cửa hàng gọi xác nhận trước khi giao</p>
+                        @elseif ($giao && $giao['thieu'])
+                            <p class="loi">Chưa cửa hàng nào giao được đến nơi này có đủ cả giỏ. Xem món được đánh dấu.</p>
+                        @elseif ($giao && ! NoiGiao::ngoaiVung())
+                            <p class="loi">Chưa có cửa hàng nào giao được đến nơi này.</p>
+                        @endif
+                    </div>
                     @if (MaQrChuyenKhoan::taiKhoan())
                         <fieldset class="chon-tra">
                             <legend>Cách trả tiền</legend>
