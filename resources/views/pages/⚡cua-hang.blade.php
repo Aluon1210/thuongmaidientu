@@ -275,7 +275,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
         $ds[] = ['khoa' => 'sao', 'bien' => 'sao', 'ten' => 'Đánh giá', 'lua_chon' => ['4.5' => 'Từ 4,5 sao', '4' => 'Từ 4 sao']];
         $ds[] = ['khoa' => 'kho', 'bien' => 'kho', 'ten' => 'Còn hàng', 'lua_chon' => [
             'giao' => 'Giao được đến '.Str::lcfirst($this->noiGiao['ten']),
-            'gan' => 'Còn trong 5 km quanh bạn',
+            'gan' => 'Còn trong 5 km quanh '.(\App\Modules\DonTrucTuyen\Support\NoiGiao::daChon() ? 'bạn' : Str::lcfirst($this->noiGiao['ten'])),
         ]];
 
         return $ds;
@@ -401,6 +401,9 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
             <span class="dau-nhom__so so">{{ $nhomDangXem ? ($trang['demNhom'][$nhom] ?? 0) : $trang['tongTatCa'] }} sản phẩm</span>
         </div>
         <p class="dau-nhom__phu">Một giá ở mọi cửa hàng, đã gồm thuế GTGT. Mặc định xếp theo cửa hàng còn hàng gần {{ Str::lcfirst($this->noiGiao['ten']) }} nhất.</p>
+        @if (\App\Modules\DonTrucTuyen\Support\NoiGiao::daChon() === null)
+            <p class="dau-nhom__phu">@include('partials.dang-xem-quanh', ['tenKhu' => Str::lcfirst($this->noiGiao['ten'])])</p>
+        @endif
 
         <div class="chip-nhom" role="group" aria-label="{{ $nhomDangXem['nhan_con'] ?? 'Danh mục' }}">
             @if ($nhomDangXem)

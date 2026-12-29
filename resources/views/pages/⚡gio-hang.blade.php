@@ -17,6 +17,9 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Component {
+    /** Khoa phien giu chu khach da go o bieu mau (WEB-14). */
+    private const BAN_NHAP = 'gio_hang_nhap';
+
     public string $ten = '';
 
     public string $so_dien_thoai = '';
@@ -39,7 +42,18 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
             $this->so_dien_thoai = $user->so_dien_thoai ?? $khach->so_dien_thoai ?? '';
             $this->dia_chi = $user->dia_chi ?? $khach->dia_chi ?? '';
         }
+        // Chu khach da go truoc khi dang nhap hoac xac nhan email.
+        foreach (session(self::BAN_NHAP, []) as $o => $giaTri) {
+            if ($giaTri !== '') {
+                $this->$o = $giaTri;
+            }
+        }
         $this->tongDaXem = $this->gio['tong'];
+    }
+
+    public function updated(): void
+    {
+        session([self::BAN_NHAP => $this->only(['ten', 'so_dien_thoai', 'dia_chi', 'ghi_chu', 'cachTra'])]);
     }
 
     #[On('doi-noi-giao')]
@@ -74,8 +88,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
         }
 
         $this->so_dien_thoai = SoDienThoai::chuanHoa($this->so_dien_thoai);
-        // Chua chon noi giao thi khong dat theo phuong mac dinh.
-        $noi = NoiGiao::daChon();
+        $noi = NoiGiao::choGio();
         $this->withValidator(fn ($v) => $v->after(function ($v) use ($noi) {
             if ($noi === null) {
                 $v->errors()->add('noi_giao', 'Chọn tỉnh và phường nhận hàng, hoặc bấm "Dùng vị trí của tôi".');
@@ -99,6 +112,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
         $don = $datHang->handle($user, GioHang::lay(), $noi['vi_do'], $noi['kinh_do'], $nguoiNhan, $daXem, $this->cachTra === 'qr');
 
         GioHang::xoaHet();
+        session()->forget(self::BAN_NHAP);
         session()->flash('da_dat', true);
         $this->redirectRoute('don-hang.xem', $don);
     }
@@ -152,22 +166,20 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
                     <livewire:noi-giao />
                     @error('noi_giao') <p class="loi" role="alert">{{ $message }}</p> @enderror
 
-                    @if (auth()->user()?->hasVerifiedEmail())
-                        @foreach ([['ten', 'Tên người nhận', 'name', 'text'], ['so_dien_thoai', 'Số điện thoại', 'tel', 'tel'], ['dia_chi', 'Địa chỉ giao (số nhà, đường, phường, tỉnh)', 'street-address', 'text'], ['ghi_chu', 'Ghi chú (không bắt buộc)', 'off', 'text']] as [$o, $nhan, $tuDien, $loai])
-                            <label class="o">
-                                <span>{{ $nhan }}</span>
-                                <input type="{{ $loai }}" wire:model="{{ $o }}" autocomplete="{{ $tuDien }}" maxlength="255" @error($o) aria-invalid="true" aria-describedby="loi-{{ $o }}" @enderror>
-                                @error($o) <small class="loi" id="loi-{{ $o }}">{{ $message }}</small> @enderror
-                            </label>
-                        @endforeach
-                    @endif
+                    @foreach ([['ten', 'Tên người nhận', 'name', 'text'], ['so_dien_thoai', 'Số điện thoại', 'tel', 'tel'], ['dia_chi', 'Địa chỉ giao (số nhà, đường, phường, tỉnh)', 'street-address', 'text'], ['ghi_chu', 'Ghi chú (không bắt buộc)', 'off', 'text']] as [$o, $nhan, $tuDien, $loai])
+                        <label class="o">
+                            <span>{{ $nhan }}</span>
+                            <input type="{{ $loai }}" wire:model.live.blur="{{ $o }}" autocomplete="{{ $tuDien }}" maxlength="255" @error($o) aria-invalid="true" aria-describedby="loi-{{ $o }}" @enderror>
+                            @error($o) <small class="loi" id="loi-{{ $o }}">{{ $message }}</small> @enderror
+                        </label>
+                    @endforeach
 
                     <p class="tong"><span>Tạm tính</span><b class="so">{{ number_format($gio['tong'], 0, ',', '.') }}đ</b></p>
-                    @if (auth()->user()?->hasVerifiedEmail() && MaQrChuyenKhoan::taiKhoan())
+                    @if (MaQrChuyenKhoan::taiKhoan())
                         <fieldset class="chon-tra">
                             <legend>Cách trả tiền</legend>
-                            <label><input type="radio" wire:model="cachTra" value="khi_nhan"> Trả khi nhận hàng</label>
-                            <label><input type="radio" wire:model="cachTra" value="qr"> Chuyển khoản QR trước ({{ DonHang::PHUT_CHO_TRA }} phút để trả)</label>
+                            <label><input type="radio" wire:model.live="cachTra" value="khi_nhan"> Trả khi nhận hàng</label>
+                            <label><input type="radio" wire:model.live="cachTra" value="qr"> Chuyển khoản QR trước ({{ DonHang::PHUT_CHO_TRA }} phút để trả)</label>
                         </fieldset>
                         <p class="phu">Giá đã gồm thuế GTGT.</p>
                     @else
@@ -176,9 +188,12 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
 
                     @error('dat_hang') <p class="loi" role="alert">{{ $message }}</p> @enderror
 
-                    <button type="submit" class="nut nut-chinh" wire:loading.attr="disabled">
+                    @guest
+                        <p class="phu">Cần tài khoản để bạn theo dõi đơn. Thông tin đã nhập được giữ lại.</p>
+                    @endguest
+                    <button type="submit" class="nut nut-chinh" wire:loading.attr="disabled" wire:target="datHang">
                         @guest
-                            Đăng nhập để đặt hàng
+                            Tiếp tục: đăng nhập để xác nhận đơn
                         @else
                             {{ auth()->user()->hasVerifiedEmail() ? 'Đặt hàng' : 'Xác nhận email để đặt hàng' }}
                         @endguest

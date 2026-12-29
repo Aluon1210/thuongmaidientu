@@ -3,6 +3,9 @@
     [$nen, $than, $man, $phu] = $sp['mau'];
     $gan = $sp['gan'];
     $giaoDuoc = \App\Modules\DonTrucTuyen\Support\DanhMucWeb::giaoDuoc($gan);
+    // Chua chon noi giao thi khong noi "quanh ban" (WEB-14).
+    $noi = \App\Modules\DonTrucTuyen\Support\NoiGiao::daChon();
+    $quanh = $noi ? 'bạn' : \Illuminate\Support\Str::lcfirst(\App\Modules\DonTrucTuyen\Support\NoiGiao::lay()['ten']);
     $tomTat = collect($sp['tt'])->map(fn ($v, $ten) => $ten === 'Màu' ? count($v).' màu' : implode(' · ', $v))->implode(' · ');
 @endphp
 <li class="sp" wire:key="sp-{{ $sp['ma'] }}">
@@ -37,7 +40,7 @@
                 @elseif ($gan['km'] === null)
                     Còn ở <span translate="no">{{ $gan['ten'] }}</span>
                 @else
-                    Hết quanh bạn · còn ở {{ $gan['ten'] }}
+                    Hết quanh {{ $quanh }} · còn ở {{ $gan['ten'] }}
                 @endif
             </span>
         </p>
@@ -53,6 +56,6 @@
             x-bind:class="{ 'da-them': them }"
         ><svg class="bt" aria-hidden="true"><use href="#i-cong" x-bind:href="them ? '#i-dung' : '#i-cong'"/></svg></button>
     @else
-        <button class="sp__them" type="button" disabled aria-label="{{ $sp['ten'] }} tạm hết ở khu vực của bạn"><svg class="bt" aria-hidden="true"><use href="#i-cong"/></svg></button>
+        <button class="sp__them" type="button" disabled aria-label="{{ $sp['ten'] }} tạm hết quanh {{ $quanh }}"><svg class="bt" aria-hidden="true"><use href="#i-cong"/></svg></button>
     @endif
 </li>

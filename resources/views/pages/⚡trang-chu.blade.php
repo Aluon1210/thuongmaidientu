@@ -2,6 +2,7 @@
 
 use App\Modules\DonTrucTuyen\Livewire\TrangMuaHang;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
+use App\Modules\DonTrucTuyen\Support\NoiGiao;
 use App\Modules\DonTrucTuyen\Support\LocSanPham;
 use App\Modules\DonTrucTuyen\Support\TinhPhuong;
 use App\Modules\NoiDung\Support\TheSeo;
@@ -62,6 +63,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
             'noiBat' => $this->coSan[0] ?? null,
             'tinMoi' => TinTuc::moiNhat(),
             'tenKhu' => Str::lcfirst($this->noiGiao['ten']),
+            'macDinh' => NoiGiao::daChon() === null,
         ];
     }
     public function render()
@@ -128,7 +130,9 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
                             </p>
                             <p class="the-con-hang__gia so">{{ $gia($noiBat['gia']) }}</p>
                         </div>
-                        <p class="the-con-hang__nhan">Cửa hàng quanh {{ $tenKhu }}</p>
+                        <p class="the-con-hang__nhan">
+                            @if ($macDinh) @include('partials.dang-xem-quanh') @else Cửa hàng quanh {{ $tenKhu }} @endif
+                        </p>
                         <ul>
                             @foreach (array_slice($cuaHang, 0, 3) as $c)
                                 @php
@@ -168,7 +172,10 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
         <section class="khung" id="co-san" aria-labelledby="tieu-de-co-san">
             <div class="dau-muc">
                 <div>
-                    <h2 id="tieu-de-co-san">Có sẵn quanh {{ $tenKhu }}</h2>
+                    <h2 id="tieu-de-co-san">{{ $macDinh ? 'Có sẵn ở cửa hàng' : 'Có sẵn quanh '.$tenKhu }}</h2>
+                    @if ($macDinh)
+                        <p>@include('partials.dang-xem-quanh')</p>
+                    @endif
                     <p>Sắp theo cửa hàng gần nhất còn hàng.</p>
                 </div>
                 <a class="chu-lien-ket" href="{{ route('cua-hang') }}">Xem tất cả sản phẩm</a>

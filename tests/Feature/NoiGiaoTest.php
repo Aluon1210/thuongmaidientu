@@ -15,14 +15,20 @@ class NoiGiaoTest extends TestCase
     {
         $this->assertNull(NoiGiao::daChon());
         $this->assertSame('Phường Cầu Giấy', NoiGiao::lay()['ten']);
-        Livewire::test('noi-giao', ['gon' => true])->assertSee('Chọn nơi giao')->assertSet('tinh', '')->assertSet('phuong', '');
+        Livewire::test('noi-giao', ['gon' => true])->assertSee('Đang xem quanh')->assertSee('Cầu Giấy · Đổi')->assertSet('tinh', '')->assertSet('phuong', '');
+        // Trong gio hang: dien san va hoi lai, nhung khong ghi vao phien.
+        Livewire::test('noi-giao')->assertSee('Giao đến phường Cầu Giấy?')->assertSet('tinh', '1')->assertSet('phuong', '166');
+        $this->assertNull(NoiGiao::daChon());
     }
 
     public function test_chon_tinh_roi_phuong(): void
     {
-        $o = Livewire::test('noi-giao')->assertDontSee('Cầu Giấy (Phường)')
+        $o = Livewire::test('noi-giao')
+            ->set('tinh', '79')->assertDontSee('Cầu Giấy (Phường)')->assertDontSee('Giao đến phường Cầu Giấy?')
             ->set('tinh', '1')->assertSee('Cầu Giấy (Phường)');
+        // Da dong vao ma chua chon phuong thi gio hang khong duoc lay phuong mac dinh.
         $this->assertNull(NoiGiao::daChon());
+        $this->assertNull(NoiGiao::choGio());
 
         $o->set('phuong', '166')->assertDispatched('doi-noi-giao');
         $this->assertSame('Phường Cầu Giấy', NoiGiao::daChon()['ten'] ?? null);
