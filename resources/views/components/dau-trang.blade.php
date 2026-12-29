@@ -9,15 +9,6 @@
 
         @php $soMon = \App\Modules\DonTrucTuyen\Support\GioHang::tongSoLuong(); @endphp
         <nav class="dau-trang__lien-ket" aria-label="Tiện ích">
-            <x-chon-ngon-ngu />
-            <div class="giao-dien" wire:ignore>
-                <svg class="bt" aria-hidden="true"><use href="#i-giao-dien"/></svg>
-                <select data-giao-dien aria-label="Giao diện sáng tối" title="Giao diện sáng tối">
-                    <option value="system">Theo máy</option>
-                    <option value="light">Sáng</option>
-                    <option value="dark">Tối</option>
-                </select>
-            </div>
             <a href="{{ route('tin-tuc') }}" aria-label="Tin tức" class="lien-ket-tin" @if (request()->routeIs('tin-tuc*')) aria-current="page" @endif>
                 <svg class="bt" aria-hidden="true"><use href="#i-tin"/></svg><span>Tin tức</span>
             </a>
