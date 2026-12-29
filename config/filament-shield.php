@@ -343,6 +343,8 @@ return [
         'XuLy:DonHang' => 'Xử lý đơn trực tuyến',
         'BanTaiQuay:DonHang' => 'Bán hàng tại quầy (mở ca, thu tiền)',
         'TraCuu:DonHang' => 'Tra cứu hóa đơn và bảo hành (mọi cửa hàng)',
+        'XuLy:PhieuBaoHanh' => 'Phân công và xử lý phiếu bảo hành',
+        'TraMay:PhieuBaoHanh' => 'Bàn giao máy bảo hành cho khách',
         'Duyet:ChungTu' => 'Duyệt phiếu kho, giảm giá, hủy đơn',
         'ChamCong:Sua' => 'Xem bảng công và sửa giờ chấm công của nhân viên',
         'XuLy:TienVe' => 'Tiền chuyển khoản: đơn vị gốc xử lý và đối chiếu sao kê; cửa hàng chỉ xem đối chiếu',

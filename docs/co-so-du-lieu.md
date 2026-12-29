@@ -306,6 +306,12 @@ Tệp `2026_12_27_100000_tao_bang_hoa_hong` tạo `hoa_hong` (BC-08): một dòn
 - `lenh_chan_ip`: lệnh chặn IP có hạn. `ip_dang_chan` không trùng, chứa IP khi lệnh chưa đóng, nên mỗi IP chỉ một lệnh đang mở. Giữ 90 ngày kể từ khi kết thúc.
 - Lịch mỗi giờ chạy `model:prune` cho hai bảng.
 
+### 4.11 Bảo hành (tệp `2026_12_29_090000_tao_bang_phieu_bao_hanh`)
+
+- `phieu_bao_hanh`: một dòng cho mỗi lần giữ máy của khách, trỏ dòng đơn gốc (`chi_tiet_don_hang_id`), khách và **cửa hàng tiếp nhận** (`don_vi_id`, có thể khác cửa hàng bán). Mã hiển thị `BH000123` lấy từ `id`.
+- Trạng thái chỉ đi tới: `tiep_nhan`, `dang_xu_ly`, `cho_tra`, `da_tra`. Mỗi dòng đơn chỉ có một phiếu chưa `da_tra`; `XuLyBaoHanh` và `TraHang` khóa đơn gốc rồi dòng đơn theo cùng thứ tự để giữ quy tắc này.
+- `ten_hang`, `so_seri`, `bao_hanh_den` chép lúc nhận. Phiếu không xóa được, không đổi tồn kho, thanh toán hay doanh thu. Lịch sử ở `activity_log`, tên nhật ký `bao_hanh`.
+
 ## 5. Tra cứu đơn để bảo hành và xuất hóa đơn
 
 | Nhân viên nhập | Đường tra | Chỉ mục |

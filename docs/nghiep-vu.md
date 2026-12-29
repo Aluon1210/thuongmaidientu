@@ -231,7 +231,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 - **Hạn bảo hành** = ngày hoàn thành đơn (đơn trực tuyến là ngày giao xong) + thời hạn bảo hành của sản phẩm, ghi vào từng dòng đơn lúc bán. Đổi thời hạn của sản phẩm sau này không đổi hạn của hàng đã bán.
 - **Hóa đơn giấy in mã vạch của mã đơn** (ví dụ `DH000456`) để quét bằng máy quét có sẵn thay vì gõ.
 - **Tra cứu** theo số điện thoại khách, mã hóa đơn hoặc số sê-ri, ở mọi cửa hàng (xem ngoại lệ ở mục 3.3). Kết quả cho thấy ngày mua, cửa hàng, từng món, số đã trả lại và "Còn bảo hành đến …" hoặc "Hết hạn".
-- Chưa có phiếu tiếp nhận bảo hành (nhận máy, gửi hãng, trả khách); thêm sau được mà không sửa dữ liệu đã có.
+- **Phiếu bảo hành** (`/admin/bao-hanh`): *Tiếp nhận → Đang xử lý → Chờ trả → Đã trả*. Chỉ nhận máy còn hạn, chưa trả hàng, đơn có hồ sơ khách; nhận được ở cửa hàng khác nơi bán. Thu ngân nhận và trả máy, quản lý phân công, kỹ thuật viên chỉ thấy phiếu của mình. Máy đang giữ thì không hoàn tiền trả hàng được, món khác trong đơn vẫn trả được. Khách xem tình trạng ở trang chi tiết đơn. Chưa có: sửa tính phí, đổi máy, gửi hãng.
 
 ---
 

@@ -52,6 +52,8 @@ class MaTranQuyenTest extends TestCase
         'admin/ban-hang' => self::BAN_QUAY,
         'admin/bang-cong' => self::QUAN_LY,
         'admin/bang-hoa-hong' => 'kt ql qa qb hn chu',
+        'admin/bao-hanh' => self::BAN_QUAY,
+        'admin/bao-hanh/create' => self::BAN_QUAY,
         'admin/binh-luan' => 'chu',
         'admin/ca-cho-xac-nhan' => self::QUAN_LY,
         'admin/duyet-giam-gia' => self::QUAN_LY,

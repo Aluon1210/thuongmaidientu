@@ -1,6 +1,6 @@
 # Các mô-đun của hệ thống
 
-Mười một mô-đun: chín theo chín nhóm trong [bộ ca sử dụng](../../docs/ca-su-dung.md), thêm hai mô-đun dùng chung `XacThuc` và `ThanhToan` (chủ duyệt 25/12/2026). `BanTaiQuay`, `DonTrucTuyen`, `KhachHang`, `NoiDung`, `BaoCao` và `HoaDonVanHanh` đã có mã. Các mô-đun khác mới là khung thư mục: mã đang chạy vẫn ở chỗ cũ, README của từng mô-đun ghi rõ tệp nào thuộc về nó.
+Mười hai mô-đun: chín theo chín nhóm trong [bộ ca sử dụng](../../docs/ca-su-dung.md), thêm hai mô-đun dùng chung `XacThuc` và `ThanhToan` (chủ duyệt 25/12/2026) và `BaoHanh` (chủ duyệt 29/12/2026). `BanTaiQuay`, `DonTrucTuyen`, `KhachHang`, `NoiDung`, `BaoCao` và `HoaDonVanHanh` đã có mã. Các mô-đun khác mới là khung thư mục: mã đang chạy vẫn ở chỗ cũ, README của từng mô-đun ghi rõ tệp nào thuộc về nó.
 
 | Nhóm | Mô-đun | Lo việc | Số ca | Tệp đang ở chỗ cũ |
 |---|---|---|--:|--:|
@@ -13,6 +13,7 @@ Mười một mô-đun: chín theo chín nhóm trong [bộ ca sử dụng](../..
 | 7 | [`NoiDung`](NoiDung/README.md) | Nội dung trang web | 8 | 0, đã dời |
 | 8 | [`BaoCao`](BaoCao/README.md) | Báo cáo, chỉ tiêu, hoa hồng | 8 | 0, đã dời |
 | 9 | [`HoaDonVanHanh`](HoaDonVanHanh/README.md) | Hóa đơn điện tử và vận hành | 5 | 0 |
+| Bán hàng | [`BaoHanh`](BaoHanh/README.md) | Tiếp nhận, xử lý và trả máy bảo hành | – | 0 |
 | Dùng chung | [`XacThuc`](XacThuc/README.md) | Đăng nhập, đăng ký, mật khẩu | 4 | 4 |
 | Dùng chung | [`ThanhToan`](ThanhToan/README.md) | Ghi và đổi trạng thái thanh toán | 5 | Chưa có lớp riêng |
 

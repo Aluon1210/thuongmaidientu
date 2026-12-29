@@ -4,6 +4,7 @@ namespace App\Modules\BanTaiQuay\Actions;
 
 use App\Modules\BanTaiQuay\Models\CaLam;
 use App\Modules\BanTaiQuay\Support\ChuongQuay;
+use App\Modules\BaoHanh\Models\PhieuBaoHanh;
 use App\Modules\DonTrucTuyen\Actions\KhoCuaDon;
 use App\Modules\DonTrucTuyen\Events\DonHoanThanh;
 use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
@@ -172,13 +173,16 @@ class TraHang
 
         $con = $chon = [];
         $tienHang = 0;
-        foreach ($goc->chiTiet()->get() as $m) {
+        foreach ($goc->chiTiet()->lockForUpdate()->get() as $m) {
             $conLai = $m->so_luong - (int) ($daTra[$m->id] ?? 0);
             $con[] = ['id' => $m->id, 'ten' => $m->ten_hang, 'so_seri' => $m->so_seri, 'don_gia' => $m->don_gia, 'con' => $conLai];
 
             $nhap = trim((string) ($dong[$m->id] ?? ''));
             if ($nhap === '' || $nhap === '0') {
                 continue;
+            }
+            if (PhieuBaoHanh::query()->where('chi_tiet_don_hang_id', $m->id)->where('trang_thai', '!=', 'da_tra')->lockForUpdate()->value('id') !== null) {
+                $this->tuChoi('dong', "{$m->ten_hang}: máy đang được giữ bảo hành, cần bàn giao lại trước khi trả hàng.");
             }
             $so = filter_var($nhap, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => max(0, $conLai)]]);
             if ($so === false || $conLai < 1) {

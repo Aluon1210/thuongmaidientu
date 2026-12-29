@@ -56,6 +56,7 @@ class RoleSeeder extends Seeder
             'View:XepHangCuaHang', 'View:TongQuan', 'View:DoanhSoTheoNguoiBan', 'Dat:ChiTieuThang',
             'ViewAny:DonHang', 'View:DonHang', 'XuLy:DonHang', 'TraCuu:DonHang', 'BanTaiQuay:DonHang',
             'Duyet:ChungTu',
+            'ViewAny:PhieuBaoHanh', 'View:PhieuBaoHanh', 'Create:PhieuBaoHanh', 'XuLy:PhieuBaoHanh', 'TraMay:PhieuBaoHanh',
             'Lap:PhieuThuChi',
             'ChamCong:Sua',
             'ChonHang:SanPham',
@@ -67,7 +68,9 @@ class RoleSeeder extends Seeder
         ],
         'Kế toán' => self::KE_TOAN,
         'Thủ kho' => self::THU_KHO,
-        'Thu ngân' => ['ViewAny:DonHang', 'View:DonHang', 'XuLy:DonHang', 'TraCuu:DonHang', 'BanTaiQuay:DonHang'],
+        'Thu ngân' => ['ViewAny:DonHang', 'View:DonHang', 'XuLy:DonHang', 'TraCuu:DonHang', 'BanTaiQuay:DonHang',
+            'ViewAny:PhieuBaoHanh', 'View:PhieuBaoHanh', 'Create:PhieuBaoHanh', 'TraMay:PhieuBaoHanh'],
+        'Kỹ thuật viên' => ['ViewAny:PhieuBaoHanh', 'View:PhieuBaoHanh', 'XuLy:PhieuBaoHanh'],
     ];
 
     public function run(): void

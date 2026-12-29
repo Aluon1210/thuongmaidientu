@@ -45,6 +45,16 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Compone
             ->get(['id', 'ten_hang', 'so_luong', 'don_gia', 'bao_hanh_den', 'so_seri']);
     }
 
+    #[Computed]
+    public function baoHanh()
+    {
+        return DB::table('phieu_bao_hanh as bh')
+            ->join('chi_tiet_don_hang as dong', 'dong.id', '=', 'bh.chi_tiet_don_hang_id')
+            ->join('org_units as cua_hang', 'cua_hang.id', '=', 'bh.don_vi_id')
+            ->where('dong.don_hang_id', $this->don->id)->orderBy('bh.id')
+            ->get(['bh.id', 'bh.ten_hang', 'bh.trang_thai', 'bh.ngay_hen_tra', 'bh.ket_qua_xu_ly', 'cua_hang.name as cua_hang']);
+    }
+
     /** @return array{nhan: string|null, mon: array<int, int>, tien: int, khoan: string} mon theo thu tu dong */
     #[Computed]
     public function traHang(): array
@@ -162,6 +172,20 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Compone
                 <p class="hop-bao" role="status" x-data x-init="$el.scrollIntoView({ block: 'center' })">Đã hủy đơn. {{ $don->cua_hang }} đã được báo.</p>
             @endif
             @error('huy') <p class="hop-bao" role="alert" x-data x-init="$el.scrollIntoView({ block: 'center' })">{{ $message }}</p> @enderror
+
+            @if ($this->baoHanh->isNotEmpty())
+                <section class="the" aria-label="Bảo hành">
+                    <h2>Bảo hành</h2>
+                    @foreach ($this->baoHanh as $phieu)
+                        <article wire:key="bao-hanh-{{ $phieu->id }}">
+                            <h3>BH{{ str_pad((string) $phieu->id, 6, '0', STR_PAD_LEFT) }} · {{ $phieu->ten_hang }}</h3>
+                            <p>{{ \App\Modules\BaoHanh\Models\PhieuBaoHanh::TRANG_THAI[$phieu->trang_thai] }} · {{ $phieu->cua_hang }}</p>
+                            @if ($phieu->ngay_hen_tra)<p>Hẹn trả: {{ Carbon::parse($phieu->ngay_hen_tra)->format('d/m/Y') }}</p>@endif
+                            @if ($phieu->ket_qua_xu_ly)<p>Kết quả: {{ $phieu->ket_qua_xu_ly }}</p>@endif
+                        </article>
+                    @endforeach
+                </section>
+            @endif
 
             @if ($this->traHang['nhan'])
                 <p class="hop-bao" role="status">
