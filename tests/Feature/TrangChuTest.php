@@ -43,6 +43,19 @@ class TrangChuTest extends TestCase
         Livewire::test('pages::cua-hang')->assertSee('gần phường Sài Gòn nhất')->assertDontSee('Đang xem quanh');
     }
 
+    public function test_hien_ba_cua_hang_gan_nhat_con_lai_thu_gon_va_khong_co_thanh_danh_muc(): void
+    {
+        $this->coDuLieu();
+
+        $html = $this->get(route('home'))->assertOk()->assertDontSee('danh-muc-ngang', false)->getContent();
+        [$hienSan, $thuGon] = explode('<details class="them-cua-hang"', $html);
+        $conLai = substr_count($thuGon, 'class="ma"');
+
+        $this->assertSame(3, substr_count($hienSan, 'class="ma"'));
+        $this->assertGreaterThan(0, $conLai);
+        $this->assertStringContainsString('Xem tất cả '.($conLai + 3).' cửa hàng', $thuGon);
+    }
+
     public function test_khong_lo_so_ton(): void
     {
         $this->coDuLieu();
