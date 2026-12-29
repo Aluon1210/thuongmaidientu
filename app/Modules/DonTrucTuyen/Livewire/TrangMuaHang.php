@@ -31,6 +31,10 @@ abstract class TrangMuaHang extends Component
     #[Locked]
     public string $thongBao = '';
 
+    /** Doi moi lan bao, de thong bao trung chu van hien lai va dem gio lai. */
+    #[Locked]
+    public int $lanBao = 0;
+
     /**
      * Phuong khach chon; chua chon thi phuong mac dinh.
      *
@@ -49,7 +53,7 @@ abstract class TrangMuaHang extends Component
     public function themVaoGio(string $ma): void
     {
         if (! BusinessSettings::dangNhanDon()) {
-            $this->thongBao = BusinessSettings::TAM_NGUNG;
+            $this->bao(BusinessSettings::TAM_NGUNG);
 
             return;
         }
@@ -70,18 +74,24 @@ abstract class TrangMuaHang extends Component
 
         // Trang mo tu truoc khi tat van goi duoc ham nay.
         if (! BusinessSettings::dangNhanDon()) {
-            $this->thongBao = BusinessSettings::TAM_NGUNG;
+            $this->bao(BusinessSettings::TAM_NGUNG);
 
             return;
         }
 
         if ($bienThe === null || ! GioHang::them($id)) {
-            $this->thongBao = 'Không thêm được: món đã đạt số lượng tối đa, giỏ đã đầy hoặc món không còn bán.';
+            $this->bao('Không thêm được: món đã đạt số lượng tối đa, giỏ đã đầy hoặc món không còn bán.');
 
             return;
         }
-        $this->thongBao = 'Đã thêm '.TienIch::tenBienThe($bienThe).' vào giỏ.';
+        $this->bao('Đã thêm '.TienIch::tenBienThe($bienThe).' vào giỏ.');
         $this->dispatch('da-them', ma: $bienThe->duong_dan);
+    }
+
+    private function bao(string $cau): void
+    {
+        $this->thongBao = $cau;
+        $this->lanBao++;
     }
 
     public function dongChon(): void
@@ -90,7 +100,7 @@ abstract class TrangMuaHang extends Component
     }
 
     /**
-     * Cac bien the cua san pham dang chon, kem tinh trang con hang.
+     * Cac bien the cua san pham dang chon; "con" = giao duoc toi noi giao, nhu trang chi tiet.
      *
      * @return list<array{id: int, ten: string, gia: int, con: bool}>
      */
@@ -105,14 +115,14 @@ abstract class TrangMuaHang extends Component
         $conHang = GiuHang::conHang(DB::table('ton_kho'), $cuaHang)
             ->whereIn('ton_kho.bien_the_id', $bienThe->pluck('id'))
             ->whereIn('ton_kho.don_vi_id', $cuaHang)
-            ->pluck('ton_kho.bien_the_id')
-            ->flip();
+            ->get(['ton_kho.bien_the_id', 'ton_kho.don_vi_id'])
+            ->groupBy('bien_the_id');
 
         return array_values($bienThe->map(fn (\stdClass $b) => [
             'id' => (int) $b->id,
             'ten' => TienIch::tenBienThe($b),
             'gia' => (int) $b->gia_ban,
-            'con' => $conHang->has($b->id),
+            'con' => DanhMucWeb::giaoDuoc($this->ganNhat(['kho' => $conHang->get($b->id)?->pluck('don_vi_id')->all() ?? []])),
         ])->all());
     }
 

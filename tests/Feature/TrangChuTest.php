@@ -70,8 +70,26 @@ class TrangChuTest extends TestCase
             $trang->assertSee('Chọn phiên bản')->call('themBienThe', $trang->instance()->bienTheDeChon[0]['id']);
         }
 
-        $trang->assertSee('vào giỏ.');
+        $trang->assertSee(['vào giỏ.', 'Đóng thông báo', 'Xem giỏ hàng'])->assertSeeHtml('setTimeout');
         $this->assertSame(1, GioHang::tongSoLuong());
+    }
+
+    public function test_phien_ban_chi_con_ngoai_vung_giao_thi_khoa_trong_hop_chon(): void
+    {
+        $this->coDuLieu();
+        $bienThe = DB::table('bien_the')->join('san_pham', 'san_pham.id', '=', 'bien_the.san_pham_id')
+            ->where('san_pham.duong_dan', 'iphone-17-256gb')->orderBy('bien_the.id')->pluck('bien_the.id');
+        $sg = DB::table('org_units')->where('code', 'A11')->value('id');
+        $hn = DB::table('org_units')->where('code', '!=', 'A11')->where('latitude', '>', 20)->value('id');
+        DB::table('ton_kho')->whereIn('bien_the_id', $bienThe)->delete();
+        foreach ([[$bienThe[0], $hn], [$bienThe[1], $sg]] as [$bt, $donVi]) {
+            DB::table('ton_kho')->insert(['bien_the_id' => $bt, 'don_vi_id' => $donVi, 'so_luong' => 5]);
+        }
+
+        $trang = Livewire::test('pages::trang-chu')->call('themVaoGio', 'iphone-17-256gb')->assertSee('Hết quanh bạn');
+        $con = array_column($trang->instance()->bienTheDeChon, 'con', 'id');
+        $this->assertTrue($con[$bienThe[0]]);
+        $this->assertFalse($con[$bienThe[1]]);
     }
 
     public function test_co_nut_doi_giao_dien_va_doan_ma_dau_trang(): void
