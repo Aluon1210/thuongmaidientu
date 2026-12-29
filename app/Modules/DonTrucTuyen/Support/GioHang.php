@@ -13,6 +13,8 @@ final class GioHang
 
     public const TOI_DA_DONG = 20;
 
+    public const NGUNG_BAN = 'Món này vừa ngừng bán';
+
     private const KHOA = 'gio_hang';
 
     /**
@@ -23,19 +25,23 @@ final class GioHang
         return session(self::KHOA, []);
     }
 
-    /** Them mot don vi; false khi mon khong con ban, da du so luong hoac gio day. */
-    public static function them(int $bienTheId): bool
+    /** Them mot don vi; null khi them duoc, khong thi tra cau noi dung mot ly do. */
+    public static function them(int $bienTheId): ?string
     {
-        $soLuong = self::lay()[$bienTheId] ?? 0;
-        if ($soLuong >= self::TOI_DA_MOI_MON || ($soLuong === 0 && count(self::lay()) >= self::TOI_DA_DONG)) {
-            return false;
-        }
+        // Ngung ban xet truoc: mon do co giam so luong cung khong them lai duoc.
         if (! DanhMucWeb::bienTheDangBan()->where('bien_the.id', $bienTheId)->exists()) {
-            return false;
+            return self::NGUNG_BAN;
+        }
+        $soLuong = self::lay()[$bienTheId] ?? 0;
+        if ($soLuong >= self::TOI_DA_MOI_MON) {
+            return 'Mỗi món tối đa '.self::TOI_DA_MOI_MON.' chiếc';
+        }
+        if ($soLuong === 0 && count(self::lay()) >= self::TOI_DA_DONG) {
+            return 'Giỏ tối đa '.self::TOI_DA_DONG.' món';
         }
         session([self::KHOA => [$bienTheId => $soLuong + 1] + self::lay()]);
 
-        return true;
+        return null;
     }
 
     /** Doi so luong cua mon da co trong gio; 0 la bo mon do. */

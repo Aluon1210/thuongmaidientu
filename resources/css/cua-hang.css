@@ -315,11 +315,11 @@ div.thong-bao button { flex: none; display: grid; place-items: center; width: 32
 .hop-chon::backdrop { background: rgb(21 24 30 / .5); }
 .hop-chon__dau { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
 .hop-chon h2 { font-size: 17px; }
-.hop-chon ul { display: grid; gap: 8px; max-height: 60vh; overflow: auto; padding: 2px; }
-.hop-chon li button { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 12px 14px; border: 1px solid var(--vien-dam); border-radius: var(--r-2); background: var(--mat); text-align: left; font-size: 14px; }
-.hop-chon li button b { white-space: nowrap; }
-.hop-chon li button:hover:not(:disabled) { border-color: var(--muc); }
-.hop-chon li button:disabled { opacity: .45; cursor: not-allowed; }
+.hop-chon__than { display: grid; gap: 14px; max-height: 55vh; overflow: auto; padding: 2px; }
+.hop-chon .ct-chon button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--vien-dam); }
+.hop-chon__gia { margin: 14px 0 8px; font-size: 22px; font-weight: 700; }
+.hop-chon > .nut { width: 100%; }
+.hop-chon > .nut:disabled { opacity: .45; cursor: not-allowed; }
 
 /* Gio hang, tai khoan, don hang */
 .the { display: grid; gap: 14px; align-content: start; padding: 20px; border-radius: 20px; background: var(--mat); border: 1px solid var(--vien); }

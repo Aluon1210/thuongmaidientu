@@ -7,6 +7,7 @@ use App\Modules\DonTrucTuyen\Support\NoiGiao;
 use App\Modules\DonTrucTuyen\Support\TinhPhuong;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Settings\BusinessSettings;
+use App\Modules\Nen\Support\TienIch;
 use Database\Seeders\DemoOrgSeeder;
 use Database\Seeders\DemoSanPhamSeeder;
 use Database\Seeders\RoleSeeder;
@@ -48,12 +49,40 @@ class DatHangTest extends TestCase
         $this->assertSame(GioHang::TOI_DA_MOI_MON, GioHang::tongSoLuong());
     }
 
+    public function test_them_loi_noi_dung_mot_ly_do(): void
+    {
+        $trang = Livewire::test('pages::cua-hang');
+
+        session(['gio_hang' => [$this->bienThe => GioHang::TOI_DA_MOI_MON]]);
+        $trang->call('themBienThe', $this->bienThe)->assertSet('thongBao', 'Mỗi món tối đa 10 chiếc');
+
+        session(['gio_hang' => array_fill(900000, GioHang::TOI_DA_DONG, 1)]);
+        $trang->call('themBienThe', $this->bienThe)->assertSet('thongBao', 'Giỏ tối đa 20 món');
+
+        session()->forget('gio_hang');
+        DB::table('bien_the')->where('id', $this->bienThe)->update(['dang_hoat_dong' => false]);
+        $trang->call('themBienThe', $this->bienThe)->assertSet('thongBao', 'Món này vừa ngừng bán');
+        $this->assertSame([], GioHang::lay());
+    }
+
+    public function test_ten_phien_ban_khong_lap_gia_tri_da_co_trong_ten(): void
+    {
+        $ten = fn (string $sp, ?string $a, ?string $b = null) => TienIch::tenBienThe((object) ['ten' => $sp, 'thuoc_tinh_1' => $a, 'thuoc_tinh_2' => $b]);
+
+        $this->assertSame('iPhone 17 256GB - Tím', $ten('iPhone 17 256GB', '256GB', 'Tím'));
+        $this->assertSame('iPhone 17 256GB - 512GB / Tím', $ten('iPhone 17 256GB', '512GB', 'Tím'));
+        $this->assertSame('Galaxy 12GB/256GB', $ten('Galaxy 12GB/256GB', '256gb'));
+        $this->assertSame('Máy 256GB - 6GB', $ten('Máy 256GB', '6GB'));
+        $this->assertSame('Cáp 1.5m - 5m', $ten('Cáp 1.5m', '5m'));
+        $this->assertSame('Ốp lưng', $ten('Ốp lưng', null));
+    }
+
     public function test_khong_them_bien_the_ngung_ban_va_bo_khoi_gio(): void
     {
-        $this->assertTrue(GioHang::them($this->bienThe));
+        $this->assertNull(GioHang::them($this->bienThe));
         DB::table('bien_the')->where('id', $this->bienThe)->update(['dang_hoat_dong' => false]);
 
-        $this->assertFalse(GioHang::them($this->bienThe));
+        $this->assertSame('Món này vừa ngừng bán', GioHang::them($this->bienThe));
         $this->get(route('gio-hang'))->assertOk()->assertSee('không còn bán')->assertSee('Giỏ hàng đang trống');
         $this->assertSame([], GioHang::lay());
     }

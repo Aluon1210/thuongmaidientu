@@ -90,6 +90,15 @@ class TrangChuTest extends TestCase
         $con = array_column($trang->instance()->bienTheDeChon, 'con', 'id');
         $this->assertTrue($con[$bienThe[0]]);
         $this->assertFalse($con[$bienThe[1]]);
+
+        // Chon theo nhom: dung luong va mau; mau ngoai vung giao thi khoa dung nut do.
+        $trang->assertSeeHtmlInOrder(['Dung lượng', '256GB', '512GB', 'Màu', 'Đen', 'Trắng', 'Hết quanh bạn']);
+        [$dungLuong, $mau] = $trang->instance()->hopChon['nhom'];
+        $this->assertSame(['256GB' => true, '512GB' => false], array_column($dungLuong['luaChon'], 'con', 'nhan'));
+        $this->assertSame([true, false], array_slice(array_column($mau['luaChon'], 'con'), 0, 2));
+        // Ma phien ban cua san pham khac thi ve phien ban giao duoc.
+        $trang->set('chonBt', 999999);
+        $this->assertSame($bienThe[0], $trang->instance()->hopChon['chon']['id']);
     }
 
     public function test_co_nut_doi_giao_dien_va_doan_ma_dau_trang(): void

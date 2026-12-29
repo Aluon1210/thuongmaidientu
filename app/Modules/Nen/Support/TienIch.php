@@ -28,10 +28,15 @@ class TienIch
         return number_format((int) $dong, 0, ',', '.').'đ';
     }
 
-    /** Ten hien thi cua mot bien the, vi du "iPhone 17 - 256GB / Đen". */
+    /** Ten hien thi cua mot bien the, vi du "iPhone 17 256GB - Đen": gia tri da co trong ten thi khong ghi lai. */
     public static function tenBienThe(\stdClass $bienThe): string
     {
-        $thuocTinh = implode(' / ', array_filter([$bienThe->thuoc_tinh_1, $bienThe->thuoc_tinh_2]));
+        // So nguyen tu: "6GB" khong tinh la co trong "256GB", "5m" khong tinh la co trong "1.5m".
+        $thuocTinh = implode(' / ', array_filter(
+            [$bienThe->thuoc_tinh_1, $bienThe->thuoc_tinh_2],
+            fn (?string $v) => $v !== null && $v !== ''
+                && ! preg_match('/(?<![\p{L}\p{N}]|\d[.,])'.preg_quote($v, '/').'(?![\p{L}\p{N}]|[.,]\d)/iu', $bienThe->ten),
+        ));
 
         return $thuocTinh === '' ? $bienThe->ten : $bienThe->ten.' - '.$thuocTinh;
     }
