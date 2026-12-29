@@ -45,7 +45,7 @@ class DanhMucDemTest extends TestCase
             }
         }
 
-        $this->assertSame(['con', 'gia', 'tt', 'bh', 'sao', 'kho'], array_keys($loai));
+        $this->assertSame(['kho', 'con', 'gia', 'tt', 'bh', 'sao'], array_keys($loai));
     }
 
     public function test_cac_cach_sap_xep(): void

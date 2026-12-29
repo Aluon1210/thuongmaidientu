@@ -115,6 +115,25 @@ class StorefrontTest extends TestCase
         $this->assertSame('A11', $trang['sanPham'][0]['gan']['ma']);
     }
 
+    public function test_bo_loc_giao_duoc_dung_dau_chi_mo_hai_nhom_va_nhom_dai_co_xem_them(): void
+    {
+        $trang = Livewire::test('pages::cua-hang')->assertDontSee('chip-nhom', false)->call('chonNhom', 'dien-thoai')->assertSee('chip-nhom', false);
+        $nhomLoc = $trang->instance()->trang['nhomLoc'];
+        $this->assertSame('kho', $nhomLoc[0]['khoa']);
+        $this->assertSame(2, preg_match_all('/<details class="nhom-loc"\s+open/', $trang->html()));
+
+        $dai = collect($nhomLoc)->first(fn (array $nl) => $nl['bien'] === 'tt' && count($nl['lua_chon']) > 6);
+        $this->assertNotNull($dai);
+        $trang->assertSee('Xem thêm')->assertSee('lua-chon--thua', false);
+
+        // Lua chon nam sau "Xem them" van loc duoc va khong bi giau khi dang tick.
+        $an = (string) array_keys($dai['lua_chon'])[6];
+        $truoc = substr_count($trang->html(), 'lua-chon--thua');
+        $trang->set('tt', [$an]);
+        $this->assertGreaterThan(0, $trang->instance()->trang['tong']);
+        $this->assertSame($truoc - 1, substr_count($trang->html(), 'lua-chon--thua'));
+    }
+
     public function test_xem_them_hien_them_mot_trang(): void
     {
         $component = Livewire::test('pages::cua-hang');

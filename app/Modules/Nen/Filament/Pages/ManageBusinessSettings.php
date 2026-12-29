@@ -167,6 +167,11 @@ class ManageBusinessSettings extends SettingsPage
                         Toggle::make('nhan_don_truc_tuyen')
                             ->label('Nhận đơn trên trang web')
                             ->helperText('Tắt thì khách vẫn xem được hàng nhưng không bỏ giỏ và đặt hàng được.'),
+                        TextInput::make('so_dien_thoai_ho_tro')
+                            ->label('Số điện thoại hỗ trợ')
+                            ->helperText('Hiện ở chân trang web để khách gọi. Để trống thì không hiện.')
+                            ->tel()
+                            ->maxLength(20),
                         TextInput::make('ban_kinh_giao_km')
                             ->label('Chỉ giao đơn trong bán kính')
                             ->helperText('Nơi nhận cách cửa hàng từ số này trở lên thì không đặt hàng được. Tính đường thẳng, không theo đường đi.')

@@ -86,14 +86,6 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
         <livewire:noi-giao gon />
 
         @include('partials.o-tim')
-
-        <x-slot:duoi>
-            <nav class="khung danh-muc-ngang" aria-label="Danh mục">
-                @foreach ($dsNhom as $idNhom => $n)
-                    <a href="{{ route('cua-hang', ['nhom' => $idNhom]) }}">{{ $n['ten'] }}</a>
-                @endforeach
-            </nav>
-        </x-slot:duoi>
     </x-dau-trang>
 
     <main class="trang-chu">
@@ -241,8 +233,9 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
         @if ($cuaHang)
             <section class="khung" aria-labelledby="tieu-de-cua-hang">
                 <div class="dau-muc"><h2 id="tieu-de-cua-hang">{{ count($cuaHang) }} cửa hàng</h2></div>
+                {{-- Ba cua hang gan nhat hien san (da xep theo khoang cach), con lai mo tai cho. --}}
                 <ul class="ds-cua-hang">
-                    @foreach ($cuaHang as $c)
+                    @foreach (array_slice($cuaHang, 0, 3) as $c)
                         <li wire:key="ch-{{ $c->id }}">
                             <b class="ma">{{ $c->code }}</b>
                             <div>
@@ -255,6 +248,25 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
                         </li>
                     @endforeach
                 </ul>
+                @if (count($cuaHang) > 3)
+                    <details class="them-cua-hang" wire:ignore.self>
+                        <summary class="nut nut-vien">Xem tất cả {{ count($cuaHang) }} cửa hàng</summary>
+                        <ul class="ds-cua-hang">
+                            @foreach (array_slice($cuaHang, 3) as $c)
+                                <li wire:key="ch-{{ $c->id }}">
+                                    <b class="ma">{{ $c->code }}</b>
+                                    <div>
+                                        <h3 translate="no">{{ $c->name }}</h3>
+                                        <p class="phu">{{ implode(' · ', array_filter([$c->address, $c->phone])) }}</p>
+                                    </div>
+                                    @if ($c->latitude !== null && $c->longitude !== null)
+                                        <a class="chu-lien-ket" href="https://www.google.com/maps/search/?api=1&query={{ (float) $c->latitude }},{{ (float) $c->longitude }}" target="_blank" rel="noopener" >Chỉ đường<span class="an-chu"> đến <span translate="no">{{ $c->name }}</span>, mở trang mới</span></a>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    </details>
+                @endif
             </section>
         @endif
     </main>
