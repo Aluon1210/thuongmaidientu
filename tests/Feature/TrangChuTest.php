@@ -22,7 +22,7 @@ class TrangChuTest extends TestCase
 
         $this->get(route('home'))
             ->assertOk()
-            ->assertSeeInOrder(['Có sẵn ở cửa hàng gần bạn.', 'Danh mục', 'Có sẵn quanh phường Cầu Giấy', 'Một giá, mua ở đâu cũng vậy.', 'cửa hàng gần bạn mang đến', 'Chỉ đường'])
+            ->assertSeeInOrder(['Có sẵn ở cửa hàng gần bạn.', 'Danh mục', 'Đang xem quanh phường Cầu Giấy', 'Một giá, mua ở đâu cũng vậy.', 'cửa hàng gần bạn mang đến', 'Chỉ đường'])
             ->assertSee(route('cua-hang', ['nhom' => 'dien-thoai']), false);
     }
 
@@ -30,16 +30,17 @@ class TrangChuTest extends TestCase
     {
         $this->coDuLieu();
 
-        $trang = Livewire::test('pages::trang-chu')->assertSee('Có sẵn quanh phường Cầu Giấy');
+        $trang = Livewire::test('pages::trang-chu')->assertSee('Đang xem quanh phường Cầu Giấy');
+        Livewire::test('pages::cua-hang')->assertSee('Đang xem quanh phường Cầu Giấy');
         NoiGiao::chon(26740);
-        $trang->dispatch('doi-noi-giao')->assertSee('Có sẵn quanh phường Sài Gòn');
+        $trang->dispatch('doi-noi-giao')->assertSee('Có sẵn quanh phường Sài Gòn')->assertDontSee('Đang xem quanh');
 
         $coSan = $trang->instance()->coSan;
         $this->assertNotEmpty($coSan);
         $this->assertLessThanOrEqual(8, count($coSan));
         $this->assertSame('A11', $coSan[0]['gan']['ma']);
 
-        Livewire::test('pages::cua-hang')->assertSee('gần phường Sài Gòn nhất');
+        Livewire::test('pages::cua-hang')->assertSee('gần phường Sài Gòn nhất')->assertDontSee('Đang xem quanh');
     }
 
     public function test_khong_lo_so_ton(): void

@@ -3,6 +3,7 @@
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\DonTrucTuyen\Support\NoiGiao;
 use App\Modules\DonTrucTuyen\Support\TinhPhuong;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -60,22 +61,28 @@ new class extends Component {
 
     private function docLai(): void
     {
-        $noi = NoiGiao::daChon();
+        // Trong gio hang dien san phuong dang xem; tren dau trang de trong cho toi khi khach chon.
+        $noi = $this->gon ? NoiGiao::daChon() : NoiGiao::choGio();
         $this->tinh = (string) ($noi['ma_tinh'] ?? '');
         $this->phuong = (string) ($noi['ma'] ?? '');
     }
 
     public function with(): array
     {
-        return ['noi' => NoiGiao::daChon(), 'ngoaiVung' => NoiGiao::ngoaiVung()];
+        return [
+            'noi' => NoiGiao::daChon(),
+            'dangXem' => NoiGiao::lay(),
+            'hoiLai' => ! $this->gon && ! session()->exists('phuong_giao'),
+            'ngoaiVung' => NoiGiao::ngoaiVung(),
+        ];
     }
 }; ?>
 
 <div @class(['noi-giao', 'noi-giao--gon' => $gon])>
     @if ($gon)
-        <button type="button" class="vi-tri" x-data x-on:click="$root.nextElementSibling.showModal()" aria-haspopup="dialog">
+        <button type="button" class="vi-tri" x-data x-on:click="$root.nextElementSibling.showModal()" x-on:mo-noi-giao.window="$root.nextElementSibling.showModal()" aria-haspopup="dialog">
             <svg class="bt" aria-hidden="true"><use href="#i-ghim"/></svg>
-            <span class="vi-tri__chu"><small>Giao đến</small><b>{{ $noi ? preg_replace('/^(Phường|Xã|Đặc khu) /u', '', $noi['ten']) : 'Chọn nơi giao' }}</b></span>
+            <span class="vi-tri__chu"><small>{{ $noi ? 'Giao đến' : 'Đang xem quanh' }}</small><b>{{ preg_replace('/^(Phường|Xã|Đặc khu) /u', '', $dangXem['ten']) }}{{ $noi ? '' : ' · Đổi' }}</b></span>
         </button>
         <dialog class="hop-chon" aria-labelledby="noi-giao-ten" wire:ignore.self>
             <div class="hop-chon__dau">
@@ -103,6 +110,9 @@ new class extends Component {
             },
         }"
     >
+        @if ($hoiLai)
+            <p>Giao đến {{ Str::lcfirst($dangXem['ten']) }}? <button type="button" class="chu-lien-ket" style="border: 0; background: none; padding: 10px 4px" x-on:click="$root.querySelector('select').focus()">Đổi</button></p>
+        @endif
         <button type="button" class="nut nut-vien" x-on:click="tim()" x-bind:disabled="cho">
             <svg class="bt" aria-hidden="true"><use href="#i-ghim"/></svg><span x-text="cho ? 'Đang tìm vị trí…' : 'Dùng vị trí của tôi'">Dùng vị trí của tôi</span>
         </button>

@@ -139,6 +139,38 @@ class DatHangTest extends TestCase
         $this->assertSame(1, DB::table('don_hang')->count());
     }
 
+    public function test_chua_chon_noi_giao_thi_gio_dien_san_phuong_dang_xem_va_dat_duoc(): void
+    {
+        GioHang::them($this->bienThe);
+
+        Livewire::actingAs(User::factory()->create())->test('pages::gio-hang')
+            ->set('ten', 'Nguyễn An')->set('so_dien_thoai', '0912345678')->set('dia_chi', '1 Cầu Giấy')
+            ->call('datHang')->assertHasNoErrors();
+
+        $this->assertSame(1, DB::table('don_hang')->count());
+        $this->assertNull(session('gio_hang_nhap'));
+    }
+
+    public function test_khach_chua_dang_nhap_thay_du_bieu_mau_va_chu_da_go_con_nguyen(): void
+    {
+        $caiDat = app(\App\Modules\Nen\Settings\BusinessSettings::class);
+        $caiDat->nhan_tien_ngan_hang = '970436';
+        $caiDat->nhan_tien_so_tai_khoan = '0011001234567';
+        $caiDat->nhan_tien_chu_tai_khoan = 'CONG TY KHOI NGHIEP';
+        $caiDat->save();
+        GioHang::them($this->bienThe);
+
+        Livewire::test('pages::gio-hang')
+            ->assertSee('Tên người nhận')->assertSee('Trả khi nhận hàng')->assertSee('Chuyển khoản QR')
+            ->assertSee('Tiếp tục: đăng nhập để xác nhận đơn')
+            ->set('ten', 'Nguyễn An')->set('so_dien_thoai', '0912345678')->set('dia_chi', '1 Cầu Giấy')->set('cachTra', 'qr')
+            ->call('datHang')->assertRedirect(route('login'));
+
+        Livewire::actingAs(User::factory()->create(['name' => 'Tên tài khoản']))->test('pages::gio-hang')
+            ->assertSet('ten', 'Nguyễn An')->assertSet('so_dien_thoai', '0912345678')
+            ->assertSet('dia_chi', '1 Cầu Giấy')->assertSet('cachTra', 'qr');
+    }
+
     public function test_thong_tin_sai_khong_tao_don(): void
     {
         GioHang::them($this->bienThe);

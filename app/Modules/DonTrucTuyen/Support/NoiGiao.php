@@ -12,7 +12,7 @@ use App\Modules\Nen\Support\TienIch;
  */
 final class NoiGiao
 {
-    /** Phuong Cau Giay, Ha Noi: de xep hang khi khach chua chon; khong dung de dat hang. */
+    /** Phuong Cau Giay, Ha Noi: de xep hang khi khach chua chon; gio hang dien san va hoi lai (WEB-14). */
     private const MAC_DINH = 166;
 
     /** @return Phuong|null null khi khach chua chon */
@@ -25,6 +25,17 @@ final class NoiGiao
     public static function lay(): array
     {
         return self::daChon() ?? TinhPhuong::tim(self::MAC_DINH) ?? throw new \LogicException('Thieu phuong mac dinh trong tinh-phuong.php.');
+    }
+
+    /**
+     * Noi giao cua gio hang: khach chua dong vao o chon thi lay phuong dang xem.
+     * Da dong vao ma chua xong (doi tinh, chua chon phuong) thi null, de don khong di nham noi.
+     *
+     * @return Phuong|null
+     */
+    public static function choGio(): ?array
+    {
+        return session()->exists('phuong_giao') ? self::daChon() : self::lay();
     }
 
     /** Ma la hoac 0 thi thanh chua chon. */
