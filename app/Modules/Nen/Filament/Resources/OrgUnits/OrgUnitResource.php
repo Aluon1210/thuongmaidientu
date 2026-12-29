@@ -2,6 +2,7 @@
 
 namespace App\Modules\Nen\Filament\Resources\OrgUnits;
 
+use App\Filament\VietHoaChuDau;
 use App\Modules\Nen\Filament\Resources\OrgUnits\Pages\CreateOrgUnit;
 use App\Modules\Nen\Filament\Resources\OrgUnits\Pages\EditOrgUnit;
 use App\Modules\Nen\Filament\Resources\OrgUnits\Pages\ListOrgUnits;
@@ -20,6 +21,8 @@ use UnitEnum;
 
 class OrgUnitResource extends Resource
 {
+    use VietHoaChuDau;
+
     protected static ?string $model = OrgUnit::class;
 
     protected static ?string $slug = 'org-units';

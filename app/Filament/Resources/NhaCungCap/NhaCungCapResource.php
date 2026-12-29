@@ -6,6 +6,7 @@ use App\Filament\Resources\NhaCungCap\Pages\CongNoNhaCungCap;
 use App\Filament\Resources\NhaCungCap\Pages\ManageNhaCungCap;
 use App\Filament\Resources\NhaCungCap\RelationManagers\PhieuChiRelationManager;
 use App\Filament\Resources\NhaCungCap\RelationManagers\PhieuNhapRelationManager;
+use App\Filament\VietHoaChuDau;
 use App\Models\NhaCungCap;
 use App\Models\PhieuChiNhaCungCap;
 use App\Modules\Nen\Support\TienIch;
@@ -30,6 +31,8 @@ use UnitEnum;
 
 class NhaCungCapResource extends Resource
 {
+    use VietHoaChuDau;
+
     public const GIO = 'Asia/Ho_Chi_Minh';
 
     protected static ?string $model = NhaCungCap::class;

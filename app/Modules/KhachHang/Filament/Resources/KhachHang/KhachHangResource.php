@@ -2,6 +2,7 @@
 
 namespace App\Modules\KhachHang\Filament\Resources\KhachHang;
 
+use App\Filament\VietHoaChuDau;
 use App\Modules\KhachHang\Filament\Resources\KhachHang\Pages\EditKhachHang;
 use App\Modules\KhachHang\Filament\Resources\KhachHang\Pages\ListKhachHang;
 use App\Modules\KhachHang\Filament\Resources\KhachHang\Pages\ViewKhachHang;
@@ -32,6 +33,8 @@ use UnitEnum;
  */
 class KhachHangResource extends Resource
 {
+    use VietHoaChuDau;
+
     protected static ?string $model = KhachHang::class;
 
     protected static ?string $slug = 'khach-hang';
@@ -47,9 +50,6 @@ class KhachHangResource extends Resource
     protected static ?string $pluralModelLabel = 'Khách hàng';
 
     protected static ?string $recordTitleAttribute = 'ten';
-
-    // Tieng Viet khong viet hoa tung chu.
-    protected static bool $hasTitleCaseModelLabel = false;
 
     protected static bool $isGloballySearchable = false;
 

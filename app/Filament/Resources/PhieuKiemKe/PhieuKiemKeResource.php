@@ -5,6 +5,7 @@ namespace App\Filament\Resources\PhieuKiemKe;
 use App\Filament\Resources\PhieuKiemKe\Pages\ListPhieuKiemKe;
 use App\Filament\Resources\PhieuKiemKe\Pages\XemPhieuKiemKe;
 use App\Filament\Resources\PhieuNhapHang\PhieuNhapHangResource;
+use App\Filament\VietHoaChuDau;
 use App\Models\PhieuKiemKe;
 use App\Modules\Nen\Models\User;
 use BackedEnum;
@@ -23,6 +24,8 @@ use UnitEnum;
  */
 class PhieuKiemKeResource extends Resource
 {
+    use VietHoaChuDau;
+
     public const MAU = ['ban_nhap' => 'gray', 'cho_duyet' => 'warning', 'hoan_thanh' => 'success', 'da_huy' => 'danger'];
 
     protected static ?string $model = PhieuKiemKe::class;

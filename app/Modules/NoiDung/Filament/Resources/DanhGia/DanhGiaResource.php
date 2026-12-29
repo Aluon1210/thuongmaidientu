@@ -3,6 +3,7 @@
 namespace App\Modules\NoiDung\Filament\Resources\DanhGia;
 
 use App\Filament\Resources\SanPham\Schemas\SanPhamForm;
+use App\Filament\VietHoaChuDau;
 use App\Modules\Nen\Models\User;
 use App\Modules\NoiDung\Actions\KiemDuyetNoiDung;
 use App\Modules\NoiDung\Filament\Resources\BinhLuan\BinhLuanResource;
@@ -28,6 +29,8 @@ use UnitEnum;
  */
 class DanhGiaResource extends Resource
 {
+    use VietHoaChuDau;
+
     protected static ?string $model = DanhGia::class;
 
     protected static ?string $slug = 'danh-gia';
@@ -45,9 +48,6 @@ class DanhGiaResource extends Resource
     protected static ?string $pluralModelLabel = 'Đánh giá';
 
     protected static ?SubNavigationPosition $subNavigationPosition = SubNavigationPosition::Top;
-
-    // Tieng Viet khong viet hoa tung chu.
-    protected static bool $hasTitleCaseModelLabel = false;
 
     public static function table(Table $table): Table
     {

@@ -7,6 +7,7 @@ use App\Filament\Resources\PhieuNhapHang\Pages\CreatePhieuNhapHang;
 use App\Filament\Resources\PhieuNhapHang\Pages\EditPhieuNhapHang;
 use App\Filament\Resources\PhieuNhapHang\Pages\ListPhieuNhapHang;
 use App\Filament\Resources\PhieuNhapHang\Pages\ViewPhieuNhapHang;
+use App\Filament\VietHoaChuDau;
 use App\Models\BienThe;
 use App\Models\ChiTietPhieuNhapHang;
 use App\Models\NhaCungCap;
@@ -45,6 +46,8 @@ use UnitEnum;
  */
 class PhieuNhapHangResource extends Resource
 {
+    use VietHoaChuDau;
+
     public const GIO = 'Asia/Ho_Chi_Minh';
 
     private const MAU = ['ban_nhap' => 'gray', 'cho_duyet' => 'warning', 'hoan_thanh' => 'success', 'da_huy' => 'danger'];

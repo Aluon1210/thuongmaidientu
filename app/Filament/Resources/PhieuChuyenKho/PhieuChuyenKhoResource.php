@@ -7,6 +7,7 @@ use App\Filament\Resources\PhieuChuyenKho\Pages\EditPhieuChuyenKho;
 use App\Filament\Resources\PhieuChuyenKho\Pages\ListPhieuChuyenKho;
 use App\Filament\Resources\PhieuChuyenKho\Pages\ViewPhieuChuyenKho;
 use App\Filament\Resources\PhieuNhapHang\PhieuNhapHangResource;
+use App\Filament\VietHoaChuDau;
 use App\Models\BienThe;
 use App\Models\ChiTietPhieuChuyenKho;
 use App\Models\PhieuChuyenKho;
@@ -39,6 +40,8 @@ use UnitEnum;
  */
 class PhieuChuyenKhoResource extends Resource
 {
+    use VietHoaChuDau;
+
     public const GIO = 'Asia/Ho_Chi_Minh';
 
     private const MAU = ['ban_nhap' => 'gray', 'cho_duyet' => 'warning', 'dang_chuyen' => 'info', 'da_nhan' => 'success', 'da_huy' => 'danger'];

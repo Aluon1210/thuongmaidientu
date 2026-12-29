@@ -8,6 +8,7 @@ use App\Filament\Resources\SanPham\Pages\InTem;
 use App\Filament\Resources\SanPham\Pages\ListSanPham;
 use App\Filament\Resources\SanPham\Schemas\SanPhamForm;
 use App\Filament\Resources\SanPham\Tables\SanPhamTable;
+use App\Filament\VietHoaChuDau;
 use App\Models\SanPham;
 use App\Modules\SanPham\Filament\Pages\NhapSanPhamTuTep;
 use BackedEnum;
@@ -19,6 +20,8 @@ use UnitEnum;
 
 class SanPhamResource extends Resource
 {
+    use VietHoaChuDau;
+
     protected static ?string $model = SanPham::class;
 
     protected static ?string $slug = 'san-pham';

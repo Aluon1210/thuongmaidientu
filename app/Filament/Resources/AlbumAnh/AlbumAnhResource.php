@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\AlbumAnh;
 
 use App\Filament\Resources\AlbumAnh\Pages\ManageAlbumAnh;
+use App\Filament\VietHoaChuDau;
 use App\Models\AlbumAnh;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -17,6 +18,8 @@ use UnitEnum;
 
 class AlbumAnhResource extends Resource
 {
+    use VietHoaChuDau;
+
     protected static ?string $model = AlbumAnh::class;
 
     protected static ?string $slug = 'album-anh';

@@ -2,6 +2,7 @@
 
 namespace App\Modules\NoiDung\Filament\Resources\ChuyenMuc;
 
+use App\Filament\VietHoaChuDau;
 use App\Modules\NoiDung\Filament\Resources\ChuyenMuc\Pages\ManageChuyenMuc;
 use App\Modules\NoiDung\Models\ChuyenMuc;
 use BackedEnum;
@@ -22,6 +23,8 @@ use UnitEnum;
 /** Chuyen muc tin tuc (ND-02). Quyen o ChuyenMucPolicy. */
 class ChuyenMucResource extends Resource
 {
+    use VietHoaChuDau;
+
     protected static ?string $model = ChuyenMuc::class;
 
     protected static ?string $slug = 'chuyen-muc';
