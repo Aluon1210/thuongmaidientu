@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\NhomHang;
 
 use App\Filament\Resources\NhomHang\Pages\ManageNhomHang;
+use App\Filament\VietHoaChuDau;
 use App\Models\NhomHang;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -21,6 +22,8 @@ use UnitEnum;
 
 class NhomHangResource extends Resource
 {
+    use VietHoaChuDau;
+
     protected static ?string $model = NhomHang::class;
 
     protected static ?string $slug = 'nhom-hang';

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Anh;
 
 use App\Filament\Resources\Anh\Pages\ManageAnh;
+use App\Filament\VietHoaChuDau;
 use App\Models\AlbumAnh;
 use App\Models\Anh;
 use BackedEnum;
@@ -23,6 +24,8 @@ use UnitEnum;
 
 class AnhResource extends Resource
 {
+    use VietHoaChuDau;
+
     protected static ?string $model = Anh::class;
 
     protected static ?string $slug = 'kho-anh';

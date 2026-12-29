@@ -7,6 +7,7 @@ use App\Filament\Resources\PhieuKiemKe\PhieuKiemKeResource;
 use App\Filament\Resources\PhieuNhapHang\PhieuNhapHangResource;
 use App\Filament\Resources\SoKho\Pages\ListSoKho;
 use App\Filament\Resources\SoKho\Widgets\TonLechSoKho;
+use App\Filament\VietHoaChuDau;
 use App\Models\BienDongKho;
 use App\Models\SanPham;
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\DonHangResource;
@@ -32,6 +33,8 @@ use UnitEnum;
  */
 class SoKhoResource extends Resource
 {
+    use VietHoaChuDau;
+
     public const GIO = 'Asia/Ho_Chi_Minh';
 
     /** Nhan cua loai_chung_tu. */

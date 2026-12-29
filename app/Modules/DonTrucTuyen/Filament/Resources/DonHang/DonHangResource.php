@@ -2,6 +2,7 @@
 
 namespace App\Modules\DonTrucTuyen\Filament\Resources\DonHang;
 
+use App\Filament\VietHoaChuDau;
 use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\Pages\ListDonHang;
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\Pages\ViewDonHang;
@@ -38,6 +39,8 @@ use UnitEnum;
  */
 class DonHangResource extends Resource
 {
+    use VietHoaChuDau;
+
     public const GIO = 'Asia/Ho_Chi_Minh';
 
     private const MAU = ['cho_xac_nhan' => 'warning', 'dang_giao' => 'info', 'hoan_thanh' => 'success', 'giao_that_bai' => 'danger'];

@@ -1,15 +1,17 @@
 {{--
     Bo chon "Dang lam o": moi dong la mot phan cong (don vi + vai tro) cua nguoi dang dang nhap.
-    Bien: $assignments (Collection<StaffAssignment>), $activeId (int|null).
+    Bien: $assignments (Collection<StaffAssignment>), $activeId (int|null),
+    $thanhBen (bool: ban o dau thanh ben cho man hep, ban con lai o thanh tren cung).
 --}}
 @php($active = $assignments->firstWhere('org_unit_id', $activeId))
 
 @if ($active)
-    <x-filament::dropdown placement="bottom-end" width="xs">
+    <div class="{{ $thanhBen ? 'dv-thanh-ben' : 'dv-thanh-tren' }}">
+    <x-filament::dropdown :placement="$thanhBen ? 'bottom-start' : 'bottom-end'" width="xs">
         <x-slot name="trigger">
-            <x-filament::button color="gray" size="sm" icon="heroicon-o-building-storefront" labeled-from="sm" outlined :title="$active->orgUnit->name.' · '.$active->role->label()">
-                {{-- Mot dong, cat bang dau ... de khong vo thanh tren cung o man hinh hep; ten day du o title. --}}
-                <span style="display:block;max-width:min(35vw,20rem);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+            <x-filament::button color="gray" size="sm" icon="heroicon-o-building-storefront" outlined :title="$active->orgUnit->name.' · '.$active->role->label()">
+                {{-- Thanh ben hien du ten; thanh tren mot dong, cat bang dau ..., ten day du o title. --}}
+                <span @style(['display:block;max-width:min(35vw,20rem);overflow:hidden;text-overflow:ellipsis;white-space:nowrap' => ! $thanhBen])>
                     <span translate="no">{{ $active->orgUnit->name }}</span> · {{ $active->role->label() }}
                 </span>
             </x-filament::button>
@@ -31,4 +33,5 @@
             @endforeach
         </x-filament::dropdown.list>
     </x-filament::dropdown>
+    </div>
 @endif

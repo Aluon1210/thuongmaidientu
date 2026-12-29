@@ -115,6 +115,10 @@ class AdminPanelProvider extends PanelProvider
             ], isPersistent: true)
             ->renderHook(PanelsRenderHook::GLOBAL_SEARCH_BEFORE, fn (): View|string => self::activeUnitSwitcher())
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): View => view('components.chon-ngon-ngu'))
+            // Duoi 640px thanh tren cung chi giu bon thu (VH-18): chon don vi len dau thanh ben, chon ngon ngu
+            // vao menu tai khoan. Ca hai ban deu co trong trang, filament/nut-bam an ban thua theo be rong.
+            ->renderHook(PanelsRenderHook::SIDEBAR_NAV_START, fn (): View|string => self::activeUnitSwitcher(thanhBen: true))
+            ->renderHook(PanelsRenderHook::USER_MENU_PROFILE_AFTER, fn (): View => view('filament.ngon-ngu-tai-khoan'))
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): View => view('partials.ngon-ngu'))
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): View => view('filament.bai-viet-assets'))
             ->navigationGroups(['Bán hàng', 'Hàng hóa', 'Kho', 'Tổ chức', 'Báo cáo', 'Hệ thống'])
@@ -127,7 +131,7 @@ class AdminPanelProvider extends PanelProvider
             ]);
     }
 
-    private static function activeUnitSwitcher(): View|string
+    private static function activeUnitSwitcher(bool $thanhBen = false): View|string
     {
         $user = Auth::user();
 
@@ -136,6 +140,7 @@ class AdminPanelProvider extends PanelProvider
         }
 
         return view('filament.active-unit-switcher', [
+            'thanhBen' => $thanhBen,
             'assignments' => $user->assignments()
                 ->with(['orgUnit', 'role'])
                 ->get()

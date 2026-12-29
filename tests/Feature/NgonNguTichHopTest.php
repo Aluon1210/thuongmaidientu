@@ -41,7 +41,8 @@ class NgonNguTichHopTest extends TestCase
             }
             $html = $this->get($duongDan)->assertOk()->getContent();
             $this->assertSame(1, substr_count($html, 'name="ngon-ngu"'), "the cau hinh o {$duongDan}");
-            $this->assertSame(1, substr_count($html, 'class="nn" data-ngon-ngu'), "bo chon o {$duongDan}");
+            // Trang quan tri co hai ban (VH-18): tren thanh va trong menu tai khoan, moi be rong chi hien mot ban.
+            $this->assertSame($duongDan === '/admin' ? 2 : 1, substr_count($html, 'class="nn" data-ngon-ngu'), "bo chon o {$duongDan}");
             $this->assertSame(1, preg_match_all('/<script[^>]+ngon-ngu[^>]*\.js/', $html), "tep ma o {$duongDan}");
         }
     }

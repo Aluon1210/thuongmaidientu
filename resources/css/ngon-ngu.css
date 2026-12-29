@@ -33,9 +33,3 @@
 .dark .nn__chan { border-color: #45505e; color: #b0bac7; }
 .dark .nn__tinh-trang { background: #242933; color: #f3d28b; }
 @media (max-width: 640px) { .nn__nut { min-height: 36px; padding-inline: 8px; } .nn--tai-khoan { padding: 8px 16px; } }
-/* Thanh tren cung trang quan tri o man hep: nut chi con bieu tuong, gian cach nho lai de o tim kiem co cho. */
-@media (max-width: 639px) {
-  .fi-topbar-end { column-gap: 8px; }
-  .fi-topbar .nn__nut { width: 36px; padding: 0; }
-  .fi-topbar .nn__nut [data-nn-ma], .fi-topbar .nn__mui-ten { display: none; }
-}

@@ -3,6 +3,7 @@
 namespace App\Modules\NoiDung\Filament\Resources\BaiViet;
 
 use App\Filament\Resources\SanPham\Schemas\SanPhamForm;
+use App\Filament\VietHoaChuDau;
 use App\Modules\NoiDung\Filament\Resources\BaiViet\Pages\CreateBaiViet;
 use App\Modules\NoiDung\Filament\Resources\BaiViet\Pages\EditBaiViet;
 use App\Modules\NoiDung\Filament\Resources\BaiViet\Pages\ListBaiViet;
@@ -29,6 +30,8 @@ use UnitEnum;
  */
 class BaiVietResource extends Resource
 {
+    use VietHoaChuDau;
+
     protected static ?string $model = BaiViet::class;
 
     protected static ?string $slug = 'bai-viet';
