@@ -1282,3 +1282,28 @@ Chủ bỏ mã PIN ngày 25/12/2026 vì làm chậm việc bán hàng. Mục 1, 
 **Làm:** sửa hai móc trong `AdminPanelProvider` theo cỡ màn; nút thanh bên vùng chạm 40px; thêm câu dịch tiếng Việt cho nhãn chuông (`lang/vendor/filament-panels/vi/layout.php`); tắt viết hoa mọi chữ đầu của nhãn Resource (`$hasTitleCaseModelLabel = false` hoặc cấu hình chung). Dùng lớp CSS sẵn có của Filament.
 **Được sửa:** `app/Providers/Filament/AdminPanelProvider.php`, `resources/views/filament/active-unit-switcher.blade.php`, `resources/views/components/chon-ngon-ngu.blade.php`, `resources/css/ngon-ngu.css`, `lang/vendor/`, các Resource nếu cần, kiểm thử · **Không làm:** đổi luồng `active-unit.switch`, đổi quyền theo đơn vị, sửa bảng (bảng Sản phẩm kéo ngang để thẻ khác).
 **Xong khi:** ảnh 320, 375, 390, 768 và 1280px, vai chủ và thu ngân: không nút nào chồng hay tràn, ô tìm kiếm đọc đủ chữ gợi ý; đổi đơn vị từ thanh bên và đổi ngôn ngữ từ menu tài khoản ở 375px đều đúng; tiêu đề viết hoa thống nhất; `OrgScopeTest` và `composer ci:check` đạt.
+
+## 11. Sửa trang khách theo rà soát thiết kế (phiên điều phối lập 29/12/2026)
+
+**Dùng để:** sửa 5 lỗi nặng thấy khi rà soát thiết kế trang khách (`/impeccable critique`, hai đánh giá độc lập, 23/40 điểm; bản lưu `.impeccable/critique/2026-12-29T04-47-38Z__127-0-0-1.md`). Đợt 19.
+
+| Mã | Module | Việc | Điểm | Người giữ |
+|---|---|---|---|---|
+| WEB-14 | WEB · Mua hàng | Nơi giao nói thật và đi xuyên tới giỏ; khách chưa đăng nhập thấy đủ biểu mẫu | 3 | – |
+| WEB-15 | WEB · Mua hàng | Hộp chọn phiên bản theo vùng giao; bỏ khoảng trống trang chi tiết; thông báo thêm giỏ tự tắt | 2 | – |
+
+### WEB-14 · Nơi giao nói thật và đi xuyên tới giỏ; khách chưa đăng nhập thấy đủ biểu mẫu (3)
+
+**Nhiệm vụ:** khách biết trang đang tính khoảng cách từ đâu, tới giỏ không phải chọn lại; khách chưa đăng nhập thấy trước mọi thứ phải điền.
+**Lỗi:** chưa chọn nơi giao thì `NoiGiao` dùng phường mặc định (`MAC_DINH = 166`, Cầu Giấy): đầu trang ghi "Chọn nơi giao" nhưng trong trang ghi "Có sẵn quanh phường Cầu Giấy" và mọi khoảng cách tính từ đó; tới giỏ `daChon()` rỗng nên ô tỉnh, phường trống, bấm đặt báo thiếu địa chỉ. Khách chưa đăng nhập ở giỏ chỉ thấy ô địa chỉ, "Thanh toán khi nhận hàng" và nút "Đăng nhập để đặt hàng"; ô người nhận và lựa chọn QR chỉ hiện sau đăng nhập và xác nhận email.
+**Quyết định (điều phối tự chốt 29/12):** không bật hộp hỏi chặn màn hình khi mới vào. Khi đang dùng mặc định, mọi chỗ ghi rõ "Đang xem quanh {phường} · Đổi" (đầu trang và dòng "Có sẵn quanh…"). Ở giỏ, điền sẵn phường đang xem kèm câu "Giao đến {phường}? Đổi". Khách chưa đăng nhập thấy đủ biểu mẫu (người nhận, địa chỉ, cả hai cách trả); dữ liệu đã gõ giữ trong phiên qua bước đăng nhập và xác nhận email; nút đổi thành "Tiếp tục: đăng nhập để xác nhận đơn" kèm một dòng lý do. Vẫn bắt buộc có tài khoản như hiện nay.
+**Được sửa:** `NoiGiao.php`, `⚡noi-giao.blade.php`, `⚡gio-hang.blade.php`, `⚡trang-chu.blade.php` và `the-san-pham.blade.php` (chỉ câu "quanh…"), kiểm thử · **Không làm:** đổi cách tính khoảng cách, đổi `DatHang`, bỏ yêu cầu tài khoản, sửa hộp chọn phiên bản, `cua-hang.css` phần `.ct-kho`, thông báo thêm giỏ (thuộc WEB-15).
+**Xong khi:** kiểm thử: chưa chọn nơi giao thì trang ghi "Đang xem quanh"; giỏ điền sẵn phường đó và đặt được; khách chưa đăng nhập thấy ô người nhận và hai cách trả; gõ xong, đăng nhập, quay lại giỏ còn nguyên dữ liệu. Ảnh 390px và 1280px. `composer ci:check` đạt.
+
+### WEB-15 · Hộp chọn phiên bản theo vùng giao; bỏ khoảng trống trang chi tiết; thông báo thêm giỏ tự tắt (2)
+
+**Nhiệm vụ:** khách không thêm được món không giao tới mình; trang chi tiết không cuộn vào khoảng trống; thông báo thêm giỏ không che hàng.
+**Lỗi:** (1) `TrangMuaHang::bienTheDeChon()` bật phiên bản nếu bất kỳ cửa hàng nào có hàng (`GiuHang::conHang` trên mọi cửa hàng), kể cả ngoài vùng giao, tới bước đặt mới báo "Không cửa hàng nào giao được"; trang chi tiết đã đúng nhờ `DanhMucWeb::giaoDuoc(ganNhat(...))`. (2) Trang chi tiết 1280px cao 5.464px, chân trang hết ở 2.057px: chữ ẩn `.an-chu` (`position:absolute`) trong danh sách cửa hàng `.ct-kho` (`overflow:auto`, không `position`) thoát khung cuộn. (3) `thongBao` "Đã thêm … vào giỏ." không bao giờ xóa, che thẻ trên điện thoại, không có nút đóng hay "Xem giỏ".
+**Làm:** (1) tính còn hàng từng phiên bản trong hộp chọn bằng cùng cách của trang chi tiết; dòng bị khóa ghi "Hết quanh bạn". (2) thêm `.ct-kho{position:relative}`, soát các khung `overflow:auto` khác chứa `.an-chu`. (3) thông báo tự tắt sau khoảng 4 giây, có nút đóng và liên kết "Xem giỏ hàng".
+**Được sửa:** `TrangMuaHang.php`, `partials/hop-chon.blade.php`, `resources/css/cua-hang.css`, `components/dau-trang.blade.php`, kiểm thử · **Không làm:** đổi danh sách phiên bản thành nút chọn theo nhóm, đổi `NoiGiao` hay giỏ hàng (thuộc WEB-14).
+**Xong khi:** kiểm thử: phiên bản chỉ còn ở cửa hàng ngoài vùng giao thì hộp chọn khóa dòng đó; trang chi tiết 1280px có `scrollHeight` sát chân trang; thông báo tự tắt và có nút đóng. Ảnh 390px và 1280px. `composer ci:check` đạt.
