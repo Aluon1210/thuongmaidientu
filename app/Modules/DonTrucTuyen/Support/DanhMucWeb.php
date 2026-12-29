@@ -55,7 +55,7 @@ final class DanhMucWeb
         'dong-ho' => ['sp-dong-ho', '#e9ecef #2a2d33 #111318 #d7c8b3'],
         'am-thanh' => ['sp-tai-nghe', '#e9e7e3 #3b3a38 #000 #8d8a84'],
         'loa' => ['sp-loa', '#f2e7e6 #b4302a #000 #e9a29c'],
-        'phu-kien' => ['sp-sac', '#e8eef0 #f7f7f5 #7cc4d9 #c9ced2'],
+        'phu-kien' => ['sp-sac', '#e8eef0 #dfe3e8 #7cc4d9 #c9ced2'],
         'pin-du-phong' => ['sp-pin', '#e9edf0 #2b3038 #7cc4d9 #5b6370'],
         'op-lung' => ['sp-dien-thoai', '#eef1f4 #d9dde3 #eef1f5 #000'],
     ];

@@ -78,18 +78,6 @@
                         <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($caiDat->xac_nhan_anh) }}" alt="Biểu tượng xác nhận của cơ quan quản lý (mở trang xác nhận ở thẻ mới)">
                     </a>
                 @endif
-                <div class="chan-trang__tuy-chon">
-                    <x-chon-ngon-ngu />
-                    <div class="giao-dien">
-                        <svg class="bt" aria-hidden="true"><use href="#i-giao-dien"/></svg>
-                        <span aria-hidden="true">Sáng tối</span>
-                        <select data-giao-dien aria-label="Giao diện sáng tối" title="Giao diện sáng tối">
-                            <option value="system">Theo máy</option>
-                            <option value="light">Sáng</option>
-                            <option value="dark">Tối</option>
-                        </select>
-                    </div>
-                </div>
             </div>
             <div class="chan-trang__cot">
                 {{-- Dien thoai: dau trang khong du cho nen lien ket Tin tuc nam o day. --}}

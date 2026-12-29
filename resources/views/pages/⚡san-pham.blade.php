@@ -222,7 +222,7 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
     $ct = $this->chiTiet;
     $chon = $this->dangChon;
     $dsNhom = $this->danhMuc['nhom'];
-    [$nen, $than, $man, $phu] = $sp['mau'];
+    [, $than, $man, $phu] = $sp['mau'];
     $gan = \App\Modules\DonTrucTuyen\Support\DanhMucWeb::ganNhat($this->noiGiao['vi_do'], $this->noiGiao['kinh_do'], $chon['kho'], $this->danhMuc['cuaHang']);
     $giaoDuoc = \App\Modules\DonTrucTuyen\Support\DanhMucWeb::giaoDuoc($gan);
     $dsAnh = array_values($ct['anh']);
@@ -286,7 +286,7 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
 
         <div class="chi-tiet">
             <div class="ct-o-anh" wire:key="anh-{{ $chon['id'] }}" x-data="{ ds: @js($dsAnh), i: {{ $viTriAnh }} }">
-                <div class="ct-anh" style="--nen: {{ $nen }}">
+                <div class="ct-anh">
                     @if ($dsAnh)
                         <img src="{{ $dsAnh[$viTriAnh]['url'] }}" x-bind:src="ds[i].url" alt="{{ $dsAnh[$viTriAnh]['moTa'] }}" x-bind:alt="ds[i].moTa">
                     @else

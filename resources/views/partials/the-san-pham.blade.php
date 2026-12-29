@@ -1,6 +1,6 @@
 {{-- The san pham cua trang chu va trang cua hang. $sp phai co khoa 'gan'; nut them goi themVaoGio cua TrangMuaHang. --}}
 @php
-    [$nen, $than, $man, $phu] = $sp['mau'];
+    [, $than, $man, $phu] = $sp['mau'];
     $gan = $sp['gan'];
     $giaoDuoc = \App\Modules\DonTrucTuyen\Support\DanhMucWeb::giaoDuoc($gan);
     // Chua chon noi giao thi khong noi "quanh ban" (WEB-14).
@@ -9,7 +9,7 @@
     $tomTat = collect($sp['tt'])->map(fn ($v, $ten) => $ten === 'Màu' ? count($v).' màu' : implode(' · ', $v))->implode(' · ');
 @endphp
 <li class="sp" wire:key="sp-{{ $sp['ma'] }}">
-    <div class="sp__anh" style="--nen: {{ $nen }}">
+    <div class="sp__anh">
         {{-- Bam anh cung mo trang san pham; ban phim va trinh doc man hinh dung lien ket o ten. --}}
         <a href="{{ route('san-pham', $sp['ma']) }}" tabindex="-1" aria-hidden="true">
             @if ($sp['anh'])

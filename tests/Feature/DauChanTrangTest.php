@@ -19,7 +19,7 @@ class DauChanTrangTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_nut_ngon_ngu_va_sang_toi_nam_o_chan_trang(): void
+    public function test_nut_ngon_ngu_va_sang_toi_nam_o_dau_trang(): void
     {
         config(['ngon-ngu.bat' => true]);
 
@@ -28,8 +28,8 @@ class DauChanTrangTest extends TestCase
         $chan = strstr($html, '<footer class="chan-trang">');
 
         foreach (['data-ngon-ngu', 'data-giao-dien'] as $nut) {
-            $this->assertStringNotContainsString($nut, $dau);
-            $this->assertStringContainsString($nut, $chan);
+            $this->assertStringContainsString($nut, $dau);
+            $this->assertStringNotContainsString($nut, $chan);
         }
     }
 
