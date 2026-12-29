@@ -53,7 +53,7 @@ Mỗi sản phẩm có ít nhất một biến thể, giá nguyên đồng, mã 
 
 [Bản mẫu phong cách](mau-anh-san-pham.png) đã tạo bằng công cụ `image_gen` tích hợp. Ảnh là bảng 16 ô để duyệt tạo hình, chưa phải 16 tệp ảnh đã nhập ứng dụng. Nội dung yêu cầu tạo ảnh lưu tại [hướng dẫn ảnh](yeu-cau-tao-anh.md).
 
-Ảnh cuối là ảnh riêng theo loại hàng: vật thể 3D tượng trưng, nền kem sáng, bóng mềm, màu Cherry `#A9566A` cùng xanh xô thơm và xanh xám; không logo, chữ giá hoặc tên thương hiệu. Vật thể nằm giữa, đủ khoảng trống, không cắt cạnh. Có thể dùng chung ảnh phù hợp cho nhiều sản phẩm cùng loại; không hứa 200 ảnh hoàn toàn riêng biệt. Danh sách ánh xạ bao phủ cả 200 sản phẩm mới và 57 sản phẩm thiếu ảnh hiện tại, gồm các loại tạp hóa không nằm trong bảng mẫu.
+Ảnh cuối là ảnh riêng theo loại hàng: vật thể 3D tượng trưng, nền trắng tinh (chủ đổi từ nền kem ngày 29/12/2026), bóng mềm, màu Cherry `#A9566A` cùng xanh xô thơm và xanh xám; không logo, chữ giá hoặc tên thương hiệu. Vật thể nằm giữa, đủ khoảng trống, không cắt cạnh. Có thể dùng chung ảnh phù hợp cho nhiều sản phẩm cùng loại; không hứa 200 ảnh hoàn toàn riêng biệt. Danh sách ánh xạ bao phủ cả 200 sản phẩm mới và 57 sản phẩm thiếu ảnh hiện tại, gồm các loại tạp hóa không nằm trong bảng mẫu.
 
 Tạo từng ảnh nguồn PNG/WebP vuông khoảng 1024 điểm ảnh, dưới 5 MB và 4096 điểm ảnh mỗi cạnh; lưu trong kho mã để máy mới chạy dữ liệu không cần dịch vụ tạo ảnh. Nhập qua `Anh::taoTuTep()` từ bản sao tạm ở `tai-len/`, có mô tả như “Ảnh tượng trưng điện thoại”. Ảnh mới đặt vào album dữ liệu mẫu; nhận diện từng ảnh bằng khóa ổn định trong `media.custom_properties` cùng tên album chuyên biệt.
 

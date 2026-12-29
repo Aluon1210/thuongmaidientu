@@ -34,6 +34,14 @@ Tài khoản mẫu chỉ được tạo khi `APP_ENV=local`, ví dụ `chu@examp
 
 ## 3. Mỗi lần làm việc
 
+**Bộ dữ liệu vận hành lớn (tùy chọn, chỉ máy phát triển):** 200 sản phẩm có ảnh, 100 khách, nhân viên 5 cửa hàng, phiếu nhập và chuyển kho, 300 đơn mua, 20 đơn trả, 30 phiếu bảo hành. Đặt `DU_LIEU_MAU_MAT_KHAU` (từ 8 ký tự) trong `.env`, sao lưu cơ sở dữ liệu, rồi chạy (khoảng 2–3 phút):
+
+```
+php artisan db:seed --class=DuLieuMauBanHangSeeder
+```
+
+Khách đăng nhập bằng `user1@example.test` đến `user100@example.test`; email nhân viên, vai trò và liên kết chứng từ nằm trong `storage/app/private/du-lieu-mau/ban-ke.json`. Không gửi thư thật. Chạy lại chỉ làm tiếp bước còn thiếu, không tạo trùng. Muốn gỡ thì khôi phục bản sao lưu trước khi chạy.
+
 Sáu tài khoản của nhóm dự án được tạo bởi `TaiKhoanDuAnSeeder` sau `DemoOrgSeeder` khi chạy dữ liệu mẫu trên máy phát triển. Email và mật khẩu chung **chỉ nằm trong `.env`**, không ghi vào mã hay tài liệu vì kho mã công khai:
 
 - `TAI_KHOAN_DU_AN_EMAIL`: sáu email cách nhau dấu phẩy, đúng thứ tự trong bảng.

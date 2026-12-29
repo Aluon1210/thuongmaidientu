@@ -7,6 +7,7 @@ use App\Actions\NhapHang;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Settings\BusinessSettings;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -37,7 +38,7 @@ final class KhoVanHanhMau
     /** @param list<int> $hang
      * @param  list<int>  $ncc
      */
-    public function nhap(array $hang, array $ncc): void
+    public function nhap(CarbonImmutable $moc, array $hang, array $ncc): void
     {
         $chu = $this->toChuc->chu();
         $goc = OrgUnit::query()->whereNull('parent_id')->firstOrFail();
@@ -46,6 +47,8 @@ final class KhoVanHanhMau
         $tach = array_chunk($hang, 14);
         $hanMuc = app(BusinessSettings::class)->purchase_approval_amount;
         for ($i = 0; $i < 20; $i++) {
+            // 15 phieu dau la hang nen; phieu cho duyet va nhap nam trong may ngay gan day.
+            BuocVanHanhMau::luc($i < 15 ? $moc->subDays(420)->addHours($i) : $moc->subDays(20 - $i));
             ToChucVanHanhMau::voi($chu, $goc, fn (): int => $this->buoc->chay('nhap-'.$i, 'phieu_nhap_hang', function () use ($i, $tach, $hang, $gia, $hanMuc, $nhap, $chu, $ncc): int {
                 $ids = $i < 15 ? $tach[$i] : [$hang[10]];
                 $dong = [];
@@ -74,12 +77,13 @@ final class KhoVanHanhMau
     /** @param array<string, list<int>> $phanBo
      * @param  array<string, list<int>>  $nhanSu
      */
-    public function chuyen(array $phanBo, array $nhanSu): void
+    public function chuyen(CarbonImmutable $moc, array $phanBo, array $nhanSu): void
     {
         $chu = $this->toChuc->chu();
         $goc = OrgUnit::query()->whereNull('parent_id')->firstOrFail();
         $chuyen = app(ChuyenKho::class);
         for ($i = 0; $i < 25; $i++) {
+            BuocVanHanhMau::luc($i < 15 ? $moc->subDays(410)->addHours($i) : $moc->subDay()->addHours($i - 15));
             $ma = ToChucVanHanhMau::CUA_HANG[$i < 15 ? intdiv($i, 3) : ($i - 15) % 5];
             $ids = $i < 15 ? array_chunk($phanBo[$ma], 27)[$i % 3] : array_slice($phanBo[$ma], ($i * 7) % 60, 4);
             ToChucVanHanhMau::voi($chu, $goc, fn (): int => $this->buoc->chay('chuyen-'.$i, 'phieu_chuyen_kho', function () use ($i, $ma, $ids, $chuyen, $chu, $nhanSu): int {

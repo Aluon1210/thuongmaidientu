@@ -2,7 +2,10 @@
 
 namespace Database\Seeders;
 
+use Carbon\CarbonInterface;
 use Closure;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Spatie\Activitylog\Models\Activity;
@@ -10,6 +13,13 @@ use Spatie\Activitylog\Models\Activity;
 final class BuocVanHanhMau
 {
     public const MA = 'van-hanh-20261229-v1';
+
+    /** Dat dong ho gia lap cua luot chay; null la tro ve gio that. */
+    public static function luc(?CarbonInterface $luc): void
+    {
+        Date::setTestNow($luc);
+        Carbon::setTestNow($luc);
+    }
 
     public function daLam(string $ma): ?Activity
     {

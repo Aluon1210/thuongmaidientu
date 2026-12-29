@@ -90,7 +90,7 @@ final class TaoDanhMucVanHanhMau
             $map[$loai['nhom']] = $loai['anh'];
         }
         foreach (DB::table('san_pham as sp')->leftJoin('nhom_hang as nhom', 'nhom.id', '=', 'sp.nhom_hang_id')->whereNull('sp.anh_dai_dien_id')->get(['sp.id', 'sp.ten', 'nhom.duong_dan']) as $sp) {
-            $key = $map[$sp->duong_dan] ?? 'chung';
+            $key = $map[(string) $sp->duong_dan] ?? 'chung';
             foreach (['Cà phê' => 'ca-phe', 'Mì ' => 'mi', 'Kem đánh răng' => 'kem-danh-rang', 'Giấy vệ sinh' => 'giay', 'Nước mắm' => 'nuoc-mam'] as $ten => $anh) {
                 if (str_starts_with($sp->ten, $ten)) {
                     $key = $anh;

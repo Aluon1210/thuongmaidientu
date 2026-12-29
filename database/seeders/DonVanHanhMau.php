@@ -13,9 +13,7 @@ use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\KhachHang\Models\KhachHang;
 use App\Modules\Nen\Models\User;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use RuntimeException;
@@ -66,8 +64,7 @@ final class DonVanHanhMau
         }
         usort($lich, fn (array $a, array $b): int => $a[0] <=> $b[0] ?: $a[1] <=> $b[1]);
         foreach ($lich as [$luc, $i, $viec]) {
-            Date::setTestNow($luc);
-            Carbon::setTestNow($luc);
+            BuocVanHanhMau::luc($luc);
             $ma = ToChucVanHanhMau::CUA_HANG[$i % 5];
             $nguoi = User::query()->findOrFail($nhanSu[$ma][2]);
             $noi = ToChucVanHanhMau::donVi($ma);
