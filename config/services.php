@@ -19,6 +19,12 @@ return [
         'khoa' => env('TIEN_VE_KHOA'),
     ],
 
+    // API SePay v2 de doc dinh ky giao dich tien vao. Token co toan quyen tren tai khoan SePay: chi dat o .env.
+    'sepay' => [
+        'token' => env('SEPAY_API_TOKEN'),
+        'url' => env('SEPAY_API_URL', 'https://userapi.sepay.vn/v2'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

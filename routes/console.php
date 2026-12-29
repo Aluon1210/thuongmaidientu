@@ -10,6 +10,7 @@ use App\Modules\KhachHang\Actions\TichDiem;
 use App\Modules\Nen\Models\LenhChanIp;
 use App\Modules\Nen\Models\LuotTruyCap;
 use App\Modules\NoiDung\Actions\TaoTrangChinhSach;
+use App\Modules\ThanhToan\Actions\DocGiaoDichSePay;
 use App\Support\KiemTraTruocKhiChay;
 use App\Support\NhacKiemKe;
 use Illuminate\Foundation\Inspiring;
@@ -77,6 +78,14 @@ Artisan::command('don-hang:het-han-qr', function (ChotDonChoTraTien $chot) {
     $this->info($chot->quetQuaHan().' don qua han tra tien.');
 })->purpose('Dong don tra bang QR da qua 15 phut');
 Schedule::command('don-hang:het-han-qr')->everyMinute();
+
+Artisan::command('tien-ve:doc-sepay', function (DocGiaoDichSePay $doc): int {
+    $so = $doc->handle();
+    $this->info($so === null ? 'Chua dat SEPAY_API_TOKEN, bo qua.' : $so.' khoan tien ve moi.');
+
+    return 0;
+})->purpose('Doc giao dich tien vao tu API SePay, bu cho webhook bi sot; chay lai khong ghi trung');
+Schedule::command('tien-ve:doc-sepay')->everyMinute()->withoutOverlapping(5);
 
 // Moi gio tu 8 den 20 gio: lan dau gui, cac lan sau bu khach vua them ngay sinh hoac thu loi hang doi.
 Schedule::command('thu:sinh-nhat')->hourly()->between('8:00', '20:00')->timezone(NhacKiemKe::GIO);
