@@ -137,6 +137,30 @@ class ChuyenKhoTest extends TestCase
         $this->assertSame(0, DB::table('bien_dong_kho')->count());
     }
 
+    public function test_hang_dang_giu_cho_don_web_thi_khong_chuyen_di_duoc(): void
+    {
+        DB::table('ton_kho')->where(['don_vi_id' => $this->donVi('A01'), 'bien_the_id' => $this->may])->update(['so_luong' => 3]);
+        $this->don('A01', [[$this->may, 2]]);
+        $lap = function (int $so): int {
+            $quanLy = $this->quanLyChuoi();
+            $id = $this->chuyenKho()->luu($quanLy, $this->duLieu([[$this->may, $so]], 'A01', 'A-KHO'))->id;
+            $this->chuyenKho()->gui($quanLy, $id);
+
+            return $id;
+        };
+
+        $id = $lap(2);
+        $loi = $this->biTuChoi(fn () => $this->chuyenKho()->duyet($this->chu(), $id));
+
+        $this->assertStringContainsString('chỉ còn 1, 2 đang giữ cho đơn trực tuyến, không xuất được 2', $loi);
+        $this->assertSame('cho_duyet', PhieuChuyenKho::query()->findOrFail($id)->trang_thai);
+        $this->assertSame(3, $this->ton('A01', $this->may));
+        $this->assertSame(0, DB::table('bien_dong_kho')->count());
+
+        $this->assertSame('dang_chuyen', $this->chuyenKho()->duyet($this->chu(), $lap(1))->trang_thai);
+        $this->assertSame(2, $this->ton('A01', $this->may));
+    }
+
     public function test_sai_cua_hang_khong_nhan_duoc_va_dang_chuyen_khong_huy_duoc(): void
     {
         $id = $this->choDuyet([[$this->may, 1]]);

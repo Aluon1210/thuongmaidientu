@@ -170,6 +170,18 @@ class KiemKeManHinhTest extends TestCase
         Livewire::test(ListSoKho::class)->assertSee(PhieuKiemKeResource::getUrl('view', ['record' => $id]));
     }
 
+    public function test_duyet_thieu_cho_don_web_thi_hien_canh_bao(): void
+    {
+        $this->don('A02', [[$this->may, 5]]);
+        $id = $this->phieuMoi();
+        app(KiemKe::class)->congSoDem($this->thuKho(), $id, $this->may, 3);
+        app(KiemKe::class)->gui($this->thuKho(), $id);
+
+        $this->nguoi('ql.chuoia@example.com', 'A');
+        $this->trang($id)->callAction('duyet')->assertNotified('Không còn đủ hàng cho đơn trực tuyến');
+        $this->assertSame(3, $this->ton('A02', $this->may));
+    }
+
     public function test_tu_choi_kem_ly_do_va_huy(): void
     {
         $id = $this->phieuMoi();

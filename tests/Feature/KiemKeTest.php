@@ -93,6 +93,20 @@ class KiemKeTest extends TestCase
         $this->fail('Phai bi tu choi.');
     }
 
+    public function test_kiem_ke_duoi_so_dang_giu_van_luu_va_canh_bao(): void
+    {
+        DB::table('ton_kho')->where('don_vi_id', $this->donVi('A02'))->update(['so_luong' => 3]);
+        $this->don('A02', [[$this->may, 2], [$this->op, 2]]);
+        // May con 1 (< 2 dang giu), op con 2 (du).
+        $id = $this->phieuChoDuyet([$this->may => 1, $this->op => 2]);
+
+        $phieu = $this->kiemKe()->duyet($this->quanLy(), $id);
+
+        $this->assertSame(['hoan_thanh', 1, 2], [$phieu->trang_thai, $this->ton('A02', $this->may), $this->ton('A02', $this->op)]);
+        $this->assertCount(1, $phieu->canhBao);
+        $this->assertStringContainsString('còn 1, ít hơn 2 đang giữ cho đơn trực tuyến', $phieu->canhBao[0]);
+    }
+
     public function test_bat_dau_chup_so_he_thong_va_moi_don_vi_mot_phieu_mo(): void
     {
         $thuKho = $this->thuKho();

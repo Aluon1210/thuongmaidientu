@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Models\BienThe;
 use App\Models\PhieuKiemKe;
+use App\Modules\DonTrucTuyen\Support\GiuHang;
 use App\Modules\Nen\Actions\QuyTacDuyet;
 use App\Modules\Nen\Enums\OrgUnitType;
 use App\Modules\Nen\Models\OrgUnit;
@@ -227,7 +228,8 @@ class KiemKe
      */
     public function duyet(User $nguoi, int $id): PhieuKiemKe
     {
-        return $this->xetDuyet($nguoi, $id, 'hoan_thanh', function (\stdClass $khoa) use ($nguoi): void {
+        $canhBao = [];
+        $phieu = $this->xetDuyet($nguoi, $id, 'hoan_thanh', function (\stdClass $khoa) use ($nguoi, &$canhBao): void {
             $donVi = (int) $khoa->don_vi_id;
             $dong = $this->dongDaDem((int) $khoa->id);
             $lech = $this->lech($dong);
@@ -252,8 +254,35 @@ class KiemKe
             if ($ghi !== []) {
                 $this->kho->ghi($donVi, $ghi, 'phieu_kiem_ke', (int) $khoa->id, $nguoi);
             }
+            $canhBao = $this->thieuChoDonWeb($donVi, $lech, $ton);
             DB::table('phieu_kiem_ke')->where('id', $khoa->id)->update(['hoan_thanh_luc' => now()]);
         });
+        $phieu->canhBao = $canhBao;
+
+        return $phieu;
+    }
+
+    /**
+     * So dem la that nen khong chan; chi bao mat hang khong con du cho don truc tuyen cho xac nhan (KHO-20).
+     *
+     * @param  array<int, int>  $lech
+     * @param  Collection<int|string, \stdClass>  $ton  ton truoc khi ghi, da khoa
+     * @return list<string>
+     */
+    private function thieuChoDonWeb(int $donVi, array $lech, Collection $ton): array
+    {
+        $giu = GiuHang::theo([$donVi], array_keys($lech))[$donVi] ?? [];
+        $canhBao = [];
+
+        foreach ($lech as $bienThe => $chenh) {
+            $sau = (int) ($ton->get($bienThe)->so_luong ?? 0) + $chenh;
+            if ($sau < ($giu[$bienThe] ?? 0)) {
+                $canhBao[] = sprintf('%s còn %d, ít hơn %d đang giữ cho đơn trực tuyến.',
+                    BienThe::query()->findOrFail($bienThe)->tenDayDu(), $sau, $giu[$bienThe]);
+            }
+        }
+
+        return $canhBao;
     }
 
     /**

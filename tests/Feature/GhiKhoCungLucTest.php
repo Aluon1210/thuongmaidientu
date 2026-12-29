@@ -127,6 +127,25 @@ class GhiKhoCungLucTest extends TestCase
         $this->assertSame($cho, $this->ton('A02', $this->op), implode(' | ', $ketQua));
     }
 
+    public function test_chuyen_kho_va_don_web_cung_lay_cai_cuoi_thi_chi_mot_ben_duoc(): void
+    {
+        DB::table('ton_kho')->where(['don_vi_id' => $this->donVi('A02'), 'bien_the_id' => $this->op])->update(['so_luong' => 1]);
+        $gia = (int) DB::table('bien_the')->where('id', $this->op)->value('gia_ban');
+        $chu = $this->nhanVien('chu@example.com')->id;
+        $phieu = DB::table('phieu_chuyen_kho')->insertGetId(['tu_don_vi_id' => $this->donVi('A02'), 'den_don_vi_id' => $this->donVi('A01'), 'trang_thai' => 'cho_duyet', 'nguoi_tao_id' => $chu, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('chi_tiet_phieu_chuyen_kho')->insert(['phieu_chuyen_kho_id' => $phieu, 'bien_the_id' => $this->op, 'so_luong' => 1]);
+
+        $ketQua = $this->chayCungLuc('A02', $this->op, [
+            ['dat-hang', $this->donVi('A02'), User::factory()->create()->id, $this->op, $gia],
+            ['duyet-chuyen', $phieu, $chu],
+        ]);
+
+        // Hoac phieu xuat (ton 0, khong don cho) hoac don web giu (ton 1, phieu con cho duyet).
+        $cho = DB::table('don_hang')->where('trang_thai', 'cho_xac_nhan')->count();
+        $this->assertSame($cho, $this->ton('A02', $this->op), implode(' | ', $ketQua));
+        $this->assertSame($cho === 1 ? 'cho_duyet' : 'dang_chuyen', DB::table('phieu_chuyen_kho')->where('id', $phieu)->value('trang_thai'), implode(' | ', $ketQua));
+    }
+
     public function test_hai_may_cung_huy_mot_don_quay_chi_nhap_lai_mot_lan(): void
     {
         $thuNgan = $this->lamViec('ql.a01@example.com', 'A02');
