@@ -137,6 +137,17 @@ Mọi phân hệ đều được gọi NEN nên không vẽ mũi tên. Đường
 | Màn hình | `TongQuan`, `XepHangCuaHang`, `DoanhSoCuaToi`, `app/Filament/Widgets` |
 | Kiểm thử | `TongQuanTest`, `QuanLyTinhTest`, `DashboardTest`, `DoanhSoTheoNguoiBanTest` |
 
+### BH · Bảo hành
+
+| | |
+|---|---|
+| Lo việc | Tiếp nhận máy còn hạn, phân công kỹ thuật viên, xử lý, trả máy |
+| Bảng | `phieu_bao_hanh` |
+| Cửa vào | `XuLyBaoHanh` (mọi thao tác ghi) |
+| Lớp khác | Mô hình `PhieuBaoHanh`; `PhieuBaoHanhPolicy` |
+| Màn hình | `PhieuBaoHanhResource` (`/admin/bao-hanh`) |
+| Kiểm thử | `BaoHanhCungLucTest`, `BaoHanhTest` |
+
 ### HD · Hóa đơn điện tử
 
 Bảng `hoa_don_dien_tu`, mã ở `app/Modules/HoaDonVanHanh` (HD-02). Chỉ nghe sự kiện của DON, không để bán hàng chờ cơ quan thuế trả lời. Tự viết phần lập, lưu, gửi lại; đường gửi nằm sau một lớp nhỏ thay được (thẻ HD-01).

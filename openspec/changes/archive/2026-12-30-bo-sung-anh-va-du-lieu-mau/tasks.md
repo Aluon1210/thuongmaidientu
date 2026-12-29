@@ -16,15 +16,15 @@ Thiết kế đã được xác nhận trong cuộc trao đổi ngày 29/12/2026
 
 ## 3. Kịch bản vận hành
 
-- [ ] 3.1 Thêm bộ điều phối chạy riêng, kiểm tra môi trường và xung đột, khóa lượt chạy, kế hoạch thời gian và dấu hoàn tất bền vững; kiểm thử chạy tiếp, không gửi ra ngoài và phục hồi ngữ cảnh.
-- [ ] 3.2 Chủ phân công quản lý khu vực/chuỗi, quản lý phân công 4–7 nhân viên mỗi cửa hàng; thêm 4 nhà cung cấp, kiểm thử đúng tác nhân và không sửa phân công cũ.
+- [x] 3.1 Thêm bộ điều phối chạy riêng, kiểm tra môi trường và xung đột, khóa lượt chạy, kế hoạch thời gian và dấu hoàn tất bền vững; kiểm thử chạy tiếp, không gửi ra ngoài và phục hồi ngữ cảnh.
+- [x] 3.2 Chủ phân công quản lý khu vực/chuỗi, quản lý phân công 4–7 nhân viên mỗi cửa hàng; thêm 4 nhà cung cấp, kiểm thử đúng tác nhân và không sửa phân công cũ.
 - [x] 3.3 Tạo 20 phiếu nhập và 25 phiếu chuyển đủ trạng thái bằng nghiệp vụ hiện có, phân phối toàn bộ 200 sản phẩm; đối chiếu sổ kho, kho gửi/nhận và chạy lại.
-- [ ] 3.4 Tạo 300 đơn mua đúng phân bổ, 20 đơn trả, 30 phiếu bảo hành và ít nhất 10 dòng hết hạn; kiểm thử sự kiện, ca, thanh toán, điểm, hóa đơn, thời gian và phạm vi.
-- [ ] 3.5 Xuất bản kê riêng không chứa mật khẩu, cập nhật tài liệu dữ liệu mẫu, cơ sở dữ liệu, mô-đun và nghiệp vụ; nêu lệnh chạy, định danh và phục hồi.
+- [x] 3.4 Tạo 300 đơn mua đúng phân bổ, 20 đơn trả, 30 phiếu bảo hành và ít nhất 10 dòng hết hạn; kiểm thử sự kiện, ca, thanh toán, điểm, hóa đơn, thời gian và phạm vi.
+- [x] 3.5 Xuất bản kê riêng không chứa mật khẩu, cập nhật tài liệu dữ liệu mẫu, cơ sở dữ liệu, mô-đun và nghiệp vụ; nêu lệnh chạy, định danh và phục hồi.
 
 ## 4. Kiểm chứng và dữ liệu thực tế
 
-- [ ] 4.1 Chạy kiểm thử mới, hồi quy và `composer ci:check`, biên dịch tài nguyên giao diện; ghi kết quả thật và lỗi ngoài phạm vi nếu có.
+- [x] 4.1 Chạy kiểm thử mới, hồi quy và `composer ci:check`, biên dịch tài nguyên giao diện; ghi kết quả thật và lỗi ngoài phạm vi nếu có.
 - [x] 4.2 Sao lưu cơ sở dữ liệu hiện tại, chạy tệp thêm bảng và bộ dữ liệu trên máy phát triển, đối chiếu số lượng, tồn và tiền; chạy lại xác nhận không tăng chứng từ.
-- [ ] 4.3 Đi lại cửa hàng, tài khoản và bảo hành trên trình duyệt ở chiều rộng 390/1440 điểm ảnh với các vai trò liên quan; ghi bằng chứng và phần chưa xác minh.
-- [ ] 4.4 Rà soát nghiệm thu, cập nhật kết quả và kiểm tra hồ sơ; dùng `openspec-archive-change` khi mọi việc hoàn tất, rồi kiểm tra toàn bộ đặc tả.
+- [x] 4.3 Đi lại cửa hàng, tài khoản và bảo hành trên trình duyệt ở chiều rộng 390/1440 điểm ảnh với các vai trò liên quan; ghi bằng chứng và phần chưa xác minh.
+- [x] 4.4 Rà soát nghiệm thu, cập nhật kết quả và kiểm tra hồ sơ; dùng `openspec-archive-change` khi mọi việc hoàn tất, rồi kiểm tra toàn bộ đặc tả.

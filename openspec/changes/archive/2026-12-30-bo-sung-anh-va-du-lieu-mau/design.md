@@ -206,3 +206,10 @@ Sau kiểm thử độc lập, chạy trên môi trường `local` theo yêu c�
 - Đã tạo bản mẫu ảnh và lưu cùng hồ sơ; đã xem kết quả trực tiếp từ công cụ tạo ảnh.
 - Lần kiểm tra hồ sơ trước yêu cầu mở rộng đã đạt; cần kiểm tra lại phiên bản hiện hành sau khi cập nhật đủ đặc tả và danh sách việc.
 - Chưa sửa mã ứng dụng, chưa tạo tài khoản hoặc sản phẩm trong cơ sở dữ liệu, chưa chạy kiểm thử triển khai; các việc này chờ phê duyệt thiết kế.
+
+## Kết quả nghiệm thu ngày 30/12/2026
+
+- **Kiểm thử:** trọn bộ chạy theo hai nhóm: nhóm một 536 bài (40 bỏ qua, 1 lỗi), nhóm hai 524 bài (2 bỏ qua, không lỗi). Lỗi duy nhất là `tests/Tai/DoTaiTest.php`: bài đo tải nằm ngoài `phpunit.xml`, chỉ chạy trên cơ sở dữ liệu `*_do_tai`, bị gọi nhầm vì liệt kê theo tệp. `DuLieuMauBanHangTest` được bổ sung sau khi trọn bộ bắt đầu nên chạy riêng, đạt 3/3 (54 điều kiện). Pint, PHPStan và `npm run build` đạt. Chạy từng lệnh thay cho `composer ci:check` vì PHP mặc định của máy là 8.2; bộ kiểm tra tự động trên GitHub chạy đúng lệnh này và đạt ở phiên bản `b852334`.
+- **Kiểm thử dữ liệu mẫu bao gồm:** ngắt giữa chừng rồi chạy tiếp, phục hồi đồng hồ và cấu hình, không gọi đường gửi thư thật, người phân công, phân công cũ giữ nguyên, 170 lượt tích điểm và 20 lượt trừ, 170 hóa đơn gốc và 20 hóa đơn điều chỉnh giả lập, thu hoàn khớp tổng đơn, ca đã đóng, phạm vi xem khách và phiếu bảo hành của quản lý cửa hàng.
+- **Dữ liệu máy phát triển:** 257 sản phẩm, không thiếu ảnh; 300 đơn mua đúng phân bổ, 20 đơn trả, 30 phiếu bảo hành, 18 dòng hết hạn bảo hành; tồn khớp sổ, không tồn âm. Chạy lần hai không thêm dòng nào.
+- **Trình duyệt:** chủ, quản lý khu vực, quản lý cửa hàng, thu ngân, kỹ thuật viên, `User1`, `User21`, `User50`, `User100` mở được trang của mình, không ảnh hỏng; các trang đo ở 390 không tràn ngang. Khách vào `/admin` và kỹ thuật viên vào trang nhân viên đều bị từ chối. Mỗi vai trò xem một vài trang, không phải trang nào cũng xem ở cả hai chiều rộng; chưa bấm hết các thao tác ghi bằng tay, phần đó dựa vào kiểm thử tự động.

@@ -503,7 +503,6 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 - Công cụ thiết kế quy trình hoặc luồng duyệt nhiều bước.
 - Cửa hàng tự tạo sản phẩm riêng.
 - Quản lý lô hàng, hạn dùng, theo dõi số sê-ri trong kho (số sê-ri chỉ ghi lúc bán).
-- Phiếu tiếp nhận bảo hành (nhận máy, gửi hãng, trả khách).
 - Chương trình khuyến mãi (mua X tặng Y, combo, voucher).
 - Giá riêng theo chuỗi hoặc cửa hàng.
 - Bán khi mất mạng.
@@ -560,6 +559,8 @@ Công ty Demo (DN)
 | thukho.a01@example.com | Thủ kho tại A01 |
 | ql.chuoib@example.com | Quản lý tại Chuỗi B |
 | ql.hanoi@example.com | Quản lý tại tỉnh Hà Nội (A01, A02, B02) |
+
+**Bộ dữ liệu vận hành** (200 sản phẩm, 100 khách, nhập kho, chuyển kho, 300 đơn, trả hàng, bảo hành) là lớp riêng `DuLieuMauBanHangSeeder`, chạy sau dữ liệu trên. Cách chạy, tài khoản và cách gỡ: [khoi-chay-du-an.md](khoi-chay-du-an.md).
 
 ### 16.2 Lệnh hữu ích
 
