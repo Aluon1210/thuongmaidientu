@@ -315,7 +315,7 @@ final class DanhMucWeb
      * Phan rieng cua trang chi tiet, moTa la HTML da loc; null khi san pham khong dang ban. Khong doc gia von, so luong ton, email.
      *
      * @param  list<int>  $idCuaHang
-     * @return array{moTa: string, seo: array{tieuDe: string|null, moTa: string|null}, tenThuocTinh: list<string>, bienThe: list<array{id: int, ten: string, tt: list<string|null>, gia: int, anhId: int|null, kho: list<int>}>, anh: array<int, array{url: string, nho: string, moTa: string}>, anhDaiDienId: int|null, danhGia: Collection<int, \stdClass>, soSao: array<int, int>}|null
+     * @return array{ten: string, moTa: string, seo: array{tieuDe: string|null, moTa: string|null}, tenThuocTinh: list<string>, bienThe: list<array{id: int, ten: string, tt: list<string|null>, gia: int, anhId: int|null, kho: list<int>}>, anh: array<int, array{url: string, nho: string, moTa: string}>, anhDaiDienId: int|null, danhGia: Collection<int, \stdClass>, soSao: array<int, int>}|null
      */
     public static function chiTiet(string $duongDan, array $idCuaHang): ?array
     {
@@ -357,6 +357,7 @@ final class DanhMucWeb
         return [
             'moTa' => MoTaSanPham::hien($sp->mo_ta),
             'seo' => ['tieuDe' => $seo?->title, 'moTa' => $seo?->description],
+            'ten' => $sp->ten,
             'tenThuocTinh' => [$sp->ten_thuoc_tinh_1 ?: 'Phiên bản', $sp->ten_thuoc_tinh_2 ?: 'Tùy chọn'],
             'bienThe' => array_values($bienThe->map(fn (\stdClass $b, int $i) => [
                 'id' => (int) $b->id,

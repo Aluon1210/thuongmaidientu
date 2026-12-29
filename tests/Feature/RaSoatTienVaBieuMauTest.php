@@ -96,7 +96,7 @@ class RaSoatTienVaBieuMauTest extends TestCase
 
     public function test_trinh_duyet_khong_sua_duoc_tong_tien_ma_don_va_so_luong_gio(): void
     {
-        $this->assertTrue(GioHang::them($this->op));
+        $this->assertNull(GioHang::them($this->op));
         GioHang::dat($this->op, 100_000);
         $this->assertSame([$this->op => GioHang::TOI_DA_MOI_MON], GioHang::lay());
         GioHang::dat($this->op, -3);

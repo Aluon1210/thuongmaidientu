@@ -18,24 +18,39 @@
     @endif
 </div>
 
-@if ($this->bienTheDeChon)
+@if ($this->hopChon)
+    @php(['chon' => $bt, 'nhom' => $cacNhom] = $this->hopChon)
     <dialog
         class="hop-chon" aria-labelledby="chon-ten" wire:key="chon-{{ $chon }}" wire:ignore.self
         x-data x-init="$el.showModal()" x-on:close="$wire.dongChon()"
     >
         <div class="hop-chon__dau">
-            <h2 id="chon-ten">Chọn phiên bản</h2>
+            <div>
+                <h2 id="chon-ten">Chọn phiên bản</h2>
+                <p class="phu" translate="no">{{ $this->chiTietChon['ten'] }}</p>
+            </div>
             <form method="dialog"><button class="nut-tron" aria-label="Đóng"><svg class="bt" aria-hidden="true"><use href="#i-dong"/></svg></button></form>
         </div>
-        <ul>
-            @foreach ($this->bienTheDeChon as $bt)
-                <li wire:key="bt-{{ $bt['id'] }}">
-                    <button type="button" wire:click="themBienThe({{ $bt['id'] }})" x-on:click="$el.closest('dialog').close()" @disabled(! $bt['con'])>
-                        <span>{{ $bt['ten'] }}</span>
-                        <b class="so">{{ $bt['con'] ? number_format($bt['gia'], 0, ',', '.').'đ' : 'Hết quanh bạn' }}</b>
-                    </button>
-                </li>
+        <div class="hop-chon__than">
+            @foreach ($cacNhom as $nhom)
+                <div class="ct-chon" role="group" aria-labelledby="chon-nhom-{{ $loop->index }}" wire:key="chon-nhom-{{ $loop->index }}">
+                    <b id="chon-nhom-{{ $loop->index }}">{{ $nhom['ten'] }}</b>
+                    @foreach ($nhom['luaChon'] as $l)
+                        <button type="button" wire:key="chon-{{ $loop->parent->index }}-{{ $loop->index }}" wire:click="$set('chonBt', {{ $l['id'] }})" aria-pressed="{{ $l['chon'] ? 'true' : 'false' }}" @disabled(! $l['con'])>
+                            <span>{{ $l['nhan'] }}</span>
+                            @if (! $l['con'])
+                                <small>Hết quanh bạn</small>
+                            @elseif ($nhom['ghiGia'])
+                                <small class="so">{{ number_format($l['gia'], 0, ',', '.') }}đ</small>
+                            @endif
+                        </button>
+                    @endforeach
+                </div>
             @endforeach
-        </ul>
+        </div>
+        <p class="hop-chon__gia so" aria-live="polite">{{ number_format($bt['gia'], 0, ',', '.') }}đ</p>
+        <button type="button" class="nut nut-chinh" wire:key="them-{{ $bt['id'] }}" wire:click="themBienThe({{ $bt['id'] }})" x-on:click="$el.closest('dialog').close()" wire:loading.attr="disabled" @disabled(! $bt['con'])>
+            {{ $bt['con'] ? 'Thêm vào giỏ' : 'Hết quanh bạn' }}
+        </button>
     </dialog>
 @endif
