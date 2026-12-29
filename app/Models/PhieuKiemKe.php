@@ -34,6 +34,9 @@ class PhieuKiemKe extends Model
 
     public const LOAI = ['kiem_ke' => 'Kiểm kê', 'ton_dau_ky' => 'Tồn đầu kỳ'];
 
+    /** @var list<string> mat hang thieu cho don truc tuyen, KiemKe::duyet gan; khong luu */
+    public array $canhBao = [];
+
     protected $table = 'phieu_kiem_ke';
 
     protected function casts(): array

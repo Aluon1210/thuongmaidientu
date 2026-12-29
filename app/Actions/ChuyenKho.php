@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Models\BienThe;
 use App\Models\PhieuChuyenKho;
+use App\Modules\DonTrucTuyen\Support\GiuHang;
 use App\Modules\Nen\Actions\QuyTacDuyet;
 use App\Modules\Nen\Enums\OrgUnitType;
 use App\Modules\Nen\Models\OrgUnit;
@@ -211,11 +212,16 @@ class ChuyenKho
         $dong = DB::table('chi_tiet_phieu_chuyen_kho')->where('phieu_chuyen_kho_id', $id)->lockForUpdate()->get()->keyBy('bien_the_id');
         $ton = $this->kho->khoa($tu, $dong->keys());
 
+        // Hang giu cho don truc tuyen cho xac nhan khong duoc mang di (KHO-20). Doc sau khi da khoa ton.
+        $giu = GiuHang::theo([$tu], $dong->keys())[$tu] ?? [];
+
         foreach ($dong as $bienThe => $d) {
-            $con = (int) ($ton->get($bienThe)->so_luong ?? 0);
+            $dangGiu = $giu[$bienThe] ?? 0;
+            $con = max(0, (int) ($ton->get($bienThe)->so_luong ?? 0) - $dangGiu);
             if ($con < (int) $d->so_luong) {
                 throw ValidationException::withMessages(['phieu' => sprintf(
-                    '%s chỉ còn %d, không xuất được %d.', BienThe::query()->findOrFail($bienThe)->tenDayDu(), $con, $d->so_luong,
+                    '%s chỉ còn %d%s, không xuất được %d.', BienThe::query()->findOrFail($bienThe)->tenDayDu(), $con,
+                    $dangGiu > 0 ? ", {$dangGiu} đang giữ cho đơn trực tuyến" : '', $d->so_luong,
                 )]);
             }
         }

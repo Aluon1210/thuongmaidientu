@@ -298,10 +298,14 @@ class XemPhieuKiemKe extends Page implements HasTable
         $nguoi = Auth::user();
 
         try {
-            $goi(app(KiemKe::class), $nguoi, $this->phieu()->id);
+            $kq = $goi(app(KiemKe::class), $nguoi, $this->phieu()->id);
 
             if ($thanhCong !== null) {
                 Notification::make()->success()->title($thanhCong)->send();
+            }
+            if ($kq instanceof PhieuKiemKe && $kq->canhBao !== []) {
+                Notification::make()->warning()->title('Không còn đủ hàng cho đơn trực tuyến')
+                    ->body(implode(' ', $kq->canhBao))->persistent()->send();
             }
         } catch (ValidationException $loi) {
             $this->vuaQuet = '';
