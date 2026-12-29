@@ -136,16 +136,18 @@ class DoiChieuTienVeTest extends TestCase
 
     public function test_thong_bao_ngan_hang_dung_chu_ky_moi_ghi_bao_lap_khong_ghi_them(): void
     {
-        $than = (string) json_encode(['so_tien' => 500_000, 'noi_dung' => 'CK TQEEEEEEEE', 'ma_giao_dich' => 'FT0001']);
-        $gui = fn (string $chuKy) => $this->call('POST', '/tien-ve/thong-bao', [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_CHU_KY' => $chuKy], $than);
-        $dung = hash_hmac('sha256', $than, 'khoa-thu');
+        // Than va chu ky dung nhu SePay gui.
+        $than = (string) json_encode(['id' => 1, 'transferType' => 'in', 'transferAmount' => 500_000, 'content' => 'CK TQEEEEEEEE', 'referenceCode' => 'FT0001']);
+        $luc = (string) time();
+        $gui = fn (string $chuKy) => $this->call('POST', '/tien-ve/thong-bao', [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_SEPAY_TIMESTAMP' => $luc, 'HTTP_X_SEPAY_SIGNATURE' => $chuKy], $than);
+        $dung = 'sha256='.hash_hmac('sha256', $luc.'.'.$than, 'khoa-thu');
 
         config(['services.tien_ve.khoa' => '']);
         $gui($dung)->assertNotFound();
 
         config(['services.tien_ve.khoa' => 'khoa-thu']);
         $gui('')->assertUnauthorized();
-        $gui(hash_hmac('sha256', $than, 'khoa-khac'))->assertUnauthorized();
+        $gui('sha256='.hash_hmac('sha256', $luc.'.'.$than, 'khoa-khac'))->assertUnauthorized();
         $this->assertSame(0, TienVe::query()->count());
 
         $gui($dung)->assertOk()->assertJson(['moi' => true]);

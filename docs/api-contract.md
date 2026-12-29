@@ -659,8 +659,8 @@ Kiểm thử: `BaiVietWordpressTest`, `BaiVietCungLucTest`, cùng các nhóm bà
   - `daVe(string $maThamChieu): int`: tổng chưa gắn đơn của mã `TQ…` hoặc `DH…`.
   - `ganDon(string $maThamChieu, int $phaiVe, int $don): array|int`: gọi trong giao dịch tạo hoặc xác nhận đơn. Trả danh sách `TienVe` đã gắn; tổng không đúng bằng `$phaiVe` thì không gắn gì và trả tổng đang có. Nơi gọi ghi `thanh_toan` bằng `GhiThanhToan::taiQuay(..., $maGiaoDich)`.
 - **Ở quầy:** `BanTaiQuay::hoanThanh` nhận thêm `ma_ck` (mã tạm của giỏ, do máy chủ giữ). Đơn có khoản `chuyen_khoan` mà tiền về chưa khớp thì `ValidationException` ở khóa `khoan_tra`.
-- **Ngân hàng báo:** `POST /tien-ve/thong-bao`, thân JSON `{"so_tien": 1000, "noi_dung": "...", "ma_giao_dich": "..."}`, tiêu đề `X-Chu-Ky` là HMAC-SHA256 (dạng hex) của thân thô với `TIEN_VE_KHOA`. Trả `200 {"ok": true, "moi": true|false}`; `401` chữ ký sai, `404` chưa đặt khóa, `422` thiếu trường. Tối đa 60 lần mỗi phút.
-- **Chưa có:** phần đọc thông báo theo định dạng riêng của ngân hàng thật (chờ QĐ-13).
+- **Ngân hàng báo (SePay, chủ chọn 29/12/2026):** `POST /tien-ve/thong-bao`, thân JSON theo mẫu webhook của SePay (`id`, `transferType`, `transferAmount`, `content`, `referenceCode`…). Tiêu đề `X-SePay-Timestamp` (giây Unix, lệch tối đa 5 phút) và `X-SePay-Signature` = `sha256=` + HMAC-SHA256 dạng hex của chuỗi `{thời điểm}.{thân thô}` với `TIEN_VE_KHOA`. Mã giao dịch lưu là `referenceCode` của ngân hàng; rỗng hoặc có ký tự lạ thì dùng `SEPAY{id}`. `transferType` = `out` thì không ghi. Trả `200 {"success": true, "moi": true|false}`; `401` chữ ký sai hoặc quá hạn, `404` chưa đặt khóa, `422` thiếu trường. Tối đa 60 lần mỗi phút.
+- **Cài trên SePay:** Tích hợp WebHooks, sự kiện Tiền vào, định dạng JSON, bảo mật HMAC-SHA256 với cùng khóa đặt ở `TIEN_VE_KHOA`.
 
 ### WEB-03 · Trả trước bằng QR trên trang web
 

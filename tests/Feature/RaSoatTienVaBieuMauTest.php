@@ -35,37 +35,56 @@ class RaSoatTienVaBieuMauTest extends TestCase
         $this->chuanBiHang();
     }
 
-    /** @return TestResponse<Response> */
-    private function bao(string $than, ?string $chuKy): TestResponse
+    /**
+     * Gui nhu SePay; $chuKy null la khong gui tieu de chu ky.
+     *
+     * @return TestResponse<Response>
+     */
+    private function bao(string $than, ?string $chuKy, ?int $luc = null): TestResponse
     {
-        $may = ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'];
+        $may = ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_SEPAY_TIMESTAMP' => (string) ($luc ?? time())];
         if ($chuKy !== null) {
-            $may['HTTP_X_CHU_KY'] = $chuKy;
+            $may['HTTP_X_SEPAY_SIGNATURE'] = $chuKy;
         }
 
         return $this->call('POST', '/tien-ve/thong-bao', [], [], [], $may, $than);
     }
 
-    private function ky(string $than): string
+    private function ky(string $than, ?int $luc = null): string
     {
-        return hash_hmac('sha256', $than, 'khoa-thu');
+        return 'sha256='.hash_hmac('sha256', ($luc ?? time()).'.'.$than, 'khoa-thu');
+    }
+
+    /** @param  array<string, mixed>  $doi */
+    private function than(array $doi = []): string
+    {
+        return (string) json_encode($doi + [
+            'id' => 92704, 'gateway' => 'BIDV', 'transactionDate' => '2026-12-29 11:08:33', 'accountNumber' => '0000000000',
+            'subAccount' => '', 'code' => null, 'content' => 'DH000001', 'transferType' => 'in', 'description' => '',
+            'transferAmount' => 1000, 'accumulated' => 0, 'referenceCode' => 'FT0001',
+        ]);
     }
 
     public function test_bao_tien_gia_hoac_bi_sua_khong_ghi_duoc(): void
     {
         config(['services.tien_ve.khoa' => 'khoa-thu']);
-        $than = (string) json_encode(['so_tien' => 1000, 'noi_dung' => 'DH000001', 'ma_giao_dich' => 'FT0001']);
-        $sua = str_replace('1000', '9000000', $than);
+        $than = $this->than();
+        $sua = $this->than(['transferAmount' => 9_000_000]);
 
         $this->bao($than, null)->assertStatus(401);
-        // Chu ky cua than khac (sua so tien) va chu ky cat ngan.
+        // Chu ky cua than khac (sua so tien), chu ky cat ngan, thieu tien to va chu ky kieu cu chi ky than.
         $this->bao($sua, $this->ky($than))->assertStatus(401);
         $this->bao($than, substr($this->ky($than), 0, 32))->assertStatus(401);
+        $this->bao($than, hash_hmac('sha256', time().'.'.$than, 'khoa-thu'))->assertStatus(401);
+        $this->bao($than, 'sha256='.hash_hmac('sha256', $than, 'khoa-thu'))->assertStatus(401);
+        // Gui lai yeu cau cu qua 5 phut, du chu ky dung voi thoi diem cu.
+        $cu = time() - 301;
+        $this->bao($than, $this->ky($than, $cu), $cu)->assertStatus(401);
         $this->assertSame(0, TienVe::query()->count());
 
         // Chu ky dung nhung du lieu sai.
-        foreach ([['so_tien' => 0], ['so_tien' => -5000], ['so_tien' => 10 ** 13], ['so_tien' => '1.5'], ['ma_giao_dich' => 'a'], ['ma_giao_dich' => null]] as $sai) {
-            $xau = (string) json_encode($sai + ['so_tien' => 1000, 'noi_dung' => 'x', 'ma_giao_dich' => 'FT0002']);
+        foreach ([['transferAmount' => 0], ['transferAmount' => -5000], ['transferAmount' => 10 ** 13], ['transferAmount' => '1.5'], ['id' => null], ['transferType' => 'x']] as $sai) {
+            $xau = $this->than($sai);
             $this->bao($xau, $this->ky($xau))->assertStatus(422);
         }
         $this->assertSame(0, TienVe::query()->count());
@@ -73,11 +92,25 @@ class RaSoatTienVaBieuMauTest extends TestCase
         $this->get('/tien-ve/thong-bao')->assertStatus(405);
     }
 
+    public function test_tien_ra_khong_ghi_va_thieu_ma_ngan_hang_thi_dung_id_sepay(): void
+    {
+        config(['services.tien_ve.khoa' => 'khoa-thu']);
+        $ra = $this->than(['transferType' => 'out']);
+        $this->bao($ra, $this->ky($ra))->assertOk()->assertJson(['success' => true, 'moi' => false]);
+        $this->assertSame(0, TienVe::query()->count());
+
+        foreach (['', 'MÃ CÓ DẤU'] as $i => $maLa) {
+            $than = $this->than(['id' => 500 + $i, 'referenceCode' => $maLa]);
+            $this->bao($than, $this->ky($than))->assertOk()->assertJson(['moi' => true]);
+        }
+        $this->assertSame(['SEPAY500', 'SEPAY501'], TienVe::query()->orderBy('id')->pluck('ma_giao_dich')->all());
+    }
+
     public function test_phat_lai_va_doi_so_tien_cung_ma_khong_doi_khoan_da_ghi(): void
     {
         config(['services.tien_ve.khoa' => 'khoa-thu']);
-        $than = (string) json_encode(['so_tien' => 1000, 'noi_dung' => 'x', 'ma_giao_dich' => 'FT0001']);
-        $khac = (string) json_encode(['so_tien' => 9000, 'noi_dung' => 'x', 'ma_giao_dich' => ' ft 0001 ']);
+        $than = $this->than(['content' => 'x']);
+        $khac = $this->than(['content' => 'x', 'transferAmount' => 9000, 'referenceCode' => ' ft 0001 ']);
 
         $this->bao($than, $this->ky($than))->assertStatus(200);
         $this->bao($than, $this->ky($than))->assertStatus(200);
