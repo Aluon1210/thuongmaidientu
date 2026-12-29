@@ -11,6 +11,8 @@ use App\Models\PhieuNhapHang;
 use App\Models\SanPham;
 use App\Modules\BanTaiQuay\Models\CaLam;
 use App\Modules\BaoCao\Actions\TinhHoaHong;
+use App\Modules\BaoHanh\Models\PhieuBaoHanh;
+use App\Modules\BaoHanh\Policies\PhieuBaoHanhPolicy;
 use App\Modules\DonTrucTuyen\Actions\ChotDonChoTraTien;
 use App\Modules\DonTrucTuyen\Events\DonDaHuy;
 use App\Modules\DonTrucTuyen\Events\DonHoanThanh;
@@ -51,6 +53,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -89,6 +92,8 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
 
+        Gate::policy(PhieuBaoHanh::class, PhieuBaoHanhPolicy::class);
+
         RateLimiter::for('dich-ngon-ngu', fn (Request $request): array => [
             Limit::perMinute((int) config('ngon-ngu.yeu_cau_phien'))->by('dich-phien:'.$request->session()->getId()),
             Limit::perMinute((int) config('ngon-ngu.yeu_cau_ip'))->by('dich-ip:'.$request->ip()),
@@ -117,6 +122,7 @@ class AppServiceProvider extends ServiceProvider
         // cac bang khac van con luu ten lop that o noi chua kiem het.
         Relation::morphMap([
             'anh' => Anh::class, 'san_pham' => SanPham::class, 'bien_the' => BienThe::class, 'nhom_hang' => NhomHang::class,
+            'phieu_bao_hanh' => PhieuBaoHanh::class,
             'don_hang' => DonHang::class, 'phieu_nhap_hang' => PhieuNhapHang::class, 'phieu_kiem_ke' => PhieuKiemKe::class,
             'phieu_chuyen_kho' => PhieuChuyenKho::class, 'bai_viet' => BaiViet::class, 'chuyen_muc' => ChuyenMuc::class,
             'ca_lam' => CaLam::class, 'khach_hang' => KhachHang::class, 'danh_gia' => DanhGia::class, 'binh_luan' => BinhLuan::class,

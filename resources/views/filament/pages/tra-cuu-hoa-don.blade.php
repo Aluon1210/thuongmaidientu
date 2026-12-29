@@ -33,6 +33,9 @@
                             <x-filament::badge color="warning">Đã trả {{ $mon['da_tra'] }}</x-filament::badge>
                         @endif
                         @include('filament.partials.bao-hanh')
+                        @if ($mon['con_bao_hanh'] && $mon['so_luong'] === 1 && $mon['da_tra'] === 0 && auth()->user()->can('Create:PhieuBaoHanh'))
+                            <x-filament::button tag="a" size="sm" :href="\App\Modules\BaoHanh\Filament\Resources\PhieuBaoHanhResource::getUrl('create', ['hoa_don' => $hoaDon['ma']])">Tiếp nhận bảo hành</x-filament::button>
+                        @endif
                     </li>
                 @endforeach
             </ul>

@@ -80,6 +80,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverResources(in: app_path('Modules/KhachHang/Filament/Resources'), for: 'App\Modules\KhachHang\Filament\Resources')
+            ->discoverResources(in: app_path('Modules/BaoHanh/Filament/Resources'), for: 'App\Modules\BaoHanh\Filament\Resources')
             ->discoverResources(in: app_path('Modules/NoiDung/Filament/Resources'), for: 'App\Modules\NoiDung\Filament\Resources')
             ->discoverResources(in: app_path('Modules/DonTrucTuyen/Filament/Resources'), for: 'App\Modules\DonTrucTuyen\Filament\Resources')
             ->discoverResources(in: app_path('Modules/Nen/Filament/Resources'), for: 'App\Modules\Nen\Filament\Resources')
