@@ -1247,6 +1247,7 @@ Chủ bỏ mã PIN ngày 25/12/2026 vì làm chậm việc bán hàng. Mục 1, 
 | VH-16 | ADMIN · Nhân viên và hệ thống | Thanh trên cùng trang quản trị gọn trên điện thoại | 2 | – |
 | VH-17 | CHUNG · Nền móng mã nguồn | Nút cuối dòng của bảng và thẻ chuyển trang không bị khuất | 3 | – |
 | KHO-20 | ADMIN · Kho | Chuyển kho không lấy hàng đang giữ cho đơn trực tuyến | 2 | – |
+| VH-18 | ADMIN · Nhân viên và hệ thống | Thanh trên cùng trên điện thoại chỉ giữ bốn thứ (chủ báo sau VH-16) | 3 | – |
 
 ### VH-16 · Thanh trên cùng trang quản trị gọn trên điện thoại (2)
 
@@ -1272,3 +1273,12 @@ Chủ bỏ mã PIN ngày 25/12/2026 vì làm chậm việc bán hàng. Mục 1, 
 **Làm:** theo `/openspec-update-change` trên đặc tả `giu-hang-don-truc-tuyen` hoặc `/openspec-propose` mới, tự duyệt rồi làm; khóa tồn trước khi đọc số giữ như `DatHang`.
 **Được sửa:** `app/Actions/ChuyenKho.php`, `app/Actions/KiemKe.php` (cảnh báo), `GiuHang` nếu cần, `openspec/`, kiểm thử · **Không làm:** đổi sổ kho, trừ tồn sớm, đổi cách tính giữ hàng.
 **Xong khi:** kiểm thử: còn 3, giữ 2 thì chuyển 2 bị từ chối kèm lý do, chuyển 1 được; kiểm kê về 1 khi giữ 2 vẫn lưu và có cảnh báo; `openspec validate --all --strict` và `composer ci:check` đạt.
+
+### VH-18 · Thanh trên cùng trên điện thoại chỉ giữ bốn thứ (3)
+
+**Nhiệm vụ:** ở màn 320–639px thanh trên cùng gọn, không nút nào chồng hay tràn; vẫn đổi được đơn vị và ngôn ngữ.
+**Lỗi (chủ báo 29/12 sau VH-16, điều phối đo lại):** thanh vẫn nhét 6 thứ (thanh bên, đơn vị, tìm kiếm, chuông, ngôn ngữ, ảnh đại diện) và không xuống dòng nên các nút bị bóp: số đếm của chuông đè nút ngôn ngữ 6px, chuông cách nút ngôn ngữ 2px; ảnh đại diện tràn qua lề phải 11px ở 375px, khung còn 15px ở 320px; ô tìm kiếm ở 320px chỉ hiện "Tìm kiế"; nút đơn vị chỉ còn biểu tượng, cách đều lệch (8px và 40px); nút ngôn ngữ khác kiểu (nền xám, viền, màu xanh); nút mở thanh bên rộng 27px; nhãn chuông cho trình đọc màn hình là tiếng Anh "Notifications, … unread notifications". Tiêu đề trang viết hoa không đều ("Sản Phẩm", "Đơn Trực Tuyến" so với "Khách hàng").
+**Quyết định (điều phối tự chốt 29/12):** dưới 640px thanh chỉ giữ nút thanh bên, ô tìm kiếm (dãn hết phần còn lại), chuông, ảnh đại diện. Chọn đơn vị chuyển lên đầu thanh bên (móc `SIDEBAR_NAV_START`), hiện đủ tên đơn vị và vai trò, bấm mở danh sách như cũ. Chọn ngôn ngữ chuyển vào menu tài khoản (móc `USER_MENU_PROFILE_AFTER`, dùng lại kiểu `nn--tai-khoan` của trang khách). Từ 640px giữ như hiện nay.
+**Làm:** sửa hai móc trong `AdminPanelProvider` theo cỡ màn; nút thanh bên vùng chạm 40px; thêm câu dịch tiếng Việt cho nhãn chuông (`lang/vendor/filament-panels/vi/layout.php`); tắt viết hoa mọi chữ đầu của nhãn Resource (`$hasTitleCaseModelLabel = false` hoặc cấu hình chung). Dùng lớp CSS sẵn có của Filament.
+**Được sửa:** `app/Providers/Filament/AdminPanelProvider.php`, `resources/views/filament/active-unit-switcher.blade.php`, `resources/views/components/chon-ngon-ngu.blade.php`, `resources/css/ngon-ngu.css`, `lang/vendor/`, các Resource nếu cần, kiểm thử · **Không làm:** đổi luồng `active-unit.switch`, đổi quyền theo đơn vị, sửa bảng (bảng Sản phẩm kéo ngang để thẻ khác).
+**Xong khi:** ảnh 320, 375, 390, 768 và 1280px, vai chủ và thu ngân: không nút nào chồng hay tràn, ô tìm kiếm đọc đủ chữ gợi ý; đổi đơn vị từ thanh bên và đổi ngôn ngữ từ menu tài khoản ở 375px đều đúng; tiêu đề viết hoa thống nhất; `OrgScopeTest` và `composer ci:check` đạt.
