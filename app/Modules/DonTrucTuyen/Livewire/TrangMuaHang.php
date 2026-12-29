@@ -18,7 +18,7 @@ use Livewire\Component;
  *
  * @property-read array{nhom: array<string, array<string, mixed>>, cuaHang: array<int, \stdClass>} $danhMuc
  * @property-read array{ma: int, ten: string, ma_tinh: int, tinh: string, vi_do: float, kinh_do: float} $noiGiao
- * @property-read array<string, mixed>|null $chiTietChon
+ * @property-read array{ten: string, tenThuocTinh: list<string>, bienThe: list<array{id: int, tt: list<string|null>, gia: int, kho: list<int>}>}|null $chiTietChon
  * @property-read list<array{id: int, tt: list<string|null>, gia: int, con: bool}> $bienTheDeChon
  * @property-read array{chon: array<string, mixed>, nhom: list<array<string, mixed>>}|null $hopChon
  */
@@ -106,7 +106,11 @@ abstract class TrangMuaHang extends Component
         $this->chon = '';
     }
 
-    /** Du lieu cua san pham dang chon, cung nguon voi trang chi tiet. */
+    /**
+     * Du lieu cua san pham dang chon, cung nguon voi trang chi tiet.
+     *
+     * @return array{ten: string, tenThuocTinh: list<string>, bienThe: list<array{id: int, tt: list<string|null>, gia: int, kho: list<int>}>}|null
+     */
     #[Computed]
     public function chiTietChon(): ?array
     {
