@@ -46,7 +46,10 @@ class MoDunTheoNuocTest extends TestCase
         $this->seed([RoleSeeder::class, DemoOrgSeeder::class, DemoSanPhamSeeder::class]);
         $this->chuanBiHang();
         DB::table('ton_kho')->insert(['don_vi_id' => $this->donVi('L01'), 'bien_the_id' => $this->op, 'so_luong' => 5, 'gia_von_binh_quan' => 500]);
-        DB::table('bien_the')->where('id', $this->op)->update(['gia_ban' => 100_000]);
+        // Gia ca hai nuoc (the 3): quay Lao doc gia kip, trang web van doc gia Viet Nam.
+        foreach (DB::table('org_units')->whereIn('ma_quoc_gia', ['VN', 'LA'])->pluck('id') as $nuoc) {
+            DB::table('gia_ban_theo_nuoc')->updateOrInsert(['bien_the_id' => $this->op, 'quoc_gia_id' => $nuoc], ['gia_ban' => 100_000]);
+        }
         DB::table('san_pham')->update(['so_thang_bao_hanh' => 0, 'thue_suat' => 'KCT']);
         // Thu ngan cua hang L01: them phan cong, du lieu mau chi co giam doc nuoc.
         $this->nhanVien('gd.lao@example.com')->assignments()->create(['org_unit_id' => $this->donVi('L01'), 'role_id' => Role::findByName('Thu ngân', 'web')->id]);
