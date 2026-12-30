@@ -64,7 +64,8 @@ class MoDunTheoNuocTest extends TestCase
             'tong_da_xem' => 200_000,
             'khoan_tra' => [['hinh_thuc' => 'tien_mat', 'so_tien' => 200_000]],
             'nguoi_ban_id' => $this->thuNgan->id,
-            'so_dien_thoai' => '0912345678',
+            // Khach Viet Nam mua o quay Lao: thu ngan go so kem dau so +84 (the 4).
+            'so_dien_thoai' => '+84912345678',
         ]);
     }
 
@@ -119,7 +120,7 @@ class MoDunTheoNuocTest extends TestCase
     {
         Livewire::test(BanHang::class)
             ->call('quet', (string) DB::table('bien_the')->where('id', $this->op)->value('ma_hang'))
-            ->set('soDienThoai', '0912345678')
+            ->set('soDienThoai', '+84912345678')
             ->assertDontSee('Người mua lấy hóa đơn')
             ->assertDontSee('Dùng điểm')
             ->call('themKhoan')
