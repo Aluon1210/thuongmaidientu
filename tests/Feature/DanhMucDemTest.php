@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Actions\GhiKho;
 use App\Models\BienThe;
+use App\Models\GiaBanTheoNuoc;
 use App\Models\SanPham;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
@@ -65,7 +66,7 @@ class DanhMucDemTest extends TestCase
         $trang = fn (): array => Livewire::test('pages::cua-hang')->set('sap', 'gia-tang')->set('den', '1000')->instance()->trang;
         $this->assertSame(0, $trang()['tong']);
 
-        BienThe::query()->where('san_pham_id', $this->id(self::IPHONE))->get()->each->update(['gia_ban' => 1000]);
+        GiaBanTheoNuoc::query()->whereIn('bien_the_id', BienThe::query()->where('san_pham_id', $this->id(self::IPHONE))->pluck('id'))->get()->each->update(['gia_ban' => 1000]);
 
         $this->assertSame([self::IPHONE, 1000], [$trang()['sanPham'][0]['ma'], $trang()['sanPham'][0]['gia']]);
     }
@@ -76,7 +77,7 @@ class DanhMucDemTest extends TestCase
         $this->assertNotNull($gia()['gan']);
 
         // Ghi thang, khong co gi bao cho bo nho dem.
-        DB::table('bien_the')->update(['gia_ban' => 777]);
+        DB::table('gia_ban_theo_nuoc')->update(['gia_ban' => 777]);
         DB::table('ton_kho')->update(['so_luong' => 0]);
 
         $this->assertSame([777, null], [$gia()['gia'], $gia()['gan']]);

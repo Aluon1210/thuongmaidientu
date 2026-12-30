@@ -66,8 +66,8 @@ class ProductAdminTest extends TestCase
                 'anh_dai_dien_id' => $a->id,
                 'bo_anh' => [['anh_id' => $b->id], ['anh_id' => $a->id]],
                 'bienThe' => [
-                    ['ma_hang' => 'AT-DO', 'gia_ban' => 150000, 'thuoc_tinh_1' => 'Đỏ', 'anh_id' => $b->id, 'dang_hoat_dong' => true],
-                    ['ma_hang' => 'AT-DEN', 'gia_ban' => 160000, 'thuoc_tinh_1' => 'Đen', 'dang_hoat_dong' => true],
+                    ['ma_hang' => 'AT-DO', 'gia_VN' => 150000, 'thuoc_tinh_1' => 'Đỏ', 'anh_id' => $b->id, 'dang_hoat_dong' => true],
+                    ['ma_hang' => 'AT-DEN', 'gia_VN' => 160000, 'thuoc_tinh_1' => 'Đen', 'dang_hoat_dong' => true],
                 ],
             ])
             ->call('create')
@@ -90,14 +90,14 @@ class ProductAdminTest extends TestCase
 
             Livewire::test(CreateSanPham::class)
                 ->fillForm([...$this->sanPham(), 'ten' => $ai, 'duong_dan' => Str::slug($ai), 'bienThe' => [
-                    ['ma_hang' => $ai, 'gia_ban' => 120000, 'dang_hoat_dong' => true],
+                    ['ma_hang' => $ai, 'gia_VN' => 120000, 'dang_hoat_dong' => true],
                 ]])
                 ->call('create')
                 ->assertHasNoFormErrors();
 
             $sanPham = SanPham::query()->where('ten', $ai)->sole();
             $bienThe = $sanPham->bienThe()->sole();
-            $this->assertSame(120000, $bienThe->gia_ban);
+            $this->assertSame(120000, $bienThe->giaTai());
 
             foreach ([$sanPham, $bienThe] as $banGhi) {
                 $this->assertDatabaseHas('activity_log', [
@@ -129,14 +129,14 @@ class ProductAdminTest extends TestCase
         $tao = fn (array $du) => Livewire::test(CreateSanPham::class)->fillForm([...$this->sanPham(), ...$du])->call('create');
 
         $tao(['bienThe' => []])->assertHasFormErrors(['bienThe']);
-        $tao(['bienThe' => [['ma_hang' => 'DA-CO', 'gia_ban' => 1]]])->assertHasFormErrors(['bienThe.0.ma_hang' => 'unique']);
-        $tao(['bienThe' => [['ma_hang' => 'X', 'gia_ban' => -1]]])->assertHasFormErrors(['bienThe.0.gia_ban']);
+        $tao(['bienThe' => [['ma_hang' => 'DA-CO', 'gia_VN' => 1]]])->assertHasFormErrors(['bienThe.0.ma_hang' => 'unique']);
+        $tao(['bienThe' => [['ma_hang' => 'X', 'gia_VN' => -1]]])->assertHasFormErrors(['bienThe.0.gia_VN']);
         // Khong co thuoc tinh thi chi mot bien the.
-        $tao(['bienThe' => [['ma_hang' => 'X', 'gia_ban' => 1], ['ma_hang' => 'Y', 'gia_ban' => 1]]])->assertHasFormErrors(['bienThe']);
-        $tao(['ten_thuoc_tinh_1' => 'Màu', 'bienThe' => [['ma_hang' => 'X', 'gia_ban' => 1]]])->assertHasFormErrors(['bienThe.0.thuoc_tinh_1' => 'required']);
+        $tao(['bienThe' => [['ma_hang' => 'X', 'gia_VN' => 1], ['ma_hang' => 'Y', 'gia_VN' => 1]]])->assertHasFormErrors(['bienThe']);
+        $tao(['ten_thuoc_tinh_1' => 'Màu', 'bienThe' => [['ma_hang' => 'X', 'gia_VN' => 1]]])->assertHasFormErrors(['bienThe.0.thuoc_tinh_1' => 'required']);
         $tao(['ten_thuoc_tinh_1' => 'Màu', 'bienThe' => [
-            ['ma_hang' => 'X', 'gia_ban' => 1, 'thuoc_tinh_1' => 'Đỏ'],
-            ['ma_hang' => 'Y', 'gia_ban' => 1, 'thuoc_tinh_1' => 'đỏ '],
+            ['ma_hang' => 'X', 'gia_VN' => 1, 'thuoc_tinh_1' => 'Đỏ'],
+            ['ma_hang' => 'Y', 'gia_VN' => 1, 'thuoc_tinh_1' => 'đỏ '],
         ]])->assertHasFormErrors(['bienThe']);
 
         $this->assertSame(1, SanPham::query()->count());
@@ -299,7 +299,8 @@ class ProductAdminTest extends TestCase
             ->sort()->values()->all();
 
         $this->assertSame($troToi('anh'), collect(Anh::NOI_DUNG)->map(fn (string $cot, string $bang): string => "{$bang}.{$cot}")->sort()->values()->all());
-        $this->assertSame($troToi('bien_the'), collect(BienThe::BANG_CHUNG_TU)->map(fn (string $bang): string => "{$bang}.bien_the_id")->sort()->values()->all());
+        // Gia theo nuoc khong phai chung tu: xoa bien the thi gia di theo.
+        $this->assertSame(array_values(array_diff($troToi('bien_the'), ['gia_ban_theo_nuoc.bien_the_id'])), collect(BienThe::BANG_CHUNG_TU)->map(fn (string $bang): string => "{$bang}.bien_the_id")->sort()->values()->all());
     }
 
     public function test_trang_cua_hang_hien_anh_dai_dien_kem_mo_ta(): void
@@ -424,7 +425,7 @@ class ProductAdminTest extends TestCase
 
         $trang = Livewire::test(EditSanPham::class, ['record' => $sanPham->id]);
         $dong = $trang->instance()->data['bienThe'];
-        $trang->set('data.bienThe', [...$dong, 'moi' => ['ma_hang' => 'SP-DEN', 'ma_vach' => null, 'gia_ban' => 5, 'thuoc_tinh_1' => 'Đen', 'anh_id' => null, 'dang_hoat_dong' => true]])
+        $trang->set('data.bienThe', [...$dong, 'moi' => ['ma_hang' => 'SP-DEN', 'ma_vach' => null, 'gia_VN' => 5, 'thuoc_tinh_1' => 'Đen', 'anh_id' => null, 'dang_hoat_dong' => true]])
             ->call('save')->assertHasNoFormErrors()
             ->call('save')->assertHasNoFormErrors();
 
@@ -465,7 +466,8 @@ class ProductAdminTest extends TestCase
     private function taoSanPham(string $maHang, ?NhomHang $nhom = null): SanPham
     {
         $sanPham = SanPham::query()->create(['ten' => $maHang, 'duong_dan' => strtolower($maHang), 'nhom_hang_id' => $nhom?->id, 'dang_hoat_dong' => true]);
-        BienThe::query()->create(['san_pham_id' => $sanPham->id, 'ma_hang' => $maHang, 'gia_ban' => 100000, 'dang_hoat_dong' => true]);
+        $bienThe = BienThe::query()->create(['san_pham_id' => $sanPham->id, 'ma_hang' => $maHang, 'dang_hoat_dong' => true]);
+        $this->datGia($bienThe->id, 100000);
 
         return $sanPham;
     }

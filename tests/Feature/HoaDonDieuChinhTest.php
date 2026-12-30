@@ -52,7 +52,7 @@ class HoaDonDieuChinhTest extends TestCase
         $this->actingAs($this->thuNgan = $this->lamViec('ql.a01@example.com', 'A02'));
         app(CaLamViec::class)->mo($this->thuNgan, 0);
         $this->withSession([SetActiveOrgUnit::SESSION_KEY => $this->donVi('A02')]);
-        $this->gia = (int) DB::table('bien_the')->where('id', $this->op)->value('gia_ban');
+        $this->gia = $this->giaCua($this->op);
 
         $this->duongTruyen = new class(new DuongTruyenHoaDonGiaLap) implements DuongTruyenHoaDon
         {

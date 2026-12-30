@@ -41,7 +41,8 @@ class QuetHoTest extends TestCase
         parent::setUp();
         $this->seed([RoleSeeder::class, DemoOrgSeeder::class, DemoSanPhamSeeder::class]);
         $this->chuanBiHang();
-        DB::table('bien_the')->where('id', $this->op)->update(['ma_vach' => self::MA, 'gia_ban' => 120_000]);
+        DB::table('bien_the')->where('id', $this->op)->update(['ma_vach' => self::MA]);
+        $this->datGia($this->op, 120_000);
         $this->nhanVien(self::HO)->assignments()->create(['org_unit_id' => $this->donVi('A02'), 'role_id' => Role::findByName('Thu ngân', 'web')->id]);
         Filament::setCurrentPanel(Filament::getPanel('admin'));
     }

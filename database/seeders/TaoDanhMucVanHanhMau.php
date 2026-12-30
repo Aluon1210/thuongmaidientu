@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Anh;
+use App\Models\GiaBanTheoNuoc;
 use App\Modules\KhachHang\Models\KhachHang;
 use App\Modules\Nen\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -67,8 +68,11 @@ final class TaoDanhMucVanHanhMau
                     'trang_thai' => 'da_dang', 'dang_hoat_dong' => true, 'dang_luc' => now(), 'created_at' => now(), 'updated_at' => now(),
                 ]);
 
-                return DB::table('bien_the')->insertGetId(['san_pham_id' => $sanPham, 'ma_hang' => $sp['ma_hang'], 'ma_vach' => $sp['ma_vach'],
-                    'gia_ban' => $sp['gia'], 'dang_hoat_dong' => true, 'created_at' => now(), 'updated_at' => now()]);
+                $bienThe = DB::table('bien_the')->insertGetId(['san_pham_id' => $sanPham, 'ma_hang' => $sp['ma_hang'], 'ma_vach' => $sp['ma_vach'],
+                    'dang_hoat_dong' => true, 'created_at' => now(), 'updated_at' => now()]);
+                DB::table('gia_ban_theo_nuoc')->insert(['bien_the_id' => $bienThe, 'quoc_gia_id' => GiaBanTheoNuoc::idNuoc(), 'gia_ban' => $sp['gia'], 'created_at' => now(), 'updated_at' => now()]);
+
+                return $bienThe;
             });
         }
 

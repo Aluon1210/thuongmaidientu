@@ -3,6 +3,7 @@
 namespace App\Modules\DonTrucTuyen\Support;
 
 use App\Models\Anh;
+use App\Models\GiaBanTheoNuoc;
 use App\Models\SanPham;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Settings\BusinessSettings;
@@ -113,10 +114,11 @@ final class DanhMucWeb
         }
         $nhomTheoId = self::dongNhom()->keyBy('id')->all();
 
-        $bienThe = DB::table('bien_the')
+        // Trang web van doc gia Viet Nam (trang ban hang theo nuoc la the 6).
+        $bienThe = GiaBanTheoNuoc::noi(DB::table('bien_the'), GiaBanTheoNuoc::idNuoc())
             ->where('dang_hoat_dong', true)
             ->whereIn('san_pham_id', $id)
-            ->orderBy('id')
+            ->orderBy('bien_the.id')
             ->get(['san_pham_id', 'thuoc_tinh_1', 'thuoc_tinh_2', 'gia_ban'])
             ->groupBy('san_pham_id');
 
@@ -324,8 +326,9 @@ final class DanhMucWeb
             return null;
         }
 
-        $bienThe = DB::table('bien_the')->where('san_pham_id', $sp->id)->where('dang_hoat_dong', true)->orderBy('id')
-            ->get(['id', 'thuoc_tinh_1', 'thuoc_tinh_2', 'gia_ban', 'anh_id']);
+        $bienThe = GiaBanTheoNuoc::noi(DB::table('bien_the'), GiaBanTheoNuoc::idNuoc())
+            ->where('san_pham_id', $sp->id)->where('dang_hoat_dong', true)->orderBy('bien_the.id')
+            ->get(['bien_the.id', 'thuoc_tinh_1', 'thuoc_tinh_2', 'gia_ban', 'anh_id']);
         if ($bienThe->isEmpty()) {
             return null;
         }
@@ -390,10 +393,9 @@ final class DanhMucWeb
     /** Bien the khach dat duoc, kem thong tin san pham can de hien va ghi don. */
     public static function bienTheDangBan(): Builder
     {
-        return self::sanPhamDangBan()
-            ->join('bien_the', 'bien_the.san_pham_id', '=', 'san_pham.id')
+        return GiaBanTheoNuoc::noi(self::sanPhamDangBan()->join('bien_the', 'bien_the.san_pham_id', '=', 'san_pham.id'), GiaBanTheoNuoc::idNuoc())
             ->where('bien_the.dang_hoat_dong', true)
-            ->select(['bien_the.id', 'bien_the.gia_ban', 'bien_the.thuoc_tinh_1', 'bien_the.thuoc_tinh_2', 'san_pham.ten', 'san_pham.duong_dan', 'san_pham.so_thang_bao_hanh', 'san_pham.thue_suat']);
+            ->select(['bien_the.id', 'gia_ban_theo_nuoc.gia_ban', 'bien_the.thuoc_tinh_1', 'bien_the.thuoc_tinh_2', 'san_pham.ten', 'san_pham.duong_dan', 'san_pham.so_thang_bao_hanh', 'san_pham.thue_suat']);
     }
 
     /**

@@ -118,7 +118,7 @@ class ChonHangManHinhTest extends TestCase
         SanPham::query()->update(['trang_thai' => 'da_dang', 'dang_luc' => now()->subMinute()]);
         $sanPham = SanPham::query()->firstOrFail();
         foreach (range(1, 25) as $so) {
-            $sanPham->bienThe()->create(['ma_hang' => 'TIM-'.$so, 'gia_ban' => 1000]);
+            $this->datGia($sanPham->bienThe()->create(['ma_hang' => 'TIM-'.$so])->id, 1000);
         }
 
         $this->assertCount(20, Livewire::test(ChonHang::class)->instance()->timHang('TIM-'));

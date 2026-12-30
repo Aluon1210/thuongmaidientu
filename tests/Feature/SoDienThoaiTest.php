@@ -105,7 +105,8 @@ class SoDienThoaiTest extends TestCase
     {
         $this->seed([RoleSeeder::class, DemoOrgSeeder::class, DemoSanPhamSeeder::class]);
         $this->chuanBiHang();
-        DB::table('bien_the')->where('id', $this->op)->update(['gia_ban' => 100_000]);
+        $this->datGia($this->op, 100_000);
+        $this->datGia($this->op, 100_000, 'LA');
         DB::table('san_pham')->whereIn('id', DB::table('bien_the')->where('id', $this->op)->select('san_pham_id'))->update(['so_thang_bao_hanh' => 0]);
         DB::table('ton_kho')->insert(['don_vi_id' => $this->donVi('L01'), 'bien_the_id' => $this->op, 'so_luong' => 5, 'gia_von_binh_quan' => 500]);
         $thuNgan = User::factory()->create();

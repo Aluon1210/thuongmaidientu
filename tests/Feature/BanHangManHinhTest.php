@@ -31,7 +31,8 @@ class BanHangManHinhTest extends TestCase
         parent::setUp();
         $this->seed([RoleSeeder::class, DemoOrgSeeder::class, DemoSanPhamSeeder::class]);
         $this->chuanBiHang();
-        DB::table('bien_the')->where('id', $this->op)->update(['ma_vach' => self::MA, 'gia_ban' => 120_000]);
+        DB::table('bien_the')->where('id', $this->op)->update(['ma_vach' => self::MA]);
+        $this->datGia($this->op, 120_000);
         Filament::setCurrentPanel(Filament::getPanel('admin'));
     }
 
@@ -65,7 +66,7 @@ class BanHangManHinhTest extends TestCase
 
         $this->assertSame([$this->op => 2], Cache::get($this->khoa()));
 
-        DB::table('bien_the')->where('id', $this->op)->update(['gia_ban' => 150_000]);
+        $this->datGia($this->op, 150_000);
         $trang->call('$refresh')->assertSee('300.000 ₫')->assertDontSee('240.000 ₫');
     }
 

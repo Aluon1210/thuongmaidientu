@@ -137,7 +137,7 @@ class GiuHangTest extends TestCase
     {
         $khach = User::factory()->create();
         $cua = OrgUnit::query()->findOrFail($this->donVi('A02'));
-        $gia = (int) DB::table('bien_the')->where('id', $this->op)->value('gia_ban');
+        $gia = $this->giaCua($this->op);
         $don = app(DatHang::class)->handle($khach, [$this->op => 2], (float) $cua->latitude, (float) $cua->longitude,
             ['ten' => 'Khách', 'so_dien_thoai' => '09'.random_int(10_000_000, 99_999_999), 'dia_chi' => '1 Phố Huế'], 2 * $gia);
         // Don vua dat khong tinh vao cac buoc sau.

@@ -32,7 +32,7 @@ final class ToHopBienThe
             if ($a !== '' && ($giaTri2 === [] || $b !== '')) {
                 $daCo[self::khoa($a, $b)] = true;
             } elseif (! str_starts_with((string) $khoa, 'record-')) {
-                $giaCu[self::khoa($a, '')] ??= $d['gia_ban'] ?? null;
+                $giaCu[self::khoa($a, '')] ??= $d['gia_VN'] ?? null;
                 unset($dong[$khoa]);
             }
         }
@@ -52,7 +52,7 @@ final class ToHopBienThe
             $dong[(string) Str::uuid()] = [
                 'ma_hang' => $ma[$i],
                 'ma_vach' => null,
-                'gia_ban' => filled($giaChung) ? $giaChung : ($giaCu[self::khoa($a, '')] ?? $giaCu[self::khoa('', '')] ?? null),
+                'gia_VN' => filled($giaChung) ? $giaChung : ($giaCu[self::khoa($a, '')] ?? $giaCu[self::khoa('', '')] ?? null),
                 'thuoc_tinh_1' => $a,
                 'thuoc_tinh_2' => $b === '' ? null : $b,
                 'anh_id' => null,

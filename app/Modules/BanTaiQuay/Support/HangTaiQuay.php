@@ -2,8 +2,10 @@
 
 namespace App\Modules\BanTaiQuay\Support;
 
+use App\Models\GiaBanTheoNuoc;
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
 use App\Modules\DonTrucTuyen\Support\GiuHang;
+use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\TienIch;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -26,7 +28,7 @@ class HangTaiQuay
     /**
      * Khop dung ma vach, roi dung ma hang.
      *
-     * @return array{hang: array{bien_the_id: int, ten: string, ma_hang: string, ma_vach: string|null, gia: int, so_con: int, dang_giu: int}|null, loi: string|null}
+     * @return array{hang: array{bien_the_id: int, ten: string, ma_hang: string, ma_vach: string|null, gia: int|null, so_con: int, dang_giu: int}|null, loi: string|null}
      *
      * @throws AuthorizationException
      */
@@ -51,7 +53,7 @@ class HangTaiQuay
     /**
      * Mat hang cua hang ban duoc co ten chua tu khoa, ke ca mon da het (so_con 0) de thu ngan biet.
      *
-     * @return list<array{bien_the_id: int, ten: string, ma_hang: string, ma_vach: string|null, gia: int, so_con: int, dang_giu: int}>
+     * @return list<array{bien_the_id: int, ten: string, ma_hang: string, ma_vach: string|null, gia: int|null, so_con: int, dang_giu: int}>
      *
      * @throws AuthorizationException
      */
@@ -104,7 +106,7 @@ class HangTaiQuay
                 $so === false => 'Số lượng là số nguyên từ 1 đến 10.000.',
                 default => self::loi($d, $so),
             };
-            $gia = $d === null ? null : (int) $d->gia_ban;
+            $gia = $d?->gia_ban === null ? null : (int) $d->gia_ban;
 
             $dong[] = [
                 'bien_the_id' => (int) $id,
@@ -118,7 +120,7 @@ class HangTaiQuay
                 'bao_hanh' => (int) ($d->so_thang_bao_hanh ?? 0),
                 'thue_suat' => (string) ($d->thue_suat ?? ''),
                 // Ngung ban, da xoa hoac cua hang bo chon: man hinh bo khoi gio. Het hang thi van giu.
-                'con_ban' => $d !== null && $d->sp_ban && $d->bt_ban && $d->ton_id !== null,
+                'con_ban' => $d !== null && $d->sp_ban && $d->bt_ban && $d->ton_id !== null && $d->gia_ban !== null,
             ];
         }
 
@@ -137,6 +139,7 @@ class HangTaiQuay
         return match (true) {
             ! ($d->sp_ban && $d->bt_ban) => "{$ten} đã ngừng bán.",
             $d->ton_id === null => "Cửa hàng chưa chọn bán {$ten}.",
+            $d->gia_ban === null => "{$ten} chưa có giá ở {$d->ten_nuoc}.",
             self::conBan($d) >= $can => null,
             $d->dang_giu === 0 && self::conBan($d) === 0 => "{$ten} đã hết hàng.",
             $d->dang_giu === 0 => "{$ten} chỉ còn ".self::conBan($d).'.',
@@ -163,7 +166,7 @@ class HangTaiQuay
         return $hang->each(fn (\stdClass $d) => $d->dang_giu = $giu[(int) $d->id] ?? 0);
     }
 
-    /** @return array{bien_the_id: int, ten: string, ma_hang: string, ma_vach: string|null, gia: int, so_con: int, dang_giu: int} */
+    /** @return array{bien_the_id: int, ten: string, ma_hang: string, ma_vach: string|null, gia: int|null, so_con: int, dang_giu: int} */
     private static function hang(\stdClass $d): array
     {
         return [
@@ -171,7 +174,7 @@ class HangTaiQuay
             'ten' => TienIch::tenBienThe($d),
             'ma_hang' => (string) $d->ma_hang,
             'ma_vach' => $d->ma_vach === null ? null : (string) $d->ma_vach,
-            'gia' => (int) $d->gia_ban,
+            'gia' => $d->gia_ban === null ? null : (int) $d->gia_ban,
             'so_con' => self::conBan($d),
             'dang_giu' => $d->dang_giu,
         ];
@@ -180,11 +183,15 @@ class HangTaiQuay
     /** Ban o quay khong can dang trang web: chi can con kinh doanh va cua hang da chon (co dong ton). */
     private static function matHang(int $donVi): Builder
     {
-        return DB::table('bien_the')
+        $cuaHang = OrgUnit::query()->with('nuoc')->findOrFail($donVi);
+        $tenNuoc = $cuaHang->quocGia()['ten'] ?? '';
+
+        return GiaBanTheoNuoc::noi(DB::table('bien_the'), (int) $cuaHang->quoc_gia_id, giuKhiChuaCoGia: true)
             ->join('san_pham', 'san_pham.id', '=', 'bien_the.san_pham_id')
             ->leftJoin('ton_kho', fn (JoinClause $noi) => $noi->on('ton_kho.bien_the_id', '=', 'bien_the.id')->where('ton_kho.don_vi_id', $donVi))
-            ->select(['bien_the.id', 'bien_the.ma_hang', 'bien_the.ma_vach', 'bien_the.gia_ban', 'bien_the.thuoc_tinh_1', 'bien_the.thuoc_tinh_2', 'san_pham.ten',
-                'san_pham.dang_hoat_dong as sp_ban', 'bien_the.dang_hoat_dong as bt_ban', 'ton_kho.id as ton_id', 'ton_kho.so_luong', 'san_pham.so_thang_bao_hanh', 'san_pham.thue_suat']);
+            ->select(['bien_the.id', 'bien_the.ma_hang', 'bien_the.ma_vach', 'gia_ban_theo_nuoc.gia_ban', 'bien_the.thuoc_tinh_1', 'bien_the.thuoc_tinh_2', 'san_pham.ten',
+                'san_pham.dang_hoat_dong as sp_ban', 'bien_the.dang_hoat_dong as bt_ban', 'ton_kho.id as ton_id', 'ton_kho.so_luong', 'san_pham.so_thang_bao_hanh', 'san_pham.thue_suat'])
+            ->selectRaw('? as ten_nuoc', [$tenNuoc]);
     }
 
     /** Cua hang dang lam viec ma nguoi nay duoc ban. */

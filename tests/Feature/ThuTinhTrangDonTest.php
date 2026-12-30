@@ -90,7 +90,7 @@ class ThuTinhTrangDonTest extends TestCase
     {
         Notification::fake([ThuTinhTrangDon::class]);
         app(CaLamViec::class)->mo($this->nguoi, 0);
-        DB::table('bien_the')->where('id', $this->op)->update(['gia_ban' => 100_000]);
+        $this->datGia($this->op, 100_000);
 
         $don = app(BanTaiQuay::class)->hoanThanh($this->nguoi, [
             'gio' => [$this->op => 1], 'tong_da_xem' => 100_000, 'khoan_tra' => [['hinh_thuc' => 'tien_mat', 'so_tien' => 100_000]],
@@ -282,7 +282,7 @@ class ThuTinhTrangDonTest extends TestCase
     private function datHang(): DonHang
     {
         Cache::flush();
-        $gia = (int) DB::table('bien_the')->where('id', $this->op)->value('gia_ban');
+        $gia = $this->giaCua($this->op);
 
         return DonHang::query()->findOrFail(app(DatHang::class)->handle($this->khach, [$this->op => 1], 21.0309, 105.788,
             ['ten' => 'Khách', 'so_dien_thoai' => '0912345678', 'dia_chi' => '1 Phố Huế'], $gia));

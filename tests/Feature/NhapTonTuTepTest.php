@@ -40,7 +40,8 @@ class NhapTonTuTepTest extends TestCase
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         $sp = SanPham::query()->create(['ten' => 'Cốc', 'duong_dan' => 'coc', 'thue_suat' => '10']);
         foreach (['C-1' => '0893001', 'C-2' => null] as $ma => $vach) {
-            $this->id[$ma] = $sp->bienThe()->create(['ma_hang' => $ma, 'ma_vach' => $vach, 'thuoc_tinh_1' => $ma, 'gia_ban' => 1000])->id;
+            $this->id[$ma] = $sp->bienThe()->create(['ma_hang' => $ma, 'ma_vach' => $vach, 'thuoc_tinh_1' => $ma])->id;
+            $this->datGia($this->id[$ma], 1000);
         }
     }
 

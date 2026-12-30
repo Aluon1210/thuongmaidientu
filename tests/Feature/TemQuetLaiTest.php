@@ -42,7 +42,7 @@ class TemQuetLaiTest extends TestCase
         // Ngan, chi co so (le va chan), EAN-13, chu xen so, co khoang trang va dau, chu thuong, dai gan het kho.
         $ma = ['A', '7', '42', '12345', '8934563138165', 'AT-01', 'SP001-256-DN', 'ab c_d.e+f', 'SKU123456789', '123456789012345678', 'ABCDEFGHIJKL'];
         foreach ($ma as $i => $m) {
-            BienThe::query()->create(['san_pham_id' => $sanPham->id, 'ma_hang' => "H{$i}", 'ma_vach' => $m, 'thuoc_tinh_1' => "Màu {$i}", 'gia_ban' => 1000, 'dang_hoat_dong' => true]);
+            BienThe::query()->create(['san_pham_id' => $sanPham->id, 'ma_hang' => "H{$i}", 'ma_vach' => $m, 'thuoc_tinh_1' => "Màu {$i}", 'dang_hoat_dong' => true]);
         }
 
         $trang = Livewire::test(InTem::class, ['record' => $sanPham->id])->instance();

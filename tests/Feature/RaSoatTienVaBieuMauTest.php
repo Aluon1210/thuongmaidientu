@@ -144,7 +144,7 @@ class RaSoatTienVaBieuMauTest extends TestCase
         $thuNgan = $this->lamViec('ql.a01@example.com', 'A02');
         $this->actingAs($thuNgan);
         app(CaLamViec::class)->mo($thuNgan, 0);
-        $gia = (int) DB::table('bien_the')->where('id', $this->op)->value('gia_ban');
+        $gia = $this->giaCua($this->op);
         $dung = [
             'gio' => [$this->op => 1],
             'tong_da_xem' => $gia,
@@ -269,7 +269,7 @@ class RaSoatTienVaBieuMauTest extends TestCase
     {
         DB::table('ton_kho')->update(['so_luong' => 100]);
         $cua = DB::table('org_units')->where('code', 'A02')->first(['latitude', 'longitude']);
-        $gia = (int) DB::table('bien_the')->where('id', $this->op)->value('gia_ban');
+        $gia = $this->giaCua($this->op);
 
         return [User::factory()->create(), function (User $khach, string $so) use ($cua, $gia): int {
             $this->travel(11)->seconds();

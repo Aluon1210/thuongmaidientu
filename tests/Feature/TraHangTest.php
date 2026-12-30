@@ -35,7 +35,7 @@ class TraHangTest extends TestCase
         parent::setUp();
         $this->seed([RoleSeeder::class, DemoOrgSeeder::class, DemoSanPhamSeeder::class]);
         $this->chuanBiHang();
-        DB::table('bien_the')->where('id', $this->op)->update(['gia_ban' => 33_333]);
+        $this->datGia($this->op, 33_333);
         DB::table('san_pham')->update(['so_thang_bao_hanh' => 0, 'thue_suat' => 'KCT']);
         $this->actingAs($this->thuNgan = $this->lamViec('ql.a01@example.com', 'A02'));
         app(CaLamViec::class)->mo($this->thuNgan, 100_000);
@@ -163,7 +163,7 @@ class TraHangTest extends TestCase
     public function test_may_bao_hanh_tra_theo_tung_so_se_ri(): void
     {
         DB::table('san_pham')->whereIn('id', DB::table('bien_the')->where('id', $this->may)->select('san_pham_id'))->update(['so_thang_bao_hanh' => 12]);
-        DB::table('bien_the')->where('id', $this->may)->update(['gia_ban' => 1_000_000]);
+        $this->datGia($this->may, 1_000_000);
         $don = $this->ban(['gio' => [$this->may => 2], 'tong_da_xem' => 2_000_000, 'khoan_tra' => [['hinh_thuc' => 'tien_mat', 'so_tien' => 2_000_000]], 'so_dien_thoai' => '0912345678', 'ten_khach' => 'Khách', 'seri' => [$this->may => ['A', 'B']]]);
 
         $tra = app(TraHang::class)->tra($this->thuNgan, $don->id, [$don->chiTiet()->where('so_seri', 'B')->value('id') => 1], 'Lỗi');

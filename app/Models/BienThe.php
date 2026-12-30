@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Modules\Nen\Models\OrgUnit;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
@@ -18,9 +20,8 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property string|null $ma_vach
  * @property string|null $thuoc_tinh_1
  * @property string|null $thuoc_tinh_2
- * @property int $gia_ban
  */
-#[Fillable(['san_pham_id', 'ma_hang', 'ma_vach', 'thuoc_tinh_1', 'thuoc_tinh_2', 'gia_ban', 'anh_id', 'dang_hoat_dong'])]
+#[Fillable(['san_pham_id', 'ma_hang', 'ma_vach', 'thuoc_tinh_1', 'thuoc_tinh_2', 'anh_id', 'dang_hoat_dong'])]
 class BienThe extends Model
 {
     use LogsActivity;
@@ -32,7 +33,7 @@ class BienThe extends Model
 
     protected function casts(): array
     {
-        return ['gia_ban' => 'integer', 'dang_hoat_dong' => 'boolean'];
+        return ['dang_hoat_dong' => 'boolean'];
     }
 
     protected static function booted(): void
@@ -50,6 +51,21 @@ class BienThe extends Model
     public function anh(): BelongsTo
     {
         return $this->belongsTo(Anh::class, 'anh_id');
+    }
+
+    /** @return HasMany<GiaBanTheoNuoc, $this> */
+    public function giaTheoNuoc(): HasMany
+    {
+        return $this->hasMany(GiaBanTheoNuoc::class, 'bien_the_id');
+    }
+
+    /** Gia ban o nuoc cua don vi (hoac ma nuoc); null = chua ban o nuoc do. */
+    public function giaTai(OrgUnit|string $nuoc = 'VN'): ?int
+    {
+        $id = $nuoc instanceof OrgUnit ? $nuoc->quoc_gia_id : GiaBanTheoNuoc::idNuoc($nuoc);
+        $gia = $this->giaTheoNuoc()->where('quoc_gia_id', $id)->value('gia_ban');
+
+        return $gia === null ? null : (int) $gia;
     }
 
     public function coChungTu(): bool

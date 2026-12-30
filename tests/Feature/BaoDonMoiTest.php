@@ -70,7 +70,7 @@ class BaoDonMoiTest extends TestCase
 
     private function datHang(): int
     {
-        $gia = (int) DB::table('bien_the')->where('id', $this->op)->value('gia_ban');
+        $gia = $this->giaCua($this->op);
 
         return app(DatHang::class)->handle(
             User::factory()->create(),

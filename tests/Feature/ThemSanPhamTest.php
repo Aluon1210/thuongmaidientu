@@ -77,7 +77,7 @@ class ThemSanPhamTest extends TestCase
         Livewire::test(CreateSanPham::class)
             ->fillForm(['ten' => 'Thiếu giá'])
             ->callAction($this->nut('dang'))
-            ->assertHasFormErrors(['bienThe.0.ma_hang', 'bienThe.0.gia_ban'])
+            ->assertHasFormErrors(['bienThe.0.ma_hang', 'bienThe.0.gia_VN'])
             ->assertFormSet(['trang_thai' => 'ban_nhap']);
         $this->assertSame(0, SanPham::query()->count());
     }
@@ -102,7 +102,7 @@ class ThemSanPhamTest extends TestCase
         // AT-DO-M da co san pham khac dung nen them so dem.
         $this->assertSame(
             [['AT-DO-M-2', 'Đỏ', 'M', 150000], ['AT-DO-L', 'Đỏ', 'L', 150000], ['AT-DEN-M', 'Đen', 'M', 150000], ['AT-DEN-L', 'Đen', 'L', 150000]],
-            $sanPham->bienThe()->orderBy('id')->get()->map(fn (BienThe $b): array => [$b->ma_hang, $b->thuoc_tinh_1, $b->thuoc_tinh_2, $b->gia_ban])->all(),
+            $sanPham->bienThe()->orderBy('id')->get()->map(fn (BienThe $b): array => [$b->ma_hang, $b->thuoc_tinh_1, $b->thuoc_tinh_2, $b->giaTai()])->all(),
         );
 
         // Trang sua: them mot gia tri thi chi sinh phan con thieu, bien the cu giu nguyen.
@@ -113,7 +113,7 @@ class ThemSanPhamTest extends TestCase
             ->call('save')
             ->assertHasNoFormErrors();
         $this->assertSame(6, $sanPham->bienThe()->count());
-        $this->assertSame(4, $sanPham->bienThe()->where('gia_ban', 150000)->count());
+        $this->assertSame(4, $sanPham->bienThe()->whereHas('giaTheoNuoc', fn ($q) => $q->where('gia_ban', 150000))->count());
     }
 
     public function test_tao_bien_the_bao_loi_khi_thieu_hoac_qua_nhieu(): void
@@ -280,14 +280,14 @@ class ThemSanPhamTest extends TestCase
         return Livewire::test(CreateSanPham::class)->fillForm([
             'ten' => 'Sản phẩm '.$duongDan,
             'duong_dan' => $duongDan,
-            'bienThe' => [['ma_hang' => $maHang, 'gia_ban' => 1000, 'dang_hoat_dong' => true]],
+            'bienThe' => [['ma_hang' => $maHang, 'gia_VN' => 1000, 'dang_hoat_dong' => true]],
         ]);
     }
 
     private function sanPham(string $maHang): SanPham
     {
         $sanPham = SanPham::query()->create(['ten' => $maHang, 'duong_dan' => strtolower($maHang)]);
-        $sanPham->bienThe()->create(['ma_hang' => $maHang, 'gia_ban' => 1000]);
+        $this->datGia($sanPham->bienThe()->create(['ma_hang' => $maHang])->id, 1000);
 
         return $sanPham;
     }

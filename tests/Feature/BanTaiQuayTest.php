@@ -35,8 +35,8 @@ class BanTaiQuayTest extends TestCase
         parent::setUp();
         $this->seed([RoleSeeder::class, DemoOrgSeeder::class, DemoSanPhamSeeder::class]);
         $this->chuanBiHang();
-        DB::table('bien_the')->where('id', $this->op)->update(['gia_ban' => 100_000]);
-        DB::table('bien_the')->where('id', $this->may)->update(['gia_ban' => 1_000_000]);
+        $this->datGia($this->op, 100_000);
+        $this->datGia($this->may, 1_000_000);
         DB::table('san_pham')->whereIn('id', DB::table('bien_the')->where('id', $this->may)->select('san_pham_id'))->update(['so_thang_bao_hanh' => 12]);
         DB::table('san_pham')->whereIn('id', DB::table('bien_the')->where('id', $this->op)->select('san_pham_id'))->update(['so_thang_bao_hanh' => 0]);
         $this->thuNgan = $this->lamViec('ql.a01@example.com', 'A02');

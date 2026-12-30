@@ -397,7 +397,6 @@ class DatabaseSchemaTest extends TestCase
         return DB::table('bien_the')->insertGetId($cot + [
             'san_pham_id' => $this->sanPham(),
             'ma_hang' => fake()->unique()->bothify('MH-#####'),
-            'gia_ban' => 150_000,
         ]);
     }
 

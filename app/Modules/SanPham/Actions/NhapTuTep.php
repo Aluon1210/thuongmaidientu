@@ -4,6 +4,7 @@ namespace App\Modules\SanPham\Actions;
 
 use App\Actions\NhapTonDauKy;
 use App\Models\BienThe;
+use App\Models\GiaBanTheoNuoc;
 use App\Models\NhomHang;
 use App\Models\SanPham;
 use App\Modules\Nen\Models\OrgUnit;
@@ -60,6 +61,7 @@ class NhapTuTep
             'Nhóm hàng phải có sẵn trong hệ thống; ghi "Tên" hoặc "Nhóm cha › Nhóm con".',
             'Thuế suất: '.implode(', ', array_keys(SanPham::THUE_SUAT)).'.',
             'Giá và số lượng là số nguyên, không gõ dấu chấm hay phẩy.',
+            'Giá bán là giá ở Việt Nam, tính bằng đồng. Giá nước khác đặt trên trang sửa sản phẩm.',
             'Định dạng cột mã hàng, mã vạch là "Văn bản" trước khi điền để không mất số 0 ở đầu.',
         ] as $cau) {
             $viet->addRow(Row::fromValues([$cau]));
@@ -232,8 +234,8 @@ class NhapTuTep
                             'ma_vach' => $d['ma_vach'] ?: null,
                             'thuoc_tinh_1' => $d['tt1'] ?: null,
                             'thuoc_tinh_2' => $d['tt2'] ?: null,
-                            'gia_ban' => (int) $d['gia_ban'],
                         ]);
+                        $bienThe->giaTheoNuoc()->create(['quoc_gia_id' => GiaBanTheoNuoc::idNuoc(), 'gia_ban' => (int) $d['gia_ban']]);
                         if ((int) $d['so_luong'] > 0) {
                             $ton[$bienThe->id] = ['so_luong' => (int) $d['so_luong'], 'gia_von' => (int) $d['gia_von']];
                         }

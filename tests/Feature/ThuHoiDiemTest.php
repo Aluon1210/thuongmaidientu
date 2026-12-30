@@ -42,7 +42,7 @@ class ThuHoiDiemTest extends TestCase
         parent::setUp();
         $this->seed([RoleSeeder::class, DemoOrgSeeder::class, DemoSanPhamSeeder::class]);
         $this->chuanBiHang();
-        DB::table('bien_the')->where('id', $this->op)->update(['gia_ban' => 500_000]);
+        $this->datGia($this->op, 500_000);
         $this->thuNgan = $this->lamViec('ql.a01@example.com', 'A02');
         $this->actingAs($this->thuNgan);
         app(CaLamViec::class)->mo($this->thuNgan, 0);
@@ -240,7 +240,7 @@ class ThuHoiDiemTest extends TestCase
      */
     private function muaLe(int $so, int $diem = 0): array
     {
-        DB::table('bien_the')->where('id', $this->op)->update(['gia_ban' => 100_000]);
+        $this->datGia($this->op, 100_000);
         DB::table('san_pham')->update(['so_thang_bao_hanh' => 0]);
         if ($diem > 0) {
             $khach = DB::table('khach_hang')->insertGetId(['so_dien_thoai' => '0912345678', 'ten' => 'Khách Thử']);

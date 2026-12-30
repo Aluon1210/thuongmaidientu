@@ -20,11 +20,11 @@
 
 ## 3. Giá bán theo nước (thẻ 3, sau thẻ 2)
 
-- [ ] 3.1 Sửa tệp tạo bảng danh mục: thêm `gia_ban_theo_nuoc` (không trùng `bien_the_id` + `quoc_gia_id`, chỉ mục `quoc_gia_id` + `bien_the_id`), bỏ `bien_the.gia_ban`. Thêm `BienThe::giaTai()`. Xong khi kiểm thử đơn vị đọc được giá ở từng nước và trả "chưa bán" khi không có dòng giá.
-- [ ] 3.2 Thay cả 21 tệp đang đọc `gia_ban` (quầy, giỏ hàng, đặt hàng, trang web, nhập tồn đầu kỳ, dữ liệu mẫu, SEO) trong cùng một lần lưu phiên bản. Xong khi lệnh tìm `gia_ban` chỉ còn bảng mới, và toàn bộ kiểm thử về giá hiện có đạt với dữ liệu Việt Nam.
-- [ ] 3.3 Sửa biểu mẫu biến thể: một ô giá cho mỗi nước, bắt buộc có giá Việt Nam, chỉ chủ sửa được giá. Xong khi có kiểm thử cho người không phải chủ và cho giá âm, và đã đi lại trên trình duyệt ở khổ điện thoại và máy tính.
-- [ ] 3.4 Quầy ở Lào quét món chưa có giá thì báo "chưa có giá ở Lào" và không thêm vào đơn. Xong khi có kiểm thử Livewire.
-- [ ] 3.5 Sửa `docs/nghiep-vu.md` mục giá ("một giá chung trong mỗi nước") và hướng dẫn nhập sản phẩm. Xong khi tài liệu khớp với biểu mẫu.
+- [x] 3.1 Sửa tệp tạo bảng danh mục: thêm `gia_ban_theo_nuoc` (không trùng `bien_the_id` + `quoc_gia_id`, chỉ mục `quoc_gia_id` + `bien_the_id`), bỏ `bien_the.gia_ban`. Thêm `BienThe::giaTai()`. Xong khi kiểm thử đơn vị đọc được giá ở từng nước và trả "chưa bán" khi không có dòng giá.
+- [x] 3.2 Thay cả 21 tệp đang đọc `gia_ban` (quầy, giỏ hàng, đặt hàng, trang web, nhập tồn đầu kỳ, dữ liệu mẫu, SEO) trong cùng một lần lưu phiên bản. Xong khi lệnh tìm `gia_ban` chỉ còn bảng mới, và toàn bộ kiểm thử về giá hiện có đạt với dữ liệu Việt Nam.
+- [x] 3.3 Sửa biểu mẫu biến thể: một ô giá cho mỗi nước, bắt buộc có giá Việt Nam, chỉ chủ sửa được giá. Xong khi có kiểm thử cho người không phải chủ và cho giá âm, và đã đi lại trên trình duyệt ở khổ điện thoại và máy tính.
+- [x] 3.4 Quầy ở Lào quét món chưa có giá thì báo "chưa có giá ở Lào" và không thêm vào đơn. Xong khi có kiểm thử Livewire.
+- [x] 3.5 Sửa `docs/nghiep-vu.md` mục giá ("một giá chung trong mỗi nước") và hướng dẫn nhập sản phẩm. Xong khi tài liệu khớp với biểu mẫu. Kết quả 30/12/2026: `composer ci:check` đạt (1126 kiểm thử, 1084 đạt, 42 bỏ qua sẵn); nhóm MariaDB trên `khoinghiep_kiem_thu` đạt; kiểm thử mới `tests/Feature/GiaBanTheoNuocTest.php`. Cơ sở dữ liệu `khoinghiep` chưa nâng.
 
 ## 4. Số điện thoại nhiều nước (thẻ 4, sau thẻ 1)
 

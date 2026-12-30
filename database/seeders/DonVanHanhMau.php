@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\GiaBanTheoNuoc;
 use App\Modules\BanTaiQuay\Actions\BanTaiQuay;
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
 use App\Modules\BanTaiQuay\Actions\TraHang;
@@ -28,7 +29,7 @@ final class DonVanHanhMau
      */
     public function chay(CarbonImmutable $moc, array $khach, array $nhanSu, array $phanBo): void
     {
-        $gia = DB::table('bien_the')->whereIn('id', array_merge(...array_values($phanBo)))->pluck('gia_ban', 'id');
+        $gia = DB::table('gia_ban_theo_nuoc')->where('quoc_gia_id', GiaBanTheoNuoc::idNuoc())->whereIn('bien_the_id', array_merge(...array_values($phanBo)))->pluck('gia_ban', 'bien_the_id');
         $lich = [];
         for ($i = 0; $i < 300; $i++) {
             $ngay = $i < 10 ? 400 : ($i >= 20 && $i < 70 ? 4 + $i % 10 : ($i * 17) % 60);

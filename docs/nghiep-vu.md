@@ -162,9 +162,9 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 
 *(Giai đoạn 2)*
 
-- **Tạo sản phẩm** trong danh mục chung cho mọi chuỗi: chủ, thủ kho, và quản lý đang làm ở cấp chuỗi, vùng hoặc tỉnh (quản lý một cửa hàng hay một kho thì không). Đặt giá lúc tạo, đăng ngay được, không qua duyệt. **Sửa giá, thuế suất và xóa sản phẩm đã có chỉ chủ làm.**
+- **Tạo sản phẩm** trong danh mục chung cho mọi chuỗi: chủ, thủ kho, và quản lý đang làm ở cấp chuỗi, vùng hoặc tỉnh (quản lý một cửa hàng hay một kho thì không). Đặt **giá Việt Nam** lúc tạo, đăng ngay được, không qua duyệt. **Đặt giá nước khác, sửa giá, thuế suất và xóa sản phẩm đã có chỉ chủ làm.**
 - Sản phẩm có **biến thể** (tối đa hai thuộc tính, ví dụ màu và kích cỡ), mỗi biến thể có **mã hàng** và **mã vạch**. Không quy đổi đơn vị tính.
-- **Một giá chung** cho mọi chuỗi và mọi cửa hàng. Giá bán **đã gồm thuế GTGT**.
+- **Giá bán theo nước:** mỗi biến thể có tối đa một giá ở mỗi nước (đồng ở Việt Nam, kíp ở Lào), **một giá chung trong mỗi nước** cho mọi chuỗi và cửa hàng, không quy đổi tỷ giá. Giá bán **đã gồm thuế GTGT**. Giá Việt Nam bắt buộc có. Biến thể chưa có giá ở một nước thì **chưa bán được** ở nước đó: quầy quét vào báo "chưa có giá ở Lào" và không thêm vào đơn.
 - **Thời hạn bảo hành** (tính bằng tháng) đặt **theo từng sản phẩm**, áp dụng cho mọi biến thể; 0 là không bảo hành và là mặc định.
 - **Thuế suất GTGT** đặt theo từng sản phẩm: `0`, `5`, `8`, `10`, `KCT` (không chịu thuế) hoặc `KKKNT` (không kê khai, tính nộp thuế); mặc định `10`. Kế toán xác nhận thuế suất từng nhóm mặt hàng khi nhập sản phẩm.
 - **Ngừng bán thì tắt, không xóa.** Biến thể đã có tồn kho, phiếu hoặc đơn không xóa được.
@@ -478,6 +478,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 
 ### 13.7 Màn hình sản phẩm (23/12/2026)
 
+- **Nhập giá:** ở thẻ "Giá và biến thể", mỗi biến thể có một ô giá cho mỗi nước ("Giá bán Việt Nam (₫)", "Giá bán Lào (₭)"). Ô Lào để trống là chưa bán ở Lào. Ô "Giá Việt Nam chung cho biến thể mới" chỉ điền giá Việt Nam. Nhập từ tệp: cột "Giá bán" là giá Việt Nam; giá nước khác đặt trên trang sửa sản phẩm. Trang bán hàng hiện đọc giá Việt Nam. Tem mã vạch và cột "Giá từ" lấy giá nước của nơi đang làm (chủ ở cấp công ty thấy giá Việt Nam).
 - **Mục "Hàng hóa" trong `/admin`:** Sản phẩm (kèm biến thể, giá, đăng web và hẹn giờ theo giờ Việt Nam), Nhóm hàng (hai cấp), Kho ảnh, Album ảnh.
 - **Ai làm được gì:** xem thì cần quyền xem; sửa, xóa thì cần quyền tương ứng **và** phải đang làm ở đơn vị gốc; tạo thì theo mục 4. Nhập tồn đầu kỳ là quyền riêng, chủ cấp ở trang Vai trò, thẻ "Custom Permissions". Vai trò mẫu Thủ kho và Quản lý được xem và tạo sản phẩm; Quản lý thêm quyền chọn hàng vào cửa hàng.
 - **Không xóa được:** biến thể đã lưu (chỉ tắt "Đang bán"), sản phẩm đã có tồn kho hoặc chứng từ, nhóm còn sản phẩm hoặc nhóm con, ảnh đang dùng.
@@ -486,7 +487,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 - **In tem mã vạch:** từ danh sách sản phẩm, người có quyền xem sản phẩm in tem cuộn 50×30 mm (tên, thuộc tính, giá, mã Code 128) theo số lượng từng biến thể. Tem mang mã vạch, chưa có thì mang mã hàng; ô quét bán hàng phải tìm được cả hai.
 - **Cửa hàng chọn sản phẩm** (KHO-09): người có quyền "Chọn sản phẩm cho cửa hàng" đưa biến thể đang bán từ danh mục chung vào cửa hàng trong phạm vi của mình, thành dòng tồn số lượng 0; không tạo được sản phẩm mới, chưa bỏ chọn được. Chọn xong vẫn nhập được tồn đầu kỳ. Màn hình: **Hàng hóa › Chọn hàng cho cửa hàng** (`/admin/chon-hang`): chọn cửa hàng, tìm theo tên hoặc mã hàng, đánh dấu, xác nhận; mỗi lần tối đa 500.
 - **Mức tồn tối thiểu** (KHO-10): người có quyền "Chọn sản phẩm cho cửa hàng" đặt mức cho hàng đã chọn của cửa hàng trong phạm vi của mình; mức 0 là không đặt ngưỡng. Màn hình: **Hàng hóa › Mức tồn tối thiểu** (`/admin/muc-ton`): chọn cửa hàng, gõ mức ở nhiều dòng rồi bấm "Lưu" một lần, chỉ gửi các dòng đã sửa; một dòng sai thì không dòng nào được ghi.
-- **Chưa có:** nhập từ Excel. Bộ ảnh, ảnh biến thể, mô tả và đánh giá đã duyệt hiện ở trang chi tiết sản phẩm.
+- Bộ ảnh, ảnh biến thể, mô tả và đánh giá đã duyệt hiện ở trang chi tiết sản phẩm.
 - Hồ sơ OpenSpec: `man-hinh-san-pham`; kiểm thử: `tests/Feature/ProductAdminTest.php`.
 
 ### 13.8 Giỏ hàng, đặt hàng và tài khoản khách (23/12/2026)

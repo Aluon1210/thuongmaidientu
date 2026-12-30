@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Actions\NhapTonDauKy;
+use App\Models\GiaBanTheoNuoc;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
 use Illuminate\Database\Seeder;
@@ -27,6 +28,7 @@ class DemoSanPhamSeeder extends Seeder
             $luc = now();
             $moc = ['created_at' => $luc, 'updated_at' => $luc];
             $ton = [];
+            $lao = OrgUnit::query()->where('code', 'L01')->value('id');
 
             foreach ($sanPhamMau as $thuTu => $sp) {
                 if (DB::table('san_pham')->where('duong_dan', $sp['ma'])->exists()) {
@@ -54,9 +56,18 @@ class DemoSanPhamSeeder extends Seeder
                         'ma_hang' => sprintf('SP%03d-%02d', $thuTu + 1, $i + 1),
                         'thuoc_tinh_1' => $giaTri[0] ?? null,
                         'thuoc_tinh_2' => $giaTri[1] ?? null,
-                        'gia_ban' => $sp['gia'],
                         ...$moc,
                     ]);
+                    DB::table('gia_ban_theo_nuoc')->insert(['bien_the_id' => $bienThe, 'quoc_gia_id' => GiaBanTheoNuoc::idNuoc(), 'gia_ban' => $sp['gia'], ...$moc]);
+
+                    // Vai mon dau co gia kip va ton o cua hang Lao mau de thu quay; con lai "chua co gia o Lao".
+                    if ($thuTu < 3 && $lao !== null) {
+                        $giaKip = intdiv($sp['gia'] * 5, 6000) * 1000;
+                        DB::table('gia_ban_theo_nuoc')->insert(['bien_the_id' => $bienThe, 'quoc_gia_id' => GiaBanTheoNuoc::idNuoc('LA'), 'gia_ban' => $giaKip, ...$moc]);
+                        if ($i === 0) {
+                            $ton['L01'][$bienThe] = ['so_luong' => 5, 'gia_von' => intdiv($giaKip * 8, 10)];
+                        }
+                    }
 
                     // Cua hang chua co trong cay to chuc mau thi bo qua.
                     if ($i === 0) {

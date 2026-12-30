@@ -121,7 +121,7 @@ class DatHangTest extends TestCase
         $this->assertSame(['truc_tuyen', 'cho_xac_nhan', $khach->id], [$don->kenh, $don->trang_thai, (int) $don->nguoi_tao_id]);
         $this->assertSame($this->donVi('A02'), (int) $don->don_vi_id);
         $this->assertSame('0912345678', $don->so_dien_thoai_nhan);
-        $gia = (int) DB::table('bien_the')->where('id', $this->bienThe)->value('gia_ban');
+        $gia = $this->giaCua($this->bienThe);
         $this->assertSame(2 * $gia, (int) $don->tong_tien);
         // iPhone co bao hanh: moi may mot dong, gia von lay tu ton kho.
         $this->assertSame([1, 1], DB::table('chi_tiet_don_hang')->pluck('so_luong')->map(fn ($s) => (int) $s)->all());
@@ -217,7 +217,7 @@ class DatHangTest extends TestCase
     {
         GioHang::them($this->bienThe);
         $trang = $this->dien(User::factory()->create());
-        DB::table('bien_the')->where('id', $this->bienThe)->update(['gia_ban' => 1_000_000]);
+        $this->datGia($this->bienThe, 1_000_000);
 
         $trang->call('datHang')->assertHasErrors('dat_hang')->assertSet('tongDaXem', 1_000_000);
         $this->assertSame(0, DB::table('don_hang')->count());

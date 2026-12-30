@@ -53,7 +53,7 @@ class TrangSanPhamTest extends TestCase
     {
         $bienThe = DB::table('bien_the')->where('san_pham_id', $this->sanPham())->orderBy('id')->pluck('id');
         $this->assertGreaterThan(1, $bienThe->count());
-        DB::table('bien_the')->where('id', $bienThe[1])->update(['gia_ban' => 12_345_000]);
+        $this->datGia($bienThe[1], 12_345_000);
         $khac = DB::table('bien_the')->where('san_pham_id', '!=', $this->sanPham())->value('id');
 
         $trang = Livewire::withQueryParams(['bt' => (string) $khac])->test('pages::san-pham', ['duongDan' => self::MA]);
@@ -105,9 +105,10 @@ class TrangSanPhamTest extends TestCase
         foreach (['256 Đen', '256 Trắng', '512 Đen', '512 Trắng'] as $i => $ten) {
             [$a, $b] = explode(' ', $ten);
             $id[$ten] = DB::table('bien_the')->insertGetId(array_merge($goc, ['id' => null, 'thuoc_tinh_1' => $a, 'thuoc_tinh_2' => $b, 'ma_hang' => "THU-$i", 'ma_vach' => null, 'dang_hoat_dong' => true]));
+            $this->datGia($id[$ten], $this->giaCua((int) $goc['id']));
         }
 
-        DB::table('bien_the')->whereIn('id', [$id['512 Đen'], $id['512 Trắng']])->update(['gia_ban' => 30_000_000]);
+        DB::table('gia_ban_theo_nuoc')->whereIn('bien_the_id', [$id['512 Đen'], $id['512 Trắng']])->update(['gia_ban' => 30_000_000]);
 
         $trang = Livewire::withQueryParams(['bt' => (string) $id['512 Đen']])->test('pages::san-pham', ['duongDan' => self::MA]);
         // Gia chi ghi o hai nut dung luong; hai nut mau cung gia nen khong ghi.

@@ -32,7 +32,7 @@ class InHoaDonTest extends TestCase
         parent::setUp();
         $this->seed([RoleSeeder::class, DemoOrgSeeder::class, DemoSanPhamSeeder::class]);
         $this->chuanBiHang();
-        DB::table('bien_the')->where('id', $this->op)->update(['gia_ban' => 110_000]);
+        $this->datGia($this->op, 110_000);
         DB::table('san_pham')->update(['so_thang_bao_hanh' => 0, 'thue_suat' => '10']);
         $this->actingAs($this->thuNgan = $this->lamViec('ql.a01@example.com', 'A02'));
         app(CaLamViec::class)->mo($this->thuNgan, 0);
@@ -61,7 +61,7 @@ class InHoaDonTest extends TestCase
     {
         $don = $this->ban();
         $ten = (string) DB::table('chi_tiet_don_hang')->where('don_hang_id', $don->id)->value('ten_hang');
-        DB::table('bien_the')->update(['gia_ban' => 999_000]);
+        DB::table('gia_ban_theo_nuoc')->update(['gia_ban' => 999_000]);
         DB::table('san_pham')->update(['ten' => 'Tên mới', 'thue_suat' => '5']);
 
         // Thue: 180.000 - 180.000 / 1,1 = 16.364.

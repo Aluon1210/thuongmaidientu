@@ -6,6 +6,8 @@ use App\Filament\Resources\Anh\AnhResource;
 use App\Filament\Resources\SanPham\Pages\CreateSanPham;
 use App\Filament\Resources\SanPham\Pages\EditSanPham;
 use App\Models\Anh;
+use App\Models\BienThe;
+use App\Models\GiaBanTheoNuoc;
 use App\Models\NhomHang;
 use App\Models\SanPham;
 use App\Modules\NoiDung\Filament\Forms\KhungSoan;
@@ -34,7 +36,9 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\Size;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
@@ -129,7 +133,7 @@ class SanPhamForm
                         ->live(onBlur: true),
                     self::giaTri(2)->placeholder('M, L… gõ xong bấm Enter'),
                     TextInput::make('gia_chung')
-                        ->label('Giá chung cho biến thể mới (₫)')
+                        ->label('Giá Việt Nam chung cho biến thể mới (₫)')
                         ->helperText('Không bắt buộc. Sửa riêng từng biến thể được.')
                         ->numeric()
                         ->dehydrated(false),
@@ -462,12 +466,7 @@ class SanPhamForm
                     ->distinct()
                     ->unique(ignoreRecord: true)
                     ->validationMessages(['unique' => 'Mã vạch này đã được dùng.', 'distinct' => 'Mã vạch bị lặp.']),
-                TextInput::make('gia_ban')
-                    ->label('Giá bán (₫)')
-                    ->required()
-                    ->integer()
-                    ->minValue(0)
-                    ->maxValue(999_999_999_999),
+                ...self::oGia(),
                 TextInput::make('thuoc_tinh_1')
                     ->label(fn (Get $get): string => (string) ($get('../../ten_thuoc_tinh_1') ?: 'Thuộc tính 1'))
                     ->visible(fn (Get $get): bool => filled($get('../../ten_thuoc_tinh_1')))
@@ -508,6 +507,47 @@ class SanPhamForm
             })
             ->mutateRelationshipDataBeforeCreateUsing($chuanHoa)
             ->mutateRelationshipDataBeforeSaveUsing($chuanHoa);
+    }
+
+    /**
+     * Moi nuoc mot o gia (config/quoc-gia.php); o nuoc khac Viet Nam de trong = chua ban o nuoc do.
+     * Chi chu dat gia nuoc khac va sua gia; nguoi duoc tao san pham dat gia Viet Nam cho bien the moi.
+     * O khoa thi Filament khong kiem va khong luu, nen gia tri gui len tu trinh duyet bi bo qua.
+     *
+     * @return list<TextInput>
+     */
+    private static function oGia(): array
+    {
+        $chu = fn (): bool => Auth::user()?->isOwner() === true;
+        $o = [];
+
+        foreach (config('quoc-gia') as $ma => $nuoc) {
+            $vn = $ma === 'VN';
+            $o[] = TextInput::make("gia_{$ma}")
+                ->label("Giá bán {$nuoc['ten']} ({$nuoc['ky_hieu']})")
+                ->helperText($vn ? null : 'Để trống thì chưa bán ở nước này.')
+                ->required($vn)
+                ->integer()
+                ->minValue(0)
+                ->maxValue(999_999_999_999)
+                // Luc luu quan he, dong moi da co $record nen phai xet wasRecentlyCreated.
+                ->disabled(fn (?Model $record): bool => ! $chu() && (! $vn || ($record instanceof BienThe && ! $record->wasRecentlyCreated)))
+                ->afterStateHydrated(function (TextInput $component, ?Model $record) use ($ma): void {
+                    if ($record instanceof BienThe) {
+                        $component->state($record->giaTai($ma));
+                    }
+                })
+                ->dehydrated(false)
+                ->saveRelationshipsUsing(function (BienThe $record, mixed $state) use ($ma): void {
+                    $khoa = ['quoc_gia_id' => GiaBanTheoNuoc::idNuoc($ma)];
+                    // Sua/xoa qua model de ghi nhat ky va xoa bo nho dem trang web.
+                    filled($state)
+                        ? $record->giaTheoNuoc()->updateOrCreate($khoa, ['gia_ban' => (int) $state])
+                        : $record->giaTheoNuoc()->where($khoa)->first()?->delete();
+                });
+        }
+
+        return $o;
     }
 
     /**

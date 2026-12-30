@@ -41,7 +41,8 @@ class DuyetGiamGiaTest extends TestCase
         parent::setUp();
         $this->seed([RoleSeeder::class, DemoOrgSeeder::class, DemoSanPhamSeeder::class]);
         $this->chuanBiHang();
-        DB::table('bien_the')->where('id', $this->op)->update(['gia_ban' => 1_000_000, 'ma_vach' => '8930000000017']);
+        DB::table('bien_the')->where('id', $this->op)->update(['ma_vach' => '8930000000017']);
+        $this->datGia($this->op, 1_000_000);
         DB::table('san_pham')->update(['so_thang_bao_hanh' => 0]);
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         $this->thuNgan = $this->lamViec('ql.a01@example.com', 'A02');

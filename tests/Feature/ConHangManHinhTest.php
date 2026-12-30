@@ -66,7 +66,7 @@ class ConHangManHinhTest extends TestCase
     {
         $this->nguoi('thungan.a01@example.com', 'A01');
         $hang = DB::table('bien_the')->join('san_pham', 'san_pham.id', '=', 'bien_the.san_pham_id')->where('bien_the.id', $this->may)->first(['san_pham.id', 'san_pham.ten', 'bien_the.ma_hang']);
-        DB::table('bien_the')->insert(['san_pham_id' => $hang->id, 'ma_hang' => 'THEM-01', 'gia_ban' => 1]);
+        $this->datGia(DB::table('bien_the')->insertGetId(['san_pham_id' => $hang->id, 'ma_hang' => 'THEM-01']), 1);
 
         $trang = Livewire::test(ConHang::class)
             ->set('tuKhoa', $hang->ten)->call('tim')

@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Actions\ChuyenKho;
 use App\Actions\NhapHang;
+use App\Models\GiaBanTheoNuoc;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Settings\BusinessSettings;
@@ -42,7 +43,7 @@ final class KhoVanHanhMau
     {
         $chu = $this->toChuc->chu();
         $goc = OrgUnit::query()->whereNull('parent_id')->firstOrFail();
-        $gia = DB::table('bien_the')->whereIn('id', $hang)->pluck('gia_ban', 'id');
+        $gia = DB::table('gia_ban_theo_nuoc')->where('quoc_gia_id', GiaBanTheoNuoc::idNuoc())->whereIn('bien_the_id', $hang)->pluck('gia_ban', 'bien_the_id');
         $nhap = app(NhapHang::class);
         $tach = array_chunk($hang, 14);
         $hanMuc = app(BusinessSettings::class)->purchase_approval_amount;

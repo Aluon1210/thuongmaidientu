@@ -38,7 +38,7 @@ class ThuTriAnTest extends TestCase
         parent::setUp();
         $this->seed([RoleSeeder::class, DemoOrgSeeder::class, DemoSanPhamSeeder::class]);
         $this->chuanBiHang();
-        DB::table('bien_the')->where('id', $this->op)->update(['gia_ban' => 105_000]);
+        $this->datGia($this->op, 105_000);
         $this->nguoi = $this->lamViec('ql.a01@example.com', 'A02');
         $this->actingAs($this->nguoi);
         app(CaLamViec::class)->mo($this->nguoi, 0);

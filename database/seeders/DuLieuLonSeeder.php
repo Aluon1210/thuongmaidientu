@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\GiaBanTheoNuoc;
 use App\Modules\Nen\Enums\OrgUnitType;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -49,9 +50,9 @@ class DuLieuLonSeeder extends Seeder
                         'san_pham_id' => $sanPham,
                         'ma_hang' => sprintf('THU%04d-%d', $i, $j),
                         'thuoc_tinh_1' => $mau,
-                        'gia_ban' => (($i * 137) % 400 + 1) * 100_000,
                         ...$moc,
                     ]);
+                    DB::table('gia_ban_theo_nuoc')->insert(['bien_the_id' => $bienThe, 'quoc_gia_id' => GiaBanTheoNuoc::idNuoc(), 'gia_ban' => (($i * 137) % 400 + 1) * 100_000, ...$moc]);
                     // Cu muoi san pham co mot cai het hang o moi cua hang.
                     if ($i % 10 !== 0) {
                         DB::table('ton_kho')->insert(['don_vi_id' => $cuaHang[($i + $j) % count($cuaHang)], 'bien_the_id' => $bienThe, 'so_luong' => 5, ...$moc]);
