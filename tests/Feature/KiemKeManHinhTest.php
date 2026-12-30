@@ -148,7 +148,7 @@ class KiemKeManHinhTest extends TestCase
 
         $trang = $this->trang($id)->mountAction('gui')
             ->assertMountedActionModalSee(['Gửi duyệt', '-2', 'Còn 1 mặt hàng chưa đếm'])
-            ->assertMountedActionModalDontSee(['Giá vốn', '1.000đ']);
+            ->assertMountedActionModalDontSee(['Giá vốn', '1.000 ₫']);
         // So doi sau khi mo hop thi khong gui.
         app(KiemKe::class)->congSoDem($this->thuKho(), $id, $this->may);
         $trang->callMountedAction()->assertNotified();

@@ -6,6 +6,7 @@ use App\Filament\Resources\SanPham\Schemas\SanPhamForm;
 use App\Modules\BanTaiQuay\Actions\DuyetGiamGia;
 use App\Modules\BanTaiQuay\Models\YeuCauGiamGia;
 use App\Modules\Nen\Actions\QuyTacDuyet;
+use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\TienIch;
 use BackedEnum;
@@ -69,9 +70,9 @@ class DuyetGiamGiaQuay extends Page implements HasTable
                 TextColumn::make('nguoiGui.name')->label('Thu ngân'),
                 TextColumn::make('created_at')->label('Gửi lúc')->dateTime('d/m H:i', SanPhamForm::MUI_GIO),
                 TextColumn::make('hang')->label('Hàng')->wrap()->listWithLineBreaks()->state(fn (YeuCauGiamGia $record): array => self::hang($record)),
-                TextColumn::make('tien_hang')->label('Tiền hàng')->alignEnd()->formatStateUsing(fn (int $state): string => TienIch::tien($state)),
+                TextColumn::make('tien_hang')->label('Tiền hàng')->alignEnd()->formatStateUsing(fn (int $state, YeuCauGiamGia $record): string => TienIch::tien($state, OrgUnit::tienTeCua($record->don_vi_id))),
                 TextColumn::make('tien_giam')->label('Giảm')->alignEnd()->weight('bold')
-                    ->formatStateUsing(fn (int $state, YeuCauGiamGia $record): string => TienIch::tien($state).' ('.round($state * 100 / max(1, $record->tien_hang), 1).'%)'),
+                    ->formatStateUsing(fn (int $state, YeuCauGiamGia $record): string => TienIch::tien($state, OrgUnit::tienTeCua($record->don_vi_id)).' ('.round($state * 100 / max(1, $record->tien_hang), 1).'%)'),
                 TextColumn::make('ly_do')->label('Lý do')->wrap(),
             ])
             ->recordActions([
@@ -85,7 +86,7 @@ class DuyetGiamGiaQuay extends Page implements HasTable
         return Action::make($ten)->label($nhan)->button()->color($dongY ? 'success' : 'gray')
             ->requiresConfirmation()
             ->modalHeading($nhan.' giảm giá?')
-            ->modalDescription(fn (YeuCauGiamGia $record): string => $record->nguoiGui->name.' giảm '.TienIch::tien($record->tien_giam).' trên '.TienIch::tien($record->tien_hang).' · '.$record->ly_do)
+            ->modalDescription(fn (YeuCauGiamGia $record): string => $record->nguoiGui->name.' giảm '.TienIch::tien($record->tien_giam, OrgUnit::tienTeCua($record->don_vi_id)).' trên '.TienIch::tien($record->tien_hang, OrgUnit::tienTeCua($record->don_vi_id)).' · '.$record->ly_do)
             ->databaseTransaction(false)
             ->action(function (YeuCauGiamGia $record) use ($dongY): void {
                 try {

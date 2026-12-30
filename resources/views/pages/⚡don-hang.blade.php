@@ -171,7 +171,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng đã mua')] class extend
                                 @if ($mon['khac']) <p class="phu">và {{ $mon['khac'] }} món khác</p> @endif
                             @endif
                             @isset ($this->daTra[$d->id]) <p><b>{{ $this->daTra[$d->id] }}</b></p> @endisset
-                            <p>Tổng tiền: <b class="so">{{ TienIch::tien($d->tong_tien) }}</b></p>
+                            <p>Tổng tiền: <b class="so">{{ TienIch::tien($d->tong_tien, \App\Modules\Nen\Models\OrgUnit::tienTeCua($d->don_vi_id)) }}</b></p>
                             <span class="phu">{{ TienIch::ngay($d->created_at) }} · {{ DonCuaKhach::KENH[$d->kenh] ?? $d->kenh }} · {{ $d->cua_hang }}</span>
                         </div>
                     </div>

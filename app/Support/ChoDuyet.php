@@ -37,7 +37,7 @@ class ChoDuyet
     /**
      * Cu nhat truoc, phan trang o co so du lieu.
      *
-     * @return LengthAwarePaginator<string, array{khoa: string, loai: string, ten_loai: string, id: int, noi: string, nguoi_lap: string, cho_tu: CarbonImmutable, tong_tien: int|null, url: string}>
+     * @return LengthAwarePaginator<string, array{khoa: string, loai: string, ten_loai: string, id: int, noi: string, nguoi_lap: string, cho_tu: CarbonImmutable, tong_tien: int|null, tien_te: string, url: string}>
      */
     public static function trang(User $nguoi, int $moiTrang = 20, ?int $trang = null): LengthAwarePaginator
     {
@@ -61,6 +61,7 @@ class ChoDuyet
                 'nguoi_lap' => (string) $ten[$d->nguoi_tao_id],
                 'cho_tu' => CarbonImmutable::parse($d->cho_tu, 'UTC'),
                 'tong_tien' => $d->tong_tien === null ? null : (int) $d->tong_tien,
+                'tien_te' => OrgUnit::tienTeCua((int) $d->don_vi_id),
                 'url' => $trangPhieu::getUrl('view', ['record' => $d->id], panel: 'admin'),
             ]];
         }));

@@ -2,10 +2,13 @@
 
 namespace App\Modules\BaoCao\Filament\Pages;
 
+use App\Filament\Concerns\CoChonNuoc;
 use App\Modules\BaoCao\Support\BaoCaoBanHang;
 use App\Modules\Nen\Enums\OrgUnitType;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\PhamViTien;
+use App\Modules\Nen\Support\TienIch;
 use BackedEnum;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -31,6 +34,7 @@ use UnitEnum;
  */
 class XepHangCuaHang extends Page implements HasTable
 {
+    use CoChonNuoc;
     use InteractsWithTable;
 
     protected static ?string $slug = 'xep-hang-cua-hang';
@@ -48,6 +52,11 @@ class XepHangCuaHang extends Page implements HasTable
         return Auth::user()?->can('View:XepHangCuaHang') ?? false;
     }
 
+    protected function getHeaderActions(): array
+    {
+        return [$this->chonNuoc()];
+    }
+
     public function content(Schema $schema): Schema
     {
         return $schema->components([EmbeddedTable::make()]);
@@ -59,8 +68,8 @@ class XepHangCuaHang extends Page implements HasTable
         $user = Auth::user();
 
         return $table
-            ->query(fn (): Builder => OrgUnit::queryVisibleTo($user)->where('type', OrgUnitType::Store->value)->with('province'))
-            ->description('Doanh thu tính theo đơn đã hoàn thành trong kỳ, đã trừ hàng trả. Cửa hàng chưa có đơn hoàn thành hiện 0đ.')
+            ->query(fn (): Builder => PhamViTien::loc(OrgUnit::queryVisibleTo($user), $user, 'org_units.id')->where('type', OrgUnitType::Store->value)->with('province'))
+            ->description('Doanh thu tính theo đơn đã hoàn thành trong kỳ, đã trừ hàng trả. Cửa hàng chưa có đơn hoàn thành hiện '.TienIch::tien(0, PhamViTien::tienTe($user)).'.')
             // shortcut: khong phan trang vi moi pham vi chi co vai chuc cua hang; nhieu hon thi phan trang.
             ->paginated(false)
             ->defaultSort(fn (Builder $query): Builder => $query->orderByDesc('doanh_thu')->orderBy('code'))
@@ -74,7 +83,7 @@ class XepHangCuaHang extends Page implements HasTable
                 TextColumn::make('doanh_thu')
                     ->label('Doanh thu')
                     ->alignEnd()
-                    ->formatStateUsing(fn (mixed $state): string => number_format((int) $state, 0, ',', '.').'đ'),
+                    ->formatStateUsing(fn (mixed $state): string => TienIch::tien((int) $state, PhamViTien::tienTe($user))),
             ])
             ->filters([
                 Filter::make('ky')
@@ -83,7 +92,7 @@ class XepHangCuaHang extends Page implements HasTable
                     ->baseQuery(fn (Builder $query, array $data): Builder => self::congDon($query, $data)),
                 SelectFilter::make('province_id')
                     ->label('Tỉnh / Thành phố')
-                    ->options(fn (): array => OrgUnit::query()->where('type', OrgUnitType::Province->value)->orderBy('name')->pluck('name', 'id')->all())
+                    ->options(fn (): array => OrgUnit::query()->where('type', OrgUnitType::Province->value)->where('quoc_gia_id', PhamViTien::nuoc($user))->orderBy('name')->pluck('name', 'id')->all())
                     ->visible(fn (): bool => $user->isOwner()),
             ]);
     }

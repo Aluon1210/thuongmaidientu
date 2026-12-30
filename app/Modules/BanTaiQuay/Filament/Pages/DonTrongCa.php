@@ -5,6 +5,7 @@ namespace App\Modules\BanTaiQuay\Filament\Pages;
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
 use App\Modules\BanTaiQuay\Actions\HuyDonTaiQuay;
 use App\Modules\DonTrucTuyen\Models\DonHang;
+use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\TienIch;
 use App\Modules\ThanhToan\Actions\GhiThanhToan;
@@ -94,7 +95,7 @@ class DonTrongCa extends Page
             // Don da huy co them dong am: chi giu khoan cung dau voi don.
             ->map(fn ($khoan, $id) => $khoan->filter(fn ($k) => ($k->so_tien > 0) === ($don->find($id)?->tong_tien > 0)))
             ->filter(fn ($khoan) => $khoan->contains(fn ($k) => $k->hinh_thuc !== 'tien_mat'))
-            ->map(fn ($khoan) => $khoan->map(fn ($k) => (GhiThanhToan::TAI_QUAY[$k->hinh_thuc] ?? $k->hinh_thuc).' '.TienIch::tien(abs((int) $k->so_tien)).match ($k->trang_thai) {
+            ->map(fn ($khoan) => $khoan->map(fn ($k) => (GhiThanhToan::TAI_QUAY[$k->hinh_thuc] ?? $k->hinh_thuc).' '.TienIch::tien(abs((int) $k->so_tien), OrgUnit::tienTeCua($cuaHang->id)).match ($k->trang_thai) {
                 'cho_thanh_toan' => ' (chờ duyệt)', 'da_duyet' => ' (đã duyệt, chưa đưa tiền)', 'that_bai' => ' (đã hủy)', default => ''
             })->implode(' · '));
 

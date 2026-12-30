@@ -3,10 +3,12 @@
 namespace App\Filament\Resources\NhaCungCap\Pages;
 
 use App\Actions\ChiNhaCungCap;
+use App\Filament\Concerns\CoChonNuoc;
 use App\Filament\Resources\NhaCungCap\NhaCungCapResource;
 use App\Models\NhaCungCap;
 use App\Models\PhieuChiNhaCungCap;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\PhamViTien;
 use App\Modules\Nen\Support\TienIch;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -27,6 +29,8 @@ use Illuminate\Validation\ValidationException;
  */
 class CongNoNhaCungCap extends ViewRecord
 {
+    use CoChonNuoc;
+
     protected static string $resource = NhaCungCapResource::class;
 
     protected function authorizeAccess(): void
@@ -47,7 +51,9 @@ class CongNoNhaCungCap extends ViewRecord
 
     public function getSubheading(): ?string
     {
-        return 'Số liệu toàn công ty. Ghi phiếu chi không lấy tiền từ két.';
+        $nuoc = PhamViTien::nuocThayDuoc($this->nguoi());
+
+        return (count($nuoc) > 1 ? 'Số liệu của '.($nuoc[PhamViTien::nuoc($this->nguoi())] ?? '').'.' : 'Số liệu toàn công ty.').' Ghi phiếu chi không lấy tiền từ két.';
     }
 
     public function infolist(Schema $schema): Schema
@@ -55,11 +61,11 @@ class CongNoNhaCungCap extends ViewRecord
         return $schema->columns(1)->components([
             Section::make()->columns(['default' => 1, 'md' => 3])->schema([
                 TextEntry::make('da_nhap')->label('Đã nhập (gồm thuế)')
-                    ->state(fn (): string => TienIch::tien((int) $this->ncc()->phieuNhap()->where('trang_thai', 'hoan_thanh')->sum('tong_tien'))),
+                    ->state(fn (): string => $this->tien((int) PhamViTien::loc($this->ncc()->phieuNhap()->where('trang_thai', 'hoan_thanh'), $this->nguoi())->sum('tong_tien'))),
                 TextEntry::make('da_tra')->label('Đã trả')
-                    ->state(fn (): string => TienIch::tien((int) $this->ncc()->phieuChi()->sum('so_tien'))),
+                    ->state(fn (): string => $this->tien((int) PhamViTien::loc($this->ncc()->phieuChi(), $this->nguoi())->sum('so_tien'))),
                 TextEntry::make('no')->label('Còn nợ')->weight('bold')
-                    ->state(fn (): string => TienIch::tien($this->conNo())),
+                    ->state(fn (): string => $this->tien($this->conNo())),
             ]),
         ]);
     }
@@ -67,16 +73,17 @@ class CongNoNhaCungCap extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            $this->chonNuoc(),
             Action::make('ghiPhieuChi')
                 ->label('Ghi phiếu chi')
                 ->icon(Heroicon::OutlinedBanknotes)
                 ->visible(fn (): bool => Gate::allows('create', PhieuChiNhaCungCap::class))
                 // ChiNhaCungCap tu mo giao dich; nam trong giao dich cua Filament thi khong thu lai duoc.
                 ->databaseTransaction(false)
-                ->modalDescription(fn (): string => 'Còn nợ '.TienIch::tien($this->conNo()).'. Không lấy tiền từ két.')
+                ->modalDescription(fn (): string => 'Còn nợ '.$this->tien($this->conNo()).'. Không lấy tiền từ két.')
                 ->modalSubmitActionLabel('Ghi phiếu chi')
                 ->schema([
-                    TextInput::make('so_tien')->label('Số tiền')->integer()->minValue(1)->maxValue(1_000_000_000_000)->suffix('đ')->required(),
+                    TextInput::make('so_tien')->label('Số tiền')->integer()->minValue(1)->maxValue(1_000_000_000_000)->suffix(fn (): string => TienIch::kyHieu(PhamViTien::tienTe($this->nguoi())))->required(),
                     Select::make('hinh_thuc')->label('Hình thức')->options(PhieuChiNhaCungCap::HINH_THUC)->required(),
                     DatePicker::make('ngay_chi')->label('Ngày chi')->required()
                         ->default(fn (): string => now(NhaCungCapResource::GIO)->toDateString())
@@ -84,8 +91,7 @@ class CongNoNhaCungCap extends ViewRecord
                     TextInput::make('ghi_chu')->label('Ghi chú')->maxLength(255),
                 ])
                 ->action(function (array $data, Action $action): void {
-                    /** @var User $nguoi */
-                    $nguoi = Auth::user();
+                    $nguoi = $this->nguoi();
 
                     try {
                         app(ChiNhaCungCap::class)->ghi($nguoi, ['nha_cung_cap_id' => $this->ncc()->id] + $data);
@@ -101,9 +107,22 @@ class CongNoNhaCungCap extends ViewRecord
         ];
     }
 
+    private function tien(int $so): string
+    {
+        return TienIch::tien($so, PhamViTien::tienTe($this->nguoi()));
+    }
+
+    private function nguoi(): User
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        return $user;
+    }
+
     private function conNo(): int
     {
-        return (int) NhaCungCap::query()->kemCongNo()->findOrFail($this->ncc()->id)->con_no;
+        return (int) NhaCungCap::query()->kemCongNo(PhamViTien::nuoc($this->nguoi()))->findOrFail($this->ncc()->id)->con_no;
     }
 
     private function ncc(): NhaCungCap

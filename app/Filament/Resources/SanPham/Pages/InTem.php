@@ -5,6 +5,7 @@ namespace App\Filament\Resources\SanPham\Pages;
 use App\Filament\Resources\SanPham\SanPhamResource;
 use App\Models\BienThe;
 use App\Models\SanPham;
+use App\Modules\Nen\Support\TienIch;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
 use Filament\Resources\Pages\Page;
 use Picqer\Barcode\Renderers\SvgRenderer;
@@ -82,7 +83,7 @@ class InTem extends Page
                 'id' => $b->id,
                 'nhan' => $b->nhan(),
                 'thuoc_tinh' => implode(' / ', array_filter([$b->thuoc_tinh_1, $b->thuoc_tinh_2])),
-                'gia' => number_format($b->gia_ban, 0, ',', '.').'đ',
+                'gia' => TienIch::tien($b->gia_ban),
                 'ma' => $ma,
                 ...$vach,
                 'so' => $vach['loi'] === null ? min(max((int) ($this->soTem[$b->id] ?? 0), 0), self::TOI_DA_MOI_BIEN_THE) : 0,

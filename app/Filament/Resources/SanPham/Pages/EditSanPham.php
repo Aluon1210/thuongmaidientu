@@ -12,6 +12,7 @@ use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\Nen\Enums\OrgUnitType;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\TienIch;
 use App\Support\MoTaSanPham;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -114,7 +115,7 @@ class EditSanPham extends EditRecord
                         Hidden::make('bien_the_id'),
                         TextInput::make('nhan')->label('Biến thể')->readOnly()->dehydrated(false),
                         TextInput::make('so_luong')->label('Số lượng')->integer()->minValue(0)->maxValue(1_000_000)->required(),
-                        TextInput::make('gia_von')->label('Giá vốn một cái (đ)')->integer()->minValue(0)->maxValue(999_999_999_999)->required(fn (Get $get): bool => (int) $get('so_luong') > 0),
+                        TextInput::make('gia_von')->label(fn (Get $get): string => 'Giá vốn một cái ('.TienIch::kyHieu(OrgUnit::tienTeCua((int) $get('../../don_vi_id'))).')')->integer()->minValue(0)->maxValue(999_999_999_999)->required(fn (Get $get): bool => (int) $get('so_luong') > 0),
                     ])
                     ->columns(3)
                     ->default([])

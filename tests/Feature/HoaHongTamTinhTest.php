@@ -65,9 +65,9 @@ class HoaHongTamTinhTest extends TestCase
         $this->dong($this->khac, 999_000, '2026-12-10 03:00:00');
 
         Livewire::test(DoanhSoCuaToi::class)->assertOk()
-            ->assertSeeHtml('Hoa hồng tạm tính tháng này: <b>100.000đ</b>')
+            ->assertSeeHtml('Hoa hồng tạm tính tháng này: <b>100.000 ₫</b>')
             ->assertSee('Có thể giảm khi khách trả hàng')
-            ->assertDontSee('999.000đ');
+            ->assertDontSee('999.000 ₫');
     }
 
     public function test_khong_co_dong_nao_thi_hien_0_va_tham_so_tren_duong_dan_khong_doi_nguoi(): void
@@ -75,7 +75,7 @@ class HoaHongTamTinhTest extends TestCase
         $this->dong($this->khac, 999_000, '2026-12-10 03:00:00');
 
         $this->get(DoanhSoCuaToi::getUrl().'?user='.$this->khac->id.'&nguoi_ban_id='.$this->khac->id)->assertOk()
-            ->assertSee('Hoa hồng tạm tính tháng này: <b>0đ</b>', false)
-            ->assertDontSee('999.000đ');
+            ->assertSee('Hoa hồng tạm tính tháng này: <b>0 ₫</b>', false)
+            ->assertDontSee('999.000 ₫');
     }
 }

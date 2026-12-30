@@ -9,6 +9,8 @@ use App\Filament\Resources\NhaCungCap\RelationManagers\PhieuNhapRelationManager;
 use App\Filament\VietHoaChuDau;
 use App\Models\NhaCungCap;
 use App\Models\PhieuChiNhaCungCap;
+use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\PhamViTien;
 use App\Modules\Nen\Support\TienIch;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -26,6 +28,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use UnitEnum;
 
@@ -57,6 +60,14 @@ class NhaCungCapResource extends Resource
         return Gate::allows('viewAny', PhieuChiNhaCungCap::class);
     }
 
+    private static function nguoi(): User
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        return $user;
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(1)->components([
@@ -78,7 +89,7 @@ class NhaCungCapResource extends Resource
             ->defaultSort('ten')
             ->stackedOnMobile()
             ->emptyStateHeading('Chưa có nhà cung cấp nào')
-            ->modifyQueryUsing(fn (Builder $query): Builder => self::xemCongNo() ? $query->scopes('kemCongNo') : $query)
+            ->modifyQueryUsing(fn (Builder $query): Builder => self::xemCongNo() ? $query->scopes(['kemCongNo' => [PhamViTien::nuoc(self::nguoi())]]) : $query)
             ->columns([
                 // Giu be rong toi thieu de ten khong bi bop thanh moi dong mot tu tren dien thoai.
                 TextColumn::make('ten')->label('Tên')->extraAttributes(['translate' => 'no'])->searchable()->sortable()->wrap()->extraCellAttributes(['style' => 'min-width: 11rem']),
@@ -88,7 +99,7 @@ class NhaCungCapResource extends Resource
                 TextColumn::make('con_no')
                     ->label('Còn nợ')
                     ->alignEnd()
-                    ->formatStateUsing(fn (int $state): string => TienIch::tien($state))
+                    ->formatStateUsing(fn (int $state): string => TienIch::tien($state, PhamViTien::tienTe(self::nguoi())))
                     ->sortable(query: fn (Builder $query, string $direction): Builder => $direction === 'desc' ? $query->orderByDesc('con_no') : $query->orderBy('con_no'))
                     ->visible(fn (): bool => self::xemCongNo()),
                 IconColumn::make('dang_hoat_dong')->label('Hoạt động')->boolean(),

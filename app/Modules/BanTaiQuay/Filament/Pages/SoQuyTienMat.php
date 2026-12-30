@@ -97,6 +97,11 @@ class SoQuyTienMat extends Page implements HasTable
         return (int) $this->donVi;
     }
 
+    private function tienTe(): string
+    {
+        return OrgUnit::tienTeCua((int) $this->donVi);
+    }
+
     /** @return array{string, string} ngay go sai thi lay hom nay; den truoc tu thi lay tu */
     private function ky(): array
     {
@@ -116,7 +121,7 @@ class SoQuyTienMat extends Page implements HasTable
 
     protected function getViewData(): array
     {
-        return ['cacCuaHang' => $this->cuaHang(), 'so' => $this->so()];
+        return ['cacCuaHang' => $this->cuaHang(), 'so' => $this->so(), 'tienTe' => $this->tienTe()];
     }
 
     public function table(Table $table): Table
@@ -158,9 +163,10 @@ class SoQuyTienMat extends Page implements HasTable
             ->where(['phieu_thu_chi.don_vi_id' => (int) $this->donVi, 'phieu_thu_chi.trang_thai' => 'cho_duyet'])->orderBy('phieu_thu_chi.id')
             ->get(['phieu_thu_chi.*', 'users.name as nguoi', 'ca_lam.dong_luc']);
         $donVi = OrgUnit::query()->findOrFail((int) $this->donVi);
+        $tienTe = OrgUnit::tienTeCua($donVi->id);
         foreach ($cho as $p) {
             $ra['phieu-'.$p->id] = [
-                'phieu' => (int) $p->id, 'luc' => $p->created_at, 'noi_dung' => PhieuThuChi::LOAI[$p->loai].' '.TienIch::tien((int) $p->so_tien).' · '.$p->ly_do,
+                'phieu' => (int) $p->id, 'luc' => $p->created_at, 'noi_dung' => PhieuThuChi::LOAI[$p->loai].' '.TienIch::tien((int) $p->so_tien, $tienTe).' · '.$p->ly_do,
                 'nguoi' => $p->nguoi, 'thu' => null, 'chi' => null, 'trang_thai' => $p->dong_luc === null ? 'Chờ duyệt' : 'Chờ duyệt, ca đã đóng',
                 'duyet_duoc' => app(QuyTacDuyet::class)->duocDuyet(self::nguoi(), $donVi, (int) $p->nguoi_lap_id),
                 'ca_mo' => $p->dong_luc === null,
@@ -176,12 +182,12 @@ class SoQuyTienMat extends Page implements HasTable
             ->orderBy('phieu_thu_chi.id')->get(['phieu_thu_chi.*', 'users.name as nguoi_tu_choi']);
         foreach ($tuChoi as $p) {
             $ra['tu-choi-'.$p->id] = [
-                'luc' => $p->duyet_luc, 'noi_dung' => PhieuThuChi::LOAI[$p->loai].' '.TienIch::tien((int) $p->so_tien).' · '.$p->ly_do,
+                'luc' => $p->duyet_luc, 'noi_dung' => PhieuThuChi::LOAI[$p->loai].' '.TienIch::tien((int) $p->so_tien, $tienTe).' · '.$p->ly_do,
                 'nguoi' => null, 'thu' => null, 'chi' => null, 'trang_thai' => 'Bị từ chối bởi '.$p->nguoi_tu_choi,
             ];
         }
         foreach ($so['dong'] as $i => $d) {
-            $ra['so-'.$i] = [...$d, 'thu' => $d['thu'] ? TienIch::tien($d['thu']) : null, 'chi' => $d['chi'] ? TienIch::tien($d['chi']) : null];
+            $ra['so-'.$i] = [...$d, 'thu' => $d['thu'] ? TienIch::tien($d['thu'], $tienTe) : null, 'chi' => $d['chi'] ? TienIch::tien($d['chi'], $tienTe) : null];
         }
 
         return $ra;
@@ -223,7 +229,7 @@ class SoQuyTienMat extends Page implements HasTable
                 Hidden::make('ma_lap'),
                 Select::make('ca')->label('Két của ca đang mở')->options(fn (): array => $this->caMo())->required()
                     ->helperText(fn (): ?string => $this->caMo() === [] ? 'Cửa hàng chưa có ca nào đang mở. Mở ca trước.' : null),
-                TextInput::make('so_tien')->label('Số tiền')->numeric()->integer()->minValue(1)->suffix('đ')->required(),
+                TextInput::make('so_tien')->label('Số tiền')->numeric()->integer()->minValue(1)->suffix(fn (): string => TienIch::kyHieu($this->tienTe()))->required(),
                 TextInput::make('ly_do')->label($loai === 'nop_ve_cong_ty' ? 'Nộp cho ai, nội dung' : 'Lý do')->maxLength(255)->required(),
             ])
             ->databaseTransaction(false)
@@ -244,7 +250,7 @@ class SoQuyTienMat extends Page implements HasTable
     private function caMo(): array
     {
         return CaLam::query()->with('thuNgan')->where('don_vi_id', $this->dangXem())->whereNull('dong_luc')->orderBy('mo_luc')->get()
-            ->mapWithKeys(fn (CaLam $ca): array => [$ca->id => $ca->thuNgan->name.' · trong két '.TienIch::tien(app(CaLamViec::class)->duKien($ca))])
+            ->mapWithKeys(fn (CaLam $ca): array => [$ca->id => $ca->thuNgan->name.' · trong két '.TienIch::tien(app(CaLamViec::class)->duKien($ca), $this->tienTe())])
             ->all();
     }
 
@@ -267,12 +273,14 @@ class SoQuyTienMat extends Page implements HasTable
         [$tu, $den] = $this->ky();
         $ten = $this->cuaHang()[(int) $this->donVi];
 
-        return response()->streamDownload(function () use ($so, $tu, $den, $ten): void {
+        $ky = TienIch::kyHieu($this->tienTe());
+
+        return response()->streamDownload(function () use ($so, $tu, $den, $ten, $ky): void {
             $writer = new Writer;
             $writer->openToFile('php://output');
             $hang = fn (array $o) => $writer->addRow(Row::fromValues(array_values($o)));
             $hang(['Sổ quỹ tiền mặt', $ten, "Từ {$tu} đến {$den}"]);
-            $hang(['Lúc', 'Nội dung', 'Két của', 'Thu', 'Chi']);
+            $hang(['Lúc', 'Nội dung', 'Két của', "Thu ({$ky})", "Chi ({$ky})"]);
             $hang(['', 'Tồn đầu kỳ', '', $so['ton_dau'], '']);
             foreach ($so['dong'] as $d) {
                 $hang([Carbon::parse($d['luc'], 'UTC')->timezone(SoQuy::GIO)->format('d/m/Y H:i'), $d['noi_dung'], $d['nguoi'], $d['thu'] ?: '', $d['chi'] ?: '']);

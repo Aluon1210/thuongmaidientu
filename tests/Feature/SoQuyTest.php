@@ -135,7 +135,7 @@ class SoQuyTest extends TestCase
             ->callAction('lapThu', ['ca' => $ca->id, 'so_tien' => 200_000, 'ly_do' => 'ban phe lieu'])
             ->assertHasNoActionErrors()
             ->assertSee('ban phe lieu')
-            ->assertSee('5.200.000đ')
+            ->assertSee('5.200.000 ₫')
             ->callAction('lapChi', ['ca' => $ca->id, 'so_tien' => 2_000_000, 'ly_do' => 'sua cua'])
             ->assertSee('Chờ duyệt')
             ->callAction('xuat')

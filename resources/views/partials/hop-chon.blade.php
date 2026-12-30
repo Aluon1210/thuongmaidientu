@@ -41,14 +41,14 @@
                             @if (! $l['con'])
                                 <small>Hết quanh bạn</small>
                             @elseif ($nhom['ghiGia'])
-                                <small class="so">{{ number_format($l['gia'], 0, ',', '.') }}đ</small>
+                                <small class="so">{{ \App\Modules\Nen\Support\TienIch::tien($l['gia']) }}</small>
                             @endif
                         </button>
                     @endforeach
                 </div>
             @endforeach
         </div>
-        <p class="hop-chon__gia so" aria-live="polite">{{ number_format($bt['gia'], 0, ',', '.') }}đ</p>
+        <p class="hop-chon__gia so" aria-live="polite">{{ \App\Modules\Nen\Support\TienIch::tien($bt['gia']) }}</p>
         <button type="button" class="nut nut-chinh" wire:key="them-{{ $bt['id'] }}" wire:click="themBienThe({{ $bt['id'] }})" x-on:click="$el.closest('dialog').close()" wire:loading.attr="disabled" @disabled(! $bt['con'])>
             {{ $bt['con'] ? 'Thêm vào giỏ' : 'Hết quanh bạn' }}
         </button>

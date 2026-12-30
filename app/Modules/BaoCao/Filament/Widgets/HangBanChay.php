@@ -39,7 +39,7 @@ class HangBanChay extends TableWidget
             ->columns([
                 TextColumn::make('sanPham.ten')->label('Hàng')->description(fn (BienThe $record): string => $record->nhan())->wrap(),
                 TextColumn::make('da_ban')->label('Đã bán')->alignEnd(),
-                TextColumn::make('tien_hang')->label('Tiền hàng')->alignEnd()->formatStateUsing(fn (int|string $state): string => TienIch::tien($state)),
+                TextColumn::make('tien_hang')->label('Tiền hàng')->alignEnd()->formatStateUsing(fn (int|string $state): string => TienIch::tien($state, $this->tienTe())),
             ]);
     }
 

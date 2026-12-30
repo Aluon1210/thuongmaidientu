@@ -61,12 +61,12 @@ class BanHangManHinhTest extends TestCase
             ->call('quet', self::MA)
             ->call('quet', ' '.self::MA."\n")
             ->assertSee('Đã thêm')
-            ->assertSee('240.000đ');
+            ->assertSee('240.000 ₫');
 
         $this->assertSame([$this->op => 2], Cache::get($this->khoa()));
 
         DB::table('bien_the')->where('id', $this->op)->update(['gia_ban' => 150_000]);
-        $trang->call('$refresh')->assertSee('300.000đ')->assertDontSee('240.000đ');
+        $trang->call('$refresh')->assertSee('300.000 ₫')->assertDontSee('240.000 ₫');
     }
 
     public function test_ma_la_hoac_het_hang_thi_bao_ro_va_gio_giu_nguyen(): void
@@ -173,7 +173,7 @@ class BanHangManHinhTest extends TestCase
         $trang->call('quet', self::MA)->assertSet('nguoiBan', $this->nhanVien('ql.a01@example.com')->id)
             ->set('tienKhachDua', '200.000')
             ->call('thuTien', 120_000)
-            ->assertSee('Đã bán')->assertSee('Tiền thối 80.000đ')->assertSee('Giỏ đang trống')
+            ->assertSee('Đã bán')->assertSee('Tiền thối 80.000 ₫')->assertSee('Giỏ đang trống')
             ->call('thuTien', 120_000);
 
         $this->assertSame(1, DB::table('don_hang')->where('kenh', 'tai_quay')->count());

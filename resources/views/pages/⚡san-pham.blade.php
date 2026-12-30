@@ -232,7 +232,7 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
         ->map(fn ($c) => ['c' => $c, 'km' => \App\Modules\Nen\Support\TienIch::kmGiua($this->noiGiao['vi_do'], $this->noiGiao['kinh_do'], $c), 'con' => in_array($c->id, $chon['kho'], true)])
         ->sortBy(fn (array $d) => $d['km'] ?? INF)
         ->values();
-    $gia = number_format($chon['gia'], 0, ',', '.').'đ';
+    $gia = \App\Modules\Nen\Support\TienIch::tien($chon['gia']);
 @endphp
 
 <div x-data="{ dinh: false }">
@@ -325,7 +325,7 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
                                 <button type="button" wire:key="chon-{{ $loop->parent->index }}-{{ $loop->index }}" wire:click="$set('bt', '{{ $l['id'] }}')" aria-pressed="{{ $l['chon'] ? 'true' : 'false' }}">
                                     <span>{{ $l['nhan'] }}</span>
                                     @if ($khacGia)
-                                        <small class="so">{{ number_format($l['gia'], 0, ',', '.') }}đ</small>
+                                        <small class="so">{{ \App\Modules\Nen\Support\TienIch::tien($l['gia']) }}</small>
                                     @endif
                                 </button>
                             @endforeach

@@ -15,8 +15,8 @@
         @if ($tongHop['chi_tieu'] === null)
             Cửa hàng này chưa được đặt chỉ tiêu tháng này.
         @else
-            Chỉ tiêu cửa hàng tháng này: <b>{{ number_format($tongHop['chi_tieu'], 0, ',', '.') }}đ</b>,
-            đã chia cho nhân viên: <b>{{ number_format($tongHop['da_chia'], 0, ',', '.') }}đ</b>.
+            Chỉ tiêu cửa hàng tháng này: <b>{{ \App\Modules\Nen\Support\TienIch::tien($tongHop['chi_tieu'], $this->tienTe()) }}</b>,
+            đã chia cho nhân viên: <b>{{ \App\Modules\Nen\Support\TienIch::tien($tongHop['da_chia'], $this->tienTe()) }}</b>.
         @endif
     </p>
 

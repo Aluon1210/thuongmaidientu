@@ -75,7 +75,7 @@ class DuyetGiamGia
         // Sau giao dich: gui chuong loi khong duoc lam mat yeu cau.
         if ($moi) {
             rescue(fn () => NotificationFacade::sendNow($this->quyTac->nguoiNhanBao($yeuCau->donVi, [$thuNgan->id]), Notification::make()
-                ->title('Giảm giá chờ duyệt · '.TienIch::tien($yeuCau->tien_giam))
+                ->title('Giảm giá chờ duyệt · '.TienIch::tien($yeuCau->tien_giam, OrgUnit::tienTeCua($yeuCau->don_vi_id)))
                 ->body($yeuCau->donVi->name.' · '.$thuNgan->name.' · '.$lyDo)
                 ->actions([Action::make('xem')->label('Mở trang duyệt')->url(route('filament.admin.pages.duyet-giam-gia'))->markAsRead()])
                 ->toDatabase()));

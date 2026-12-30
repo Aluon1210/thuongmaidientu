@@ -110,7 +110,7 @@ class DungDiemTaiQuayTest extends TestCase
             ->set('soDiem', '501')
             ->assertSee('Đơn này chỉ dùng được tối đa 500 điểm.')
             ->set('soDiem', '300')
-            ->assertSee('Trừ điểm 30.000đ')
+            ->assertSee('Trừ điểm 30.000 ₫')
             // Doi giam gia thi toi da tinh lai.
             ->set('giamGia', '170000')
             ->assertSee('đơn này dùng tối đa 300')

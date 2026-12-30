@@ -5,6 +5,7 @@ namespace App\Modules\BaoCao\Support;
 use App\Modules\BaoCao\Models\ChiTieuThang;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\PhamViTien;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -36,7 +37,7 @@ final class BaoCaoBanHang
      */
     public static function phamVi(User $user, array $loc): EloquentBuilder
     {
-        $phamVi = OrgUnit::queryVisibleTo($user);
+        $phamVi = PhamViTien::loc(OrgUnit::queryVisibleTo($user), $user, 'org_units.id');
         $chon = $loc['don_vi_id'] ?? null;
 
         if (blank($chon)) {
@@ -342,7 +343,7 @@ final class BaoCaoBanHang
     /** Tong cac phan chi tieu da chia cho mot nhan vien trong thang, moi cua hang; null = chua duoc chia o dau ca. */
     public static function chiTieuCuaNguoi(User $nguoi, CarbonImmutable $thang): ?int
     {
-        $query = ChiTieuThang::query()->whereDate('thang', self::dauThang($thang))->where('nhan_vien_id', $nguoi->id);
+        $query = PhamViTien::loc(ChiTieuThang::query()->whereDate('thang', self::dauThang($thang))->where('nhan_vien_id', $nguoi->id), $nguoi);
 
         return $query->exists() ? (int) $query->sum('so_tien') : null;
     }
@@ -373,7 +374,7 @@ final class BaoCaoBanHang
     public static function doanhSoCaNhanThang(User $nguoi, CarbonImmutable $thang): int
     {
         [$tu, $den] = self::khoangThoiGianCuaThang($thang);
-        $hang = self::theoNguoiBan(self::donHoanThanhTrongKhoang($tu, $den), User::query()->whereKey($nguoi->id))->first();
+        $hang = self::theoNguoiBan(PhamViTien::loc(self::donHoanThanhTrongKhoang($tu, $den), $nguoi, 'don_hang.don_vi_id'), User::query()->whereKey($nguoi->id))->first();
 
         return (int) ($hang['tien'] ?? 0);
     }
@@ -386,7 +387,7 @@ final class BaoCaoBanHang
     {
         [$tu, $den] = self::khoangThoiGianCuaThang($thang);
 
-        return (int) DB::table('hoa_hong')->where('nguoi_ban_id', $nguoi->id)
+        return (int) PhamViTien::loc(DB::table('hoa_hong'), $nguoi)->where('nguoi_ban_id', $nguoi->id)
             ->where('ghi_nhan_luc', '>=', $tu)->where('ghi_nhan_luc', '<', $den)
             ->sum('so_tien');
     }

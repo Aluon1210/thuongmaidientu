@@ -7,6 +7,7 @@ use App\Modules\BanTaiQuay\Actions\TraHang;
 use App\Modules\BanTaiQuay\Support\HoaDon;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Support\TraCuuHoaDon;
+use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\TienIch;
 use App\Modules\ThanhToan\Actions\GhiThanhToan;
@@ -115,7 +116,7 @@ class DoiTraHang extends Page
                     default => ' (chờ người duyệt chuyển, không đưa tiền mặt)',
                 };
 
-                return 'Hàng trở về kho. Trả lại khách: '.self::cachHoan($xem['khoan']).$cho.'. Không hoàn tác được.';
+                return 'Hàng trở về kho. Trả lại khách: '.self::cachHoan($xem['khoan'], $this->tienTe()).$cho.'. Không hoàn tác được.';
             })
             ->modalSubmitActionLabel('Xác nhận trả')
             ->modalCancelActionLabel('Không trả')
@@ -137,7 +138,7 @@ class DoiTraHang extends Page
                     'tien_mat' => 'Chưa đưa tiền: chờ quản lý duyệt ở mục Hoàn tiền mặt: ',
                     'chuyen_khoan' => 'Chờ người duyệt chuyển khoản lại khách (mục Cần hoàn tiền): ',
                     default => 'Trả lại khách: ',
-                }.self::cachHoan($khoan).'.';
+                }.self::cachHoan($khoan, $this->tienTe()).'.';
                 Notification::make()->success()->title($this->daTra)->send();
             });
     }
@@ -170,11 +171,17 @@ class DoiTraHang extends Page
         }
     }
 
-    /** @param list<array{string, int}> $khoan */
-    public static function cachHoan(array $khoan): string
+    /** Chi tra don cua cua hang dang lam. */
+    public function tienTe(): string
     {
-        return $khoan === [] ? TienIch::tien(0) : implode(' · ', array_map(
-            fn (array $k): string => (GhiThanhToan::TAI_QUAY[$k[0]] ?? $k[0]).' '.TienIch::tien($k[1]), $khoan,
+        return OrgUnit::tienTeCua(self::nguoi()->activeUnit()?->id);
+    }
+
+    /** @param list<array{string, int}> $khoan */
+    public static function cachHoan(array $khoan, string $tienTe): string
+    {
+        return $khoan === [] ? TienIch::tien(0, $tienTe) : implode(' · ', array_map(
+            fn (array $k): string => (GhiThanhToan::TAI_QUAY[$k[0]] ?? $k[0]).' '.TienIch::tien($k[1], $tienTe), $khoan,
         ));
     }
 

@@ -6,6 +6,7 @@ use App\Filament\Resources\SanPham\Schemas\SanPhamForm;
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
 use App\Modules\BanTaiQuay\Models\CaLam;
 use App\Modules\Nen\Actions\QuyTacDuyet;
+use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\TienIch;
 use BackedEnum;
@@ -65,9 +66,9 @@ class CaChoXacNhan extends Page implements HasTable
                     ->description(fn (CaLam $record): string => $record->donVi->name),
                 TextColumn::make('mo_luc')->label('Mở lúc')->dateTime('d/m/Y H:i', SanPhamForm::MUI_GIO)
                     ->description(fn (CaLam $record): string => $record->dong_luc === null ? 'Quên đóng' : 'Đóng '.$record->dong_luc->setTimezone(SanPhamForm::MUI_GIO)->format('d/m/Y H:i')),
-                TextColumn::make('tien_mat_dem_duoc')->label('Đếm được')->alignEnd()->placeholder('Chưa đếm')->formatStateUsing(fn (int $state): string => TienIch::tien($state))
-                    ->description(fn (CaLam $record): ?string => $record->tien_mat_du_kien === null ? null : 'Dự kiến '.TienIch::tien($record->tien_mat_du_kien)),
-                TextColumn::make('chenh_lech')->label('Chênh lệch')->state(fn (CaLam $record): ?string => $record->dong_luc === null ? null : CaLam::chenhLech($record->tien_mat_du_kien, $record->tien_mat_dem_duoc)),
+                TextColumn::make('tien_mat_dem_duoc')->label('Đếm được')->alignEnd()->placeholder('Chưa đếm')->formatStateUsing(fn (int $state, CaLam $record): string => TienIch::tien($state, OrgUnit::tienTeCua($record->don_vi_id)))
+                    ->description(fn (CaLam $record): ?string => $record->tien_mat_du_kien === null ? null : 'Dự kiến '.TienIch::tien($record->tien_mat_du_kien, OrgUnit::tienTeCua($record->don_vi_id))),
+                TextColumn::make('chenh_lech')->label('Chênh lệch')->state(fn (CaLam $record): ?string => $record->dong_luc === null ? null : CaLam::chenhLech($record->tien_mat_du_kien, $record->tien_mat_dem_duoc, OrgUnit::tienTeCua($record->don_vi_id))),
                 TextColumn::make('ghi_chu')->label('Ghi chú')->wrap()->placeholder('—'),
             ])
             ->recordActions([
@@ -75,7 +76,7 @@ class CaChoXacNhan extends Page implements HasTable
                     ->visible(fn (CaLam $record): bool => $record->dong_luc !== null)
                     ->requiresConfirmation()
                     ->modalHeading('Xác nhận ca?')
-                    ->modalDescription(fn (CaLam $record): string => CaLam::chenhLech($record->tien_mat_du_kien, $record->tien_mat_dem_duoc).'. Xác nhận rồi thì không sửa được.')
+                    ->modalDescription(fn (CaLam $record): string => CaLam::chenhLech($record->tien_mat_du_kien, $record->tien_mat_dem_duoc, OrgUnit::tienTeCua($record->don_vi_id)).'. Xác nhận rồi thì không sửa được.')
                     // CaLamViec tu mo giao dich.
                     ->databaseTransaction(false)
                     ->action(function (CaLam $record): void {

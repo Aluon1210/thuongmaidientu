@@ -74,7 +74,7 @@ class CongNoTest extends TestCase
         $phieu = $this->chi(35 * self::TRIEU);
 
         $this->assertSame(15 * self::TRIEU, $this->conNo());
-        $this->assertSame([$this->donVi('DN'), 35 * self::TRIEU], [$phieu->don_vi_id, $phieu->so_tien]);
+        $this->assertSame([(int) DB::table('org_units')->where('ma_quoc_gia', 'VN')->value('id'), 35 * self::TRIEU], [$phieu->don_vi_id, $phieu->so_tien]);
         $this->chi(15 * self::TRIEU);
         $this->assertSame(0, $this->conNo());
         $this->assertThrows(fn () => $this->chi(1), ValidationException::class);

@@ -64,7 +64,7 @@ class CongNoManHinhTest extends TestCase
 
         // Ngay chi la ngay Viet Nam, luu UTC.
         $this->assertSame('2026-01-04 17:00:00', DB::table('phieu_chi_nha_cung_cap')->value('chi_luc'));
-        $this->trang()->assertSee('50.000.000đ')->assertSee('35.000.000đ')->assertSee('15.000.000đ');
+        $this->trang()->assertSee('50.000.000 ₫')->assertSee('35.000.000 ₫')->assertSee('15.000.000 ₫');
         $this->bang(PhieuNhapRelationManager::class)->assertCountTableRecords(2);
         $this->bang(PhieuChiRelationManager::class)->assertCountTableRecords(1);
     }
@@ -75,7 +75,7 @@ class CongNoManHinhTest extends TestCase
 
         $this->trang()
             ->callAction('ghiPhieuChi', ['so_tien' => 50_000_001, 'hinh_thuc' => 'tien_mat', 'ngay_chi' => '2026-01-05'])
-            ->assertNotified('Chi quá số còn nợ (50.000.000đ).')
+            ->assertNotified('Chi quá số còn nợ (50.000.000 ₫).')
             ->assertActionMounted('ghiPhieuChi');
         $this->trang()
             ->callAction('ghiPhieuChi', ['so_tien' => 1000, 'hinh_thuc' => 'tien_mat', 'ngay_chi' => now()->addDays(2)->toDateString()])

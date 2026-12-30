@@ -6,6 +6,7 @@ use App\Modules\BaoCao\Support\BaoCaoBanHang;
 use App\Modules\Nen\Enums\OrgUnitType;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\TienIch;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -63,7 +64,7 @@ class DatChiTieuCuaHang extends Page implements HasTable
                 TextColumn::make('name')->label('Cửa hàng')->description(fn (OrgUnit $record): string => $record->code),
                 TextColumn::make('chi_tieu')->label('Chỉ tiêu tháng này')->alignEnd()
                     ->state(fn (OrgUnit $record): ?int => BaoCaoBanHang::chiTieuCuaHang($record, self::thang()))
-                    ->formatStateUsing(fn (?int $state): string => $state === null ? 'Chưa đặt' : number_format($state, 0, ',', '.').'đ'),
+                    ->formatStateUsing(fn (?int $state, OrgUnit $record): string => $state === null ? 'Chưa đặt' : TienIch::tien($state, OrgUnit::tienTeCua($record->id))),
             ])
             ->recordActions([$this->dat()]);
     }
@@ -75,7 +76,7 @@ class DatChiTieuCuaHang extends Page implements HasTable
             ->modalSubmitActionLabel('Lưu')
             ->fillForm(fn (OrgUnit $record): array => ['so_tien' => BaoCaoBanHang::chiTieuCuaHang($record, self::thang())])
             ->schema([
-                TextInput::make('so_tien')->label('Chỉ tiêu (đồng)')->integer()->minValue(0)->maxValue(1_000_000_000_000)->suffix('đ')->required(),
+                TextInput::make('so_tien')->label(fn (OrgUnit $record): string => 'Chỉ tiêu ('.TienIch::kyHieu(OrgUnit::tienTeCua($record->id)).')')->integer()->minValue(0)->maxValue(1_000_000_000_000)->suffix(fn (OrgUnit $record): string => TienIch::kyHieu(OrgUnit::tienTeCua($record->id)))->required(),
             ])
             ->action(function (OrgUnit $record, array $data): void {
                 try {

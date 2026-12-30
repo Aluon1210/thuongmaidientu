@@ -73,7 +73,7 @@ class TraNhieuCachTest extends TestCase
 
         $this->assertSame([['tien_mat', 200_000], ['the_ngan_hang', 300_000]], $this->dong($don->id));
         $this->assertSame(200_000, $this->trongKet());
-        Livewire::test(DonTrongCa::class)->assertSee('Tiền mặt 200.000đ · Thẻ 300.000đ');
+        Livewire::test(DonTrongCa::class)->assertSee('Tiền mặt 200.000 ₫ · Thẻ 300.000 ₫');
 
         app(HuyDonTaiQuay::class)->huy($this->thuNgan, $don->id, 'Bấm nhầm');
 
@@ -145,11 +145,11 @@ class TraNhieuCachTest extends TestCase
             ->set('tienKhachDua', '100000')
             ->call('thuTien', 500_000)
             ->assertHasErrors('tien_khach_dua')
-            ->assertSee('Còn thiếu 100.000đ.')
+            ->assertSee('Còn thiếu 100.000 ₫.')
             ->set('tienKhachDua', '250000')
             ->call('thuTien', 500_000);
 
-        $man->assertHasNoErrors()->assertCount('khoanKhac', 0)->assertSee('Thẻ, ví, chuyển khoản 300.000đ')->assertSee('Tiền thối 50.000đ')->assertSee('In hóa đơn');
+        $man->assertHasNoErrors()->assertCount('khoanKhac', 0)->assertSee('Thẻ, ví, chuyển khoản 300.000 ₫')->assertSee('Tiền thối 50.000 ₫')->assertSee('In hóa đơn');
         $this->assertSame([['tien_mat', 200_000], ['the_ngan_hang', 300_000]], $this->dong((int) DB::table('don_hang')->max('id')));
     }
 }

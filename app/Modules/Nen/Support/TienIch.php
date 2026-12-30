@@ -23,9 +23,15 @@ class TienIch
         return $luc === null ? '' : Carbon::parse($luc, 'UTC')->setTimezone(self::GIO)->format('d/m/Y H:i');
     }
 
-    public static function tien(int|string $dong): string
+    /** So tien kem ky hieu, vi du "1.250.000 ₫". Noi goi lay tien te tu don vi cua chung tu (OrgUnit::tienTeCua). */
+    public static function tien(int|string $so, string $tienTe = 'VND'): string
     {
-        return number_format((int) $dong, 0, ',', '.').'đ';
+        return number_format((int) $so, 0, ',', '.').' '.self::kyHieu($tienTe);
+    }
+
+    public static function kyHieu(string $tienTe = 'VND'): string
+    {
+        return array_column(config('quoc-gia'), 'ky_hieu', 'tien_te')[$tienTe] ?? $tienTe;
     }
 
     /** Ten hien thi cua mot bien the, vi du "iPhone 17 256GB - Đen": gia tri da co trong ten thi khong ghi lai. */

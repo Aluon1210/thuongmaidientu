@@ -47,7 +47,7 @@ class InTemTest extends TestCase
         $html = $this->taiLieu($this->trang());
 
         $this->assertSame(2, substr_count($html, 'class="tem"'));
-        foreach (['Áo thun cổ tròn', 'Đen', '150.000đ', '<desc>AT-01</desc>', '<desc>2000000000017</desc>'] as $can) {
+        foreach (['Áo thun cổ tròn', 'Đen', '150.000 ₫', '<desc>AT-01</desc>', '<desc>2000000000017</desc>'] as $can) {
             $this->assertStringContainsString($can, $html);
         }
         $this->assertStringNotContainsString('AT-02', $html);

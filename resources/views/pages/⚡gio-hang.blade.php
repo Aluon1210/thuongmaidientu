@@ -218,7 +218,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
                             <li wire:key="dong-{{ $d['id'] }}">
                                 <div>
                                     <b>{{ $d['ten'] }}</b>
-                                    <span class="phu so">{{ number_format($d['gia'], 0, ',', '.') }}đ</span>
+                                    <span class="phu so">{{ \App\Modules\Nen\Support\TienIch::tien($d['gia']) }}</span>
                                     @if (in_array($d['id'], $giao['thieu'] ?? [], true))
                                         <span class="loi thieu">Không đủ hàng để giao cùng giỏ này. Giảm số lượng, bỏ món hoặc đổi nơi giao.</span>
                                     @endif
@@ -228,7 +228,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
                                     <span class="so" aria-live="polite"><span class="an-chu">Số lượng </span>{{ $d['so_luong'] }}</span>
                                     <button type="button" class="nut-tron" wire:click="doiSoLuong({{ $d['id'] }}, {{ $d['so_luong'] + 1 }})" aria-label="Thêm một {{ $d['ten'] }}" @disabled($d['so_luong'] >= \App\Modules\DonTrucTuyen\Support\GioHang::TOI_DA_MOI_MON)>+</button>
                                 </div>
-                                <b class="so thanh-tien">{{ number_format($d['gia'] * $d['so_luong'], 0, ',', '.') }}đ</b>
+                                <b class="so thanh-tien">{{ \App\Modules\Nen\Support\TienIch::tien($d['gia'] * $d['so_luong']) }}</b>
                                 <button type="button" class="xoa-het" wire:click="doiSoLuong({{ $d['id'] }}, 0)" aria-label="Xóa {{ $d['ten'] }}">Xóa</button>
                             </li>
                         @endforeach
@@ -248,7 +248,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
                         </label>
                     @endforeach
 
-                    <p class="tong"><span>Tổng cộng</span><b class="so">{{ number_format($gio['tong'], 0, ',', '.') }}đ</b></p>
+                    <p class="tong"><span>Tổng cộng</span><b class="so">{{ \App\Modules\Nen\Support\TienIch::tien($gio['tong']) }}</b></p>
                     <div role="status">
                         @if ($giao && $giao['ten'] !== null)
                             <p>Giao bởi <b translate="no">{{ $giao['ten'] }}</b> ({{ number_format($giao['km'], 1, ',', '.') }} km) · cửa hàng gọi xác nhận trước khi giao</p>

@@ -8,6 +8,7 @@ use App\Modules\BanTaiQuay\Models\YeuCauGiamGia;
 use App\Modules\BanTaiQuay\Support\GhepQuet;
 use App\Modules\BanTaiQuay\Support\GioQuay;
 use App\Modules\BanTaiQuay\Support\HangTaiQuay;
+use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
 use BackedEnum;
 use chillerlan\QRCode\Common\EccLevel;
@@ -168,6 +169,7 @@ class BanHang extends Page
 
         return [
             'cuaHang' => $cuaHang,
+            'tienTe' => OrgUnit::tienTeCua($cuaHang->id),
             'ca' => app(CaLamViec::class)->dangMo(self::nguoi()),
             'gio' => $doc,
             'nguoiBanDuoc' => $this->nguoiBanDuoc($cuaHang->id),

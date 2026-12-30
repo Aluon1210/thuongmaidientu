@@ -65,13 +65,13 @@ class InHoaDonTest extends TestCase
         DB::table('san_pham')->update(['ten' => 'Tên mới', 'thue_suat' => '5']);
 
         // Thue: 180.000 - 180.000 / 1,1 = 16.364.
-        $dong = [$don->donVi->name, $don->ma(), e($ten), '2 × 110.000đ', 'Tiền hàng', '220.000đ', '-10.000đ', '-30.000đ', 'Tổng cộng', '180.000đ',
-            'Thuế GTGT 10%', '16.364đ', 'Tiền mặt', '80.000đ', 'Thẻ', '100.000đ', '<svg'];
+        $dong = [$don->donVi->name, $don->ma(), e($ten), '2 × 110.000 ₫', 'Tiền hàng', '220.000 ₫', '-10.000 ₫', '-30.000 ₫', 'Tổng cộng', '180.000 ₫',
+            'Thuế GTGT 10%', '16.364 ₫', 'Tiền mặt', '80.000 ₫', 'Thẻ', '100.000 ₫', '<svg'];
         $this->get(route('hoa-don.in', ['ma' => $don->ma()]))->assertOk()->assertHeader('Cache-Control', 'no-store, private')
             ->assertSeeInOrder($dong, false)
             ->assertDontSee(['999.000', 'Tên mới', 'Khách đưa', 'Tiền thối', 'Đã hủy', '0912345678', 'Khách Quen']);
 
-        $this->get(route('hoa-don.in', ['ma' => $don->ma(), 'dua' => 100_000]))->assertSeeInOrder(['Khách đưa', '100.000đ', 'Tiền thối', '20.000đ']);
+        $this->get(route('hoa-don.in', ['ma' => $don->ma(), 'dua' => 100_000]))->assertSeeInOrder(['Khách đưa', '100.000 ₫', 'Tiền thối', '20.000 ₫']);
         foreach (['79999', '-1', 'abc', ['1']] as $sai) {
             $this->get(route('hoa-don.in', ['ma' => $don->ma(), 'dua' => $sai]))->assertOk()->assertDontSee('Khách đưa');
         }
@@ -83,7 +83,7 @@ class InHoaDonTest extends TestCase
         app(HuyDonTaiQuay::class)->huy($this->thuNgan, $don->id, 'Khách đổi ý');
 
         $this->get(route('hoa-don.in', ['ma' => $don->ma(), 'dua' => 100_000]))->assertOk()
-            ->assertSeeInOrder(['Đã hủy', 'Hủy lúc', 'Hoàn Tiền mặt', '-80.000đ', 'Hoàn Thẻ', '-100.000đ'])->assertDontSee('Khách đưa');
+            ->assertSeeInOrder(['Đã hủy', 'Hủy lúc', 'Hoàn Tiền mặt', '-80.000 ₫', 'Hoàn Thẻ', '-100.000 ₫'])->assertDontSee('Khách đưa');
     }
 
     public function test_doi_ma_don_sang_cua_hang_khac_hoac_thieu_quyen_thi_bi_tu_choi(): void

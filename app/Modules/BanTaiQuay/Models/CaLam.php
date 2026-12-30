@@ -66,14 +66,14 @@ class CaLam extends Model
     }
 
     /** Cau noi thua thieu; dung chung cho man hinh dem ket va danh sach cho xac nhan. */
-    public static function chenhLech(?int $duKien, ?int $demDuoc): string
+    public static function chenhLech(?int $duKien, ?int $demDuoc, string $tienTe = 'VND'): string
     {
         if ($duKien === null || $demDuoc === null) {
             return 'Chưa đếm';
         }
         $lech = $demDuoc - $duKien;
 
-        return $lech === 0 ? 'Khớp' : ($lech < 0 ? 'Thiếu ' : 'Thừa ').TienIch::tien(abs($lech));
+        return $lech === 0 ? 'Khớp' : ($lech < 0 ? 'Thiếu ' : 'Thừa ').TienIch::tien(abs($lech), $tienTe);
     }
 
     public function getActivitylogOptions(): LogOptions

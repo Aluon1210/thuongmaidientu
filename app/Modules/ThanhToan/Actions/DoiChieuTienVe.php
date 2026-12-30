@@ -188,7 +188,7 @@ class DoiChieuTienVe
             $don = DB::table('don_hang')->where(['id' => (int) substr($khoan->ma_tham_chieu, 2), 'kenh' => 'truc_tuyen'])->first(['trang_thai', 'tong_tien']);
             if ($don !== null) {
                 return match ($don->trang_thai) {
-                    'cho_tra_tien' => 'Lệch số tiền, đơn trên web cần '.number_format((int) $don->tong_tien, 0, ',', '.').'đ',
+                    'cho_tra_tien' => 'Lệch số tiền, đơn trên web cần '.TienIch::tien($don->tong_tien),
                     'het_han' => 'Tiền về sau khi đơn hết hạn, cần trả lại khách',
                     default => 'Đơn đã xử lý, khoản này chuyển thừa',
                 };
@@ -199,7 +199,7 @@ class DoiChieuTienVe
             return 'Không khớp đơn hay giỏ nào';
         }
 
-        return $this->daVe($khoan->ma_tham_chieu) === $cho ? 'Đang chờ quầy thu tiền' : 'Lệch số tiền, quầy đang chờ '.number_format($cho, 0, ',', '.').'đ';
+        return $this->daVe($khoan->ma_tham_chieu) === $cho ? 'Đang chờ quầy thu tiền' : 'Lệch số tiền, quầy đang chờ '.TienIch::tien($cho);
     }
 
     /** @return Builder<TienVe> */

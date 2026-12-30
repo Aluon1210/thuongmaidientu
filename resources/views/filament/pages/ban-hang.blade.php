@@ -83,10 +83,10 @@
                     <p x-show="loiMang" x-cloak x-text="loiMang" style="color: var(--danger-600)"></p>
                     @if ($donVuaBan)
                         <p x-show="! loiMang" style="color: var(--success-600)">
-                            ✓ Đã bán {{ $donVuaBan['ma'] }} · Thu {{ \App\Modules\Nen\Support\TienIch::tien($donVuaBan['tong']) }}
-                            @if ($donVuaBan['khac'] > 0) · Thẻ, ví, chuyển khoản {{ \App\Modules\Nen\Support\TienIch::tien($donVuaBan['khac']) }} @endif
-                            · Khách đưa {{ \App\Modules\Nen\Support\TienIch::tien($donVuaBan['dua']) }}
-                            · Tiền thối {{ \App\Modules\Nen\Support\TienIch::tien($donVuaBan['dua'] + $donVuaBan['khac'] - $donVuaBan['tong']) }}
+                            ✓ Đã bán {{ $donVuaBan['ma'] }} · Thu {{ \App\Modules\Nen\Support\TienIch::tien($donVuaBan['tong'], $tienTe) }}
+                            @if ($donVuaBan['khac'] > 0) · Thẻ, ví, chuyển khoản {{ \App\Modules\Nen\Support\TienIch::tien($donVuaBan['khac'], $tienTe) }} @endif
+                            · Khách đưa {{ \App\Modules\Nen\Support\TienIch::tien($donVuaBan['dua'], $tienTe) }}
+                            · Tiền thối {{ \App\Modules\Nen\Support\TienIch::tien($donVuaBan['dua'] + $donVuaBan['khac'] - $donVuaBan['tong'], $tienTe) }}
                         </p>
                     @endif
                     @if ($ketQua)
@@ -110,7 +110,7 @@
                     @foreach ($timThay as $h)
                         <x-filament::button wire:key="tim-{{ $h['bien_the_id'] }}" color="gray" size="lg" :disabled="$h['so_con'] < 1"
                             x-on:click="xep(() => $wire.chon({{ $h['bien_the_id'] }}))" style="justify-content: start; text-align: left">
-                            {{ $h['ten'] }} · {{ \App\Modules\Nen\Support\TienIch::tien($h['gia']) }} · {{ $h['so_con'] > 0 ? 'còn '.$h['so_con'] : ($h['dang_giu'] > 0 ? 'đang giữ cho đơn trực tuyến' : 'hết hàng') }}
+                            {{ $h['ten'] }} · {{ \App\Modules\Nen\Support\TienIch::tien($h['gia'], $tienTe) }} · {{ $h['so_con'] > 0 ? 'còn '.$h['so_con'] : ($h['dang_giu'] > 0 ? 'đang giữ cho đơn trực tuyến' : 'hết hàng') }}
                         </x-filament::button>
                     @endforeach
                     @if (trim($tuKhoa) !== '' && $timThay === [])
@@ -145,9 +145,9 @@
                         <li wire:key="dong-{{ $d['bien_the_id'] }}" style="display: flex; flex-direction: column; gap: .5rem; border-bottom: 1px solid rgb(128 128 128 / .25); padding-bottom: 1rem">
                             <div style="display: flex; justify-content: space-between; gap: 1rem">
                                 <span style="font-weight: 600">{{ $d['ten'] }}</span>
-                                <strong style="white-space: nowrap">{{ \App\Modules\Nen\Support\TienIch::tien($d['thanh_tien']) }}</strong>
+                                <strong style="white-space: nowrap">{{ \App\Modules\Nen\Support\TienIch::tien($d['thanh_tien'], $tienTe) }}</strong>
                             </div>
-                            <div style="font-size: .875rem">{{ $d['ma_hang'] }} · {{ \App\Modules\Nen\Support\TienIch::tien((int) $d['gia']) }}@isset($nguoiQuet[$d['bien_the_id']]) · <span translate="no">{{ $nguoiQuet[$d['bien_the_id']] }}</span> quét bằng điện thoại @endisset</div>
+                            <div style="font-size: .875rem">{{ $d['ma_hang'] }} · {{ \App\Modules\Nen\Support\TienIch::tien((int) $d['gia'], $tienTe) }}@isset($nguoiQuet[$d['bien_the_id']]) · <span translate="no">{{ $nguoiQuet[$d['bien_the_id']] }}</span> quét bằng điện thoại @endisset</div>
                             <div style="display: flex; align-items: center; gap: .5rem; flex-wrap: wrap">
                                 <x-filament::button color="gray" size="lg" :disabled="$d['so_luong'] <= 1" aria-label="Bớt một {{ $d['ten'] }}"
                                     x-on:click="xep(() => $wire.giam({{ $d['bien_the_id'] }}))">−</x-filament::button>
@@ -172,7 +172,7 @@
 
                 <div style="display: flex; flex-wrap: wrap; gap: .25rem 1rem; justify-content: space-between; align-items: baseline; margin-top: 1.5rem; font-size: 1.5rem; font-weight: 700">
                     <span style="white-space: nowrap">Tổng tiền</span>
-                    <span>{{ \App\Modules\Nen\Support\TienIch::tien($gio['tong']) }}</span>
+                    <span>{{ \App\Modules\Nen\Support\TienIch::tien($gio['tong'], $tienTe) }}</span>
                 </div>
 
                 @if ($gio['dong'] !== [])

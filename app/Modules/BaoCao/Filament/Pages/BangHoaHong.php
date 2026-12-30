@@ -2,11 +2,14 @@
 
 namespace App\Modules\BaoCao\Filament\Pages;
 
+use App\Filament\Concerns\CoChonNuoc;
 use App\Modules\BaoCao\Filament\Exports\HoaHongExporter;
 use App\Modules\BaoCao\Models\HoaHong;
 use App\Modules\BaoCao\Support\TongHopHoaHong;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\PhamViTien;
+use App\Modules\Nen\Support\TienIch;
 use BackedEnum;
 use Filament\Actions\ExportAction;
 use Filament\Actions\Exports\Enums\ExportFormat;
@@ -32,6 +35,7 @@ use UnitEnum;
  */
 class BangHoaHong extends Page implements HasTable
 {
+    use CoChonNuoc;
     use InteractsWithTable;
 
     protected static ?string $slug = 'bang-hoa-hong';
@@ -47,6 +51,11 @@ class BangHoaHong extends Page implements HasTable
     public static function canAccess(): bool
     {
         return Auth::user()?->can('View:BangHoaHong') ?? false;
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [$this->chonNuoc()];
     }
 
     public function content(Schema $schema): Schema
@@ -97,7 +106,9 @@ class BangHoaHong extends Page implements HasTable
 
     private function cotTien(string $ten, string $nhan): TextColumn
     {
-        $dinhDang = fn (mixed $state): string => number_format((int) $state, 0, ',', '.').'đ';
+        /** @var User $user */
+        $user = Auth::user();
+        $dinhDang = fn (mixed $state): string => TienIch::tien((int) $state, PhamViTien::tienTe($user));
 
         return TextColumn::make($ten)->label($nhan)->alignEnd()->sortable()
             ->formatStateUsing($dinhDang)
@@ -115,7 +126,7 @@ class BangHoaHong extends Page implements HasTable
         /** @var User $user */
         $user = Auth::user();
 
-        return TongHopHoaHong::truyVan($thang)
-            ->whereIn('don_vi_id', OrgUnit::queryVisibleTo($user)->select('org_units.id'));
+        return PhamViTien::loc(TongHopHoaHong::truyVan($thang)
+            ->whereIn('don_vi_id', OrgUnit::queryVisibleTo($user)->select('org_units.id')), $user);
     }
 }

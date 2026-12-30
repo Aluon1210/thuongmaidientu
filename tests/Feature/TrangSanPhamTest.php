@@ -59,7 +59,7 @@ class TrangSanPhamTest extends TestCase
         $trang = Livewire::withQueryParams(['bt' => (string) $khac])->test('pages::san-pham', ['duongDan' => self::MA]);
         $this->assertContains((int) $trang->get('bt'), $bienThe->all());
 
-        $trang->set('bt', (string) $bienThe[1])->assertSee('12.345.000đ');
+        $trang->set('bt', (string) $bienThe[1])->assertSee('12.345.000 ₫');
     }
 
     public function test_chua_chon_noi_giao_thi_het_quanh_ghi_ro_phuong_dang_xem(): void

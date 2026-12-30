@@ -156,7 +156,7 @@ class HuyDonTaiQuayTest extends TestCase
         $don = $this->ban();
 
         Livewire::test(DonTrongCa::class)
-            ->assertSee($don->ma())->assertSee('1.200.000đ')
+            ->assertSee($don->ma())->assertSee('1.200.000 ₫')
             ->callAction('huyDon', ['ly_do' => ''], ['don' => $don->id])->assertHasActionErrors(['ly_do'])
             // Hop ly do con mo sau loi: dien lai roi bam tiep.
             ->setActionData(['ly_do' => 'Khách đổi ý'])->callMountedAction()->assertHasNoActionErrors()

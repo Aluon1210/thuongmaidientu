@@ -1,5 +1,5 @@
 <x-filament-panels::page>
-    @php($tien = fn (int $so) => \App\Modules\Nen\Support\TienIch::tien($so))
+    @php($tien = fn (int $so) => \App\Modules\Nen\Support\TienIch::tien($so, $tienTe))
 
     @if ($so === null)
         <p role="status" style="font-weight: 600">Phạm vi đang làm việc không có cửa hàng nào.</p>

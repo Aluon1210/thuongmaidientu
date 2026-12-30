@@ -4,6 +4,7 @@ namespace App\Modules\KhachHang\Actions;
 
 use App\Modules\DonTrucTuyen\Events\DonHoanThanh;
 use App\Modules\KhachHang\Notifications\ThuTriAn;
+use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Settings\BusinessSettings;
 use App\Modules\Nen\Support\GuiThu;
 use App\Modules\Nen\Support\TienIch;
@@ -52,6 +53,7 @@ class GuiThuTriAn
                 $this->gui($email, $don->khach_hang_id, ThuTriAn::CAM_ON, [
                     'ma_don' => TienIch::ma($don->id),
                     'tong_tien' => (int) $don->tong_tien,
+                    'tien_te' => OrgUnit::tienTeCua((int) $don->don_vi_id),
                     'cua_hang' => (string) DB::table('org_units')->where('id', $don->don_vi_id)->value('name'),
                     'diem_cong' => $diemCong,
                     'diem' => $diem,

@@ -2,10 +2,12 @@
 
 namespace App\Modules\BaoCao\Filament\Pages;
 
+use App\Filament\Concerns\CoChonNuoc;
 use App\Modules\BaoCao\Support\BangTongQuan;
 use App\Modules\BaoCao\Support\BaoCaoBanHang;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\PhamViTien;
 use Filament\Forms\Components\Select;
 use Filament\Pages\Dashboard;
 use Filament\Pages\Dashboard\Concerns\HasFiltersForm;
@@ -19,6 +21,7 @@ use Illuminate\Support\Facades\Auth;
  */
 class TongQuan extends Dashboard
 {
+    use CoChonNuoc;
     use HasFiltersForm;
 
     // Giu ten duong dan "filament.admin.pages.dashboard" ma cho doi "Dang lam o" chuyen ve.
@@ -32,6 +35,11 @@ class TongQuan extends Dashboard
         return BangTongQuan::khoi($user) === []
             ? 'Chưa có số liệu nào cho tài khoản này ở nơi đang làm. Dùng menu để làm việc, hoặc nhờ chủ doanh nghiệp cấp quyền xem.'
             : null;
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [$this->chonNuoc()];
     }
 
     public function filtersForm(Schema $schema): Schema
@@ -48,7 +56,7 @@ class TongQuan extends Dashboard
                     Select::make('don_vi_id')
                         ->label('Đơn vị')
                         ->placeholder('Mọi đơn vị trong phạm vi')
-                        ->options(fn (): array => OrgUnit::treeOptions($user)),
+                        ->options(fn (): array => OrgUnit::treeOptions($user, fn (OrgUnit $dv): bool => in_array($dv->quoc_gia_id, [null, PhamViTien::nuoc($user)], true))),
                     ...XepHangCuaHang::oKy(),
                 ]),
         ]);

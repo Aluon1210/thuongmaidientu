@@ -105,7 +105,10 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Compone
     }
 }; ?>
 
-@php $don = $this->don; @endphp
+@php
+    $don = $this->don;
+    $tienTe = \App\Modules\Nen\Models\OrgUnit::tienTeCua($don->don_vi_id);
+@endphp
 
 <div>
     <x-dau-trang />
@@ -132,19 +135,19 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Compone
             @endphp
 
             @if (session('da_dat') && ! in_array($don->trang_thai, DonHang::CHUA_TRA, true))
-                <p class="hop-bao" role="status">Đã đặt hàng. {{ $don->cua_hang }} sẽ giao đơn này; {{ $daTra ? 'bạn đã trả đủ, không trả thêm khi nhận.' : 'bạn trả '.TienIch::tien($don->tong_tien).' khi nhận.' }}</p>
+                <p class="hop-bao" role="status">Đã đặt hàng. {{ $don->cua_hang }} sẽ giao đơn này; {{ $daTra ? 'bạn đã trả đủ, không trả thêm khi nhận.' : 'bạn trả '.TienIch::tien($don->tong_tien, $tienTe).' khi nhận.' }}</p>
             @endif
 
             @if ($don->trang_thai === 'cho_tra_tien' && $cuaToi)
                 <section class="the tra-qr" aria-label="Trả tiền bằng QR" wire:poll.5s="kiemTra">
-                    <h2>Quét mã để trả {{ TienIch::tien($don->tong_tien) }}</h2>
+                    <h2>Quét mã để trả {{ TienIch::tien($don->tong_tien, $tienTe) }}</h2>
                     @if ($tk = MaQrChuyenKhoan::taiKhoan())
                         <img src="{{ MaQrChuyenKhoan::anh(MaQrChuyenKhoan::noiDung((int) $don->tong_tien, $donHang->ma())) }}" alt="Mã QR chuyển khoản đơn {{ $donHang->ma() }}" width="240" height="240">
                         <dl>
                             <dt>Ngân hàng</dt><dd>{{ $tk['ngan_hang'] }}</dd>
                             <dt>Số tài khoản</dt><dd class="so">{{ $tk['so'] }}</dd>
                             <dt>Chủ tài khoản</dt><dd translate="no">{{ $tk['chu'] }}</dd>
-                            <dt>Số tiền</dt><dd class="so">{{ TienIch::tien($don->tong_tien) }}</dd>
+                            <dt>Số tiền</dt><dd class="so">{{ TienIch::tien($don->tong_tien, $tienTe) }}</dd>
                             <dt>Nội dung</dt><dd class="so" translate="no">{{ $donHang->ma() }}</dd>
                         </dl>
                     @else
@@ -161,9 +164,9 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Compone
             @elseif ($daTra)
                 <p class="hop-bao" role="status">
                     @if (in_array($don->trang_thai, ['da_huy', 'giao_that_bai'], true))
-                        Bạn đã trả {{ TienIch::tien($daTra) }}. {{ $donHang->choHoan() ? 'Cửa hàng sẽ chuyển trả lại bạn.' : 'Khoản này đã được chuyển trả.' }}
+                        Bạn đã trả {{ TienIch::tien($daTra, $tienTe) }}. {{ $donHang->choHoan() ? 'Cửa hàng sẽ chuyển trả lại bạn.' : 'Khoản này đã được chuyển trả.' }}
                     @else
-                        Đã nhận {{ TienIch::tien($daTra) }} chuyển khoản.
+                        Đã nhận {{ TienIch::tien($daTra, $tienTe) }} chuyển khoản.
                     @endif
                 </p>
             @endif
@@ -189,7 +192,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Compone
 
             @if ($this->traHang['nhan'])
                 <p class="hop-bao" role="status">
-                    {{ $this->traHang['nhan'] }}. Tiền hoàn {{ TienIch::tien($this->traHang['tien']) }}{{ $this->traHang['khoan'] }}.
+                    {{ $this->traHang['nhan'] }}. Tiền hoàn {{ TienIch::tien($this->traHang['tien'], $tienTe) }}{{ $this->traHang['khoan'] }}.
                 </p>
             @endif
 
@@ -204,18 +207,18 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Compone
                                 @if ($d->so_seri) <span class="phu">Số sê-ri: <span translate="no">{{ $d->so_seri }}</span></span> @endif
                                 @if ($d->bao_hanh_den) <span class="phu">Bảo hành đến {{ Carbon::parse($d->bao_hanh_den)->format('d/m/Y') }}</span> @endif
                             </div>
-                            <span class="so">{{ $d->so_luong }} × {{ TienIch::tien($d->don_gia) }}</span>
-                            <b class="so thanh-tien">{{ TienIch::tien($d->so_luong * $d->don_gia) }}</b>
+                            <span class="so">{{ $d->so_luong }} × {{ TienIch::tien($d->don_gia, $tienTe) }}</span>
+                            <b class="so thanh-tien">{{ TienIch::tien($d->so_luong * $d->don_gia, $tienTe) }}</b>
                         </li>
                     @endforeach
                 </ul>
                 @if ($don->tien_giam_gia)
-                    <p class="tong"><span>Giảm giá</span><span class="so">-{{ TienIch::tien($don->tien_giam_gia) }}</span></p>
+                    <p class="tong"><span>Giảm giá</span><span class="so">-{{ TienIch::tien($don->tien_giam_gia, $tienTe) }}</span></p>
                 @endif
                 @if ($don->tien_tru_diem)
-                    <p class="tong"><span>Trừ bằng điểm</span><span class="so">-{{ TienIch::tien($don->tien_tru_diem) }}</span></p>
+                    <p class="tong"><span>Trừ bằng điểm</span><span class="so">-{{ TienIch::tien($don->tien_tru_diem, $tienTe) }}</span></p>
                 @endif
-                <p class="tong"><span>Tổng tiền</span><b class="so">{{ TienIch::tien($don->tong_tien) }}</b></p>
+                <p class="tong"><span>Tổng tiền</span><b class="so">{{ TienIch::tien($don->tong_tien, $tienTe) }}</b></p>
             </section>
 
             @if ($don->kenh === 'truc_tuyen' && (int) $don->nguoi_tao_id === auth()->id())

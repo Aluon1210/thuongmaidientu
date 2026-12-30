@@ -129,7 +129,7 @@ class SanPhamForm
                         ->live(onBlur: true),
                     self::giaTri(2)->placeholder('M, L… gõ xong bấm Enter'),
                     TextInput::make('gia_chung')
-                        ->label('Giá chung cho biến thể mới (đ)')
+                        ->label('Giá chung cho biến thể mới (₫)')
                         ->helperText('Không bắt buộc. Sửa riêng từng biến thể được.')
                         ->numeric()
                         ->dehydrated(false),
@@ -463,7 +463,7 @@ class SanPhamForm
                     ->unique(ignoreRecord: true)
                     ->validationMessages(['unique' => 'Mã vạch này đã được dùng.', 'distinct' => 'Mã vạch bị lặp.']),
                 TextInput::make('gia_ban')
-                    ->label('Giá bán (đ)')
+                    ->label('Giá bán (₫)')
                     ->required()
                     ->integer()
                     ->minValue(0)

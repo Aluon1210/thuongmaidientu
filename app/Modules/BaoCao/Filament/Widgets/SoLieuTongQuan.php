@@ -70,7 +70,7 @@ class SoLieuTongQuan extends StatsOverviewWidget
         }
 
         return [
-            Stat::make('Doanh thu', TienIch::tien($doanhThu))
+            Stat::make('Doanh thu', TienIch::tien($doanhThu, $this->tienTe()))
                 ->description($moTaDoanhThu)
                 ->url(XepHangCuaHang::canAccess() ? XepHangCuaHang::getUrl() : null),
             ...(self::xemGiaVon() ? [$this->oLaiGop()] : []),
@@ -84,7 +84,7 @@ class SoLieuTongQuan extends StatsOverviewWidget
             ->selectRaw('coalesce(sum(chi_tiet_don_hang.so_luong * chi_tiet_don_hang.gia_von), 0) as gia_von')
             ->value('gia_von');
 
-        return Stat::make('Lãi gộp', TienIch::tien(BaoCaoBanHang::doanhThuTruocThue($this->donTrongKy()) - $giaVon))
+        return Stat::make('Lãi gộp', TienIch::tien(BaoCaoBanHang::doanhThuTruocThue($this->donTrongKy()) - $giaVon, $this->tienTe()))
             ->description('Doanh thu đã tách thuế GTGT, trừ giá vốn');
     }
 
@@ -137,13 +137,13 @@ class SoLieuTongQuan extends StatsOverviewWidget
     private function oGiaTriTon(): Stat
     {
         if (! self::xemGiaVon()) {
-            return Stat::make('Giá trị tồn kho', TienIch::tien(BaoCaoBanHang::giaTriTon($this->donViTinhSo(), kemGiaVon: false)['gia_ban']))
+            return Stat::make('Giá trị tồn kho', TienIch::tien(BaoCaoBanHang::giaTriTon($this->donViTinhSo(), kemGiaVon: false)['gia_ban'], $this->tienTe()))
                 ->description('Theo giá bán, hiện tại');
         }
 
         $ton = BaoCaoBanHang::giaTriTon($this->donViTinhSo());
 
-        return Stat::make('Giá trị tồn kho', TienIch::tien($ton['gia_von']))
-            ->description('Theo giá vốn bình quân, hiện tại · Theo giá bán: '.TienIch::tien($ton['gia_ban']));
+        return Stat::make('Giá trị tồn kho', TienIch::tien($ton['gia_von'], $this->tienTe()))
+            ->description('Theo giá vốn bình quân, hiện tại · Theo giá bán: '.TienIch::tien($ton['gia_ban'], $this->tienTe()));
     }
 }

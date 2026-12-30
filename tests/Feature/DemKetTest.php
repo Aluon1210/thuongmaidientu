@@ -94,7 +94,7 @@ class DemKetTest extends TestCase
         $ca = $this->dong(3_950_000);
 
         $this->assertSame([4_000_000, 3_950_000], [$ca->tien_mat_du_kien, $ca->tien_mat_dem_duoc]);
-        $this->assertSame('Thiếu 50.000đ', CaLam::chenhLech($ca->tien_mat_du_kien, $ca->tien_mat_dem_duoc));
+        $this->assertSame('Thiếu 50.000 ₫', CaLam::chenhLech($ca->tien_mat_du_kien, $ca->tien_mat_dem_duoc));
         $this->assertNull($ca->xac_nhan_luc);
         $this->assertSame('Chưa đếm', CaLam::chenhLech(null, null));
     }
@@ -142,19 +142,19 @@ class DemKetTest extends TestCase
         $this->ban(3);
 
         Livewire::test(CaLamCuaToi::class)
-            ->assertSee('4.000.000đ')
-            ->set('demDuoc', '3.950.000')->assertSee('Thiếu 50.000đ')
+            ->assertSee('4.000.000 ₫')
+            ->set('demDuoc', '3.950.000')->assertSee('Thiếu 50.000 ₫')
             ->set('ghiChu', 'Đã đếm hai lần')
             ->mountAction(TestAction::make('dongCa')->arguments(['ca' => $this->ca->id]))
-            ->assertMountedActionModalSee('Dự kiến 4.000.000đ. Thiếu 50.000đ.')
+            ->assertMountedActionModalSee('Dự kiến 4.000.000 ₫. Thiếu 50.000 ₫.')
             ->callMountedAction()
             ->assertSee('Chờ quản lý xác nhận');
 
         $this->actingAs($this->quanLy());
         Livewire::test(CaChoXacNhan::class)
             ->assertCanSeeTableRecords([$this->ca])
-            ->assertSee('Thiếu 50.000đ')->assertSee('Đã đếm hai lần')
-            ->assertSee('Cửa hàng A01')->assertSee('Dự kiến 4.000.000đ')->assertSee('Đóng ')
+            ->assertSee('Thiếu 50.000 ₫')->assertSee('Đã đếm hai lần')
+            ->assertSee('Cửa hàng A01')->assertSee('Dự kiến 4.000.000 ₫')->assertSee('Đóng ')
             ->callAction(TestAction::make('xacNhan')->table($this->ca))
             ->assertCanNotSeeTableRecords([$this->ca]);
         $this->assertNotNull($this->ca->refresh()->xac_nhan_luc);

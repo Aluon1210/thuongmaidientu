@@ -101,8 +101,8 @@ class SoLieuQuayTrongBaoCaoTest extends TestCase
         $this->actingAs($this->lamViec('ql.mienbac@example.com', 'A-MB'));
 
         $trang = Livewire::test(SoLieuTongQuan::class, ['pageFilters' => []])->assertOk();
-        $this->assertSoLieu($trang, 'Doanh thu', number_format($doanhThu, 0, ',', '.').'đ');
-        $this->assertSoLieu($trang, 'Lãi gộp', number_format($laiGop, 0, ',', '.').'đ');
+        $this->assertSoLieu($trang, 'Doanh thu', number_format($doanhThu, 0, ',', '.').' ₫');
+        $this->assertSoLieu($trang, 'Lãi gộp', number_format($laiGop, 0, ',', '.').' ₫');
         $this->assertSoLieu($trang, 'Đơn bán', '3');
 
         // Cung ky, cung pham vi: xep hang cua hang phai ra dung doanh thu va so don nhu bang tong quan.

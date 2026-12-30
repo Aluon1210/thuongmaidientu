@@ -23,7 +23,7 @@ class LichSuMua
     public const TOI_DA = 50;
 
     /**
-     * @return array{don: list<array{ma: string, ngay: string, cua_hang: string, trong_pham_vi: bool, trang_thai: string|null, tong_tien: int|null, mon: list<array<string, mixed>>}>, con_nua: bool}
+     * @return array{don: list<array{ma: string, ngay: string, cua_hang: string, trong_pham_vi: bool, trang_thai: string|null, tong_tien: int|null, tien_te: string, mon: list<array<string, mixed>>}>, con_nua: bool}
      *
      * @throws AuthorizationException
      */
@@ -64,6 +64,7 @@ class LichSuMua
                     'trong_pham_vi' => $duoc,
                     'trang_thai' => $duoc ? (DonCuaKhach::TRANG_THAI[$d->trang_thai] ?? $d->trang_thai) : null,
                     'tong_tien' => $duoc ? (int) $d->tong_tien : null,
+                    'tien_te' => OrgUnit::tienTeCua((int) $d->don_vi_id),
                     // Don chua xong hay da huy thi khong con bao hanh.
                     'mon' => array_map(fn (array $m): array => $xong ? $m : ['bao_hanh_den' => null, 'con_bao_hanh' => null] + $m, $mon[$d->id] ?? []),
                 ];

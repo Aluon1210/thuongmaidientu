@@ -139,7 +139,7 @@ class PhieuThuChi
             $this->tuChoi('ca', 'Ca này đã đóng. Phiếu chỉ ghi vào ca đang mở.');
         }
         if ($loai !== 'thu' && $soTien > ($co = $this->ca->duKien($ca))) {
-            $this->tuChoi('so_tien', 'Trong két chỉ còn '.TienIch::tien($co).'.');
+            $this->tuChoi('so_tien', 'Trong két chỉ còn '.TienIch::tien($co, OrgUnit::tienTeCua($ca->don_vi_id)).'.');
         }
     }
 
@@ -153,7 +153,7 @@ class PhieuThuChi
     private function baoNguoiDuyet(OrgUnit $donVi, User $nguoiLap, string $loai, int $soTien, string $lyDo): void
     {
         rescue(fn () => NotificationFacade::sendNow($this->quyTac->nguoiNhanBao($donVi, [$nguoiLap->id]), Notification::make()
-            ->title($loai.' chờ duyệt · '.TienIch::tien($soTien))
+            ->title($loai.' chờ duyệt · '.TienIch::tien($soTien, OrgUnit::tienTeCua($donVi->id)))
             ->body($donVi->name.' · '.$lyDo)
             ->actions([Action::make('xem')->label('Mở sổ quỹ')->url(route('filament.admin.pages.so-quy', ['donVi' => $donVi->id]))->markAsRead()])
             ->toDatabase()));

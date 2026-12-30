@@ -188,7 +188,7 @@ class ThuTinhTrangDonTest extends TestCase
         $html = (string) $thu->render();
 
         $this->assertSame('Đã hủy đơn '.$don->ma(), $thu->subject);
-        foreach (['Đơn của bạn đã được hủy.', 'Hàng '.$this->op.' × 2', '200.000đ', route('don-hang.xem', $don->id)] as $co) {
+        foreach (['Đơn của bạn đã được hủy.', 'Hàng '.$this->op.' × 2', '200.000 ₫', route('don-hang.xem', $don->id)] as $co) {
             $this->assertStringContainsString($co, $html);
         }
         foreach (['bom hàng', 'Ghi chú riêng', '98.765', '98765', 'href="http://xau.example'] as $khong) {

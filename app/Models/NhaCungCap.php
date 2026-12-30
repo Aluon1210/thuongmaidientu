@@ -64,17 +64,22 @@ class NhaCungCap extends Model
     }
 
     /**
-     * Them cot con_no: phieu nhap hoan thanh (gom thue) tru phieu chi, toan cong ty, khong luu so du.
+     * Them cot con_no: phieu nhap hoan thanh (gom thue) tru phieu chi cua mot nuoc (null = moi nuoc), khong luu so du.
      * Chi hien cho nguoi duoc xem phieu chi.
      *
      * @param  Builder<NhaCungCap>  $query
      */
     #[Scope]
-    protected function kemCongNo(Builder $query): void
+    protected function kemCongNo(Builder $query, ?int $nuocId = null): void
     {
+        // Chi cong chung tu cua mot nuoc; nuoc null = moi nuoc. Viet Nam gom ca chung tu cu ghi o doanh nghiep.
+        $trongNuoc = ' and (? is null or don_vi_id in (select d.id from org_units d, org_units n where n.id = ?'
+            ." and (d.quoc_gia_id = n.id or (n.ma_quoc_gia = 'VN' and d.quoc_gia_id is null))))";
+
         $query->addSelect('nha_cung_cap.*')->selectRaw(
-            "(select coalesce(sum(tong_tien), 0) from phieu_nhap_hang where phieu_nhap_hang.nha_cung_cap_id = nha_cung_cap.id and trang_thai = 'hoan_thanh')"
-            .' - (select coalesce(sum(so_tien), 0) from phieu_chi_nha_cung_cap where phieu_chi_nha_cung_cap.nha_cung_cap_id = nha_cung_cap.id) as con_no'
+            "(select coalesce(sum(tong_tien), 0) from phieu_nhap_hang where phieu_nhap_hang.nha_cung_cap_id = nha_cung_cap.id and trang_thai = 'hoan_thanh'".$trongNuoc.')'
+            .' - (select coalesce(sum(so_tien), 0) from phieu_chi_nha_cung_cap where phieu_chi_nha_cung_cap.nha_cung_cap_id = nha_cung_cap.id'.$trongNuoc.') as con_no',
+            [$nuocId, $nuocId, $nuocId, $nuocId],
         );
     }
 

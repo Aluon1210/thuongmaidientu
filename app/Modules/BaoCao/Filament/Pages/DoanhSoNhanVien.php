@@ -2,14 +2,17 @@
 
 namespace App\Modules\BaoCao\Filament\Pages;
 
+use App\Filament\Concerns\CoChonNuoc;
 use App\Modules\BanTaiQuay\Actions\DoiNguoiBan;
 use App\Modules\BaoCao\Support\BaoCaoBanHang;
 use App\Modules\Nen\Actions\QuyTacDuyet;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\PhamViTien;
 use App\Modules\Nen\Support\TienIch;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -39,6 +42,7 @@ use UnitEnum;
  */
 class DoanhSoNhanVien extends Page implements HasTable
 {
+    use CoChonNuoc;
     use InteractsWithTable;
 
     protected static ?string $slug = 'doanh-so-nhan-vien';
@@ -66,7 +70,7 @@ class DoanhSoNhanVien extends Page implements HasTable
      * nguoi ban moi dang phan cong tai dung cua hang do, xac nhan. Quyen va cac dieu kien that su
      * nam ca trong DoiNguoiBan, nut o day chi la hang rao dau: an voi ai khong co quyen Duyet:ChungTu.
      *
-     * @return array<int, Action>
+     * @return array<int, Action|ActionGroup>
      */
     protected function getHeaderActions(): array
     {
@@ -74,6 +78,7 @@ class DoanhSoNhanVien extends Page implements HasTable
         $user = Auth::user();
 
         return [
+            $this->chonNuoc(),
             Action::make('doiNguoiBan')
                 ->label('Đổi người bán của đơn')
                 ->color('gray')
@@ -89,7 +94,7 @@ class DoanhSoNhanVien extends Page implements HasTable
 
                             return $don === null
                                 ? 'Không tìm thấy đơn.'
-                                : "{$don['cua_hang']} · {$don['ngay']} · ".TienIch::tien($don['tong_tien']).". Người bán hiện tại: {$don['nguoi_ban']}";
+                                : "{$don['cua_hang']} · {$don['ngay']} · ".TienIch::tien($don['tong_tien'], OrgUnit::tienTeCua($don['don_vi_id'])).". Người bán hiện tại: {$don['nguoi_ban']}";
                         })
                         ->visible(fn (Get $get): bool => filled($get('ma_don'))),
                     Select::make('nguoi_ban_moi_id')
@@ -182,6 +187,14 @@ class DoanhSoNhanVien extends Page implements HasTable
         ];
     }
 
+    private static function tienTe(): string
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        return PhamViTien::tienTe($user);
+    }
+
     public function table(Table $table): Table
     {
         return $table
@@ -192,8 +205,8 @@ class DoanhSoNhanVien extends Page implements HasTable
                 TextColumn::make('name')->label('Nhân viên')->description(fn (User $record): ?string => $record->ma_nhan_vien),
                 TextColumn::make('so_don')->label('Số đơn')->alignEnd()->summarize(Sum::make()->label('Tổng')),
                 TextColumn::make('tien')->label('Doanh số')->alignEnd()
-                    ->formatStateUsing(fn (mixed $state): string => number_format((int) $state, 0, ',', '.').'đ')
-                    ->summarize(Sum::make()->label('Tổng')->formatStateUsing(fn (mixed $state): string => number_format((int) $state, 0, ',', '.').'đ')),
+                    ->formatStateUsing(fn (mixed $state): string => TienIch::tien((int) $state, self::tienTe()))
+                    ->summarize(Sum::make()->label('Tổng')->formatStateUsing(fn (mixed $state): string => TienIch::tien((int) $state, self::tienTe()))),
             ])
             ->filters([
                 Filter::make('ky')
@@ -215,14 +228,17 @@ class DoanhSoNhanVien extends Page implements HasTable
         /** @var User $user */
         $user = Auth::user();
 
-        $don = BaoCaoBanHang::donHoanThanh($loc)
-            ->whereIn('don_hang.don_vi_id', OrgUnit::queryVisibleTo($user)->select('org_units.id'));
+        $don = PhamViTien::loc(BaoCaoBanHang::donHoanThanh($loc)
+            ->whereIn('don_hang.don_vi_id', OrgUnit::queryVisibleTo($user)->select('org_units.id')), $user, 'don_hang.don_vi_id');
+        // Nhieu nuoc: nguoi chua ban gi chi liet ke o nuoc ho dang duoc phan cong.
+        $nhanVien = User::query()->staffVisibleTo($user)->when(count(PhamViTien::nuocThayDuoc($user)) > 1, fn (Builder $q): Builder => $q
+            ->whereHas('assignments', fn (Builder $pc): Builder => PhamViTien::loc($pc, $user, 'org_unit_id')));
 
         // theoNguoiBan() chi noi so lieu vao dung nguoi duoc dua vao; o day lay toan bo nguoi roi loc
         // lai theo pham vi HOAC co dong gom (co don trong $don), de khong bo sot nguoi da nghi/chuyen.
         return BaoCaoBanHang::theoNguoiBan($don, User::query())
             ->where(fn (Builder $q): Builder => $q
-                ->whereIn('users.id', User::query()->staffVisibleTo($user)->select('users.id'))
+                ->whereIn('users.id', $nhanVien->select('users.id'))
                 ->orWhereNotNull('gom.nguoi_ban_id'));
     }
 }

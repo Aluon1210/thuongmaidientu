@@ -78,7 +78,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
 
 @php
     $dsNhom = $this->danhMuc['nhom'];
-    $gia = fn (int $dong) => number_format($dong, 0, ',', '.').'đ';
+    $gia = fn (int $dong) => \App\Modules\Nen\Support\TienIch::tien($dong);
 @endphp
 
 <div>

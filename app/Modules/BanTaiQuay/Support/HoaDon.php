@@ -8,6 +8,7 @@ use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Support\TraCuuHoaDon;
 use App\Modules\HoaDonVanHanh\Models\HoaDonDienTu;
+use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
 use App\Modules\ThanhToan\Actions\GhiThanhToan;
 use Illuminate\Database\Eloquent\Builder;
@@ -74,6 +75,7 @@ class HoaDon
 
         return [
             'don' => $don,
+            'tienTe' => OrgUnit::tienTeCua($don->don_vi_id),
             'daHuy' => $daHuy,
             'thue' => self::thue($don),
             'khoan' => $khoan->map(fn (\stdClass $k): array => [

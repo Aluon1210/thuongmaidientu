@@ -88,7 +88,7 @@ class SoKhoResource extends Resource
                 TextColumn::make('ton_sau')->label('Tồn sau')->alignEnd()->numeric(0, ',', '.'),
                 TextColumn::make('gia_von')->label('Giá vốn')->alignEnd()->visibleFrom('xl')
                     ->visible(fn (): bool => self::nguoi()->can('Xem:GiaVon'))
-                    ->formatStateUsing(fn (int $state): string => TienIch::tien($state)),
+                    ->formatStateUsing(fn (int $state, BienDongKho $record): string => TienIch::tien($state, OrgUnit::tienTeCua($record->don_vi_id))),
                 TextColumn::make('chung_tu')->label('Chứng từ')
                     ->state(fn (BienDongKho $record): string => $record->loai_chung_tu === 'don_hang'
                         ? 'Đơn '.TienIch::ma($record->chung_tu_id)

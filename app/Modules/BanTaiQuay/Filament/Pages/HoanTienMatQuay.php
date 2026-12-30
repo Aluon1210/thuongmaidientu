@@ -75,7 +75,7 @@ class HoanTienMatQuay extends Page implements HasTable
             ->emptyStateHeading('Không có khoản tiền mặt nào chờ hoàn')
             ->columns([
                 TextColumn::make('don_hang_id')->label('Đơn trả')->formatStateUsing(fn (int $state): string => TienIch::ma($state)),
-                TextColumn::make('so_tien')->label('Cần hoàn')->alignEnd()->weight('bold')->formatStateUsing(fn (int $state): string => TienIch::tien(-$state)),
+                TextColumn::make('so_tien')->label('Cần hoàn')->alignEnd()->weight('bold')->formatStateUsing(fn (int $state, ThanhToan $record): string => TienIch::tien(-$state, OrgUnit::tienTeCua((int) $record->getAttribute('don_vi_id')))),
                 TextColumn::make('trang_thai')->label('Trạng thái')->badge()
                     ->formatStateUsing(fn (string $state): string => $state === 'da_duyet' ? 'Đã duyệt, đưa tiền' : 'Chờ duyệt, chưa đưa tiền')
                     ->color(fn (string $state): string => $state === 'da_duyet' ? 'success' : 'warning'),
@@ -104,7 +104,7 @@ class HoanTienMatQuay extends Page implements HasTable
         return Action::make($viec)->label($nhan)->button()->color($mau)
             ->requiresConfirmation()
             ->modalHeading($nhan.'?')
-            ->modalDescription(fn (ThanhToan $record): string => TienIch::ma($record->don_hang_id).' · '.TienIch::tien(-$record->so_tien).'. '.$moTa)
+            ->modalDescription(fn (ThanhToan $record): string => TienIch::ma($record->don_hang_id).' · '.TienIch::tien(-$record->so_tien, OrgUnit::tienTeCua((int) $record->getAttribute('don_vi_id'))).'. '.$moTa)
             ->modalCancelActionLabel('Không')
             // HoanTienMat tu mo giao dich.
             ->databaseTransaction(false)

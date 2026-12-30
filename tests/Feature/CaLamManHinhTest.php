@@ -53,7 +53,7 @@ class CaLamManHinhTest extends TestCase
             ->set('tienDauCa', '500.000')
             ->call('mo')
             ->assertHasNoErrors()
-            ->assertSee(['08:05 24/12/2026', '500.000đ']);
+            ->assertSee(['08:05 24/12/2026', '500.000 ₫']);
 
         $ca = CaLam::query()->sole();
         $this->assertSame(500000, $ca->tien_dau_ca);

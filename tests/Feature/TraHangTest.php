@@ -152,7 +152,7 @@ class TraHangTest extends TestCase
         $this->assertSame([-23_333, -10_000], [(int) $tra->tong_tien, (int) $tra->getAttribute('tien_tru_diem')]);
         $khoan = DB::table('thanh_toan')->where('don_hang_id', $tra->id)->orderBy('id')->pluck('so_tien', 'hinh_thuc')->map(fn ($s) => (int) $s)->all();
         $this->assertSame(['tien_mat' => -20_000, 'the_ngan_hang' => -3_333], $khoan);
-        Livewire::test(DonTrongCa::class)->assertSee('Đã hoàn: Tiền mặt 20.000đ · Thẻ 3.333đ')->assertSee('Đã thu: Tiền mặt 20.000đ · Thẻ 49.999đ');
+        Livewire::test(DonTrongCa::class)->assertSee('Đã hoàn: Tiền mặt 20.000 ₫ · Thẻ 3.333 ₫')->assertSee('Đã thu: Tiền mặt 20.000 ₫ · Thẻ 49.999 ₫');
 
         $this->tra($don, 2);
         $this->assertSame(0, (int) DB::table('thanh_toan')->sum('so_tien'));
@@ -183,15 +183,15 @@ class TraHangTest extends TestCase
             ->set('tuKhoa', '0912345678')->call('tim')->assertSee($don->ma())
             ->call('chon', $don->id)->assertSee('còn trả được 3')
             ->set("so.{$dong}", '4')->assertSee('chỉ còn trả được 3')
-            ->set("so.{$dong}", '2')->assertSee('Tiền hoàn: 66.666đ')
+            ->set("so.{$dong}", '2')->assertSee('Tiền hoàn: 66.666 ₫')
             ->set('lyDo', 'Khách đổi ý')
             ->callAction('traHang')
-            ->assertSee('Trả lại khách: Tiền mặt 66.666đ')
+            ->assertSee('Trả lại khách: Tiền mặt 66.666 ₫')
             ->assertSee('Đổi hàng: mở giỏ mới');
 
         Livewire::test(DonTrongCa::class)
             ->assertSee('Đơn trả của '.$don->ma())
-            ->assertSee('-66.666đ')
+            ->assertSee('-66.666 ₫')
             ->assertSee('Đã có trả hàng')
             ->assertDontSee('Hủy đơn');
     }
