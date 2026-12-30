@@ -130,7 +130,7 @@ class OrgUnit extends Model
     /**
      * Thong so nuoc cua don vi (config/quoc-gia.php), null voi doanh nghiep.
      *
-     * @return array{ten: string, tien_te: string, ky_hieu: string, dau_so: string, mau_so: string, mo_dun: list<string>, ngon_ngu: string}|null
+     * @return array{ten: string, tien_te: string, ky_hieu: string, dau_so: string, mau_so: string, nhom_so: list<int>, bao_loi_so: string, mo_dun: list<string>, ngon_ngu: string}|null
      */
     public function quocGia(): ?array
     {

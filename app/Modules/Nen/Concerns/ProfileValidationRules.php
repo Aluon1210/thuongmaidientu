@@ -5,6 +5,7 @@ namespace App\Modules\Nen\Concerns;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\SoDienThoai;
 use App\Modules\XacThuc\Concerns\PasswordValidationRules;
+use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -28,14 +29,14 @@ trait ProfileValidationRules
     }
 
     /**
-     * So dien thoai va dia chi khach tu khai; so phai duoc chuan hoa truoc bang SoDienThoai::chuanHoa.
+     * So dien thoai va dia chi khach tu khai; kiem tra so nguoi dung go, qua roi moi SoDienThoai::chuanHoa.
      *
-     * @return array<string, array<int, string>>
+     * @return array<string, array<int, string|Closure>>
      */
     protected function lienHeRules(): array
     {
         return [
-            'so_dien_thoai' => ['required', 'string', 'regex:'.SoDienThoai::DANG],
+            'so_dien_thoai' => ['required', 'string', SoDienThoai::luat()],
             'dia_chi' => ['required', 'string', 'max:255'],
         ];
     }

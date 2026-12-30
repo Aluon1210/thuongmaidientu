@@ -28,10 +28,10 @@
 
 ## 4. Số điện thoại nhiều nước (thẻ 4, sau thẻ 1)
 
-- [ ] 4.1 `SoDienThoai::chuanHoa($so, $maNuoc)`, `hopLe()` và `hien()` theo mẫu trong cấu hình. Số Việt Nam giữ dạng cũ, số nước khác lưu kèm `+` và đầu số. Xong khi kiểm thử đơn vị phủ số Việt Nam cũ, `+84`, số Lào trong nước, `+856`, số thiếu chữ số và số trống.
-- [ ] 4.2 Thay 10 tệp đang dùng `SoDienThoai::DANG` hoặc `chuanHoa`, truyền nước của nơi nhập. Câu báo lỗi nêu dạng đúng của nước. Xong khi kiểm thử đăng ký khách, quầy, bảo hành và hồ sơ nhân viên đạt cho cả hai nước.
-- [ ] 4.3 Tìm khách theo một phần số tìm được số Lào. Hai số cùng chữ số nhưng khác nước không bị coi là trùng. Xong khi có kiểm thử.
-- [ ] 4.4 Sửa `docs/nghiep-vu.md` mục 15 (số điện thoại). Xong khi tài liệu khớp với mã.
+- [x] 4.1 `SoDienThoai::chuanHoa($so, $maNuoc)`, `hopLe()` và `hien()` theo mẫu trong cấu hình. Số Việt Nam giữ dạng cũ, số nước khác lưu kèm `+` và đầu số. Xong khi kiểm thử đơn vị phủ số Việt Nam cũ, `+84`, số Lào trong nước, `+856`, số thiếu chữ số và số trống.
+- [x] 4.2 Thay 10 tệp đang dùng `SoDienThoai::DANG` hoặc `chuanHoa`, truyền nước của nơi nhập. Câu báo lỗi nêu dạng đúng của nước. Xong khi kiểm thử đăng ký khách, quầy, bảo hành và hồ sơ nhân viên đạt cho cả hai nước.
+- [x] 4.3 Tìm khách theo một phần số tìm được số Lào. Hai số cùng chữ số nhưng khác nước không bị coi là trùng. Xong khi có kiểm thử.
+- [x] 4.4 Sửa `docs/nghiep-vu.md` mục 15 (số điện thoại). Xong khi tài liệu khớp với mã. Kết quả 30/12/2026: quy tắc ghi ở mục 8, dòng ở mục 15 (bảng câu hỏi còn mở) cập nhật theo. Trang bán hàng đang tính là Việt Nam; thẻ 6 đổi `SoDienThoai::maNuocDangLam()` để đọc nước khách chọn. Mẫu số Lào là giả định chưa có nguồn.
 
 ## 5. Mô-đun, kho và tra cứu theo nước (thẻ 5, sau thẻ 1)
 

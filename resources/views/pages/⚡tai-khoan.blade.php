@@ -48,7 +48,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Tài khoản')] class extends Compon
     {
         $this->name = Auth::user()->name;
         $this->email = Auth::user()->email;
-        $this->so_dien_thoai = Auth::user()->so_dien_thoai ?? $this->khach->so_dien_thoai ?? '';
+        $this->so_dien_thoai = SoDienThoai::hien(Auth::user()->so_dien_thoai ?? $this->khach->so_dien_thoai ?? '');
         $this->dia_chi = Auth::user()->dia_chi ?? $this->khach->dia_chi ?? '';
         $this->so = $this->khach ? '' : $this->so_dien_thoai;
         $this->ngay_sinh = (string) ($this->khach->ngay_sinh ?? '');
@@ -89,8 +89,9 @@ new #[Layout('layouts::cua-hang')] #[Title('Tài khoản')] class extends Compon
     public function luu(): void
     {
         $this->email = Str::lower($this->email);
-        $this->so_dien_thoai = SoDienThoai::chuanHoa($this->so_dien_thoai);
         $duLieu = $this->validate($this->profileRules(Auth::id()) + $this->lienHeRules() + $this->doiEmailRules(Auth::user(), $this->email));
+        $duLieu['so_dien_thoai'] = SoDienThoai::chuanHoa($duLieu['so_dien_thoai']);
+        $this->so_dien_thoai = SoDienThoai::hien($duLieu['so_dien_thoai']);
 
         Auth::user()->capNhatThongTin(Arr::except($duLieu, 'current_password'));
         $this->reset('current_password');
@@ -244,7 +245,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Tài khoản')] class extends Compon
             <section class="the bieu-mau" aria-labelledby="so-dien-thoai">
                 <h2 id="so-dien-thoai">Xác minh số điện thoại</h2>
                 @if ($this->khach)
-                    <p>Đã xác minh: <b class="so">{{ $this->khach->so_dien_thoai }}</b></p>
+                    <p>Đã xác minh: <b class="so">{{ \App\Modules\Nen\Support\SoDienThoai::hien($this->khach->so_dien_thoai) }}</b></p>
                 @else
                     <p class="phu">Xác minh số để xem cả đơn mua tại cửa hàng.</p>
                 @endif

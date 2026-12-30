@@ -221,7 +221,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Compone
             @if ($don->kenh === 'truc_tuyen' && (int) $don->nguoi_tao_id === auth()->id())
                 <section class="the" aria-label="Người nhận">
                     <h2>Người nhận</h2>
-                    <p><span translate="no">{{ $don->ten_nguoi_nhan }}</span> · <span class="so">{{ $don->so_dien_thoai_nhan }}</span></p>
+                    <p><span translate="no">{{ $don->ten_nguoi_nhan }}</span> · <span class="so">{{ \App\Modules\Nen\Support\SoDienThoai::hien($don->so_dien_thoai_nhan) }}</span></p>
                     <p translate="no">{{ $don->dia_chi_giao }}</p>
                     @if ($don->ghi_chu) <p class="phu">Ghi chú: {{ $don->ghi_chu }}</p> @endif
                 </section>

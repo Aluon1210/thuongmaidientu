@@ -29,10 +29,10 @@ class XacMinhSoDienThoai
      */
     public function guiMa(User $user, string $soDienThoai, string $maHoaDon = ''): void
     {
-        $so = SoDienThoai::chuanHoa($soDienThoai);
-        if (! preg_match(SoDienThoai::DANG, $so)) {
-            $this->tuChoi('so', 'Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.');
+        if (! SoDienThoai::hopLe($soDienThoai)) {
+            $this->tuChoi('so', SoDienThoai::baoLoi($soDienThoai));
         }
+        $so = SoDienThoai::chuanHoa($soDienThoai);
 
         // [khoa => [so lan, trong bao nhieu giay]], tinh rieng theo tai khoan va theo so.
         $gioiHan = [];

@@ -137,7 +137,7 @@ class BanTaiQuay
             }
 
             $seri = $this->seri($doc['dong'], $duLieu['seri'] ?? []);
-            $khach = $this->khachHang((string) ($duLieu['so_dien_thoai'] ?? ''), (string) ($duLieu['ten_khach'] ?? ''), $seri !== []);
+            $khach = $this->khachHang((string) ($duLieu['so_dien_thoai'] ?? ''), (string) ($duLieu['ten_khach'] ?? ''), $seri !== [], SoDienThoai::maNuocCua($thuNgan->activeUnit()));
             if ($soDiem > 0 && $khach === null) {
                 $this->tuChoi('so_diem', 'Nhập số điện thoại khách để dùng điểm.');
             }
@@ -276,14 +276,14 @@ class BanTaiQuay
         return $seri;
     }
 
-    private function khachHang(string $so, string $ten, bool $batBuoc): ?int
+    private function khachHang(string $go, string $ten, bool $batBuoc, string $maNuoc): ?int
     {
-        $so = SoDienThoai::chuanHoa($so);
-        if ($so === '' && ! $batBuoc) {
-            return null;
+        $so = SoDienThoai::chuanHoa($go, $maNuoc);
+        if ($so === '') {
+            return $batBuoc ? $this->tuChoi('so_dien_thoai', 'Nhập số điện thoại khách.') : null;
         }
-        if (! preg_match(SoDienThoai::DANG, $so)) {
-            $this->tuChoi('so_dien_thoai', 'Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.');
+        if (! SoDienThoai::hopLe($go, $maNuoc)) {
+            $this->tuChoi('so_dien_thoai', SoDienThoai::baoLoi($go, $maNuoc));
         }
 
         $co = DB::table('khach_hang')->where('so_dien_thoai', $so)->value('id');

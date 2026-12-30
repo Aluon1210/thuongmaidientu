@@ -194,9 +194,9 @@ trait ThuTien
     /** Khach da co ho so theo so dang go; chi de xem diem va hang, khong mo ho so. */
     private function khachQuen(): ?KhachHang
     {
-        $so = SoDienThoai::chuanHoa($this->soDienThoai);
-
-        return preg_match(SoDienThoai::DANG, $so) ? KhachHang::query()->where('so_dien_thoai', $so)->first() : null;
+        return SoDienThoai::hopLe($this->soDienThoai)
+            ? KhachHang::query()->where('so_dien_thoai', SoDienThoai::chuanHoa($this->soDienThoai))->first()
+            : null;
     }
 
     /**

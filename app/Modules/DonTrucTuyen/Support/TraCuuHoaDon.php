@@ -68,9 +68,8 @@ class TraCuuHoaDon
     private static function donKhop(string $tuKhoa): Builder
     {
         $id = DB::table('chi_tiet_don_hang')->where('so_seri', $tuKhoa)->pluck('don_hang_id');
-        $so = SoDienThoai::chuanHoa($tuKhoa);
-
-        if (preg_match(SoDienThoai::DANG, $so)) {
+        if (SoDienThoai::hopLe($tuKhoa)) {
+            $so = SoDienThoai::chuanHoa($tuKhoa);
             $id = $id->merge(DB::table('don_hang')->whereIn('khach_hang_id', DB::table('khach_hang')->where('so_dien_thoai', $so)->select('id'))->pluck('id'));
         }
         // Ma don phai dung dang tren hoa don: go thieu so thi khong ra don khac.

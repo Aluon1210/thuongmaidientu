@@ -4,6 +4,7 @@ namespace App\Modules\ThanhToan\Filament\Pages;
 
 use App\Filament\Resources\SanPham\Schemas\SanPhamForm;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\SoDienThoai;
 use App\Modules\Nen\Support\TienIch;
 use App\Modules\ThanhToan\Actions\GhiThanhToan;
 use App\Modules\ThanhToan\Models\ThanhToan;
@@ -66,7 +67,7 @@ class HoanTien extends Page implements HasTable
             ->columns([
                 TextColumn::make('don_hang_id')->label('Đơn')->formatStateUsing(fn (int $state): string => TienIch::ma($state)),
                 TextColumn::make('so_tien')->label('Cần hoàn')->alignEnd()->formatStateUsing(fn (int $state): string => TienIch::tien(-$state)),
-                TextColumn::make('ten_nguoi_nhan')->label('Khách')->description(fn (ThanhToan $record): ?string => $record->getAttribute('so_dien_thoai_nhan'))->wrap(),
+                TextColumn::make('ten_nguoi_nhan')->label('Khách')->description(fn (ThanhToan $record): ?string => SoDienThoai::hien($record->getAttribute('so_dien_thoai_nhan')))->wrap(),
                 TextColumn::make('ly_do')->label('Lý do')->wrap(),
                 TextColumn::make('created_at')->label('Từ lúc')->dateTime('d/m/Y H:i', SanPhamForm::MUI_GIO),
             ])

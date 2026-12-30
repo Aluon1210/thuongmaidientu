@@ -40,7 +40,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
         if ($user = Auth::user()) {
             $khach = DB::table('khach_hang')->where('tai_khoan_id', $user->id)->first();
             $this->ten = $khach->ten ?? $user->name;
-            $this->so_dien_thoai = $user->so_dien_thoai ?? $khach->so_dien_thoai ?? '';
+            $this->so_dien_thoai = SoDienThoai::hien($user->so_dien_thoai ?? $khach->so_dien_thoai ?? '');
             $this->dia_chi = $user->dia_chi ?? $khach->dia_chi ?? '';
         }
         // Chu khach da go truoc khi dang nhap hoac xac nhan email.
@@ -137,7 +137,6 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
             return;
         }
 
-        $this->so_dien_thoai = SoDienThoai::chuanHoa($this->so_dien_thoai);
         $noi = NoiGiao::choGio();
         $this->withValidator(fn ($v) => $v->after(function ($v) use ($noi) {
             if ($noi === null) {
@@ -147,13 +146,14 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
         $nguoiNhan = $this->validate(
             [
                 'ten' => ['required', 'string', 'max:255'],
-                'so_dien_thoai' => ['required', 'regex:'.SoDienThoai::DANG],
+                'so_dien_thoai' => ['required', 'string', SoDienThoai::luat()],
                 'dia_chi' => ['required', 'string', 'max:255'],
                 'ghi_chu' => ['nullable', 'string', 'max:255'],
             ],
-            ['so_dien_thoai.regex' => 'Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.'],
+            [],
             ['ten' => 'tên người nhận', 'so_dien_thoai' => 'số điện thoại', 'dia_chi' => 'địa chỉ giao', 'ghi_chu' => 'ghi chú'],
         );
+        $nguoiNhan['so_dien_thoai'] = SoDienThoai::chuanHoa($nguoiNhan['so_dien_thoai']);
 
         $daXem = $this->tongDaXem;
         unset($this->gio);

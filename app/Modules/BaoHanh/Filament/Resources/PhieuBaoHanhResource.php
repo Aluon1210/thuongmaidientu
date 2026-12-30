@@ -11,6 +11,7 @@ use App\Modules\BaoHanh\Models\PhieuBaoHanh;
 use App\Modules\Nen\Enums\OrgUnitType;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\SoDienThoai;
 use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
@@ -115,7 +116,8 @@ class PhieuBaoHanhResource extends Resource
                     ->searchable(query: fn (Builder $query, string $search): Builder => $query->where('id', preg_replace('/^BH/i', '', trim($search)))),
                 TextColumn::make('ten_hang')->label('Máy')->wrap()->searchable(),
                 TextColumn::make('so_seri')->label('Sê-ri')->searchable()->placeholder('—'),
-                TextColumn::make('so_dien_thoai_lien_he')->label('Điện thoại')->searchable(),
+                TextColumn::make('so_dien_thoai_lien_he')->label('Điện thoại')->formatStateUsing(fn (string $state): ?string => SoDienThoai::hien($state))
+                    ->searchable(query: fn (Builder $query, string $search): Builder => SoDienThoai::loc($query, 'so_dien_thoai_lien_he', $search)),
                 TextColumn::make('donVi.name')->label('Cửa hàng')->wrap(),
                 TextColumn::make('trang_thai')->label('Trạng thái')->badge()->formatStateUsing(fn (string $state): string => PhieuBaoHanh::TRANG_THAI[$state])
                     ->color(fn (string $state): string => match ($state) {
@@ -142,7 +144,8 @@ class PhieuBaoHanhResource extends Resource
             'ghi_chu_noi_bo' => 'Ghi chú nội bộ', 'ten_nguoi_nhan_lai' => 'Người nhận lại'];
         $entries = [TextEntry::make('trang_thai')->label('Trạng thái')->badge()->formatStateUsing(fn (string $state): string => PhieuBaoHanh::TRANG_THAI[$state])];
         foreach ($cot as $ten => $nhan) {
-            $entries[] = TextEntry::make($ten)->label($nhan)->placeholder('—');
+            $entry = TextEntry::make($ten)->label($nhan)->placeholder('—');
+            $entries[] = $ten === 'so_dien_thoai_lien_he' ? $entry->formatStateUsing(fn (string $state): ?string => SoDienThoai::hien($state)) : $entry;
         }
         foreach (['bao_hanh_den' => 'Bảo hành đến', 'ngay_hen_tra' => 'Hẹn trả'] as $ten => $nhan) {
             $entries[] = TextEntry::make($ten)->label($nhan)->date('d/m/Y')->placeholder('—');

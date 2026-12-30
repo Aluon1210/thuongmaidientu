@@ -54,13 +54,14 @@ class KhachHang extends Model
             if (! $khach->isDirty('so_dien_thoai')) {
                 return;
             }
-            $khach->so_dien_thoai = SoDienThoai::chuanHoa((string) $khach->so_dien_thoai);
+            $go = (string) $khach->so_dien_thoai;
+            $khach->so_dien_thoai = SoDienThoai::chuanHoa($go);
             if (! $khach->isDirty('so_dien_thoai')) {
                 return;
             }
 
             $loi = match (true) {
-                ! preg_match(SoDienThoai::DANG, $khach->so_dien_thoai) => 'Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.',
+                ! SoDienThoai::hopLe($go) => SoDienThoai::baoLoi($go),
                 $khach->exists && $khach->tai_khoan_id !== null => 'Khách đã có tài khoản trên trang web. Khách tự xác minh số mới trong tài khoản của mình.',
                 // Khong neu ten khach kia: co the nam ngoai pham vi cua nguoi sua.
                 self::query()->where('so_dien_thoai', $khach->so_dien_thoai)->whereKeyNot($khach->getKey())->exists() => 'Số điện thoại này đã thuộc một khách khác.',
@@ -142,16 +143,14 @@ class KhachHang extends Model
     }
 
     /**
-     * Tim theo mot phan so dien thoai; chap nhan khoang trang, dau cham va +84. O trong thi khong loc.
+     * Tim theo mot phan so dien thoai; chap nhan khoang trang, dau cham, +84 va dang trong nuoc cua nuoc khac. O trong thi khong loc.
      *
      * @param  Builder<KhachHang>  $query
      */
     public function scopeTimSo(Builder $query, string $tu): void
     {
-        $so = SoDienThoai::chuanHoa($tu);
-
-        if ($so !== '') {
-            $query->where('so_dien_thoai', 'like', '%'.addcslashes($so, '%_\\').'%');
+        if (SoDienThoai::chuanHoa($tu) !== '') {
+            SoDienThoai::loc($query, 'so_dien_thoai', $tu);
         }
     }
 

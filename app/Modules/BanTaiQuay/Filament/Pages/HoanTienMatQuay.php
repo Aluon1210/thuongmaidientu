@@ -8,6 +8,7 @@ use App\Modules\BanTaiQuay\Actions\HoanTienMat;
 use App\Modules\Nen\Actions\QuyTacDuyet;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\SoDienThoai;
 use App\Modules\Nen\Support\TienIch;
 use App\Modules\ThanhToan\Models\ThanhToan;
 use BackedEnum;
@@ -78,7 +79,7 @@ class HoanTienMatQuay extends Page implements HasTable
                 TextColumn::make('trang_thai')->label('Trạng thái')->badge()
                     ->formatStateUsing(fn (string $state): string => $state === 'da_duyet' ? 'Đã duyệt, đưa tiền' : 'Chờ duyệt, chưa đưa tiền')
                     ->color(fn (string $state): string => $state === 'da_duyet' ? 'success' : 'warning'),
-                TextColumn::make('ten_nguoi_nhan')->label('Khách')->description(fn (ThanhToan $record): ?string => $record->getAttribute('so_dien_thoai_nhan'))->wrap(),
+                TextColumn::make('ten_nguoi_nhan')->label('Khách')->description(fn (ThanhToan $record): ?string => SoDienThoai::hien($record->getAttribute('so_dien_thoai_nhan')))->wrap(),
                 TextColumn::make('ghi_chu')->label('Lý do')->wrap(),
                 TextColumn::make('cua_hang')->label('Cửa hàng')->wrap(),
                 TextColumn::make('nguoi_lap')->label('Người trả hàng'),

@@ -9,6 +9,7 @@ use App\Modules\KhachHang\Filament\Resources\KhachHang\Pages\ViewKhachHang;
 use App\Modules\KhachHang\Models\KhachHang;
 use App\Modules\KhachHang\Support\LichSuMua;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\SoDienThoai;
 use App\Modules\Nen\Support\TienIch;
 use BackedEnum;
 use Filament\Actions\EditAction;
@@ -78,7 +79,7 @@ class KhachHangResource extends Resource
             })
             ->columns([
                 TextColumn::make('ten')->label('Tên')->wrap()->extraAttributes(['translate' => 'no']),
-                TextColumn::make('so_dien_thoai')->label('Số điện thoại')
+                TextColumn::make('so_dien_thoai')->label('Số điện thoại')->formatStateUsing(fn (string $state): ?string => SoDienThoai::hien($state))
                     ->searchable(query: fn (Builder $query, string $search): Builder => $query->scopes(['timSo' => [$search]])),
                 TextColumn::make('dia_chi')->label('Địa chỉ')->placeholder('—')->wrap()->visibleFrom('md'),
             ])
@@ -90,6 +91,7 @@ class KhachHangResource extends Resource
         return $schema->columns(1)->components([
             TextInput::make('ten')->label('Tên khách')->required()->maxLength(255),
             TextInput::make('so_dien_thoai')->label('Số điện thoại')->tel()->required()->maxLength(20)
+                ->formatStateUsing(fn (?string $state): ?string => SoDienThoai::hien($state))
                 ->disabled(fn (?KhachHang $record): bool => $record?->tai_khoan_id !== null)
                 ->helperText(fn (?KhachHang $record): ?string => $record?->tai_khoan_id !== null
                     ? 'Khách đã có tài khoản trên trang web. Khách tự xác minh số mới trong tài khoản của mình.'
@@ -106,7 +108,7 @@ class KhachHangResource extends Resource
     {
         return $schema->columns(1)->components([
             Section::make('Thông tin')->columns(['default' => 1, 'md' => 3])->schema([
-                TextEntry::make('so_dien_thoai')->label('Số điện thoại')->url(fn (string $state): string => 'tel:'.$state)->color('primary'),
+                TextEntry::make('so_dien_thoai')->label('Số điện thoại')->formatStateUsing(fn (string $state): ?string => SoDienThoai::hien($state))->url(fn (string $state): string => 'tel:'.$state)->color('primary'),
                 TextEntry::make('email')->label('Email')->placeholder('—'),
                 TextEntry::make('diem')->label('Điểm')->state(fn (KhachHang $record): int => $record->diem())->numeric(thousandsSeparator: '.')->weight('bold')
                     ->color(fn (int $state): ?string => $state < 0 ? 'danger' : null)

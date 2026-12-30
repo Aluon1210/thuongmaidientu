@@ -22,13 +22,13 @@ class CreateNewUser implements CreatesNewUsers
      */
     public function create(array $input): User
     {
-        $input['so_dien_thoai'] = SoDienThoai::chuanHoa((string) ($input['so_dien_thoai'] ?? ''));
-
         Validator::make($input, [
             ...$this->profileRules(),
             ...$this->lienHeRules(),
             'password' => $this->passwordRules(),
         ])->validate();
+
+        $input['so_dien_thoai'] = SoDienThoai::chuanHoa($input['so_dien_thoai']);
 
         // Tran so tai khoan moi moi dia chi mang (VH-05); dem sau khi du lieu hop le.
         $khoa = 'dang-ky:ip:'.request()->ip();
