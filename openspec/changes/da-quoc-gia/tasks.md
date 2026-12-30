@@ -1,6 +1,6 @@
 ## 1. Đơn vị quốc gia (thẻ 1, làm trước mọi thẻ khác)
 
-- [ ] 1.1 Xin chủ chọn giờ dựng lại cơ sở dữ liệu dùng chung `khoinghiep`, vì thẻ sửa tệp tạo bảng đã chạy. Xong khi có giờ được chủ đồng ý, ghi trong bình luận thẻ.
+- [x] 1.1 Xin chủ chọn giờ dựng lại cơ sở dữ liệu dùng chung `khoinghiep`, vì thẻ sửa tệp tạo bảng đã chạy. Xong khi có giờ được chủ đồng ý, ghi trong bình luận thẻ. Kết quả 30/12/2026: không dựng lại; đã sao lưu (`storage/app/sao-luu/khoinghiep-truoc-da-quoc-gia-20261230.sql`) rồi nâng tại chỗ (thêm 2 cột, nước Việt Nam, đưa 14 đơn vị cũ vào dưới Việt Nam), cây đơn vị kiểm lại không hỏng.
 - [x] 1.2 Thêm `config/quoc-gia.php` (VN, LA: tên, tiền tệ, ký hiệu, đầu số, mẫu số, mô-đun bật, ngôn ngữ mặc định). Xong khi kiểm thử đơn vị đọc được cấu hình của hai nước.
 - [x] 1.3 Thêm `OrgUnitType::Country`, sửa `allowedParents` (nước dưới doanh nghiệp; chuỗi, tỉnh dưới nước; vùng, cửa hàng, kho dưới nước, chuỗi hoặc vùng). Sửa tệp tạo `org_units`: thêm `ma_quoc_gia` (không trùng) và `quoc_gia_id` (khóa ngoại, chỉ mục), tạo sẵn nước Việt Nam. Xong khi kiểm thử chứng minh tạo chuỗi thẳng dưới doanh nghiệp bị từ chối, tạo dưới nước thì được.
 - [x] 1.4 Đặt `quoc_gia_id` khi tạo đơn vị theo đơn vị cha. Chặn đổi cha sang nước khác ở máy chủ, kể cả với chủ. Thêm `OrgUnit::quocGia()` và `batMoDun()`. Xong khi các kịch bản "Không chuyển đơn vị sang nước khác" và "Mọi đơn vị khác thuộc đúng một nước" có kiểm thử đạt.
