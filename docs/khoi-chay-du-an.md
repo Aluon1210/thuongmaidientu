@@ -265,6 +265,7 @@ Ba tệp mẫu nằm trong `deploy/`: `nginx-khoinghiep.conf`, `khoinghiep-hang-
 - PHP **từ 8.4.1** (`php -v`; bản phân phối cũ hơn thì thêm kho gói PHP của Ondřej Surý) với `php8.4-fpm php8.4-cli php8.4-mysql php8.4-redis php8.4-intl php8.4-mbstring php8.4-xml php8.4-curl php8.4-zip php8.4-gd php8.4-bcmath`.
 - MariaDB **11.8** (bản đang dùng khi phát triển; lấy từ kho gói của MariaDB) kèm `mariadb-client`, Redis, nginx, Composer, Node 22, Git, `cron`, `certbot python3-certbot-nginx`.
 - Trong `php.ini` của FPM: `upload_max_filesize = 8M`, `post_max_size = 10M`, `display_errors = Off`.
+- Cũng trong `php.ini` của FPM, mở rộng OPcache: `opcache.enable = 1`, `opcache.memory_consumption = 256`, `opcache.interned_strings_buffer = 32`, `opcache.max_accelerated_files = 50000`, `opcache.validate_timestamps = 0`. Mức mặc định chỉ giữ 10.000 tệp, trong khi kho mã có khoảng 24.000 tệp PHP (đếm ngày 30/12/2026, tính cả gói chỉ dùng khi phát triển). Đầy chỗ thì PHP dịch lại mã ở mỗi yêu cầu: đo trên máy phát triển, trang bán hàng mất 0,7 giây, cho đủ chỗ thì còn 0,12–0,15 giây. Vì đã tắt kiểm tra tệp đổi (`validate_timestamps = 0`), mỗi lần cập nhật mã phải nạp lại FPM (mục 9.7), nếu không trang vẫn chạy mã cũ.
 - Tường lửa chỉ mở cổng SSH, 80 và 443. MariaDB và Redis chỉ nghe `127.0.0.1` (mặc định, giữ nguyên).
 
 Sau khi cài, cho các dịch vụ tự chạy khi khởi động máy:
@@ -404,6 +405,7 @@ sudo -u www-data php artisan migrate --force
 sudo -u www-data php artisan db:seed --force    # bổ sung quyền mới cho vai trò mẫu
 sudo -u www-data php artisan optimize
 sudo -u www-data php artisan filament:optimize
+sudo systemctl reload php8.4-fpm                # OPcache không tự đọc mã mới (mục 9.1)
 sudo -u www-data php artisan queue:restart
 sudo -u www-data php artisan up
 ```
@@ -413,7 +415,7 @@ Quay lui khi bản mới hỏng:
 1. `sudo -u www-data php artisan down`
 2. `git checkout <phiên bản đã ghi>`, rồi chạy lại `composer install`, `npm ci && npm run build` như trên.
 3. Nếu bản mới đã đổi cấu trúc dữ liệu: khôi phục cơ sở dữ liệu từ bản sao lưu vừa tạo (mục 8, bước 3–4). `migrate:rollback` **bị chặn ở `production`**. Dữ liệu phát sinh sau lúc sao lưu sẽ mất, nên giữ trang ở chế độ bảo trì cho tới khi kiểm xong bản mới.
-4. `optimize`, `queue:restart`, `up` như trên. Lần cập nhật sau chạy `git checkout main` trước `git pull`.
+4. `optimize`, nạp lại FPM, `queue:restart`, `up` như trên. Lần cập nhật sau chạy `git checkout main` trước `git pull`.
 
 ## 10. Nạp công ty và cửa hàng trên máy chủ thật (VH-03)
 
