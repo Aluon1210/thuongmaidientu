@@ -4,6 +4,7 @@ namespace App\Modules\DonTrucTuyen\Notifications;
 
 use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\DonHangResource;
 use App\Modules\DonTrucTuyen\Models\DonHang;
+use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Support\TienIch;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -47,7 +48,7 @@ class ThuChuyenCuaHang extends Notification implements ShouldQueue
                 ->subject('Đơn chuyển đến '.$don->ma())
                 ->greeting('Xin chào,')
                 ->line('Đơn '.$don->ma().' được chuyển đến '.$this->cuaHang.' và đang chờ xác nhận.')
-                ->line('Tổng tiền: '.TienIch::tien($don->tong_tien))
+                ->line('Tổng tiền: '.TienIch::tien($don->tong_tien, OrgUnit::tienTeCua($don->don_vi_id)))
                 ->action('Xem đơn '.$don->ma(), DonHangResource::getUrl('view', ['record' => $don->id], panel: 'admin'));
         }
 

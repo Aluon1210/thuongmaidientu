@@ -27,7 +27,7 @@
             <x-filament::section wire:key="don-{{ $d->id }}">
                 <div style="display: flex; flex-wrap: wrap; gap: .5rem 1rem; justify-content: space-between; align-items: baseline">
                     <strong>{{ $d->ma() }} · {{ $d->hoan_thanh_luc?->timezone('Asia/Ho_Chi_Minh')->format('H:i d/m') }}</strong>
-                    <strong>{{ \App\Modules\Nen\Support\TienIch::tien($d->tong_tien) }}</strong>
+                    <strong>{{ \App\Modules\Nen\Support\TienIch::tien($d->tong_tien, $this->tienTe()) }}</strong>
                 </div>
                 @if ($d->kenh === 'truc_tuyen')
                     <p style="margin-top: .5rem">Đặt trên trang web · {{ $d->daTraTruoc() ? 'đã chuyển khoản trước' : 'trả khi nhận hàng' }}</p>
@@ -46,7 +46,7 @@
                             <label wire:key="dong-{{ $m['id'] }}" style="display: flex; flex-wrap: wrap; gap: .25rem 1rem; justify-content: space-between; align-items: center">
                                 <span style="flex: 1 1 12rem">
                                     {{ $m['ten'] }}@if ($m['so_seri']) · <span translate="no">{{ $m['so_seri'] }}</span> @endif
-                                    <span style="display: block">{{ \App\Modules\Nen\Support\TienIch::tien($m['don_gia']) }} · còn trả được {{ $m['con'] }}</span>
+                                    <span style="display: block">{{ \App\Modules\Nen\Support\TienIch::tien($m['don_gia'], $this->tienTe()) }} · còn trả được {{ $m['con'] }}</span>
                                 </span>
                                 @if ($m['con'] > 0)
                                     <span style="width: 7rem">
@@ -77,8 +77,8 @@
                             @if (is_string($xem))
                                 <span style="color: var(--danger-600)">{{ $xem }}</span>
                             @else
-                                Tiền hoàn: {{ \App\Modules\Nen\Support\TienIch::tien($xem['hoan']) }}
-                                @if ($xem['hoan'] > 0) ({{ \App\Modules\BanTaiQuay\Filament\Pages\DoiTraHang::cachHoan($xem['khoan']) }}) @endif
+                                Tiền hoàn: {{ \App\Modules\Nen\Support\TienIch::tien($xem['hoan'], $this->tienTe()) }}
+                                @if ($xem['hoan'] > 0) ({{ \App\Modules\BanTaiQuay\Filament\Pages\DoiTraHang::cachHoan($xem['khoan'], $this->tienTe()) }}) @endif
                             @endif
                         </p>
 

@@ -6,6 +6,7 @@ use App\Modules\BaoCao\Support\BaoCaoBanHang;
 use App\Modules\Nen\Enums\OrgUnitType;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\TienIch;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -75,6 +76,11 @@ class ChiaChiTieuNhanVien extends Page implements HasTable
         return $id > 0 ? $this->dsCuaHang()->firstWhere('id', $id) : null;
     }
 
+    public function tienTe(): string
+    {
+        return OrgUnit::tienTeCua($this->donViDangChon()?->id);
+    }
+
     /** @return array{chi_tieu: ?int, da_chia: int} */
     public function tongHop(): array
     {
@@ -104,7 +110,7 @@ class ChiaChiTieuNhanVien extends Page implements HasTable
                     ->description(fn (User $record): ?string => $this->conLamTaiDay($record) ? $record->ma_nhan_vien : trim(($record->ma_nhan_vien ?? '').' · đã chuyển khỏi cửa hàng')),
                 TextColumn::make('chi_tieu')->label('Đã chia tháng này')->alignEnd()
                     ->state(fn (User $record): ?int => $this->donViDangChon() === null ? null : BaoCaoBanHang::chiTieuCuaNguoiTaiCuaHang($record, $this->donViDangChon(), self::thang()))
-                    ->formatStateUsing(fn (?int $state): string => $state === null ? 'Chưa chia' : number_format($state, 0, ',', '.').'đ'),
+                    ->formatStateUsing(fn (?int $state): string => $state === null ? 'Chưa chia' : TienIch::tien($state, $this->tienTe())),
             ])
             ->recordActions([$this->chia()]);
     }
@@ -125,7 +131,7 @@ class ChiaChiTieuNhanVien extends Page implements HasTable
             ->modalSubmitActionLabel('Lưu')
             ->fillForm(fn (User $record): array => ['so_tien' => $this->donViDangChon() === null ? null : BaoCaoBanHang::chiTieuCuaNguoiTaiCuaHang($record, $this->donViDangChon(), self::thang())])
             ->schema([
-                TextInput::make('so_tien')->label('Phần chia (đồng)')->integer()->minValue(0)->maxValue(1_000_000_000_000)->suffix('đ')->required(),
+                TextInput::make('so_tien')->label(fn (): string => 'Phần chia ('.TienIch::kyHieu($this->tienTe()).')')->integer()->minValue(0)->maxValue(1_000_000_000_000)->suffix(fn (): string => TienIch::kyHieu($this->tienTe()))->required(),
             ])
             ->action(function (User $record, array $data): void {
                 $donVi = $this->donViDangChon();

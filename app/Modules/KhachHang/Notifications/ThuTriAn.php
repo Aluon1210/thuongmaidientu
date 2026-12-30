@@ -56,7 +56,7 @@ class ThuTriAn extends Notification implements ShouldQueue
         $thu = match ($this->loai) {
             self::CAM_ON => $thu->subject('Cảm ơn bạn đã mua hàng')
                 ->line('Cảm ơn bạn đã mua hàng tại '.self::chu((string) ($c['cua_hang'] ?? '')).'.')
-                ->line('Đơn '.($c['ma_don'] ?? '').': '.TienIch::tien((int) ($c['tong_tien'] ?? 0)).'.'),
+                ->line('Đơn '.($c['ma_don'] ?? '').': '.TienIch::tien((int) ($c['tong_tien'] ?? 0), (string) ($c['tien_te'] ?? 'VND')).'.'),
             self::DAT_MOC => $thu->subject('Bạn đã đạt '.$so('moc').' điểm')
                 ->line('Cảm ơn bạn đã luôn đồng hành cùng chúng tôi. Bạn vừa đạt mốc **'.$so('moc').' điểm**.'),
             default => $thu->subject('Chúc mừng sinh nhật!')

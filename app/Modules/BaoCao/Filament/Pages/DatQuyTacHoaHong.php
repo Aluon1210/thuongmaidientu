@@ -7,6 +7,7 @@ use App\Models\SanPham;
 use App\Modules\BaoCao\Models\QuyTacHoaHong;
 use App\Modules\BaoCao\Support\KieuHoaHong;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\TienIch;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -144,7 +145,7 @@ class DatQuyTacHoaHong extends Page implements HasTable
             TextInput::make('phan_tram')->label('Phần trăm')->numeric()->minValue(0)->maxValue(100)->step(0.01)->suffix('%')
                 ->visible(fn (Get $get): bool => $get('kieu') !== KieuHoaHong::SoTien->value)
                 ->required(fn (Get $get): bool => $get('kieu') !== KieuHoaHong::SoTien->value),
-            TextInput::make('so_tien')->label('Số tiền')->integer()->minValue(0)->maxValue(1_000_000_000)->suffix('đ')
+            TextInput::make('so_tien')->label('Số tiền')->integer()->minValue(0)->maxValue(1_000_000_000)->suffix('₫')
                 ->visible(fn (Get $get): bool => $get('kieu') === KieuHoaHong::SoTien->value)
                 ->required(fn (Get $get): bool => $get('kieu') === KieuHoaHong::SoTien->value),
             DatePicker::make('ap_dung_tu')->label('Áp dụng từ ngày')->default(self::homNay()->toDateString())
@@ -177,7 +178,7 @@ class DatQuyTacHoaHong extends Page implements HasTable
 
         return $quyTac->kieu === KieuHoaHong::PhanTram
             ? number_format($quyTac->muc / 100, 2, ',', '.').'%'
-            : number_format($quyTac->muc, 0, ',', '.').'đ/sp';
+            : TienIch::tien($quyTac->muc).'/sp';
     }
 
     private static function homNay(): CarbonImmutable

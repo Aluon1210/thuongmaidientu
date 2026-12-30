@@ -99,7 +99,7 @@ class DoanhSoTheoNguoiBanTest extends TestCase
 
         $this->actingAs($toi->workAt($this->unit('A01')));
         Livewire::test(DoanhSoCuaToi::class)->assertOk()
-            ->assertSee('150.000đ')->assertDontSee('999.000đ');
+            ->assertSee('150.000 ₫')->assertDontSee('999.000 ₫');
     }
 
     public function test_chi_quan_ly_co_quyen_moi_thay_bang_theo_nhan_vien(): void
@@ -157,7 +157,7 @@ class DoanhSoTheoNguoiBanTest extends TestCase
 
         $this->actingAs($toi);
         Livewire::test(DoanhSoCuaToi::class)->assertOk()
-            ->assertSee('150.000đ')->assertDontSee('999.000đ')->assertDontSee('888.000đ');
+            ->assertSee('150.000 ₫')->assertDontSee('999.000 ₫')->assertDontSee('888.000 ₫');
     }
 
     /** Chua ban gi trong ky thi thay 0, khong phai lay nham so cua nguoi khac. */
@@ -167,7 +167,7 @@ class DoanhSoTheoNguoiBanTest extends TestCase
         $this->don($this->nguoi('chu@example.com'), 999_000, '2026-12-10 03:00:00');
 
         $this->actingAs($toi);
-        Livewire::test(DoanhSoCuaToi::class)->assertOk()->assertSee('0đ')->assertDontSee('999.000đ');
+        Livewire::test(DoanhSoCuaToi::class)->assertOk()->assertSee('0 ₫')->assertDontSee('999.000 ₫');
     }
 
     public function test_quyen_truy_cap_can_co_phan_cong_dang_lam(): void

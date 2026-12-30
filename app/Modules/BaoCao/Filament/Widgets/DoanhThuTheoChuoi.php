@@ -50,7 +50,7 @@ class DoanhThuTheoChuoi extends TableWidget
             ->columns([
                 TextColumn::make('name')->label('Chuỗi'),
                 TextColumn::make('so_don')->label('Đơn bán')->alignEnd(),
-                TextColumn::make('doanh_thu')->label('Doanh thu')->alignEnd()->formatStateUsing(fn (int|string $state): string => TienIch::tien($state)),
+                TextColumn::make('doanh_thu')->label('Doanh thu')->alignEnd()->formatStateUsing(fn (int|string $state): string => TienIch::tien($state, $this->tienTe())),
             ]);
     }
 

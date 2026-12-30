@@ -2,9 +2,12 @@
 
 namespace App\Modules\BaoCao\Filament\Pages;
 
+use App\Filament\Concerns\CoChonNuoc;
 use App\Modules\BaoCao\Support\BaoCaoBanHang;
 use App\Modules\Nen\Enums\OrgUnitType;
+use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\PhamViTien;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Pages\Page;
@@ -20,6 +23,8 @@ use UnitEnum;
  */
 class DoanhSoCuaToi extends Page
 {
+    use CoChonNuoc;
+
     protected static ?string $slug = 'doanh-so-cua-toi';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBanknotes;
@@ -49,6 +54,19 @@ class DoanhSoCuaToi extends Page
         return $user !== null && $user->is_active && $user->assignments()->exists();
     }
 
+    protected function getHeaderActions(): array
+    {
+        return [$this->chonNuoc()];
+    }
+
+    public function tienTe(): string
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        return PhamViTien::tienTe($user);
+    }
+
     /** @return array<string, mixed> */
     public function loc(): array
     {
@@ -62,7 +80,7 @@ class DoanhSoCuaToi extends Page
         $user = Auth::user();
 
         $hang = BaoCaoBanHang::theoNguoiBan(
-            BaoCaoBanHang::donHoanThanh($this->loc()),
+            PhamViTien::loc(BaoCaoBanHang::donHoanThanh($this->loc()), $user, 'don_hang.don_vi_id'),
             User::query()->whereKey($user->id),
         )->firstOrFail();
 
@@ -97,7 +115,7 @@ class DoanhSoCuaToi extends Page
     /**
      * % đạt chỉ tiêu của cửa hàng đang quản lý tháng này; null nếu không giữ quyền hoặc không quản lý một cửa hàng.
      *
-     * @return array{ten: string, doanh_thu: int, chi_tieu: ?int, phan_tram: ?float}|null
+     * @return array{ten: string, tien_te: string, doanh_thu: int, chi_tieu: ?int, phan_tram: ?float}|null
      */
     public function chiTieuCuaHangDangQuanLy(): ?array
     {
@@ -118,6 +136,6 @@ class DoanhSoCuaToi extends Page
         $doanhThu = BaoCaoBanHang::doanhThuCuaHangThang($donVi, $thang);
         $chiTieu = BaoCaoBanHang::chiTieuCuaHang($donVi, $thang);
 
-        return ['ten' => $donVi->name, 'doanh_thu' => $doanhThu, 'chi_tieu' => $chiTieu, 'phan_tram' => BaoCaoBanHang::phanTramDat($doanhThu, $chiTieu)];
+        return ['ten' => $donVi->name, 'tien_te' => OrgUnit::tienTeCua($donVi->id), 'doanh_thu' => $doanhThu, 'chi_tieu' => $chiTieu, 'phan_tram' => BaoCaoBanHang::phanTramDat($doanhThu, $chiTieu)];
     }
 }

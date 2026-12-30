@@ -6,6 +6,7 @@ use App\Filament\Resources\SanPham\SanPhamResource;
 use App\Filament\Resources\SanPham\Schemas\SanPhamForm;
 use App\Models\NhomHang;
 use App\Models\SanPham;
+use App\Modules\Nen\Support\TienIch;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Support\Icons\Heroicon;
@@ -45,7 +46,7 @@ class SanPhamTable
                 TextColumn::make('nhomHang.ten')->label('Nhóm')->placeholder('—'),
                 TextColumn::make('bien_the_min_gia_ban')
                     ->label('Giá từ')
-                    ->formatStateUsing(fn (int|string $state): string => number_format((int) $state, 0, ',', '.').'đ'),
+                    ->formatStateUsing(fn (int|string $state): string => TienIch::tien($state)),
                 TextColumn::make('bien_the_count')->label('Biến thể'),
                 TextColumn::make('trang_thai')
                     ->label('Trạng thái')

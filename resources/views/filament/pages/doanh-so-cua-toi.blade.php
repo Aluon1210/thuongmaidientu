@@ -28,23 +28,23 @@
 
     @php($cuaToi = $this->cuaToi())
     <p role="status">
-        Bạn đã bán <b>{{ $cuaToi['so_don'] }} đơn</b>, doanh số <b>{{ number_format($cuaToi['tien'], 0, ',', '.') }}đ</b> trong kỳ này
+        Bạn đã bán <b>{{ $cuaToi['so_don'] }} đơn</b>, doanh số <b>{{ \App\Modules\Nen\Support\TienIch::tien($cuaToi['tien'], $this->tienTe()) }}</b> trong kỳ này
         (đã trừ hàng trả lại).
     </p>
 
     @php($chiTieuCaNhan = $this->chiTieuCaNhan())
     <p role="status">
         @if ($chiTieuCaNhan['chi_tieu'] === null)
-            Chỉ tiêu tháng này: <b>chưa được chia</b>. Doanh số cá nhân tháng này: <b>{{ number_format($chiTieuCaNhan['doanh_so'], 0, ',', '.') }}đ</b>.
+            Chỉ tiêu tháng này: <b>chưa được chia</b>. Doanh số cá nhân tháng này: <b>{{ \App\Modules\Nen\Support\TienIch::tien($chiTieuCaNhan['doanh_so'], $this->tienTe()) }}</b>.
         @else
-            Chỉ tiêu tháng này: <b>{{ number_format($chiTieuCaNhan['chi_tieu'], 0, ',', '.') }}đ</b>,
-            đã đạt <b>{{ number_format($chiTieuCaNhan['doanh_so'], 0, ',', '.') }}đ</b>
+            Chỉ tiêu tháng này: <b>{{ \App\Modules\Nen\Support\TienIch::tien($chiTieuCaNhan['chi_tieu'], $this->tienTe()) }}</b>,
+            đã đạt <b>{{ \App\Modules\Nen\Support\TienIch::tien($chiTieuCaNhan['doanh_so'], $this->tienTe()) }}</b>
             (<b>{{ $chiTieuCaNhan['phan_tram'] === null ? '—' : number_format($chiTieuCaNhan['phan_tram'], 1) }}%</b>).
         @endif
     </p>
 
     <p role="status">
-        Hoa hồng tạm tính tháng này: <b>{{ number_format($this->hoaHongThangNay(), 0, ',', '.') }}đ</b>.
+        Hoa hồng tạm tính tháng này: <b>{{ \App\Modules\Nen\Support\TienIch::tien($this->hoaHongThangNay(), $this->tienTe()) }}</b>.
         Có thể giảm khi khách trả hàng.
     </p>
 
@@ -53,10 +53,10 @@
         <p role="status">
             Cửa hàng {{ $chiTieuCuaHang['ten'] }} (bạn đang quản lý) —
             @if ($chiTieuCuaHang['chi_tieu'] === null)
-                chưa đặt chỉ tiêu tháng này. Doanh thu tháng này: <b>{{ number_format($chiTieuCuaHang['doanh_thu'], 0, ',', '.') }}đ</b>.
+                chưa đặt chỉ tiêu tháng này. Doanh thu tháng này: <b>{{ \App\Modules\Nen\Support\TienIch::tien($chiTieuCuaHang['doanh_thu'], $chiTieuCuaHang['tien_te']) }}</b>.
             @else
-                chỉ tiêu <b>{{ number_format($chiTieuCuaHang['chi_tieu'], 0, ',', '.') }}đ</b>,
-                đã đạt <b>{{ number_format($chiTieuCuaHang['doanh_thu'], 0, ',', '.') }}đ</b>
+                chỉ tiêu <b>{{ \App\Modules\Nen\Support\TienIch::tien($chiTieuCuaHang['chi_tieu'], $chiTieuCuaHang['tien_te']) }}</b>,
+                đã đạt <b>{{ \App\Modules\Nen\Support\TienIch::tien($chiTieuCuaHang['doanh_thu'], $chiTieuCuaHang['tien_te']) }}</b>
                 (<b>{{ $chiTieuCuaHang['phan_tram'] === null ? '—' : number_format($chiTieuCuaHang['phan_tram'], 1) }}%</b>).
             @endif
         </p>

@@ -41,7 +41,7 @@ class SoSanhCuaHang extends TableWidget
             ->columns([
                 TextColumn::make('hang')->label('Hạng')->rowIndex(),
                 TextColumn::make('name')->label('Cửa hàng')->description(fn (OrgUnit $record): string => $record->code)->wrap(),
-                TextColumn::make('doanh_thu')->label('Doanh thu')->alignEnd()->formatStateUsing(fn (int|string $state): string => TienIch::tien($state)),
+                TextColumn::make('doanh_thu')->label('Doanh thu')->alignEnd()->formatStateUsing(fn (int|string $state): string => TienIch::tien($state, $this->tienTe())),
                 TextColumn::make('so_ky_truoc')
                     ->label('So kỳ trước')
                     ->alignEnd()
@@ -55,7 +55,7 @@ class SoSanhCuaHang extends TableWidget
                     ->alignEnd()
                     ->state(fn (OrgUnit $record): ?string => (int) $record->getAttribute('so_don') === 0
                         ? null
-                        : TienIch::tien(intdiv((int) $record->getAttribute('doanh_thu'), (int) $record->getAttribute('so_don'))))
+                        : TienIch::tien(intdiv((int) $record->getAttribute('doanh_thu'), (int) $record->getAttribute('so_don')), $this->tienTe()))
                     ->placeholder('—'),
                 TextColumn::make('don_cho')->label('Đơn chờ xác nhận')->alignEnd()
                     ->color(fn (int|string $state): string => (int) $state > 0 ? 'warning' : 'gray'),

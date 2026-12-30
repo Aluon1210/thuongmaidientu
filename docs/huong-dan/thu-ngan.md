@@ -7,7 +7,7 @@ Mỗi ngày làm theo thứ tự: **Vào làm → Mở ca → Bán hàng → Đ�
 
 1. Đếm tiền lẻ đang có trong két.
 2. Bấm **Ca làm** ở menu.
-3. Gõ số tiền vừa đếm vào ô **Tiền đầu ca (đồng)**. Két không có tiền thì gõ 0.
+3. Gõ số tiền vừa đếm vào ô **Tiền đầu ca (₫)**. Két không có tiền thì gõ 0.
 4. Bấm **Mở ca**.
 
 ![Mở ca](anh/thu-ngan-01-mo-ca.jpg)
@@ -48,7 +48,7 @@ Giảm **quá 20% tiền hàng** hoặc **quá 500.000đ** (chủ đổi đượ
 
 ### Thu tiền mặt
 
-1. Gõ số tiền khách đưa vào **Tiền mặt khách đưa (đồng)**.
+1. Gõ số tiền khách đưa vào **Tiền mặt khách đưa (₫)**.
 2. Đọc dòng **Tiền thối** (hoặc **Còn thiếu**).
 3. Bấm **Thu tiền** một lần.
 
@@ -132,7 +132,7 @@ Người giao nộp tiền về: vào **Ca làm**, mục **Tiền thu hộ chưa
 ## 6. Đóng ca, đếm két
 
 1. Bấm **Ca làm**.
-2. Đếm **toàn bộ** tiền mặt trong két (cả tiền đầu ca), gõ vào **Tiền đếm được (đồng)**.
+2. Đếm **toàn bộ** tiền mặt trong két (cả tiền đầu ca), gõ vào **Tiền đếm được (₫)**.
 3. Máy báo **Khớp**, **thừa** hoặc **thiếu**. Thừa thiếu thì đếm lại; vẫn lệch thì ghi vào **Ghi chú**.
 4. Bấm **Đóng ca** → **Xác nhận**. Đóng rồi không sửa được số đã đếm.
 5. Giao tiền cho quản lý theo quy định cửa hàng. Ca chờ quản lý xác nhận.

@@ -135,7 +135,7 @@ class TraHangDonTrucTuyenTest extends TestCase
         $khoan = DB::table('thanh_toan')->where('don_hang_id', $tra->id)->sole();
         $this->assertSame(['chuyen_khoan', 'cho_thanh_toan', -100_000], [$khoan->hinh_thuc, $khoan->trang_thai, (int) $khoan->so_tien]);
         $this->assertSame('0912345678', $tra->getAttribute('so_dien_thoai_nhan'));
-        Livewire::test(DonTrongCa::class)->assertSee('Chuyển khoản 100.000đ (chờ duyệt)');
+        Livewire::test(DonTrongCa::class)->assertSee('Chuyển khoản 100.000 ₫ (chờ duyệt)');
         $this->assertTrue(app(GhiThanhToan::class)->daHoan((int) $khoan->id, $this->thuNgan, 'HOAN1'));
 
         $this->biTuChoi(fn () => $this->tra($don, 1, 'vi_dien_tu'), 'don');
@@ -197,7 +197,7 @@ class TraHangDonTrucTuyenTest extends TestCase
         Livewire::test(DoiTraHang::class)
             ->set('tuKhoa', '0912345678')->call('tim')->assertSee($don->ma())->assertSee('đã chuyển khoản trước')
             ->call('chon', $don->id)->assertSee('Hoàn tiền bằng')
-            ->set("so.{$dong}", '1')->assertSee('Tiền hoàn: 100.000đ')
+            ->set("so.{$dong}", '1')->assertSee('Tiền hoàn: 100.000 ₫')
             ->set('lyDo', 'Khách đổi ý')
             ->callAction('traHang')
             ->assertSee('Chờ người duyệt chuyển khoản lại khách');

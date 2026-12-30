@@ -3,9 +3,13 @@
 namespace App\Modules\BaoCao\Filament\Exports;
 
 use App\Modules\BaoCao\Models\HoaHong;
+use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\PhamViTien;
+use App\Modules\Nen\Support\TienIch;
 use Filament\Actions\Exports\ExportColumn;
 use Filament\Actions\Exports\Exporter;
 use Filament\Actions\Exports\Models\Export;
+use Illuminate\Support\Facades\Auth;
 use OpenSpout\Common\Entity\Cell\NumericCell;
 use OpenSpout\Common\Entity\Cell\StringCell;
 use OpenSpout\Common\Entity\Row;
@@ -25,11 +29,15 @@ class HoaHongExporter extends Exporter
 
     public static function getColumns(): array
     {
+        /** @var User $user */
+        $user = Auth::user();
+        $ky = TienIch::kyHieu(PhamViTien::tienTe($user));
+
         return [
             ExportColumn::make('nhan_vien')->label('Nhân viên'),
             ExportColumn::make('cua_hang')->label('Cửa hàng'),
-            ExportColumn::make('doanh_so')->label('Doanh số'),
-            ExportColumn::make('tien_hoa_hong')->label('Hoa hồng'),
+            ExportColumn::make('doanh_so')->label("Doanh số ({$ky})"),
+            ExportColumn::make('tien_hoa_hong')->label("Hoa hồng ({$ky})"),
         ];
     }
 

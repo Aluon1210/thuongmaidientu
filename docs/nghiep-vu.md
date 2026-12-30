@@ -78,6 +78,7 @@ Doanh nghiệp
 - **Mỗi đơn vị (trừ doanh nghiệp) thuộc đúng một nước và không bao giờ chuyển sang nước khác**, kể cả chủ làm. Muốn mở cửa hàng ở nước khác thì đóng cửa hàng cũ và tạo cửa hàng mới. Mã nước của đơn vị quốc gia cũng không đổi.
 - **Giám đốc nước** là người được phân công tại đơn vị quốc gia: thấy mọi đơn vị, nhân viên, tồn, đơn và báo cáo của nước mình, không thấy nước khác.
 - Tiền tệ, đầu số điện thoại và mô-đun bật theo nước ghi trong `config/quoc-gia.php`.
+- **Tiền theo nước, không quy đổi tỷ giá:** Việt Nam dùng đồng (₫), Lào dùng kíp (₭). Chứng từ lấy tiền tệ từ nước của đơn vị; mọi số tiền hiện kèm ký hiệu (`1.250.000 ₭`), cả trên hóa đơn, thư và tệp xuất. Không tổng nào cộng đồng với kíp: bảng tổng quan, xếp hạng, doanh số, hoa hồng, giá trị tồn và công nợ luôn tính trong một nước. Người có phạm vi từ hai nước thấy ô "Nước" trên trang để chuyển (mặc định nước đầu tiên, nhớ trong phiên đăng nhập); người chỉ thấy một nước không thấy ô này. Chi tiêu tính hạng thẻ thành viên chỉ tính đơn ở Việt Nam.
 - **Quản lý theo tỉnh, xuyên chuỗi:** mỗi cửa hàng (vẫn nằm trong chuỗi của nó) được **chủ** gắn vào một tỉnh cùng nước. Người làm tại đơn vị tỉnh thấy mọi cửa hàng gắn với tỉnh đó, của mọi chuỗi, và coi chúng là đơn vị cấp dưới khi phân công (bổ nhiệm được quản lý cửa hàng). Họ sửa được thông tin cửa hàng nhưng không tạo, chuyển hay xóa đơn vị. Tỉnh còn cửa hàng thì không xóa được.
 - Mỗi đơn vị có **tên, mã ngắn không trùng** (ví dụ `A01`, dùng trên hóa đơn và phiếu kho), điện thoại, địa chỉ.
 - **Cửa hàng và kho có tọa độ** (vĩ độ, kinh độ), dán thẳng từ Google Maps. Tọa độ dùng để tìm cửa hàng gần khách nhất.
@@ -177,7 +178,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 *(Giai đoạn 3)*
 
 - **Nguồn hàng:** cửa hàng tự nhập từ nhà cung cấp, **và** kho chuỗi nhập rồi chia về cửa hàng.
-- **Nhà cung cấp và công nợ:** theo dõi số tiền còn nợ từng nhà cung cấp. Nợ tính chung toàn công ty từ phiếu nhập đã hoàn thành (gồm thuế) trừ phiếu chi; xem và ghi phiếu chi cần quyền và đang làm ở cấp công ty; không chi quá số nợ; không lấy tiền từ két. Phiếu chi không sửa, chỉ chủ xóa được khi ghi nhầm. Danh sách nhà cung cấp có cột còn nợ; trang công nợ của từng nhà cung cấp hiện đã nhập, đã trả, còn nợ, hai bảng lịch sử và nút ghi phiếu chi.
+- **Nhà cung cấp và công nợ:** theo dõi số tiền còn nợ từng nhà cung cấp. Nợ tính riêng từng nước từ phiếu nhập đã hoàn thành (gồm thuế) trừ phiếu chi của nước đó (phiếu chi ghi ở đơn vị quốc gia đang xem); xem và ghi phiếu chi cần quyền và đang làm ở cấp công ty; không chi quá số nợ; không lấy tiền từ két. Phiếu chi không sửa, chỉ chủ xóa được khi ghi nhầm. Danh sách nhà cung cấp có cột còn nợ; trang công nợ của từng nhà cung cấp hiện đã nhập, đã trả, còn nợ, hai bảng lịch sử và nút ghi phiếu chi.
 - **Danh sách nhà cung cấp dùng chung toàn công ty:** xem theo quyền; thêm, sửa, xóa cần quyền và đang làm ở cấp công ty. Ngừng hợp tác thì tắt. Đã có phiếu nhập hoặc phiếu chi thì không xóa được.
 - **Phiếu chờ duyệt** (KHO-07): phiếu nhập, chuyển kho, kiểm kê đang chờ gom ở trang "Chờ duyệt" (`/admin/cho-duyet`), có số đếm trên trình đơn; người duyệt được báo chuông khi có phiếu mới.
 - **Màn hình phiếu nhập:** lập bản nháp bằng cách quét mã hoặc tìm tên, gõ giá chưa thuế, xem trước tiền thuế và tổng, rồi hoàn thành để hàng vào kho. Phiếu vượt hạn mức thì chờ duyệt: người được duyệt bấm Duyệt hoặc Từ chối kèm lý do, người lập thấy lý do trên phiếu bị trả về. Phiếu đã hoàn thành chỉ xem.
@@ -335,12 +336,12 @@ Hệ thống › Giám sát truy cập, chỉ chủ doanh nghiệp. Xem lượt 
 | Thu ngân | không xem tổng quan, được xem đơn hàng | đơn chờ xác nhận và đang giao |
 | Thủ kho | không xem tổng quan, được xem sổ kho | hàng hết và sắp hết, chỉ có số lượng; cửa hàng chưa kiểm kê |
 
-Người có quyền xem tổng quan lọc được theo kỳ và theo đơn vị. Số theo kỳ: doanh thu (cùng cách tính với xếp hạng cửa hàng), lãi gộp, số đơn bán, doanh thu theo chuỗi, hàng bán chạy. Số hiện tại: đơn chờ, giá trị tồn kho theo giá vốn bình quân, hàng hết và sắp hết.
+Người có quyền xem tổng quan lọc được theo kỳ và theo đơn vị; thấy từ hai nước thì chọn thêm nước, mọi số tiền chỉ của nước đó. Số theo kỳ: doanh thu (cùng cách tính với xếp hạng cửa hàng), lãi gộp, số đơn bán, doanh thu theo chuỗi, hàng bán chạy. Số hiện tại: đơn chờ, giá trị tồn kho theo giá vốn bình quân, hàng hết và sắp hết.
 
 - **Lãi gộp** = doanh thu đã tách thuế GTGT theo thuế suất từng dòng hàng lúc bán (mã `KCT`, `KKKNT` tính 0%; giảm giá và tiền trừ điểm của đơn chia theo tỷ lệ từng dòng), trừ giá vốn. Cùng cơ sở chưa thuế với giá vốn nên phản ánh đúng lãi thật (thẻ BC-06). Ô "Doanh thu" vẫn gồm thuế, trùng cách tính của xếp hạng cửa hàng.
 - **Sắp hết** là còn không quá mức tồn tối thiểu. Đặt mức ở trang "Mức tồn tối thiểu"; mức 0 thì chỉ báo khi đã hết.
 - **Chờ duyệt** (thẻ BC-05): số phiếu nhập, chuyển kho, kiểm kê đang chờ người xem duyệt, chỉ hiện với người có quyền duyệt chứng từ; bấm vào mở trang "Chờ duyệt". Theo nơi đang làm, không theo bộ lọc đơn vị và kỳ, để luôn bằng số dòng ở trang đó.
-- **Doanh thu theo ngày** (thẻ BC-04): biểu đồ đường, một cột mỗi ngày trong kỳ theo giờ Việt Nam, ngày chưa bán hiện 0đ; kèm đường kỳ liền trước cùng độ dài để so sánh theo số ngày kể từ đầu kỳ, không theo ngày lịch. Chỉ hiện với người thấy được ô "Doanh thu". Ô "Doanh thu" ghi thêm % so với kỳ liền trước cùng độ dài; kỳ trước bằng 0 thì không hiện %.
+- **Doanh thu theo ngày** (thẻ BC-04): biểu đồ đường, một cột mỗi ngày trong kỳ theo giờ Việt Nam, ngày chưa bán hiện 0; kèm đường kỳ liền trước cùng độ dài để so sánh theo số ngày kể từ đầu kỳ, không theo ngày lịch. Chỉ hiện với người thấy được ô "Doanh thu". Ô "Doanh thu" ghi thêm % so với kỳ liền trước cùng độ dài; kỳ trước bằng 0 thì không hiện %.
 
 ---
 

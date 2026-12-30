@@ -82,7 +82,7 @@ class QuetHoTest extends TestCase
         $this->assertSame([$this->op => 2], Cache::get($this->khoa()));
 
         $this->actingAs($this->lamViec(self::QUAY, 'A02'));
-        $quay->call('$refresh')->assertSee('240.000đ')->assertSee('Thu Ngân A01')->assertSee('quét bằng điện thoại');
+        $quay->call('$refresh')->assertSee('240.000 ₫')->assertSee('Thu Ngân A01')->assertSee('quét bằng điện thoại');
     }
 
     public function test_khac_cua_hang_khong_quyen_ma_ngung_hoac_dong_ca_deu_bi_tu_choi(): void

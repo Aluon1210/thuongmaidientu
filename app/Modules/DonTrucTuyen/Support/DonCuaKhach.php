@@ -54,7 +54,7 @@ final class DonCuaKhach
             ->select([
                 'don_hang.id', 'don_hang.kenh', 'don_hang.trang_thai', 'don_hang.don_goc_id', 'don_hang.nguoi_tao_id', 'don_hang.tong_tien',
                 'don_hang.tien_giam_gia', 'don_hang.tien_tru_diem', 'don_hang.ten_nguoi_nhan', 'don_hang.so_dien_thoai_nhan', 'don_hang.dia_chi_giao',
-                'don_hang.ghi_chu', 'don_hang.created_at', 'org_units.name as cua_hang',
+                'don_hang.ghi_chu', 'don_hang.created_at', 'don_hang.don_vi_id', 'org_units.name as cua_hang',
             ]);
     }
 

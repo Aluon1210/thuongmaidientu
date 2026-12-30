@@ -143,7 +143,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Tài khoản')] class extends Compon
                     $duocBan = $nguoi->can(CaLamViec::QUYEN);
                     $dangLam = app(ChamCong::class)->dangMo($nguoi);
                     $noiLam = $nguoi->activeUnit();
-                    $tien = fn (int $so): string => number_format($so, 0, ',', '.').' đ';
+                    $tien = fn (int $so, ?string $tienTe = null): string => \App\Modules\Nen\Support\TienIch::tien($so, $tienTe ?? $cv['tien_te']);
                 @endphp
                 <section class="the" aria-labelledby="cong-viec">
                     <h2 id="cong-viec">Công việc của tôi</h2>
@@ -169,7 +169,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Tài khoản')] class extends Compon
                     </div>
 
                     @if ($cv['ca'])
-                        <p>Ca đang mở ở <b>{{ $cv['ca']['cua_hang'] }}</b> từ {{ $cv['ca']['mo_luc'] }}. Tiền đầu ca {{ $tien($cv['ca']['tien_dau_ca']) }}, tiền mặt đã thu trong ca <b class="so">{{ $tien($cv['ca']['da_thu']) }}</b>.</p>
+                        <p>Ca đang mở ở <b>{{ $cv['ca']['cua_hang'] }}</b> từ {{ $cv['ca']['mo_luc'] }}. Tiền đầu ca {{ $tien($cv['ca']['tien_dau_ca'], $cv['ca']['tien_te']) }}, tiền mặt đã thu trong ca <b class="so">{{ $tien($cv['ca']['da_thu'], $cv['ca']['tien_te']) }}</b>.</p>
                     @elseif ($duocBan)
                         <p class="phu">Bạn chưa mở ca. Mở ca trước khi bán hàng.</p>
                     @endif

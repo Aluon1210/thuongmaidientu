@@ -12,11 +12,11 @@
 
 ## 2. Tiền theo nước (thẻ 2, sau thẻ 1)
 
-- [ ] 2.1 `TienIch::tien($so, $tienTe)` hiện "₫" hoặc "₭". Rà 52 tệp đang gọi, truyền tiền tệ lấy từ đơn vị của chứng từ (màn hình, hóa đơn in, thư, tệp xuất). Xong khi kiểm thử định dạng hai tiền tệ đạt, và lệnh tìm không còn chỗ gọi nào ngoài vùng chỉ có ở Việt Nam mà thiếu tiền tệ.
-- [ ] 2.2 Thêm cách lọc chung theo nước (`PhamViTien::nuoc` hoặc tên tương đương): kiểm tra nước có trong phạm vi người xem, trả danh sách đơn vị của nước đó, lưu lựa chọn của chủ trong phiên đăng nhập. Xong khi có kiểm thử cho người một nước, người nhiều nước và người gửi thẳng nước ngoài phạm vi.
-- [ ] 2.3 Chuyển `SoLieuTongQuan`, `BaoCaoBanHang`, xếp hạng cửa hàng, `ChiaChiTieuNhanVien`, `CongNoNhaCungCap` và giá trị tồn sang lọc theo nước. Thêm ô chọn nước, chỉ hiện khi phạm vi có từ hai nước. Xong khi kiểm thử với dữ liệu hai nước chứng minh không có tổng nào gộp đồng với kíp, và kiểm thử cũ của bảng tổng quan vẫn đạt.
-- [ ] 2.4 Đi lại trên trình duyệt: chủ đổi nước ở bảng tổng quan; quản lý chuỗi không thấy ô chọn nước; nước chưa có số liệu hiện 0 kèm ký hiệu. Ghi kết quả vào `design.md`.
-- [ ] 2.5 Sửa `docs/nghiep-vu.md` (tiền tệ theo nước, không quy đổi tỷ giá) và hướng dẫn sử dụng của bảng tổng quan nếu có nhắc tới đồng. Xong khi tài liệu khớp với màn hình.
+- [x] 2.1 `TienIch::tien($so, $tienTe)` hiện "₫" hoặc "₭". Rà 52 tệp đang gọi, truyền tiền tệ lấy từ đơn vị của chứng từ (màn hình, hóa đơn in, thư, tệp xuất). Xong khi kiểm thử định dạng hai tiền tệ đạt, và lệnh tìm không còn chỗ gọi nào ngoài vùng chỉ có ở Việt Nam mà thiếu tiền tệ.
+- [x] 2.2 Thêm cách lọc chung theo nước (`PhamViTien::nuoc` hoặc tên tương đương): kiểm tra nước có trong phạm vi người xem, trả danh sách đơn vị của nước đó, lưu lựa chọn của chủ trong phiên đăng nhập. Xong khi có kiểm thử cho người một nước, người nhiều nước và người gửi thẳng nước ngoài phạm vi.
+- [x] 2.3 Chuyển `SoLieuTongQuan`, `BaoCaoBanHang`, xếp hạng cửa hàng, `ChiaChiTieuNhanVien`, `CongNoNhaCungCap` và giá trị tồn sang lọc theo nước. Thêm ô chọn nước, chỉ hiện khi phạm vi có từ hai nước. Xong khi kiểm thử với dữ liệu hai nước chứng minh không có tổng nào gộp đồng với kíp, và kiểm thử cũ của bảng tổng quan vẫn đạt.
+- [x] 2.4 Đi lại trên trình duyệt: chủ đổi nước ở bảng tổng quan; quản lý chuỗi không thấy ô chọn nước; nước chưa có số liệu hiện 0 kèm ký hiệu. Ghi kết quả vào `design.md`.
+- [x] 2.5 Sửa `docs/nghiep-vu.md` (tiền tệ theo nước, không quy đổi tỷ giá) và hướng dẫn sử dụng của bảng tổng quan nếu có nhắc tới đồng. Xong khi tài liệu khớp với màn hình.
 
 ## 3. Giá bán theo nước (thẻ 3, sau thẻ 2)
 

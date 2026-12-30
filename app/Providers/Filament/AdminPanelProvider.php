@@ -27,6 +27,7 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -122,6 +123,8 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::USER_MENU_PROFILE_AFTER, fn (): View => view('filament.ngon-ngu-tai-khoan'))
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): View => view('partials.ngon-ngu'))
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): View => view('filament.bai-viet-assets'))
+            // Khong de ky hieu tien bi rot xuong dong trong o so lieu.
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): HtmlString => new HtmlString('<style>.fi-wi-stats-overview-stat-value{white-space:nowrap}</style>'))
             ->navigationGroups(['Bán hàng', 'Hàng hóa', 'Kho', 'Tổ chức', 'Báo cáo', 'Hệ thống'])
             ->plugins([
                 // Trang quan ly vai tro va quyen: chu doanh nghiep tu tao them vai tro o day.

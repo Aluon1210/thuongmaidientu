@@ -64,7 +64,7 @@ class PhieuChoDuyet extends Page implements HasTable
                 TextColumn::make('noi')->label('Nơi')->wrap(),
                 TextColumn::make('nguoi_lap')->label('Người lập'),
                 TextColumn::make('cho_tu')->label('Chờ từ')->dateTime('d/m/Y H:i', SanPhamForm::MUI_GIO),
-                TextColumn::make('tong_tien')->label('Tổng tiền')->alignEnd()->placeholder('—')->formatStateUsing(fn (int $state): string => TienIch::tien($state)),
+                TextColumn::make('tong_tien')->label('Tổng tiền')->alignEnd()->placeholder('—')->formatStateUsing(fn (int $state, array $record): string => TienIch::tien($state, $record['tien_te'])),
             ])
             ->recordActions([
                 Action::make('xem')->label('Xem và duyệt')->icon(Heroicon::OutlinedEye)->url(fn (array $record): string => $record['url']),

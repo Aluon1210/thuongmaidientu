@@ -9,6 +9,7 @@ use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\Pages\ViewDonHang;
 use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Support\DonCuaKhach;
+use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\SoDienThoai;
 use App\Modules\Nen\Support\TienIch;
@@ -109,7 +110,7 @@ class DonHangResource extends Resource
                     }),
                 TextColumn::make('created_at')->label('Đặt lúc')->dateTime('d/m/Y H:i', self::GIO)->wrap()->visibleFrom('md'),
                 TextColumn::make('ten_nguoi_nhan')->label('Người nhận')->description(fn (DonHang $record): ?string => $record->getAttribute('so_dien_thoai_nhan'))->wrap(),
-                TextColumn::make('tong_tien')->label('Tổng tiền')->alignEnd()->formatStateUsing(fn (int $state): string => TienIch::tien($state)),
+                TextColumn::make('tong_tien')->label('Tổng tiền')->alignEnd()->formatStateUsing(fn (int $state, DonHang $record): string => TienIch::tien($state, OrgUnit::tienTeCua($record->don_vi_id))),
                 TextColumn::make('trang_thai')
                     ->label('Trạng thái')
                     ->badge()
@@ -182,7 +183,7 @@ class DonHangResource extends Resource
 
     public static function infolist(Schema $schema): Schema
     {
-        $tien = fn (int|string $state): string => TienIch::tien($state);
+        $tien = fn (int|string $state, ChiTietDonHang $record, ViewDonHang $livewire): string => TienIch::tien($state, OrgUnit::tienTeCua($livewire->record->don_vi_id));
         $luc = fn (string $ten, string $nhan): TextEntry => TextEntry::make($ten)->label($nhan)->dateTime('d/m/Y H:i', self::GIO)->visible(fn (DonHang $record): bool => $record->getAttribute($ten) !== null);
 
         return $schema->columns(1)->components([
@@ -199,7 +200,7 @@ class DonHangResource extends Resource
                     ->formatStateUsing(fn (string $state): string => DonCuaKhach::TRANG_THAI[$state] ?? $state)
                     ->color(fn (string $state): string => self::MAU[$state] ?? 'gray'),
                 TextEntry::make('tong_tien')->label('Thu khi giao')->weight('bold')
-                    ->formatStateUsing(fn (int $state, DonHang $record): string => $record->daTraTruoc() > 0 ? '0đ (đã trả trước '.TienIch::tien($state).')' : TienIch::tien($state)),
+                    ->formatStateUsing(fn (int $state, DonHang $record): string => $record->daTraTruoc() > 0 ? TienIch::tien(0, OrgUnit::tienTeCua($record->don_vi_id)).' (đã trả trước '.TienIch::tien($state, OrgUnit::tienTeCua($record->don_vi_id)).')' : TienIch::tien($state, OrgUnit::tienTeCua($record->don_vi_id))),
                 TextEntry::make('donVi.name')->label('Cửa hàng'),
                 $luc('created_at', 'Đặt lúc'),
                 TextEntry::make('nguoiGiao.name')->label('Người giao')->visible(fn (DonHang $record): bool => $record->nguoi_giao_id !== null),

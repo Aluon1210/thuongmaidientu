@@ -13,6 +13,7 @@ use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\HoaDonVanHanh\Actions\LapHoaDon;
 use App\Modules\KhachHang\Actions\DoiDiem;
 use App\Modules\KhachHang\Actions\KhachTheoSo;
+use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Settings\BusinessSettings;
 use App\Modules\Nen\Support\SoDienThoai;
@@ -167,7 +168,8 @@ class BanTaiQuay
             if ($phaiTra !== $duLieu['tong_da_xem']) {
                 $this->tuChoi('gio', 'Giá, giỏ hoặc mức điểm vừa thay đổi. Xem lại tổng tiền rồi bấm thu tiền lại.');
             }
-            $khoan = $this->khoanThu($duLieu['khoan_tra'], $phaiTra);
+            $tienTe = OrgUnit::tienTeCua($ca->don_vi_id);
+            $khoan = $this->khoanThu($duLieu['khoan_tra'], $phaiTra, $tienTe);
 
             foreach ($doc['dong'] as $d) {
                 // gia_von do truTon ghi lai theo gia von binh quan luc xuat.
@@ -191,7 +193,7 @@ class BanTaiQuay
                 $ma = (string) ($duLieu['ma_ck'] ?? '');
                 $ve = $ma === '' ? 0 : $this->doiChieu->ganDon($ma, $chuyenKhoan, $don->id);
                 if (is_int($ve)) {
-                    $this->tuChoi('khoan_tra', 'Tiền chuyển khoản đã về '.TienIch::tien($ve).', cần đúng '.TienIch::tien($chuyenKhoan).'.');
+                    $this->tuChoi('khoan_tra', 'Tiền chuyển khoản đã về '.TienIch::tien($ve, $tienTe).', cần đúng '.TienIch::tien($chuyenKhoan, $tienTe).'.');
                 }
                 foreach ($ve as $v) {
                     $this->thanhToan->taiQuay($don->id, 'chuyen_khoan', $v->so_tien, $ca->id, $thuNgan->id, $v->ma_giao_dich);
@@ -217,7 +219,7 @@ class BanTaiQuay
      * @param  list<array{hinh_thuc?: mixed, so_tien?: mixed}>  $nhap
      * @return list<array{string, int}>
      */
-    private function khoanThu(array $nhap, int $phaiTra): array
+    private function khoanThu(array $nhap, int $phaiTra, string $tienTe): array
     {
         $tienMat = 0;
         $khac = [];
@@ -238,10 +240,10 @@ class BanTaiQuay
 
         $conLai = $phaiTra - array_sum(array_column($khac, 1));
         if ($conLai < 0) {
-            $this->tuChoi('khoan_tra', 'Thẻ, ví, chuyển khoản đang dư '.TienIch::tien(-$conLai).'.');
+            $this->tuChoi('khoan_tra', 'Thẻ, ví, chuyển khoản đang dư '.TienIch::tien(-$conLai, $tienTe).'.');
         }
         if ($tienMat < $conLai) {
-            $this->tuChoi('tien_khach_dua', 'Còn thiếu '.TienIch::tien($conLai - $tienMat).'.');
+            $this->tuChoi('tien_khach_dua', 'Còn thiếu '.TienIch::tien($conLai - $tienMat, $tienTe).'.');
         }
         if ($conLai === 0 && $tienMat > 0) {
             $this->tuChoi('tien_khach_dua', 'Đã đủ tiền, bỏ số tiền mặt.');

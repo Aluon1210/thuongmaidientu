@@ -57,7 +57,7 @@ class TienVeChuaKhop extends Page implements HasTable
             Action::make('nhapTien')->label('Nhập tiền đã về')
                 ->modalSubmitActionLabel('Ghi nhận')
                 ->schema([
-                    TextInput::make('so_tien')->label('Số tiền (đ)')->integer()->minValue(1)->required()->inputMode('numeric'),
+                    TextInput::make('so_tien')->label('Số tiền (₫)')->integer()->minValue(1)->required()->inputMode('numeric'),
                     TextInput::make('noi_dung')->label('Nội dung chuyển khoản')->required()->maxLength(500)->helperText('Chép đúng như sao kê, có mã đơn.'),
                     TextInput::make('ma_giao_dich')->label('Mã giao dịch ngân hàng')->required()->maxLength(100),
                 ])

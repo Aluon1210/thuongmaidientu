@@ -8,7 +8,9 @@ use App\Modules\BanTaiQuay\Support\ChuongQuay;
 use App\Modules\DonTrucTuyen\Actions\KhoCuaDon;
 use App\Modules\DonTrucTuyen\Events\DonDaHuy;
 use App\Modules\DonTrucTuyen\Models\DonHang;
+use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\TienIch;
 use App\Modules\ThanhToan\Actions\GhiThanhToan;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
@@ -86,7 +88,7 @@ class HuyDonTaiQuay
             return $don;
         }, 5);
 
-        ChuongQuay::bao($don, 'Hủy đơn tại quầy', 'hoàn '.number_format((int) $don->tong_tien, 0, ',', '.').'đ · '.$lyDo, $thuNgan->id);
+        ChuongQuay::bao($don, 'Hủy đơn tại quầy', 'hoàn '.TienIch::tien($don->tong_tien, OrgUnit::tienTeCua($don->don_vi_id)).' · '.$lyDo, $thuNgan->id);
     }
 
     private function tuChoi(string $o, string $thongBao): never

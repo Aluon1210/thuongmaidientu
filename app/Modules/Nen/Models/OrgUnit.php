@@ -139,6 +139,12 @@ class OrgUnit extends Model
         return $ma === null ? null : config("quoc-gia.{$ma}");
     }
 
+    /** Tien te cua chung tu lap o don vi nay; don vi khong doi nuoc. Doanh nghiep (khong thuoc nuoc) tinh bang dong. */
+    public static function tienTeCua(?int $donViId): string
+    {
+        return once(fn (): string => static::query()->find($donViId)?->quocGia()['tien_te'] ?? 'VND');
+    }
+
     public function batMoDun(string $moDun): bool
     {
         return in_array($moDun, $this->quocGia()['mo_dun'] ?? [], true);

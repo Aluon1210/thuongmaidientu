@@ -9,6 +9,7 @@ use App\Modules\DonTrucTuyen\Actions\KhoCuaDon;
 use App\Modules\DonTrucTuyen\Events\DonHoanThanh;
 use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
+use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\TienIch;
 use App\Modules\ThanhToan\Actions\GhiThanhToan;
@@ -132,7 +133,7 @@ class TraHang
         // Sau giao dich: gui chuong loi khong duoc lam hong don tra da luu.
         $cho = (int) DB::table('thanh_toan')->where(['don_hang_id' => $don->id, 'hinh_thuc' => 'tien_mat', 'trang_thai' => 'cho_thanh_toan'])->sum('so_tien');
         if ($cho < 0) {
-            ChuongQuay::bao($don, 'Hoàn tiền mặt chờ duyệt', TienIch::tien(-$cho).' · '.$thuNgan->name, $thuNgan->id, 'hoan-tien-mat', 'Mở trang duyệt');
+            ChuongQuay::bao($don, 'Hoàn tiền mặt chờ duyệt', TienIch::tien(-$cho, OrgUnit::tienTeCua($don->don_vi_id)).' · '.$thuNgan->name, $thuNgan->id, 'hoan-tien-mat', 'Mở trang duyệt');
         }
 
         return $don;

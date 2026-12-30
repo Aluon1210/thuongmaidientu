@@ -158,7 +158,7 @@ class DuyetGiamGiaTest extends TestCase
         $this->assertSame('cho_duyet', $trangThai($cho));
 
         app(PhieuThuChi::class)->duyet($this->nhanVien('chu@example.com'), $cho, false);
-        Livewire::test(SoQuyTienMat::class, ['donVi' => (string) $this->donVi('A02')])->assertSee('Bị từ chối bởi')->assertSee('10.000.001đ');
+        Livewire::test(SoQuyTienMat::class, ['donVi' => (string) $this->donVi('A02')])->assertSee('Bị từ chối bởi')->assertSee('10.000.001 ₫');
 
         app(BusinessSettings::class)->fill(['phieu_nop_can_duyet' => 100])->save();
         $this->assertSame('cho_duyet', $trangThai($lap(101)));

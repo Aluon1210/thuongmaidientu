@@ -54,6 +54,18 @@ Chỉ chủ thấy loại "Quốc gia"; chọn loại này thì ô "Thuộc đơ
 
 **Kết quả kiểm chứng thẻ 1 (30/12/2026).** `composer ci:check` đạt: Pint, PHPStan, 1110 kiểm thử (1068 đạt, 42 bỏ qua sẵn). Nhóm kiểm thử đơn vị, phạm vi, nạp công ty chạy thêm trên MariaDB `khoinghiep_kiem_thu` đạt 59/59; `migrate:fresh --seed` chạy sạch ở đó. Đi lại trên trình duyệt với máy chủ thử dùng SQLite: ở 375 px, chủ thấy ô "Thuộc đơn vị" nhóm "Việt Nam" và "Lào", chọn Chuỗi Lào thì ô "Tỉnh" không có tỉnh Việt Nam; quản lý chuỗi không có loại "Quốc gia", "Tỉnh", ô cha hiện "Chuỗi A", mở thẳng cửa hàng Lào thì 404. Ở khổ máy tính, chủ chọn "Quốc gia" thì đơn vị cha điền sẵn, mã nước trùng báo "Nước này đã có". Chưa đi lại bằng trình đọc màn hình.
 
+### Tiền theo nước (thẻ 2)
+
+Ô chọn nước là nút "Nước: …" ở đầu trang, mở danh sách nước trong phạm vi; chọn xong tải lại trang.
+
+Đi lại trên trình duyệt ngày 30/12/2026 (khung 1024×768, máy chủ thử `php -S` trên SQLite riêng, dữ liệu mẫu `DemoOrgSeeder`):
+
+- Chủ: mặc định "Nước: Việt Nam", doanh thu 550.000 ₫; đổi sang Lào thì 900.000 ₭.
+- Giám đốc nước Lào khi nước chưa có đơn: không có ô chọn nước; doanh thu, lãi gộp, giá trị tồn là 0 ₭.
+- Quản lý chuỗi A: không có ô chọn nước.
+- Phát hiện: ký hiệu tiền bị rớt xuống dòng trong ô số liệu hẹp; đã thêm CSS giữ trên một dòng ở trang quản trị.
+- Chưa đi lại: khung điện thoại, thao tác bằng bàn phím, các trang báo cáo khác (chỉ có kiểm thử tự động).
+
 ## Rủi ro và đánh đổi
 
 - [Sót một chỗ cộng tiền hoặc hiện tiền] → Kiểm thử dữ liệu hai nước cho từng lớp báo cáo. Tìm mọi chỗ gọi `sum(` trên cột tiền và mọi chỗ gọi `TienIch::tien` trong danh sách việc.

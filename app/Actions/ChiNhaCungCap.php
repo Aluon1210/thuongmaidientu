@@ -6,6 +6,7 @@ use App\Models\NhaCungCap;
 use App\Models\PhieuChiNhaCungCap;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\PhamViTien;
 use App\Modules\Nen\Support\TienIch;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
@@ -24,7 +25,8 @@ class ChiNhaCungCap
     private const GIO = 'Asia/Ho_Chi_Minh';
 
     /**
-     * @param  array<string, mixed>  $duLieu  nha_cung_cap_id, so_tien, hinh_thuc, ngay_chi (Y-m-d, gio Viet Nam), ghi_chu
+     * @param  array<string, mixed>  $duLieu  nha_cung_cap_id, so_tien, hinh_thuc, ngay_chi (Y-m-d, gio Viet Nam), ghi_chu;
+     *                                        phieu ghi va so no tinh trong nuoc nguoi ghi dang xem
      *
      * @throws AuthorizationException
      * @throws ValidationException
@@ -69,17 +71,22 @@ class ChiNhaCungCap
     {
         // Khoa dong nha cung cap de cac lan chi xep hang; doc hai tong co khoa de luon thay ban moi nhat.
         $ncc = NhaCungCap::query()->whereKey($duLieu['nha_cung_cap_id'])->lockForUpdate()->firstOrFail();
-        $no = (int) $ncc->phieuNhap()->where('trang_thai', 'hoan_thanh')->lockForUpdate()->sum('tong_tien')
-            - (int) $ncc->phieuChi()->lockForUpdate()->sum('so_tien');
+        $nuoc = PhamViTien::nuoc($nguoi);
+        if ($nuoc === null) {
+            throw new AuthorizationException('Bạn không có đơn vị nào để ghi phiếu chi.');
+        }
+        $trongNuoc = PhamViTien::donVi($nuoc)->select('org_units.id');
+        $no = (int) $ncc->phieuNhap()->where('trang_thai', 'hoan_thanh')->whereIn('don_vi_id', $trongNuoc)->lockForUpdate()->sum('tong_tien')
+            - (int) $ncc->phieuChi()->whereIn('don_vi_id', $trongNuoc)->lockForUpdate()->sum('so_tien');
 
         if ((int) $duLieu['so_tien'] > $no) {
-            throw ValidationException::withMessages(['so_tien' => 'Chi quá số còn nợ ('.TienIch::tien(max($no, 0)).').']);
+            throw ValidationException::withMessages(['so_tien' => 'Chi quá số còn nợ ('.TienIch::tien(max($no, 0), OrgUnit::tienTeCua($nuoc)).').']);
         }
 
         $phieu = new PhieuChiNhaCungCap;
         $phieu->forceFill([
             'nha_cung_cap_id' => $ncc->id,
-            'don_vi_id' => OrgUnit::query()->whereNull('parent_id')->firstOrFail()->id,
+            'don_vi_id' => $nuoc,
             'so_tien' => (int) $duLieu['so_tien'],
             'hinh_thuc' => $duLieu['hinh_thuc'],
             'chi_luc' => Carbon::parse($duLieu['ngay_chi'], self::GIO)->utc(),

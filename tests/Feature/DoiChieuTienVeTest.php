@@ -162,9 +162,9 @@ class DoiChieuTienVeTest extends TestCase
             ->set('khoanKhac.0.so_tien', '500000')->assertSee('Đang chờ tiền chuyển khoản về')
             ->call('thuTien', 500_000)->assertHasErrors('khoan_tra')
             ->call('daNhanTien')->assertHasErrors('ma_giao_dich')
-            ->set('maGiaoDich', 'ft999')->set('soTienVe', '499.000')->call('daNhanTien')->assertSee('còn thiếu 1.000đ')
+            ->set('maGiaoDich', 'ft999')->set('soTienVe', '499.000')->call('daNhanTien')->assertSee('còn thiếu 1.000 ₫')
             ->set('maGiaoDich', 'ft999')->set('soTienVe', '1000')->call('daNhanTien')->assertSee('đã dùng')
-            ->set('maGiaoDich', 'ft1000')->set('soTienVe', '1000')->call('daNhanTien')->assertSee('Đã nhận tiền 500.000đ')
+            ->set('maGiaoDich', 'ft1000')->set('soTienVe', '1000')->call('daNhanTien')->assertSee('Đã nhận tiền 500.000 ₫')
             ->call('thuTien', 500_000)->assertHasNoErrors();
 
         $this->assertNotNull($man->get('donVuaBan'));

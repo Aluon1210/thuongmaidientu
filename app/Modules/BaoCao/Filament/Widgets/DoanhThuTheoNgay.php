@@ -5,6 +5,7 @@ namespace App\Modules\BaoCao\Filament\Widgets;
 use App\Modules\BaoCao\Filament\Widgets\Concerns\ThuocTongQuan;
 use App\Modules\BaoCao\Support\BaoCaoBanHang;
 use App\Modules\Nen\Models\OrgUnit;
+use App\Modules\Nen\Support\TienIch;
 use Filament\Support\RawJs;
 use Filament\Widgets\ChartWidget;
 use Illuminate\Database\Eloquent\Builder;
@@ -38,11 +39,13 @@ class DoanhThuTheoNgay extends ChartWidget
         $donVi = $this->donViTinhSo();
         [$nhan, $kyNay, $kyTruoc] = BaoCaoBanHang::theoNgay($donVi, $this->loc());
 
+        $ky = TienIch::kyHieu($this->tienTe());
+
         return [
             'labels' => $nhan,
             'datasets' => [
                 [
-                    'label' => 'Kỳ này',
+                    'label' => "Kỳ này ({$ky})",
                     'data' => $kyNay,
                     'borderColor' => '#0071e3',
                     'backgroundColor' => 'transparent',
@@ -51,7 +54,7 @@ class DoanhThuTheoNgay extends ChartWidget
                     'pointRadius' => 0,
                 ],
                 [
-                    'label' => 'Kỳ trước',
+                    'label' => "Kỳ trước ({$ky})",
                     'data' => $kyTruoc,
                     'borderColor' => '#86868b',
                     'backgroundColor' => 'transparent',

@@ -22,7 +22,7 @@
     <div class="sp__than">
         <h3><a href="{{ route('san-pham', $sp['ma']) }}">{{ $sp['ten'] }}</a></h3>
         <p class="sp__bien-the">{{ $tomTat }}</p>
-        <p class="sp__gia so">{{ number_format($sp['gia'], 0, ',', '.') }}đ</p>
+        <p class="sp__gia so">{{ \App\Modules\Nen\Support\TienIch::tien($sp['gia']) }}</p>
         @if ($sp['dg'])
             <p class="sp__sao">
                 <span aria-hidden="true">★</span>{{ number_format($sp['sao'], 1, ',', '') }}<span class="sp__dg so">({{ $sp['dg'] }})</span>

@@ -106,7 +106,7 @@ class BangHoaHongTest extends TestCase
         $trang->callAction(TestAction::make(ExportAction::class)->table())->assertNotified('Đã xuất bảng hoa hồng');
 
         $tep = $this->docTep();
-        $this->assertSame(['Nhân viên', 'Cửa hàng', 'Doanh số', 'Hoa hồng'], $tep[0]);
+        $this->assertSame(['Nhân viên', 'Cửa hàng', 'Doanh số (₫)', 'Hoa hồng (₫)'], $tep[0]);
         $theoTen = array_column($tep, null, 0);
         // So tam tinh cua BC-10 phai bang dong cua nguoi do trong tep.
         $this->assertSame(22_500, BaoCaoBanHang::hoaHongCaNhanThang($this->banA, CarbonImmutable::now('Asia/Ho_Chi_Minh')));

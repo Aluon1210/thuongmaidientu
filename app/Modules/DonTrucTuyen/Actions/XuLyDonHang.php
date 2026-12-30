@@ -240,7 +240,7 @@ class XuLyDonHang
 
         NotificationFacade::sendNow($nguoi, Notification::make()
             ->title($viec.' '.$don->ma())
-            ->body($don->donVi->name.' · '.TienIch::tien($don->tong_tien))
+            ->body($don->donVi->name.' · '.TienIch::tien($don->tong_tien, OrgUnit::tienTeCua($don->don_vi_id)))
             // Ma don trong du lieu de danh dau da doc dung thong bao khi don da co nguoi nhan.
             ->viewData(['don_hang_id' => $don->id])
             ->actions([Action::make('xem')->label('Xem đơn')->url(DonHangResource::getUrl('view', ['record' => $don->id], panel: 'admin'))->markAsRead()])

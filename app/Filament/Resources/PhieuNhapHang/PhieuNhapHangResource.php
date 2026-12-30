@@ -144,7 +144,7 @@ class PhieuNhapHangResource extends Resource
                         // Textarea de ten dai tu xuong dong tren dien thoai.
                         Textarea::make('ten')->label('Mặt hàng')->rows(1)->autosize()->readOnly()->dehydrated(false)->columnSpan(['default' => 2, 'md' => 3]),
                         TextInput::make('so_luong')->label('Số lượng')->integer()->minValue(1)->maxValue(1_000_000)->required()->live(onBlur: true),
-                        TextInput::make('gia_nhap')->label('Giá chưa thuế (đ)')->integer()->maxValue(1_000_000_000)->required()->live(onBlur: true)
+                        TextInput::make('gia_nhap')->label(fn (Get $get): string => 'Giá chưa thuế ('.TienIch::kyHieu(OrgUnit::tienTeCua((int) $get('../../don_vi_id'))).')')->integer()->maxValue(1_000_000_000)->required()->live(onBlur: true)
                             // O da bi de trong vi khong duoc xem gia: phai go lai, khong nhan 0.
                             ->minValue(fn (CreatePhieuNhapHang|EditPhieuNhapHang $livewire): int => self::cheGia($livewire) ? 1 : 0)
                             ->helperText(fn (CreatePhieuNhapHang|EditPhieuNhapHang $livewire): ?string => self::cheGia($livewire) ? 'Gõ theo hóa đơn nhà cung cấp.' : null),
@@ -154,9 +154,9 @@ class PhieuNhapHangResource extends Resource
                     ->addable(false)
                     ->reorderable(false),
                 Section::make()->columns(['default' => 1, 'md' => 3])->schema([
-                    TextEntry::make('tien_hang_xem')->label('Tiền hàng')->state(fn (Get $get): string => TienIch::tien(self::tamTinh($get('dong'))[0])),
-                    TextEntry::make('thue_xem')->label('Thuế GTGT')->state(fn (Get $get): string => TienIch::tien(self::tamTinh($get('dong'))[1])),
-                    TextEntry::make('tong_xem')->label('Tổng tiền')->weight('bold')->state(fn (Get $get): string => TienIch::tien(array_sum(self::tamTinh($get('dong'))))),
+                    TextEntry::make('tien_hang_xem')->label('Tiền hàng')->state(fn (Get $get): string => TienIch::tien(self::tamTinh($get('dong'))[0], OrgUnit::tienTeCua((int) $get('don_vi_id')))),
+                    TextEntry::make('thue_xem')->label('Thuế GTGT')->state(fn (Get $get): string => TienIch::tien(self::tamTinh($get('dong'))[1], OrgUnit::tienTeCua((int) $get('don_vi_id')))),
+                    TextEntry::make('tong_xem')->label('Tổng tiền')->weight('bold')->state(fn (Get $get): string => TienIch::tien(array_sum(self::tamTinh($get('dong'))), OrgUnit::tienTeCua((int) $get('don_vi_id')))),
                 ]),
             ]),
         ]);
@@ -173,7 +173,7 @@ class PhieuNhapHangResource extends Resource
                 TextColumn::make('created_at')->label('Lập lúc')->dateTime('d/m/Y H:i', self::GIO),
                 TextColumn::make('nhaCungCap.ten')->label('Nhà cung cấp')->searchable()->wrap(),
                 TextColumn::make('donVi.name')->label('Nơi nhận'),
-                TextColumn::make('tong_tien')->label('Tổng tiền')->alignEnd()->formatStateUsing(fn (int $state, PhieuNhapHang $record): string => self::xemGia($record) ? TienIch::tien($state) : '—'),
+                TextColumn::make('tong_tien')->label('Tổng tiền')->alignEnd()->formatStateUsing(fn (int $state, PhieuNhapHang $record): string => self::xemGia($record) ? TienIch::tien($state, OrgUnit::tienTeCua($record->don_vi_id)) : '—'),
                 TextColumn::make('trang_thai')
                     ->label('Trạng thái')
                     ->badge()
@@ -192,7 +192,7 @@ class PhieuNhapHangResource extends Resource
 
     public static function infolist(Schema $schema): Schema
     {
-        $tien = fn (int|string $state): string => TienIch::tien((int) $state);
+        $tien = fn (int|string $state, ViewPhieuNhapHang $livewire): string => TienIch::tien((int) $state, OrgUnit::tienTeCua((int) $livewire->getRecord()->getAttribute('don_vi_id')));
         $duocXem = fn (ViewPhieuNhapHang $livewire): bool => self::xemGia($livewire->getRecord());
 
         return $schema->columns(1)->components([
@@ -206,7 +206,7 @@ class PhieuNhapHangResource extends Resource
                 TextEntry::make('created_at')->label('Lập lúc')->dateTime('d/m/Y H:i', self::GIO),
                 TextEntry::make('hoan_thanh_luc')->label('Nhập kho lúc')->dateTime('d/m/Y H:i', self::GIO)->placeholder('—'),
                 TextEntry::make('ghi_chu')->label('Ghi chú')->placeholder('—'),
-                TextEntry::make('tien_hang')->label('Tiền hàng')->state(fn (PhieuNhapHang $record): string => TienIch::tien($record->tong_tien - $record->tien_thue))->visible($duocXem),
+                TextEntry::make('tien_hang')->label('Tiền hàng')->state(fn (PhieuNhapHang $record): string => TienIch::tien($record->tong_tien - $record->tien_thue, OrgUnit::tienTeCua($record->don_vi_id)))->visible($duocXem),
                 TextEntry::make('tien_thue')->label('Thuế GTGT')->formatStateUsing($tien)->visible($duocXem),
                 TextEntry::make('tong_tien')->label('Tổng tiền')->formatStateUsing($tien)->weight('bold')->visible($duocXem),
             ]),

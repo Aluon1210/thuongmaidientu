@@ -12,7 +12,7 @@
                 <x-filament::section wire:key="don-{{ $d->id }}">
                     <div style="display: flex; flex-wrap: wrap; gap: .5rem 1rem; justify-content: space-between; align-items: baseline">
                         <strong>{{ $d->ma() }} · {{ $d->hoan_thanh_luc?->timezone('Asia/Ho_Chi_Minh')->format('H:i') }}</strong>
-                        <strong>{{ \App\Modules\Nen\Support\TienIch::tien($d->tong_tien) }}</strong>
+                        <strong>{{ \App\Modules\Nen\Support\TienIch::tien($d->tong_tien, \App\Modules\Nen\Models\OrgUnit::tienTeCua($d->don_vi_id)) }}</strong>
                     </div>
                     <p style="margin-top: .5rem">{{ $d->chiTiet->map(fn ($m) => $m->so_luong.' × '.$m->ten_hang)->implode(', ') }}</p>
                     @php($goc = $d->getAttribute('don_goc_id'))

@@ -8,6 +8,7 @@ use App\Modules\DonTrucTuyen\Filament\Resources\DonHang\DonHangResource;
 use App\Modules\DonTrucTuyen\Models\ChiTietDonHang;
 use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Support\GiuHang;
+use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\TienIch;
 use Closure;
@@ -144,7 +145,7 @@ class ViewDonHang extends ViewRecord
                 ->icon(Heroicon::OutlinedCheckCircle)
                 ->modalDescription(fn (DonHang $record): string => $record->daTraTruoc() > 0
                     ? 'Xác nhận đã giao hàng. Khách đã trả trước, không thu thêm.'
-                    : 'Xác nhận đã giao hàng và thu đủ '.TienIch::tien($record->tong_tien).' từ khách.')
+                    : 'Xác nhận đã giao hàng và thu đủ '.TienIch::tien($record->tong_tien, OrgUnit::tienTeCua($record->don_vi_id)).' từ khách.')
                 ->fillForm(fn (DonHang $record): array => ['seri' => $record->chiTiet->pluck('so_seri', 'id')->all()])
                 ->schema(fn (DonHang $record): array => $this->oSeri($record))
                 ->action($this->chay(fn (XuLyDonHang $xuLy, DonHang $don, User $nguoi, array $data) => $xuLy->hoanThanh($don, $nguoi, $data['seri'] ?? []), 'Đơn đã hoàn thành.')),

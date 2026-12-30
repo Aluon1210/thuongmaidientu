@@ -61,10 +61,10 @@ class CongViecCuaToiTest extends TestCase
 
         $this->actingAs($thuNgan)->get(route('tai-khoan'))->assertOk()
             ->assertSeeInOrder(['Công việc của tôi', $thuNgan->ma_nhan_vien, 'Cửa hàng A01', 'Thu ngân', '(đang làm)'])
-            ->assertSeeInOrder(['Ca đang mở ở', '10:00 24/12', '500.000 đ', '120.000 đ'])
-            ->assertSeeInOrder(['Đơn bán hôm nay', '1', 'Tiền hôm nay', '120.000 đ', 'Tiền tháng này (2 đơn)', '200.000 đ'])
+            ->assertSeeInOrder(['Ca đang mở ở', '10:00 24/12', '500.000 ₫', '120.000 ₫'])
+            ->assertSeeInOrder(['Đơn bán hôm nay', '1', 'Tiền hôm nay', '120.000 ₫', 'Tiền tháng này (2 đơn)', '200.000 ₫'])
             ->assertSee(['Bán hàng', 'Ca làm', 'Tra cứu còn hàng'])
-            ->assertDontSee('999.000 đ');
+            ->assertDontSee('999.000 ₫');
     }
 
     /** theoNguoiBan() khong duoc tu lay dong dau khi co nhieu nguoi: phai loc dung nguoi dang nhap. */
@@ -80,8 +80,8 @@ class CongViecCuaToiTest extends TestCase
         $this->don($sauThuNgan, 'hoan_thanh', '2026-12-24 02:00:00', 888000);
 
         $this->actingAs($thuNgan)->get(route('tai-khoan'))->assertOk()
-            ->assertSeeInOrder(['Đơn bán hôm nay', '1', 'Tiền hôm nay', '120.000 đ'])
-            ->assertDontSee('999.000 đ')->assertDontSee('888.000 đ');
+            ->assertSeeInOrder(['Đơn bán hôm nay', '1', 'Tiền hôm nay', '120.000 ₫'])
+            ->assertDontSee('999.000 ₫')->assertDontSee('888.000 ₫');
     }
 
     /** Chua ban gi trong ngay thi thay 0, khong phai lay nham so cua nguoi khac. */
@@ -92,8 +92,8 @@ class CongViecCuaToiTest extends TestCase
         $this->don($this->nguoi('chu@example.com'), 'hoan_thanh', '2026-12-24 02:00:00', 999000);
 
         $this->actingAs($thuNgan)->get(route('tai-khoan'))->assertOk()
-            ->assertSeeInOrder(['Đơn bán hôm nay', '0', 'Tiền hôm nay', '0 đ'])
-            ->assertDontSee('999.000 đ');
+            ->assertSeeInOrder(['Đơn bán hôm nay', '0', 'Tiền hôm nay', '0 ₫'])
+            ->assertDontSee('999.000 ₫');
     }
 
     public function test_thu_kho_khong_co_quyen_ban_thi_khong_thay_nut_ban_hang(): void

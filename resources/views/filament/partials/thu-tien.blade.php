@@ -68,7 +68,7 @@
             </x-filament::input.wrapper>
             <x-filament::input.wrapper style="width: 6rem">
                 <x-filament::input.select wire:model.live="kieuGiam" aria-label="Cách giảm">
-                    <option value="tien">đồng</option>
+                    <option value="tien">{{ \App\Modules\Nen\Support\TienIch::kyHieu($tienTe) }}</option>
                     <option value="phan_tram">%</option>
                 </x-filament::input.select>
             </x-filament::input.wrapper>
@@ -102,16 +102,16 @@
     @endif
     @if ($tienGiam > 0 || $truDiem > 0)
         <div role="status">
-            @if ($tienGiam > 0) <p>Đã giảm {{ \App\Modules\Nen\Support\TienIch::tien($tienGiam) }}</p> @endif
-            @if ($truDiem > 0) <p>Trừ điểm {{ \App\Modules\Nen\Support\TienIch::tien($truDiem) }}</p> @endif
+            @if ($tienGiam > 0) <p>Đã giảm {{ \App\Modules\Nen\Support\TienIch::tien($tienGiam, $tienTe) }}</p> @endif
+            @if ($truDiem > 0) <p>Trừ điểm {{ \App\Modules\Nen\Support\TienIch::tien($truDiem, $tienTe) }}</p> @endif
             <p style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; font-size: 1.25rem; font-weight: 700">
                 <span>Khách phải trả</span>
-                <span>{{ \App\Modules\Nen\Support\TienIch::tien($phaiTra) }}</span>
+                <span>{{ \App\Modules\Nen\Support\TienIch::tien($phaiTra, $tienTe) }}</span>
             </p>
         </div>
     @endif
     <div>
-        <label for="tien-khach-dua">Tiền mặt khách đưa (đồng)</label>
+        <label for="tien-khach-dua">Tiền mặt khách đưa ({{ \App\Modules\Nen\Support\TienIch::kyHieu($tienTe) }})</label>
         <x-filament::input.wrapper :valid="! $errors->has('tien_khach_dua')">
             <x-filament::input id="tien-khach-dua" inputmode="numeric" wire:model="tienKhachDua" maxlength="20" autocomplete="off" style="font-size: 1.25rem" />
         </x-filament::input.wrapper>
@@ -127,7 +127,7 @@
                 </x-filament::input.select>
             </x-filament::input.wrapper>
             <x-filament::input.wrapper :valid="! $errors->has('khoan_tra')" style="flex: 1; min-width: 8rem">
-                <x-filament::input inputmode="numeric" wire:model.live.debounce.400ms="khoanKhac.{{ $i }}.so_tien" maxlength="20" autocomplete="off" aria-label="Số tiền (đồng)" placeholder="Số tiền" />
+                <x-filament::input inputmode="numeric" wire:model.live.debounce.400ms="khoanKhac.{{ $i }}.so_tien" maxlength="20" autocomplete="off" aria-label="Số tiền ({{ \App\Modules\Nen\Support\TienIch::kyHieu($tienTe) }})" placeholder="Số tiền" />
             </x-filament::input.wrapper>
             <x-filament::button color="gray" wire:click="boKhoan({{ $i }})">Bỏ</x-filament::button>
         </div>
@@ -140,8 +140,8 @@
                 @elseif (! isset($maQr[$i]))
                     <p>Nhập số tiền chuyển khoản, không quá số khách phải trả, để hiện mã QR.</p>
                 @else
-                    <img src="{{ $maQr[$i]['anh'] }}" width="240" height="240" style="max-width: 100%; height: auto; background: #fff" alt="Mã QR chuyển khoản {{ \App\Modules\Nen\Support\TienIch::tien($maQr[$i]['so_tien']) }}">
-                    <p style="font-size: 1.25rem; font-weight: 700">{{ \App\Modules\Nen\Support\TienIch::tien($maQr[$i]['so_tien']) }}</p>
+                    <img src="{{ $maQr[$i]['anh'] }}" width="240" height="240" style="max-width: 100%; height: auto; background: #fff" alt="Mã QR chuyển khoản {{ \App\Modules\Nen\Support\TienIch::tien($maQr[$i]['so_tien'], $tienTe) }}">
+                    <p style="font-size: 1.25rem; font-weight: 700">{{ \App\Modules\Nen\Support\TienIch::tien($maQr[$i]['so_tien'], $tienTe) }}</p>
                     <p style="overflow-wrap: anywhere">{{ $taiKhoanNhan['chu'] }} · {{ $taiKhoanNhan['ngan_hang'] }} {{ $taiKhoanNhan['so'] }}</p>
                     <p>Nội dung: <strong>{{ $noiDungCk }}</strong></p>
                 @endif
@@ -153,15 +153,15 @@
         {{-- Hoi lai may chu vai giay mot lan cho toi khi du tien: thong bao tu dong khong di qua man hinh nay. --}}
         <div wire:key="tien-ve" @if (! $du) wire:poll.3s @endif style="display: flex; flex-direction: column; gap: .5rem">
             @if ($du)
-                <p role="status" style="font-weight: 700; font-size: 1.25rem; color: var(--success-600)">Đã nhận tiền {{ \App\Modules\Nen\Support\TienIch::tien($daVe) }}. Bấm "Thu tiền" để hoàn thành đơn.</p>
+                <p role="status" style="font-weight: 700; font-size: 1.25rem; color: var(--success-600)">Đã nhận tiền {{ \App\Modules\Nen\Support\TienIch::tien($daVe, $tienTe) }}. Bấm "Thu tiền" để hoàn thành đơn.</p>
             @else
                 <p role="status" style="font-weight: 600">
                     @if ($daVe === 0)
                         Đang chờ tiền chuyển khoản về.
                     @elseif ($daVe < $canCk)
-                        Đã về {{ \App\Modules\Nen\Support\TienIch::tien($daVe) }}, còn thiếu {{ \App\Modules\Nen\Support\TienIch::tien($canCk - $daVe) }}.
+                        Đã về {{ \App\Modules\Nen\Support\TienIch::tien($daVe, $tienTe) }}, còn thiếu {{ \App\Modules\Nen\Support\TienIch::tien($canCk - $daVe, $tienTe) }}.
                     @else
-                        Đã về {{ \App\Modules\Nen\Support\TienIch::tien($daVe) }}, nhiều hơn khoản chuyển khoản {{ \App\Modules\Nen\Support\TienIch::tien($daVe - $canCk) }}. Không hoàn thành đơn được; báo kế toán.
+                        Đã về {{ \App\Modules\Nen\Support\TienIch::tien($daVe, $tienTe) }}, nhiều hơn khoản chuyển khoản {{ \App\Modules\Nen\Support\TienIch::tien($daVe - $canCk, $tienTe) }}. Không hoàn thành đơn được; báo kế toán.
                     @endif
                 </p>
                 <p>Thấy tiền vào tài khoản công ty thì nhập mã giao dịch và số tiền rồi bấm "Đã nhận tiền".</p>
@@ -170,7 +170,7 @@
                         <x-filament::input wire:model="maGiaoDich" maxlength="100" autocomplete="off" aria-label="Mã giao dịch" placeholder="Mã giao dịch" />
                     </x-filament::input.wrapper>
                     <x-filament::input.wrapper :valid="! $errors->has('so_tien')" style="flex: 1; min-width: 8rem">
-                        <x-filament::input wire:model="soTienVe" inputmode="numeric" maxlength="20" autocomplete="off" aria-label="Số tiền đã về (đồng)" placeholder="Số tiền đã về" />
+                        <x-filament::input wire:model="soTienVe" inputmode="numeric" maxlength="20" autocomplete="off" aria-label="Số tiền đã về ({{ \App\Modules\Nen\Support\TienIch::kyHieu($tienTe) }})" placeholder="Số tiền đã về" />
                     </x-filament::input.wrapper>
                     <x-filament::button color="success" wire:click="daNhanTien">Đã nhận tiền</x-filament::button>
                 </div>
@@ -183,7 +183,7 @@
     {{-- Tong doi thi dung the moi, de Alpine tinh lai. --}}
     <p role="status" style="font-weight: 700">
         <span wire:key="thoi-{{ $phaiTra }}" x-text="(() => {
-            const so = v => Number(String(v).replace(/[^0-9]/g, '')) || 0, tien = v => v.toLocaleString('vi-VN') + 'đ';
+            const so = v => Number(String(v).replace(/[^0-9]/g, '')) || 0, tien = v => v.toLocaleString('vi-VN') + ' {{ \App\Modules\Nen\Support\TienIch::kyHieu($tienTe) }}';
             const con = {{ $phaiTra }} - Object.values($wire.khoanKhac).reduce((t, k) => t + so(k.so_tien), 0);
             if (con < 0) return 'Thẻ, ví, chuyển khoản đang dư ' + tien(-con);
             const du = so($wire.tienKhachDua) - con;

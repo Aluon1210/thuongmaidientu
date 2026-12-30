@@ -4,6 +4,7 @@ namespace App\Modules\BanTaiQuay\Filament\Pages;
 
 use App\Modules\BanTaiQuay\Actions\CaLamViec;
 use App\Modules\BanTaiQuay\Models\CaLam;
+use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\TienIch;
 use BackedEnum;
@@ -86,7 +87,8 @@ class CaLamCuaToi extends Page
                     $ca = app(CaLamViec::class)->dong(self::nguoi(), (int) ($arguments['ca'] ?? 0), self::so($this->demDuoc), $this->ghiChu);
                     $this->reset('demDuoc', 'ghiChu');
                     // So luc chot co the khac so vua xem neu co khoan moi vao ca.
-                    $this->ketQua = 'Đã đóng ca. Dự kiến '.TienIch::tien((int) $ca->tien_mat_du_kien).', đếm được '.TienIch::tien((int) $ca->tien_mat_dem_duoc).'. '.CaLam::chenhLech($ca->tien_mat_du_kien, $ca->tien_mat_dem_duoc).'. Chờ quản lý xác nhận.';
+                    $tienTe = OrgUnit::tienTeCua($ca->don_vi_id);
+                    $this->ketQua = 'Đã đóng ca. Dự kiến '.TienIch::tien((int) $ca->tien_mat_du_kien, $tienTe).', đếm được '.TienIch::tien((int) $ca->tien_mat_dem_duoc, $tienTe).'. '.CaLam::chenhLech($ca->tien_mat_du_kien, $ca->tien_mat_dem_duoc, $tienTe).'. Chờ quản lý xác nhận.';
                     Notification::make()->success()->title('Đã đóng ca.')->send();
                 } catch (ValidationException|AuthorizationException $loi) {
                     Notification::make()->danger()->title($loi->getMessage())->send();
@@ -112,12 +114,17 @@ class CaLamCuaToi extends Page
         return ['thuHo' => $thuHo, 'ca' => $ca, 'cuaHang' => $cuaHang, 'lyDo' => $lyDo ?? null, 'duKien' => $duKien, 'chenh' => $this->chenh($duKien)];
     }
 
+    private function tienTe(): string
+    {
+        return OrgUnit::tienTeCua(app(CaLamViec::class)->dangMo(self::nguoi())?->don_vi_id);
+    }
+
     /** Thua thieu theo so dang go; null khi chua go hoac go sai. */
     private function chenh(?int $duKien): ?string
     {
         $dem = filter_var(self::so($this->demDuoc), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
 
-        return $duKien === null || $dem === false ? null : CaLam::chenhLech($duKien, $dem);
+        return $duKien === null || $dem === false ? null : CaLam::chenhLech($duKien, $dem, $this->tienTe());
     }
 
     private function tomTat(int $ca): string
@@ -126,7 +133,7 @@ class CaLamCuaToi extends Page
         $duKien = $dangMo?->id === $ca ? app(CaLamViec::class)->duKien($dangMo) : null;
         $chenh = $this->chenh($duKien);
 
-        return $chenh === null ? 'Chưa nhập số tiền đếm được.' : 'Dự kiến '.TienIch::tien((int) $duKien).'. '.$chenh.'.';
+        return $chenh === null ? 'Chưa nhập số tiền đếm được.' : 'Dự kiến '.TienIch::tien((int) $duKien, $this->tienTe()).'. '.$chenh.'.';
     }
 
     /** "500.000" la nam tram nghin. Chi bo dau khi nhom du ba chu so, con lai de may chu tu choi. */

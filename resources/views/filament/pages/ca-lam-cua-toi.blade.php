@@ -16,7 +16,7 @@
                     <dt>Mở lúc</dt>
                     <dd style="font-weight: 600">{{ $ca->mo_luc->timezone(\App\Filament\Resources\SanPham\Schemas\SanPhamForm::MUI_GIO)->format('H:i d/m/Y') }}</dd>
                     <dt>Tiền đầu ca</dt>
-                    <dd style="font-weight: 600">{{ \App\Modules\Nen\Support\TienIch::tien($ca->tien_dau_ca) }}</dd>
+                    <dd style="font-weight: 600">{{ \App\Modules\Nen\Support\TienIch::tien($ca->tien_dau_ca, \App\Modules\Nen\Models\OrgUnit::tienTeCua($ca->don_vi_id)) }}</dd>
                 </dl>
 
                 @if ($ca->quaNgay())
@@ -30,9 +30,9 @@
                 @endif
 
                 <div style="display: flex; flex-direction: column; gap: 1rem">
-                    <p>Tiền phải có trong két: <strong>{{ \App\Modules\Nen\Support\TienIch::tien($duKien) }}</strong></p>
+                    <p>Tiền phải có trong két: <strong>{{ \App\Modules\Nen\Support\TienIch::tien($duKien, \App\Modules\Nen\Models\OrgUnit::tienTeCua($ca->don_vi_id)) }}</strong></p>
                     <div>
-                        <label for="dem-duoc">Tiền đếm được (đồng)</label>
+                        <label for="dem-duoc">Tiền đếm được ({{ \App\Modules\Nen\Support\TienIch::kyHieu(\App\Modules\Nen\Models\OrgUnit::tienTeCua($ca->don_vi_id)) }})</label>
                         <x-filament::input.wrapper style="margin-top: .5rem">
                             <x-filament::input id="dem-duoc" type="text" inputmode="numeric" wire:model.live.debounce.400ms="demDuoc" autocomplete="off" style="font-size: 1.25rem" />
                         </x-filament::input.wrapper>
@@ -54,7 +54,7 @@
             <x-filament::section :heading="$tieuDeMoCa">
                 <form wire:submit="mo" style="display: flex; flex-direction: column; gap: 1rem">
                     <div>
-                        <label for="tien-dau-ca">Tiền đầu ca (đồng)</label>
+                        <label for="tien-dau-ca">Tiền đầu ca ({{ \App\Modules\Nen\Support\TienIch::kyHieu(\App\Modules\Nen\Models\OrgUnit::tienTeCua($cuaHang->id)) }})</label>
                         <x-filament::input.wrapper :valid="! $errors->has('tienDauCa') && ! $errors->has('tien_dau_ca')" style="margin-top: .5rem">
                             <x-filament::input id="tien-dau-ca" type="text" inputmode="numeric" wire:model="tienDauCa" autocomplete="off" placeholder="0" style="font-size: 1.25rem" />
                         </x-filament::input.wrapper>
@@ -78,7 +78,7 @@
                     @foreach ($thuHo as $k)
                         <li wire:key="thu-ho-{{ $k->id }}" style="display: flex; flex-wrap: wrap; gap: .5rem 1rem; justify-content: space-between; align-items: center">
                             <span>
-                                <strong>{{ \App\Modules\Nen\Support\TienIch::ma($k->don_hang_id) }} · {{ \App\Modules\Nen\Support\TienIch::tien($k->so_tien) }}</strong>
+                                <strong>{{ \App\Modules\Nen\Support\TienIch::ma($k->don_hang_id) }} · {{ \App\Modules\Nen\Support\TienIch::tien($k->so_tien, \App\Modules\Nen\Models\OrgUnit::tienTeCua($cuaHang->id)) }}</strong>
                                 <span style="display: block">{{ $k->nguoi_giao ?? 'Không rõ người giao' }} · {{ \Illuminate\Support\Carbon::parse($k->thanh_toan_luc)->timezone(\App\Filament\Resources\SanPham\Schemas\SanPhamForm::MUI_GIO)->format('H:i d/m') }}</span>
                             </span>
                             @if ($ca?->don_vi_id === $cuaHang->id)

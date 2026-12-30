@@ -39,7 +39,7 @@ class HangThanhVienTest extends TestCase
         $this->assertSame(['ten' => 'Thành viên', 'chiTieu' => 4_999_999, 'hangKe' => 'Bạc', 'conThieu' => 1], $this->khach->hang());
 
         DB::table('don_hang')->where('id', $don)->update(['tong_tien' => 5_000_000]);
-        $this->assertSame('Hạng Bạc · còn 15.000.000đ tới Vàng', $this->khach->dongHang());
+        $this->assertSame('Hạng Bạc · còn 15.000.000 ₫ tới Vàng', $this->khach->dongHang());
 
         $this->mua(45_000_000);
         $this->assertSame('Hạng Kim cương · hạng cao nhất', $this->khach->dongHang());
@@ -75,14 +75,14 @@ class HangThanhVienTest extends TestCase
         Livewire::test(BanHang::class)->call('quet', '8930000000017')
             ->assertDontSee('Hạng Vàng')
             ->set('soDienThoai', '0912 345 678')
-            ->assertSee('Hạng Vàng · còn 30.000.000đ tới Kim cương')
+            ->assertSee('Hạng Vàng · còn 30.000.000 ₫ tới Kim cương')
             ->set('soDienThoai', '0987654321')
             ->assertDontSee('Hạng Vàng');
 
         $this->actingAs($this->lamViec('ql.a01@example.com', 'A01'));
         Livewire::test(ViewKhachHang::class, ['record' => $this->khach->id])
-            ->assertSee('Hạng Vàng · còn 30.000.000đ tới Kim cương')
-            ->assertSee('Mua 20.000.000đ trong 12 tháng gần nhất.');
+            ->assertSee('Hạng Vàng · còn 30.000.000 ₫ tới Kim cương')
+            ->assertSee('Mua 20.000.000 ₫ trong 12 tháng gần nhất.');
     }
 
     private function mua(int $tien, ?string $luc = '2026-12-20 03:00:00', string $trangThai = 'hoan_thanh'): int

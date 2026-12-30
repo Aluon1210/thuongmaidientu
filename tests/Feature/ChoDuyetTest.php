@@ -110,7 +110,7 @@ class ChoDuyetTest extends TestCase
         $trang = ChoDuyet::trang($chu, 5, 2);
 
         $this->assertSame([$tong, 5, 2], [$trang->total(), $trang->count(), $trang->currentPage()]);
-        $this->assertSame(['khoa', 'loai', 'ten_loai', 'id', 'noi', 'nguoi_lap', 'cho_tu', 'tong_tien', 'url'], array_keys($trang->getCollection()->first() ?? []));
+        $this->assertSame(['khoa', 'loai', 'ten_loai', 'id', 'noi', 'nguoi_lap', 'cho_tu', 'tong_tien', 'tien_te', 'url'], array_keys($trang->getCollection()->first() ?? []));
 
         foreach (ChoDuyet::trang($chu, 100)->getCollection()->unique('loai') as $dong) {
             $this->get($dong['url'])->assertOk()->assertSee('Duyệt');

@@ -44,7 +44,7 @@ class ThanhVienTrangTest extends TestCase
 
         $this->actingAs($nguoi)->get(route('thanh-vien'))
             ->assertSeeInOrder(['Tổng điểm tích lũy', '>0<', 'Chưa có lịch sử điểm.'], false)
-            ->assertSeeInOrder(['4.000.000đ', 'Còn 1.000.000đ tới hạng Bạc']);
+            ->assertSeeInOrder(['4.000.000 ₫', 'Còn 1.000.000 ₫ tới hạng Bạc']);
         $this->assertSame(0, DB::table('lich_su_diem')->count());
     }
 
@@ -56,7 +56,7 @@ class ThanhVienTrangTest extends TestCase
         $this->don($khach, -5_000_000, ['don_goc_id' => $goc]);
 
         $this->actingAs($nguoi)->get(route('thanh-vien'))
-            ->assertSeeInOrder(['Bạc', '5.000.000đ', 'Còn 15.000.000đ tới hạng Vàng']);
+            ->assertSeeInOrder(['Bạc', '5.000.000 ₫', 'Còn 15.000.000 ₫ tới hạng Vàng']);
 
         $this->don($khach, 45_000_000);
         $this->get(route('thanh-vien'))->assertSeeInOrder(['Kim cương', 'Bạn đã đạt hạng cao nhất.']);

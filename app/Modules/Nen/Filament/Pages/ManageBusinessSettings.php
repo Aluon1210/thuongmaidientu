@@ -153,7 +153,7 @@ class ManageBusinessSettings extends SettingsPage
             ->numeric()
             ->integer()
             ->minValue(0)
-            ->suffix('đ')
+            ->suffix('₫')
             ->required();
     }
 
@@ -289,14 +289,14 @@ class ManageBusinessSettings extends SettingsPage
                             ->numeric()
                             ->integer()
                             ->minValue(1)
-                            ->suffix('đ')
+                            ->suffix('₫')
                             ->required(),
                         TextInput::make('loyalty_point_value')
                             ->label('1 điểm đổi được')
                             ->numeric()
                             ->integer()
                             ->minValue(0)
-                            ->suffix('đ')
+                            ->suffix('₫')
                             ->required(),
                         TextInput::make('moc_diem_tri_an')
                             ->label('Gửi thư tri ân khi khách đạt mốc điểm')
@@ -317,21 +317,21 @@ class ManageBusinessSettings extends SettingsPage
                             ->numeric()
                             ->integer()
                             ->minValue(0)
-                            ->suffix('đ')
+                            ->suffix('₫')
                             ->required(),
                         TextInput::make('tier_gold_spend')
                             ->label('Vàng từ')
                             ->numeric()
                             ->integer()
                             ->gt('tier_silver_spend')
-                            ->suffix('đ')
+                            ->suffix('₫')
                             ->required(),
                         TextInput::make('tier_diamond_spend')
                             ->label('Kim cương từ')
                             ->numeric()
                             ->integer()
                             ->gt('tier_gold_spend')
-                            ->suffix('đ')
+                            ->suffix('₫')
                             ->required(),
                     ]),
             ]);

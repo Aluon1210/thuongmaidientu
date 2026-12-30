@@ -60,9 +60,9 @@ class TongQuanTest extends TestCase
         $this->don('A01', 90_000_000, null, [[$may, 1, 1]], trangThai: 'dang_giao');
         $this->lamViec('ql.a01@example.com', 'A01');
 
-        $this->assertSoLieu(['Doanh thu' => '550.000đ', 'Lãi gộp' => '150.000đ', 'Đơn bán' => '1']);
-        $this->assertSoLieu(['Doanh thu' => '2.200.000đ', 'Lãi gộp' => '600.000đ', 'Đơn bán' => '1'], ['ky' => 'thang-truoc']);
-        $this->assertSoLieu(['Doanh thu' => '-550.000đ', 'Đơn bán' => '0'], ['ky' => 'khac', 'tu' => '2026-12-11', 'den' => '2026-12-11']);
+        $this->assertSoLieu(['Doanh thu' => '550.000 ₫', 'Lãi gộp' => '150.000 ₫', 'Đơn bán' => '1']);
+        $this->assertSoLieu(['Doanh thu' => '2.200.000 ₫', 'Lãi gộp' => '600.000 ₫', 'Đơn bán' => '1'], ['ky' => 'thang-truoc']);
+        $this->assertSoLieu(['Doanh thu' => '-550.000 ₫', 'Đơn bán' => '0'], ['ky' => 'khac', 'tu' => '2026-12-11', 'den' => '2026-12-11']);
 
         // Cung ky, cung pham vi thi bang xep hang cua hang.
         Livewire::test(XepHangCuaHang::class)->assertTableColumnStateSet('doanh_thu', 550_000, $this->unit('A01'));
@@ -85,7 +85,7 @@ class TongQuanTest extends TestCase
         $this->lamViec('ql.a01@example.com', 'A01');
 
         // Dong A: (220.000 - 32.000*220.000/320.000) / 1,1 = 180.000. Dong B (KCT): 100.000 - 32.000*100.000/320.000 = 90.000.
-        $this->assertSoLieu(['Doanh thu' => '288.000đ', 'Lãi gộp' => '110.000đ']);
+        $this->assertSoLieu(['Doanh thu' => '288.000 ₫', 'Lãi gộp' => '110.000 ₫']);
     }
 
     /** BC-04: % so ky lien truoc cung do dai (khong theo thang lich), khong chia cho 0. */
@@ -123,7 +123,7 @@ class TongQuanTest extends TestCase
         $this->assertSame(100_000, $du['datasets'][0]['data'][$i10]);
         $this->assertSame(200_000, $du['datasets'][0]['data'][$i11]);
         $this->assertSame(300_000, array_sum($du['datasets'][0]['data']));
-        $this->assertSoLieu(['Doanh thu' => '300.000đ']);
+        $this->assertSoLieu(['Doanh thu' => '300.000 ₫']);
     }
 
     /** BC-04: dang o giua thang (dong ho 23/12) thi khong ve cot cho 24..31/12, khong so voi ky du ngay. */
@@ -156,7 +156,7 @@ class TongQuanTest extends TestCase
         $this->assertLessThan(20, count($du['labels']));
         $this->assertSame('05/12', $du['labels'][0]);
         $this->assertSame(3_000_000, array_sum($du['datasets'][0]['data']));
-        $this->assertSoLieu(['Doanh thu' => '3.000.000đ'], ['ky' => 'khac', 'den' => '2026-12-20']);
+        $this->assertSoLieu(['Doanh thu' => '3.000.000 ₫'], ['ky' => 'khac', 'den' => '2026-12-20']);
     }
 
     /** @param  array<string, mixed>  $loc */
@@ -174,12 +174,12 @@ class TongQuanTest extends TestCase
     public static function phamVi(): array
     {
         return [
-            'quan ly cua hang' => ['ql.a01@example.com', 'A01', '1.000đ'],
-            'quan ly vung' => ['ql.mienbac@example.com', 'A-MB', '11.000đ'],
-            'quan ly chuoi' => ['ql.chuoia@example.com', 'A', '111.000đ'],
-            'quan ly tinh' => ['ql.hanoi@example.com', 'T-HN', '10.011.000đ'],
-            'ke toan' => ['ketoan@example.com', 'DN', '11.111.000đ'],
-            'chu' => ['chu@example.com', 'DN', '11.111.000đ'],
+            'quan ly cua hang' => ['ql.a01@example.com', 'A01', '1.000 ₫'],
+            'quan ly vung' => ['ql.mienbac@example.com', 'A-MB', '11.000 ₫'],
+            'quan ly chuoi' => ['ql.chuoia@example.com', 'A', '111.000 ₫'],
+            'quan ly tinh' => ['ql.hanoi@example.com', 'T-HN', '10.011.000 ₫'],
+            'ke toan' => ['ketoan@example.com', 'DN', '11.111.000 ₫'],
+            'chu' => ['chu@example.com', 'DN', '11.111.000 ₫'],
         ];
     }
 
@@ -200,15 +200,15 @@ class TongQuanTest extends TestCase
 
         $this->lamViec('ql.a01@example.com', 'A01');
         foreach ([$this->unit('B01')->id, 'abc', ['x'], 999999] as $chon) {
-            $this->assertSoLieu(['Doanh thu' => '0đ', 'Đơn bán' => '0'], ['don_vi_id' => $chon]);
+            $this->assertSoLieu(['Doanh thu' => '0 ₫', 'Đơn bán' => '0'], ['don_vi_id' => $chon]);
             Livewire::test(HangSapHet::class, ['pageFilters' => ['don_vi_id' => $chon]])->assertCountTableRecords(0);
             Livewire::test(HangBanChay::class, ['pageFilters' => ['don_vi_id' => $chon]])->assertCountTableRecords(0);
         }
         // Chon cap tren cua minh thi van chi ra so cua minh.
-        $this->assertSoLieu(['Doanh thu' => '1.000đ'], ['don_vi_id' => $this->unit('A')->id]);
+        $this->assertSoLieu(['Doanh thu' => '1.000 ₫'], ['don_vi_id' => $this->unit('A')->id]);
 
         $this->lamViec('chu@example.com', 'DN');
-        $this->assertSoLieu(['Doanh thu' => '10.011.000đ'], ['don_vi_id' => $this->unit('T-HN')->id]);
+        $this->assertSoLieu(['Doanh thu' => '10.011.000 ₫'], ['don_vi_id' => $this->unit('T-HN')->id]);
     }
 
     public function test_don_cho_ton_kho_va_hang_sap_het_la_hien_tai(): void
@@ -230,7 +230,7 @@ class TongQuanTest extends TestCase
 
         // Doi ky khong doi cac so hien tai.
         foreach (['thang-nay', 'thang-truoc'] as $ky) {
-            $this->assertSoLieu(['Đơn chờ xác nhận' => '2', 'Đơn đang giao' => '1', 'Giá trị tồn kho' => '400.000đ'], ['ky' => $ky])
+            $this->assertSoLieu(['Đơn chờ xác nhận' => '2', 'Đơn đang giao' => '1', 'Giá trị tồn kho' => '400.000 ₫'], ['ky' => $ky])
                 ->assertSee('/admin/don-hang?tab=cho');
         }
 
@@ -292,7 +292,7 @@ class TongQuanTest extends TestCase
         $this->don('A02', 4_000_000, '2026-12-22 03:00:00', [[$may, 40, 0, 100_000]]);
         $this->lamViec('ql.a01@example.com', 'A01');
 
-        foreach (['tuan-nay' => [3, '300.000đ'], 'tuan-truoc' => [8, '800.000đ']] as $ky => [$daBan, $doanhThu]) {
+        foreach (['tuan-nay' => [3, '300.000 ₫'], 'tuan-truoc' => [8, '800.000 ₫']] as $ky => [$daBan, $doanhThu]) {
             $this->assertSoLieu(['Doanh thu' => $doanhThu, 'Đơn bán' => $ky === 'tuan-nay' ? '1' : '2'], ['ky' => $ky]);
             Livewire::test(HangBanChay::class, ['pageFilters' => ['ky' => $ky]])
                 ->assertCountTableRecords(1)
@@ -310,10 +310,10 @@ class TongQuanTest extends TestCase
         $this->lamViec('ql.a01@example.com', 'A01');
 
         foreach ([[], ['ky' => 'tuan-truoc']] as $loc) {
-            $this->assertSoLieu(['Giá trị tồn kho' => '2.100.000đ'], $loc)->assertSee('Theo giá bán: 3.000.000đ');
+            $this->assertSoLieu(['Giá trị tồn kho' => '2.100.000 ₫'], $loc)->assertSee('Theo giá bán: 3.000.000 ₫');
         }
         // Loc sang cua hang khac thi khong ra so nao.
-        $this->assertSoLieu(['Giá trị tồn kho' => '0đ'], ['don_vi_id' => $this->unit('A02')->id])->assertSee('Theo giá bán: 0đ');
+        $this->assertSoLieu(['Giá trị tồn kho' => '0 ₫'], ['don_vi_id' => $this->unit('A02')->id])->assertSee('Theo giá bán: 0 ₫');
     }
 
     public function test_doanh_thu_theo_chuoi(): void
@@ -328,9 +328,9 @@ class TongQuanTest extends TestCase
             ->assertTableColumnStateSet('doanh_thu', 11_000_000, $b)
             ->assertTableColumnStateSet('doanh_thu', 111_000, $a)
             ->assertTableColumnStateSet('so_don', 3, $a);
-        // Chuoi chua ban duoc van co dong 0d (ke ca chuoi o Lao trong du lieu mau).
+        // Chuoi chua ban duoc van co dong 0; chuoi o Lao thuoc nuoc khac nen khong vao bang.
         Livewire::test(DoanhThuTheoChuoi::class, ['pageFilters' => ['ky' => 'thang-truoc']])
-            ->assertCountTableRecords(3)
+            ->assertCountTableRecords(2)
             ->assertTableColumnStateSet('doanh_thu', 0, $a);
         // Loc theo vung: chi chuoi cua vung do, chi tien cua vung do.
         Livewire::test(DoanhThuTheoChuoi::class, ['pageFilters' => ['don_vi_id' => $this->unit('A-MB')->id]])
@@ -367,7 +367,7 @@ class TongQuanTest extends TestCase
             ->assertCanNotSeeTableRecords([$this->unit('A11'), $this->unit('B01')])
             ->assertTableColumnStateSet('doanh_thu', 4_000, $a01)
             ->assertTableColumnStateSet('so_don', 2, $a01)
-            ->assertTableColumnStateSet('moi_don', '2.000đ', $a01)
+            ->assertTableColumnStateSet('moi_don', '2.000 ₫', $a01)
             ->assertTableColumnStateSet('so_ky_truoc', 100, $a01)
             ->assertTableColumnStateSet('so_ky_truoc', null, $a02)
             ->assertTableColumnStateSet('don_cho', 1, $a02);
@@ -557,7 +557,7 @@ class TongQuanTest extends TestCase
 
         $this->get('/admin')->assertOk()->assertSee('Mọi đơn vị trong phạm vi')->assertDontSee('filamentphp.com/docs');
         $this->get('/admin?filters[ky]=khac&filters[tu]=abc&filters[don_vi_id]=xyz')->assertOk();
-        $this->assertSoLieu(['Doanh thu' => '0đ', 'Lãi gộp' => '0đ', 'Giá trị tồn kho' => '0đ'], ['ky' => 'khac', 'tu' => 'abc', 'den' => ['x']]);
+        $this->assertSoLieu(['Doanh thu' => '0 ₫', 'Lãi gộp' => '0 ₫', 'Giá trị tồn kho' => '0 ₫'], ['ky' => 'khac', 'tu' => 'abc', 'den' => ['x']]);
         Livewire::test(HangBanChay::class)->assertSee('Chưa bán được hàng nào trong kỳ');
         Livewire::test(HangSapHet::class)->assertSee('Không có hàng nào hết hoặc sắp hết');
     }
