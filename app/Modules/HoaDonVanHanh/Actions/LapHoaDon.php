@@ -31,6 +31,8 @@ class LapHoaDon
     /** Quyen xem hoa don chua gui duoc va gui lai. */
     public const QUYEN = 'XuLy:HoaDon';
 
+    public const KHONG_DUNG = 'Hóa đơn điện tử không dùng ở nước này.';
+
     /**
      * Goi trong giao dich ban, truoc khi phat DonHoanThanh. Bo trong het thi khong ghi gi.
      * Khoa loi trung ten o nhap o hop thu tien (nguoi_mua.*).
@@ -44,6 +46,9 @@ class LapHoaDon
         $nguoiMua = array_map(fn (mixed $v): mixed => is_string($v) ? (trim($v) ?: null) : $v, $nhap);
         if (array_filter($nguoiMua) === []) {
             return;
+        }
+        if (! DonHang::query()->findOrFail($donHangId)->donVi->batMoDun('hoa_don_dien_tu')) {
+            throw ValidationException::withMessages(['nguoi_mua.ten' => self::KHONG_DUNG]);
         }
 
         HoaDonDienTu::query()->firstOrNew(['don_hang_id' => $donHangId, 'loai' => 'goc'])->forceFill($this->kiemNguoiMua($nguoiMua))->save();
@@ -158,6 +163,12 @@ class LapHoaDon
         try {
             $hoaDon = HoaDonDienTu::query()->with('donHang.chiTiet')->find($hoaDonId);
             if ($hoaDon === null || in_array($hoaDon->trang_thai, ['da_gui', 'bo'], true)) {
+                return $hoaDon;
+            }
+            // Cho chan cuoi truoc khi gui di: moi duong (hang doi, lich, nut bam) deu qua day.
+            if (! $hoaDon->donHang->donVi->batMoDun('hoa_don_dien_tu')) {
+                $hoaDon->forceFill(['trang_thai' => 'bo', 'loi' => self::KHONG_DUNG])->save();
+
                 return $hoaDon;
             }
 

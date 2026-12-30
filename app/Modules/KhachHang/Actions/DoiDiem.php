@@ -2,6 +2,7 @@
 
 namespace App\Modules\KhachHang\Actions;
 
+use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Settings\BusinessSettings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -49,9 +50,13 @@ class DoiDiem
             $this->tuChoi('Khách này không còn trong hệ thống.');
         }
 
-        $donHang = DB::table('don_hang')->where(['id' => $don, 'khach_hang_id' => $khach, 'kenh' => 'tai_quay'])->first(['tien_hang', 'tien_giam_gia', 'nguoi_tao_id']);
+        $donHang = DB::table('don_hang')->where(['id' => $don, 'khach_hang_id' => $khach, 'kenh' => 'tai_quay'])->first(['tien_hang', 'tien_giam_gia', 'nguoi_tao_id', 'don_vi_id']);
         if ($donHang === null) {
             $this->tuChoi('Điểm chỉ dùng được cho đơn tại quầy của chính khách này.');
+        }
+
+        if (! OrgUnit::query()->whereKey($donHang->don_vi_id)->firstOrFail()->batMoDun('diem_thanh_vien')) {
+            $this->tuChoi('Điểm thành viên không dùng ở nước này.');
         }
 
         // Phai doc co khoa: giao dich ban da doc du lieu tu truoc nen cau doc thuong con thay so diem cu.

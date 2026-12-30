@@ -131,4 +131,13 @@ class TraCuuConHangTest extends TestCase
 
         $this->assertSame($mot, $dem());
     }
+
+    public function test_chi_cua_hang_cung_nuoc_con_dung_o_don_vi_goc_thi_thay_ca(): void
+    {
+        $this->co('L01', 7);
+
+        $this->assertSame([], TraCuuConHang::noiCon($this->lamViec('thungan.a01@example.com', 'A01'), $this->may)['cua_hang']);
+        $this->assertSame([7], array_column(TraCuuConHang::noiCon($this->lamViec('gd.lao@example.com', 'L01'), $this->may)['cua_hang'], 'so_con'));
+        $this->assertSame([7], array_column(TraCuuConHang::noiCon($this->lamViec('chu@example.com', 'DN'), $this->may)['cua_hang'], 'so_con'));
+    }
 }

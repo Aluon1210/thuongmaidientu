@@ -141,7 +141,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Đơn hàng')] class extends Compone
             @if ($don->trang_thai === 'cho_tra_tien' && $cuaToi)
                 <section class="the tra-qr" aria-label="Trả tiền bằng QR" wire:poll.5s="kiemTra">
                     <h2>Quét mã để trả {{ TienIch::tien($don->tong_tien, $tienTe) }}</h2>
-                    @if ($tk = MaQrChuyenKhoan::taiKhoan())
+                    @if ($donHang->donVi->batMoDun('sepay') && ($tk = MaQrChuyenKhoan::taiKhoan()))
                         <img src="{{ MaQrChuyenKhoan::anh(MaQrChuyenKhoan::noiDung((int) $don->tong_tien, $donHang->ma())) }}" alt="Mã QR chuyển khoản đơn {{ $donHang->ma() }}" width="240" height="240">
                         <dl>
                             <dt>Ngân hàng</dt><dd>{{ $tk['ngan_hang'] }}</dd>

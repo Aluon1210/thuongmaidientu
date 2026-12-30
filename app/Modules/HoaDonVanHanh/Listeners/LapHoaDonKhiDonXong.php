@@ -24,6 +24,11 @@ class LapHoaDonKhiDonXong
             return;
         }
 
+        // Nuoc chua bat hoa don dien tu thi khong co dong goc, nen tra va huy cung khong dieu chinh gi.
+        if (! DonHang::query()->findOrFail($suKien->donHangId)->donVi->batMoDun('hoa_don_dien_tu')) {
+            return;
+        }
+
         $this->guiSauGiaoDich(HoaDonDienTu::query()->firstOrCreate(['don_hang_id' => $suKien->donHangId, 'loai' => 'goc'])->id);
     }
 

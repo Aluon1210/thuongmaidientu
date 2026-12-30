@@ -2,6 +2,7 @@
 
 namespace App\Modules\ThanhToan\Actions;
 
+use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Support\TienIch;
 use App\Modules\ThanhToan\Events\TienDaVe;
@@ -144,6 +145,11 @@ class DoiChieuTienVe
     {
         if (DB::transactionLevel() === 0) {
             throw new LogicException('DoiChieuTienVe::ganDon phai nam trong giao dich.');
+        }
+
+        // Don o nuoc chua bat SePay khong nhan tien ve: coi nhu chua co dong nao.
+        if (DonHang::query()->find($don)?->donVi->batMoDun('sepay') === false) {
+            return 0;
         }
 
         $khoan = $this->cho($maThamChieu)->when($den, fn (Builder $q) => $q->where('nhan_luc', '<=', $den))->lockForUpdate()->orderBy('id')->get();

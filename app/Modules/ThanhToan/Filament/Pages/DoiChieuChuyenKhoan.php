@@ -47,7 +47,8 @@ class DoiChieuChuyenKhoan extends Page implements HasTable
         /** @var User|null $nguoi */
         $nguoi = Auth::user();
 
-        return $nguoi !== null && $nguoi->can(DoiChieuTienVe::QUYEN) && $nguoi->activeUnit() !== null;
+        return $nguoi !== null && $nguoi->can(DoiChieuTienVe::QUYEN) && $nguoi->activeUnit() !== null
+            && ! $nguoi->activeUnit()->anMoDun('sepay');
     }
 
     public static function getNavigationBadge(): ?string

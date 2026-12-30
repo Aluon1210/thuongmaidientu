@@ -102,8 +102,7 @@ class KhachHang extends Model
         $chi = (int) $this->donHang()->where('trang_thai', 'hoan_thanh')
             ->where('hoan_thanh_luc', '>=', now()->subMonthsNoOverflow(12))
             // Hang thanh vien thuoc mo-dun diem (chi Viet Nam): khong cong tien kip vao nguong tinh bang dong.
-            ->whereNotIn('don_vi_id', OrgUnit::query()->whereHas('nuoc', fn ($q) => $q->where('ma_quoc_gia', '!=', 'VN'))->select('org_units.id'))
-            ->sum('tong_tien');
+            ->whereIn('don_vi_id', OrgUnit::idCoMoDun('diem_thanh_vien'))->sum('tong_tien');
         $cai = app(BusinessSettings::class);
         $ten = 'Thành viên';
 

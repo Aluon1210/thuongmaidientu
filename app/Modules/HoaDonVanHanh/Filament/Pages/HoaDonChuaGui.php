@@ -48,7 +48,7 @@ class HoaDonChuaGui extends Page implements HasTable
         /** @var User|null $nguoi */
         $nguoi = Auth::user();
 
-        return $nguoi !== null && $nguoi->can(LapHoaDon::QUYEN);
+        return $nguoi !== null && $nguoi->can(LapHoaDon::QUYEN) && ! $nguoi->activeUnit()?->anMoDun('hoa_don_dien_tu');
     }
 
     /** @return Builder<HoaDonDienTu> */

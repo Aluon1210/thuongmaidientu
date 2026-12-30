@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Actions\ChuyenKho;
 use App\Actions\KiemKe;
+use App\Filament\Resources\PhieuChuyenKho\PhieuChuyenKhoResource;
 use App\Models\PhieuChuyenKho;
 use App\Modules\Nen\Models\User;
 use App\Support\DoiSoatKho;
@@ -240,5 +241,23 @@ class ChuyenKhoTest extends TestCase
         $this->assertSame(7, $this->ton('A01', $this->may));
         $this->assertSame(0, DoiSoatKho::lech($this->chu())->where('don_vi_id', $this->donVi('A01'))->where('bien_the_id', $this->op)->count());
         $this->assertSame(2, (int) DB::table('bien_dong_kho')->where(['don_vi_id' => $this->donVi('A01'), 'bien_the_id' => $this->may])->sum('so_luong'));
+    }
+
+    public function test_khong_chuyen_kho_giua_hai_nuoc_ke_ca_chu_va_o_chon_noi_nhan_chi_co_cung_nuoc(): void
+    {
+        $chu = $this->chu();
+
+        foreach (['L-KHO', 'L01'] as $den) {
+            $loi = $this->biTuChoi(fn () => $this->chuyenKho()->luu($chu, $this->duLieu([[$this->may, 1]], 'A-KHO', $den)));
+            $this->assertStringContainsString('Không chuyển kho giữa hai nước.', $loi);
+        }
+        $this->assertSame(0, PhieuChuyenKho::query()->count());
+
+        $ten = fn (string $ma): string => DB::table('org_units')->where('code', $ma)->value('name');
+        $vn = PhieuChuyenKhoResource::noiNhan($this->donVi('A-KHO'));
+        $this->assertContains($ten('A01'), $vn);
+        $this->assertNotContains($ten('L01'), $vn);
+        $this->assertNotContains($ten('L-KHO'), $vn);
+        $this->assertSame([$ten('L-KHO')], array_values(PhieuChuyenKhoResource::noiNhan($this->donVi('L01'))));
     }
 }

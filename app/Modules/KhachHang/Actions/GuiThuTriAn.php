@@ -38,9 +38,11 @@ class GuiThuTriAn
             $diem = (int) DB::table('lich_su_diem')->where('khach_hang_id', $don->khach_hang_id)->sum('so_diem');
             $diemCong = (int) DB::table('lich_su_diem')->where(['don_hang_id' => $don->id, 'ly_do' => 'tich_diem'])->sum('so_diem');
 
+            $coDiem = OrgUnit::query()->whereKey($don->don_vi_id)->firstOrFail()->batMoDun('diem_thanh_vien');
+
             // Vuot nhieu moc mot luc thi ghi het, chi gui mot thu cho moc cao nhat.
             $moc = null;
-            foreach ($this->caiDat->mocDiem() as $m) {
+            foreach ($coDiem ? $this->caiDat->mocDiem() : [] as $m) {
                 if ($m <= $diem && $this->ghi($don->khach_hang_id, ThuTriAn::DAT_MOC, (string) $m)) {
                     $moc = $m;
                 }
@@ -55,9 +57,7 @@ class GuiThuTriAn
                     'tong_tien' => (int) $don->tong_tien,
                     'tien_te' => OrgUnit::tienTeCua((int) $don->don_vi_id),
                     'cua_hang' => (string) DB::table('org_units')->where('id', $don->don_vi_id)->value('name'),
-                    'diem_cong' => $diemCong,
-                    'diem' => $diem,
-                ]);
+                ] + ($coDiem ? ['diem_cong' => $diemCong, 'diem' => $diem] : []));
             }
         });
     }
