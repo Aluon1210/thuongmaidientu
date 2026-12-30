@@ -63,7 +63,7 @@ Sơ đồ chỉ ghi khóa và vài cột chính; danh sách cột đầy đủ x
 
 `org_units.province_id` (cho trống, khóa ngoại tự trỏ) gắn cửa hàng vào một đơn vị loại `province`. Đây là nhóm xuyên chuỗi, không phải quan hệ cha con: phạm vi của quản lý tỉnh là chính đơn vị tỉnh và các dòng có `province_id` bằng nó (`OrgUnit::queryWithin`). Cửa hàng chỉ nhận đơn trên trang web khi `nhan_don_truc_tuyen` bật và `nhan_don_tu_ngay` trống hoặc đã đến (`OrgUnit::nhanDonWeb`).
 
-**Liên hệ của khách** nằm trên `users`: `so_dien_thoai`, `dia_chi` là thông tin tự khai lúc đăng ký, **chưa xác minh** (số đã xác minh nằm ở `khach_hang`, liên kết qua `tai_khoan_id`).
+**Liên hệ của khách** nằm trên `users`: `so_dien_thoai`, `dia_chi` là thông tin tự khai lúc đăng ký, **chưa xác minh** (số đã xác minh nằm ở `khach_hang`, liên kết qua `tai_khoan_id`). Mọi cột số của khách lưu theo nước: số Việt Nam `0` và 9 chữ số, số nước khác `+` đầu số và số (`SoDienThoai`, `config/quoc-gia.php`).
 
 **Hồ sơ nhân viên** nằm trên `users` (tệp `0001_01_01_000000_create_users_table`); tài khoản khách để trống các cột này:
 

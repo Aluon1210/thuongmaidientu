@@ -271,6 +271,13 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 ## 8. Khách hàng thân thiết
 
 - Nhận diện khách bằng **số điện thoại**; lưu thông tin và lịch sử mua.
+- **Số điện thoại theo nước** (khách, tài khoản, người giao máy bảo hành), mẫu số ở `config/quoc-gia.php`:
+  - Việt Nam: 10 chữ số bắt đầu bằng 0. Lào: `020` và 8 chữ số (tạm lấy, chưa có nguồn xác nhận; chưa nhận số bàn).
+  - Gõ số trong nước của nơi nhập (nước của đơn vị đang làm; trang bán hàng hiện tính là Việt Nam cho tới khi khách chọn được nước) hoặc số có đầu số `+84`, `+856`. Khoảng trắng, dấu chấm, gạch nối, ngoặc được bỏ qua.
+  - Lưu: số Việt Nam dạng `0912345678`, số nước khác kèm đầu số (`+8562055551234`), nên hai nước không trùng nhau.
+  - Hiện: số cùng nước người xem theo dạng trong nước (`020 5555 1234`), số khác nước kèm đầu số (`+856 20 5555 1234`).
+  - Tìm theo một phần số ra cả số Lào, kể cả khi gõ dạng `020 …`.
+  - Điện thoại của đơn vị và nhà cung cấp là chữ tự do, không kiểm tra theo mẫu.
 - **Tích điểm:** 10.000đ = 1 điểm; **đổi điểm:** 1 điểm = 100đ. Điểm dùng chung mọi chuỗi.
 - **Hạng thành viên:** Bạc, Vàng, Kim cương, xét theo **tổng chi tiêu 12 tháng gần nhất**. Tạm giữ mốc 5, 20, 50 triệu, xem lại sau ba tháng.
 - Mọi con số trên **chỉnh được trong Cài đặt**.
@@ -530,7 +537,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 | Hóa đơn điện tử | Nối thẳng cơ quan thuế được không, hay ký với bên truyền (QĐ-14) | Giai đoạn 6 |
 | Thuế suất | Kế toán xác nhận thuế suất của từng nhóm mặt hàng (mặc định `10`, hàng giảm thuế `8`) | Giai đoạn 2, khi nhập sản phẩm |
 | Hóa đơn điện tử bắt buộc | Kế toán xác nhận có phải xuất cho mọi lần bán không | Trước giai đoạn 4 |
-| Số điện thoại khách | Chuẩn hóa trước khi lưu (chỉ giữ chữ số, đầu 0) | Giai đoạn 4 |
+| Số điện thoại Lào | Dạng cần nhận (tạm lấy `020` và 8 chữ số) và có nhận số bàn không; cách lưu và hiện đã chốt ở mục 8 | Trước khi mở cửa hàng ở Lào |
 
 ---
 

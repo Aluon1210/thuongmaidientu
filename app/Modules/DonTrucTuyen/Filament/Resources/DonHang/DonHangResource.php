@@ -103,12 +103,11 @@ class DonHangResource extends Resource
                     ->searchable(query: function (Builder $query, string $search): Builder {
                         $so = (int) preg_replace('/\D/', '', $search);
 
-                        return $query->where(fn (Builder $q) => $q
-                            ->where('so_dien_thoai_nhan', 'like', '%'.SoDienThoai::chuanHoa($search).'%')
+                        return $query->where(fn (Builder $q) => SoDienThoai::loc($q, 'so_dien_thoai_nhan', $search)
                             ->when($so > 0, fn (Builder $q) => $q->orWhere('id', $so)));
                     }),
                 TextColumn::make('created_at')->label('Đặt lúc')->dateTime('d/m/Y H:i', self::GIO)->wrap()->visibleFrom('md'),
-                TextColumn::make('ten_nguoi_nhan')->label('Người nhận')->description(fn (DonHang $record): ?string => $record->getAttribute('so_dien_thoai_nhan'))->wrap(),
+                TextColumn::make('ten_nguoi_nhan')->label('Người nhận')->description(fn (DonHang $record): ?string => SoDienThoai::hien($record->getAttribute('so_dien_thoai_nhan')))->wrap(),
                 TextColumn::make('tong_tien')->label('Tổng tiền')->alignEnd()->formatStateUsing(fn (int $state): string => TienIch::tien($state)),
                 TextColumn::make('trang_thai')
                     ->label('Trạng thái')
@@ -188,7 +187,7 @@ class DonHangResource extends Resource
         return $schema->columns(1)->components([
             Section::make('Giao đến')->columns(['default' => 1, 'md' => 3])->schema([
                 TextEntry::make('ten_nguoi_nhan')->label('Người nhận'),
-                TextEntry::make('so_dien_thoai_nhan')->label('Số điện thoại')->url(fn (?string $state): string => 'tel:'.$state)->color('primary'),
+                TextEntry::make('so_dien_thoai_nhan')->label('Số điện thoại')->formatStateUsing(fn (string $state): ?string => SoDienThoai::hien($state))->url(fn (?string $state): string => 'tel:'.$state)->color('primary'),
                 TextEntry::make('dia_chi_giao')->label('Địa chỉ'),
                 TextEntry::make('ghi_chu')->label('Ghi chú của khách')->placeholder('—'),
             ]),

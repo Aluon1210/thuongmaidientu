@@ -2,6 +2,7 @@
 
 namespace App\Modules\KhachHang\Notifications;
 
+use App\Modules\Nen\Support\SoDienThoai;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -23,7 +24,7 @@ class MaXacMinhSo extends Notification
         return (new MailMessage)
             ->subject('Mã xác minh số điện thoại')
             ->greeting('Xin chào!')
-            ->line("Mã để gắn số {$this->so} vào tài khoản của bạn:")
+            ->line('Mã để gắn số '.SoDienThoai::hien($this->so).' vào tài khoản của bạn:')
             ->line("**{$this->ma}**")
             ->line('Mã có hiệu lực trong 5 phút. Không đưa mã này cho ai.')
             ->line('Nếu bạn không yêu cầu, hãy bỏ qua thư này.');

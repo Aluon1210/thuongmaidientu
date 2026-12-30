@@ -41,16 +41,19 @@ class XuLyBaoHanh
     public function tiepNhan(User $nguoi, array $duLieu): PhieuBaoHanh
     {
         $this->choPhep($this->policy->create($nguoi));
-        $duLieu['so_dien_thoai_lien_he'] = SoDienThoai::chuanHoa((string) ($duLieu['so_dien_thoai_lien_he'] ?? ''));
+        // Nuoc theo cua hang tiep nhan; chua chon thi theo don vi dang lam.
+        $cuaHangChon = OrgUnit::query()->find((int) ($duLieu['don_vi_id'] ?? 0));
+        $maNuoc = $cuaHangChon === null ? SoDienThoai::maNuocDangLam() : SoDienThoai::maNuocCua($cuaHangChon);
         $d = Validator::make($duLieu, [
             'tu_khoa' => ['required', 'string', 'max:100'], 'don_vi_id' => ['required', 'integer'],
             'chi_tiet_don_hang_id' => ['required', 'integer'], 'ten_nguoi_giao' => ['required', 'string', 'max:255'],
-            'so_dien_thoai_lien_he' => ['required', 'regex:'.SoDienThoai::DANG],
+            'so_dien_thoai_lien_he' => ['required', 'string', SoDienThoai::luat($maNuoc)],
             'so_seri' => ['nullable', 'string', 'max:255'], 'mo_ta_loi' => ['required', 'string', 'max:5000'],
             'tinh_trang_tiep_nhan' => ['required', 'string', 'max:5000'], 'phu_kien_kem_theo' => ['nullable', 'string', 'max:5000'],
             'ngay_hen_tra' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:'.now('Asia/Ho_Chi_Minh')->toDateString()],
             'ghi_chu_noi_bo' => ['nullable', 'string', 'max:5000'],
         ])->validate();
+        $d['so_dien_thoai_lien_he'] = SoDienThoai::chuanHoa($d['so_dien_thoai_lien_he'], $maNuoc);
 
         return DB::transaction(function () use ($nguoi, $d): PhieuBaoHanh {
             $cuaHang = OrgUnit::query()->find((int) $d['don_vi_id']);

@@ -4,7 +4,7 @@
 @php
     $nguoi = auth()->user();
     $khach = \Illuminate\Support\Facades\DB::table('khach_hang')->where('tai_khoan_id', $nguoi->id)->first(['so_dien_thoai']);
-    $so = $khach->so_dien_thoai ?? $nguoi->so_dien_thoai;
+    $so = \App\Modules\Nen\Support\SoDienThoai::hien($khach->so_dien_thoai ?? $nguoi->so_dien_thoai);
 @endphp
 
 <aside class="tk-cot the">
