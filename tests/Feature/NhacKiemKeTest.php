@@ -79,7 +79,8 @@ class NhacKiemKeTest extends TestCase
         // 15/12 23:00 gio Viet Nam: ky truoc.
         $this->phieu('B02', 'hoan_thanh', '2026-12-15 16:00:00');
 
-        $this->assertSame(['A11', 'B01', 'B02'], $this->chua());
+        // L01 la cua hang o Lao trong du lieu mau.
+        $this->assertSame(['A11', 'B01', 'B02', 'L01'], $this->chua());
         $this->assertNotContains('B02', $this->chua(1));
     }
 

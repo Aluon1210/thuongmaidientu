@@ -11,6 +11,7 @@ use Filament\Support\Contracts\HasLabel;
 enum OrgUnitType: string implements HasLabel
 {
     case Company = 'company';
+    case Country = 'country';
     case Chain = 'chain';
     case Region = 'region';
     case Province = 'province';
@@ -21,6 +22,7 @@ enum OrgUnitType: string implements HasLabel
     {
         return match ($this) {
             self::Company => 'Doanh nghiệp',
+            self::Country => 'Quốc gia',
             self::Chain => 'Chuỗi',
             self::Region => 'Vùng / Chi nhánh',
             self::Province => 'Tỉnh / Thành phố',
@@ -38,8 +40,9 @@ enum OrgUnitType: string implements HasLabel
     {
         return match ($this) {
             self::Company => [],
-            self::Chain, self::Province => [self::Company],
-            self::Region, self::Store, self::Warehouse => [self::Company, self::Chain, self::Region],
+            self::Country => [self::Company],
+            self::Chain, self::Province => [self::Country],
+            self::Region, self::Store, self::Warehouse => [self::Country, self::Chain, self::Region],
         };
     }
 }

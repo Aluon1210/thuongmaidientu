@@ -12,6 +12,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
 
@@ -31,25 +32,48 @@ class OrgUnitForm
                             ->enum(OrgUnitType::class)
                             ->required()
                             ->live()
+                            // Dien san don vi cha SAU khi chon loai: dien luc chua co danh sach thi o hien so id.
+                            ->afterStateUpdated(function (mixed $state, Get $get, Set $set): void {
+                                if (self::loai($state) === OrgUnitType::Country) {
+                                    $set('parent_id', OrgUnit::query()->whereNull('parent_id')->value('id'));
+                                } elseif (blank($get('parent_id'))) {
+                                    $set('parent_id', self::donViChaMacDinh());
+                                }
+                            })
                             // Loai don vi khong doi sau khi tao, tranh lam sai cay.
                             ->disabled(fn (?OrgUnit $record): bool => $record !== null),
 
                         Select::make('parent_id')
                             ->label('Thuộc đơn vị')
                             ->options(fn (Get $get, ?OrgUnit $record): array => self::parentOptions($get('type'), $record))
-                            ->default(fn (): ?int => self::user()->activeUnit()?->id)
                             ->required()
                             ->searchable()
+                            ->live()
+                            ->validationMessages(['in' => 'Chọn đơn vị trong danh sách: đơn vị phải thuộc một nước và không chuyển được sang nước khác.'])
                             ->helperText(fn (?OrgUnit $record): string => self::khoaDonViCha($record)
                                 ? 'Ô này giữ nguyên đơn vị cha hiện có. Chỉ chủ hoặc quản lý cấp trên đổi được.'
                                 : 'Chỉ hiện các đơn vị trong phạm vi của bạn và hợp lệ với loại đã chọn.')
                             ->hidden(fn (Get $get): bool => $get('type') === OrgUnitType::Company || $get('type') === OrgUnitType::Company->value)
                             ->disabled(fn (?OrgUnit $record): bool => self::khoaDonViCha($record)),
 
+                        Select::make('ma_quoc_gia')
+                            ->label('Mã nước')
+                            ->options(fn (): array => array_map(fn (array $nuoc): string => $nuoc['ten'], config('quoc-gia')))
+                            ->required()
+                            ->unique(ignoreRecord: true)
+                            ->validationMessages(['unique' => 'Nước này đã có.'])
+                            ->helperText('Quyết định tiền tệ và mô-đun của cả nước. Không đổi được sau khi tạo.')
+                            ->visible(fn (Get $get): bool => self::loai($get('type')) === OrgUnitType::Country)
+                            ->disabled(fn (?OrgUnit $record): bool => $record !== null),
+
                         // Gan tinh la trao quyen xem cua hang, nen chi chu doi duoc (o bi khoa khong duoc luu).
                         Select::make('province_id')
                             ->label('Tỉnh / Thành phố')
-                            ->options(fn (): array => OrgUnit::query()->where('type', OrgUnitType::Province->value)->orderBy('name')->pluck('name', 'id')->all())
+                            // Chi tinh cung nuoc voi don vi cha dang chon.
+                            ->options(fn (Get $get, ?OrgUnit $record): array => OrgUnit::query()->where('type', OrgUnitType::Province->value)
+                                ->where('quoc_gia_id', OrgUnit::query()->whereKey($get('parent_id') ?? $record?->parent_id)->value('quoc_gia_id'))
+                                ->orderBy('name')->pluck('name', 'id')->all())
+                            ->validationMessages(['in' => 'Tỉnh không cùng nước với đơn vị này.'])
                             ->helperText('Quản lý tỉnh thấy các cửa hàng gắn với tỉnh mình. Chỉ chủ doanh nghiệp đổi được.')
                             ->visible(fn (Get $get): bool => in_array($get('type'), [OrgUnitType::Store, OrgUnitType::Store->value], true))
                             ->disabled(fn (): bool => ! self::user()->isOwner()),
@@ -117,8 +141,8 @@ class OrgUnitForm
         $types = $record?->type === OrgUnitType::Company
             ? [OrgUnitType::Company]
             : array_filter(OrgUnitType::cases(), fn (OrgUnitType $type): bool => $type !== OrgUnitType::Company
-                // Don vi tinh nam ngay duoi doanh nghiep nen chi chu tao duoc.
-                && ($type !== OrgUnitType::Province || $record !== null || self::user()->isOwner()));
+                // Nuoc va tinh chi chu tao duoc (don vi da co thi o nay bi khoa, giu nguyen loai).
+                && (! in_array($type, [OrgUnitType::Country, OrgUnitType::Province], true) || $record !== null || self::user()->isOwner()));
 
         return collect($types)
             ->mapWithKeys(fn (OrgUnitType $type): array => [$type->value => $type->getLabel()])
@@ -128,12 +152,13 @@ class OrgUnitForm
     /**
      * Don vi cha hop le: trong pham vi nguoi dung, dung loai cho phep,
      * va khong phai chinh no hoac nhanh con cua no (khong the chuyen vao trong chinh minh).
+     * Nhom theo nuoc; don vi dang sua chi chon duoc trong nuoc cua no.
      *
-     * @return array<int, string>
+     * @return array<int|string, string|array<int, string>>
      */
     private static function parentOptions(OrgUnitType|string|null $type, ?OrgUnit $record): array
     {
-        $type = $type instanceof OrgUnitType ? $type : OrgUnitType::tryFrom((string) $type);
+        $type = self::loai($type);
 
         if ($type === null) {
             return [];
@@ -144,8 +169,41 @@ class OrgUnitForm
             return [$record->parent->id => $record->parent->name];
         }
 
-        return OrgUnit::treeOptions(self::user(), fn (OrgUnit $unit): bool => in_array($unit->type, $type->allowedParents(), true)
-            && ($record === null || $unit->_lft < $record->_lft || $unit->_lft > $record->_rgt));
+        $nuocCua = [];
+        $options = OrgUnit::treeOptions(self::user(), function (OrgUnit $unit) use ($type, $record, &$nuocCua): bool {
+            $nuocCua[$unit->id] = $unit->quoc_gia_id;
+
+            return in_array($unit->type, $type->allowedParents(), true)
+                && ($record === null || $unit->_lft < $record->_lft || $unit->_lft > $record->_rgt)
+                && ($record?->quoc_gia_id === null || $type === OrgUnitType::Country || $unit->quoc_gia_id === $record->quoc_gia_id);
+        });
+
+        $tenNuoc = OrgUnit::query()->where('type', OrgUnitType::Country->value)->pluck('name', 'id');
+        $nhom = [];
+
+        foreach ($options as $id => $label) {
+            // Doanh nghiep (cha cua nuoc) khong thuoc nuoc nao, de ngoai nhom.
+            if ($nuocCua[$id] === null) {
+                $nhom[$id] = $label;
+            } else {
+                $nhom[$tenNuoc[$nuocCua[$id]]][$id] = $label;
+            }
+        }
+
+        return $nhom;
+    }
+
+    /** Don vi dang lam; o goc thi de trong vi khong loai nao (tru nuoc) nam thang duoi doanh nghiep. */
+    private static function donViChaMacDinh(): ?int
+    {
+        $unit = self::user()->activeUnit();
+
+        return $unit === null || $unit->isRoot() ? null : $unit->id;
+    }
+
+    private static function loai(mixed $type): ?OrgUnitType
+    {
+        return $type instanceof OrgUnitType ? $type : OrgUnitType::tryFrom((string) $type);
     }
 
     /** Quan ly khong tu chuyen don vi cua chinh minh sang cho khac; quan ly tinh khong chuyen cua hang. */

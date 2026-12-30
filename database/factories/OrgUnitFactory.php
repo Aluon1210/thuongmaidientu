@@ -7,8 +7,8 @@ use App\Modules\Nen\Models\OrgUnit;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * Goc cay (doanh nghiep) do migration tao san, nen factory chi tao don vi con.
- * Mac dinh la mot chuoi ngay duoi goc; dung ->under($parent, $type) cho cap sau.
+ * Doanh nghiep va nuoc Viet Nam do migration tao san, nen factory chi tao don vi ben duoi.
+ * Mac dinh la mot chuoi o Viet Nam; dung ->under($parent, $type) cho cap sau.
  *
  * @extends Factory<OrgUnit>
  */
@@ -23,7 +23,7 @@ class OrgUnitFactory extends Factory
     public function definition(): array
     {
         return [
-            'parent_id' => fn (): int => (int) OrgUnit::query()->whereNull('parent_id')->value('id'),
+            'parent_id' => fn (): int => (int) OrgUnit::query()->where('ma_quoc_gia', 'VN')->value('id'),
             'type' => OrgUnitType::Chain,
             'name' => 'Chuỗi '.fake()->unique()->city(),
             'code' => fake()->unique()->bothify('DV-####'),

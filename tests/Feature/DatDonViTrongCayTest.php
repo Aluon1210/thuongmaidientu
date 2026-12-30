@@ -28,14 +28,15 @@ class DatDonViTrongCayTest extends TestCase
     {
         // Bang ghi tay, khong lay tu allowedParents() de kiem thu khong tu xac nhan ma.
         $allowed = [
-            'chain' => ['company'],
-            'province' => ['company'],
-            'region' => ['company', 'chain', 'region'],
-            'store' => ['company', 'chain', 'region'],
-            'warehouse' => ['company', 'chain', 'region'],
+            'chain' => ['country'],
+            'province' => ['country'],
+            'region' => ['country', 'chain', 'region'],
+            'store' => ['country', 'chain', 'region'],
+            'warehouse' => ['country', 'chain', 'region'],
         ];
         $parents = [
             'company' => 'DN',
+            'country' => 'VN',
             'chain' => 'A',
             'region' => 'A-MB',
             'province' => 'T-HN',

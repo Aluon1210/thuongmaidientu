@@ -45,7 +45,7 @@ class CongTySeederTest extends TestCase
         $cha = $donVi->map(fn (OrgUnit $u): ?string => $u->parent?->code)->all();
 
         $this->assertEquals([
-            'DN' => null, 'T-MAU' => 'DN', 'CM' => 'DN', 'CM-V1' => 'CM',
+            'DN' => null, 'VN' => 'DN', 'T-MAU' => 'VN', 'CM' => 'VN', 'CM-V1' => 'CM',
             'CM-CH1' => 'CM-V1', 'CM-CH2' => 'CM', 'CM-KHO' => 'CM',
         ], $cha);
         $this->assertSame('Công ty Mẫu', $donVi['DN']->name);
@@ -75,12 +75,12 @@ class CongTySeederTest extends TestCase
         File::ensureDirectoryExists($thuMuc.'/app');
 
         $this->app->call([app(DatabaseSeeder::class)->setContainer($this->app), 'run']);
-        $this->assertSame(1, OrgUnit::query()->count());
+        $this->assertSame(2, OrgUnit::query()->count());
 
         File::copy($this->tepMau(), $thuMuc.'/app/cong-ty.csv');
         $this->app->call([app(DatabaseSeeder::class)->setContainer($this->app), 'run']);
 
-        $this->assertSame(7, OrgUnit::query()->count());
+        $this->assertSame(8, OrgUnit::query()->count());
         $this->assertSame(0, User::query()->count());
 
         File::deleteDirectory($thuMuc);
@@ -90,7 +90,7 @@ class CongTySeederTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertSame(1, OrgUnit::query()->count());
+        $this->assertSame(2, OrgUnit::query()->count());
     }
 
     public function test_may_phat_trien_bi_tu_choi(): void
@@ -104,27 +104,28 @@ class CongTySeederTest extends TestCase
             $this->assertStringContainsString('máy chủ thật', $loi->getMessage());
         }
 
-        $this->assertSame(1, OrgUnit::query()->count());
+        $this->assertSame(2, OrgUnit::query()->count());
     }
 
     /** @return array<string, array{string, string}> */
     public static function tepSai(): array
     {
-        $chuoi = self::TIEU_DE.self::GOC."C,Chuỗi,chuoi,DN,,,,\n";
+        $chuoi = self::TIEU_DE.self::GOC."C,Chuỗi,chuoi,VN,,,,\n";
 
         return [
             'sai tiêu đề' => ["ma;ten\n", 'Dòng 1'],
             'thiếu ô' => [$chuoi."S,Cửa hàng,cua_hang,C\n", 'Dòng 4'],
             'thiếu tên' => [$chuoi."S,,cua_hang,C,,,,\n", 'Dòng 4'],
-            'mã trùng' => [$chuoi."C,Chuỗi khác,chuoi,DN,,,,\n", 'Dòng 4'],
+            'mã trùng' => [$chuoi."C,Chuỗi khác,chuoi,VN,,,,\n", 'Dòng 4'],
             'mã dài' => [$chuoi.str_repeat('A', 31).",Kho,kho,C,,,,\n", 'Dòng 4'],
             'loại lạ' => [$chuoi."S,Cửa hàng,quay,C,,,,\n", 'Dòng 4'],
             'đơn vị cha chưa khai' => [$chuoi."S,Cửa hàng,cua_hang,X,,,,\n", 'Dòng 4'],
             'đặt sai cấp' => [$chuoi."S,Chuỗi con,chuoi,C,,,,\n", 'Dòng 4'],
             'tỉnh không phải tỉnh' => [$chuoi."S,Cửa hàng,cua_hang,C,C,,,\n", 'Dòng 4'],
             'tọa độ sai' => [$chuoi."S,Cửa hàng,cua_hang,C,,,,abc\n", 'Dòng 4'],
+            'mã nước lạ' => [$chuoi."TL,Thái Lan,quoc_gia,DN,,,,\n", 'Dòng 4'],
             'không phải UTF-8' => [$chuoi."S,C\xF4ng,cua_hang,C,,,,\n", 'Dòng 4'],
-            'thiếu doanh nghiệp' => [self::TIEU_DE."C,Chuỗi,chuoi,DN,,,,\n", 'Dòng 2'],
+            'thiếu doanh nghiệp' => [self::TIEU_DE."C,Chuỗi,chuoi,VN,,,,\n", 'Dòng 2'],
             'không có dữ liệu' => [self::TIEU_DE, 'không có dòng'],
         ];
     }

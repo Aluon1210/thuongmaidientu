@@ -48,6 +48,12 @@ Lý do và phạm vi xem `proposal.md`. Khảo sát ngày 30/12/2026, đọc tr�
 
 Người dùng là nhân viên cửa hàng và khách ở cả hai nước. Mọi bộ chọn mới phải dùng được bằng bàn phím và có nhãn đọc được bằng trình đọc màn hình, như bộ chọn ngôn ngữ hiện có.
 
+### Biểu mẫu đơn vị (thẻ 1)
+
+Chỉ chủ thấy loại "Quốc gia"; chọn loại này thì ô "Thuộc đơn vị" điền sẵn doanh nghiệp và hiện ô "Mã nước" (khóa sau khi tạo). Ô "Thuộc đơn vị" nhóm theo tên nước; người đứng ở gốc không còn được điền sẵn doanh nghiệp. Khi sửa, ô chỉ có đơn vị cùng nước, gửi giá trị khác thì báo lỗi ngay ở ô. Ô "Tỉnh" lọc theo nước của đơn vị cha đang chọn. Không thêm màn hình hay thành phần mới.
+
+**Kết quả kiểm chứng thẻ 1 (30/12/2026).** `composer ci:check` đạt: Pint, PHPStan, 1110 kiểm thử (1068 đạt, 42 bỏ qua sẵn). Nhóm kiểm thử đơn vị, phạm vi, nạp công ty chạy thêm trên MariaDB `khoinghiep_kiem_thu` đạt 59/59; `migrate:fresh --seed` chạy sạch ở đó. Đi lại trên trình duyệt với máy chủ thử dùng SQLite: ở 375 px, chủ thấy ô "Thuộc đơn vị" nhóm "Việt Nam" và "Lào", chọn Chuỗi Lào thì ô "Tỉnh" không có tỉnh Việt Nam; quản lý chuỗi không có loại "Quốc gia", "Tỉnh", ô cha hiện "Chuỗi A", mở thẳng cửa hàng Lào thì 404. Ở khổ máy tính, chủ chọn "Quốc gia" thì đơn vị cha điền sẵn, mã nước trùng báo "Nước này đã có". Chưa đi lại bằng trình đọc màn hình.
+
 ## Rủi ro và đánh đổi
 
 - [Sót một chỗ cộng tiền hoặc hiện tiền] → Kiểm thử dữ liệu hai nước cho từng lớp báo cáo. Tìm mọi chỗ gọi `sum(` trên cột tiền và mọi chỗ gọi `TienIch::tien` trong danh sách việc.

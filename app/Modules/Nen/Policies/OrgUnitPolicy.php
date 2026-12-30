@@ -30,7 +30,8 @@ class OrgUnitPolicy
 
     public function update(User $user, OrgUnit $unit): bool
     {
-        return $user->can('Update:OrgUnit') && $user->canAccessUnit($unit);
+        // Don vi nuoc chi chu sua, xoa (chu vuot qua moi policy).
+        return $user->can('Update:OrgUnit') && $unit->type !== OrgUnitType::Country && $user->canAccessUnit($unit);
     }
 
     /**
@@ -45,6 +46,7 @@ class OrgUnitPolicy
     public function delete(User $user, OrgUnit $unit): bool
     {
         return $user->can('Delete:OrgUnit')
+            && $unit->type !== OrgUnitType::Country
             && $user->canAccessUnit($unit)
             && ! $unit->is($user->activeUnit())
             && ! $this->worksAtProvince($user)

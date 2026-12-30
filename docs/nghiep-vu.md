@@ -51,11 +51,14 @@ Tài liệu này gom mọi quyết định nghiệp vụ đã thống nhất, ph
 
 ```
 Doanh nghiệp
-├── Chuỗi A ── Kho chuỗi A
-│   ├── Vùng Bắc ── Cửa hàng A01, A02...
-│   └── Vùng Nam ── Cửa hàng A11...
-└── Chuỗi B ── Kho chuỗi B
-    └── Vùng ... ── Cửa hàng B01...
+├── Việt Nam
+│   ├── Chuỗi A ── Kho chuỗi A
+│   │   ├── Vùng Bắc ── Cửa hàng A01, A02...
+│   │   └── Vùng Nam ── Cửa hàng A11...
+│   └── Chuỗi B ── Kho chuỗi B
+│       └── Vùng ... ── Cửa hàng B01...
+└── Lào
+    └── Chuỗi Lào ── Kho, Cửa hàng L01...
 ```
 
 **Loại đơn vị và nơi được đặt:**
@@ -63,15 +66,19 @@ Doanh nghiệp
 | Loại | Được đặt dưới |
 |---|---|
 | Doanh nghiệp | Không có cha. Chỉ có **một** doanh nghiệp gốc. |
-| Chuỗi | Doanh nghiệp |
-| Vùng / Chi nhánh | Doanh nghiệp, chuỗi hoặc vùng |
-| Tỉnh / Thành phố | Doanh nghiệp (không chứa đơn vị con trong cây) |
-| Cửa hàng | Doanh nghiệp, chuỗi hoặc vùng |
-| Kho | Doanh nghiệp, chuỗi hoặc vùng |
+| Quốc gia | Doanh nghiệp. Mỗi nước một đơn vị, mã `VN` hoặc `LA`; chỉ chủ tạo, sửa, xóa. |
+| Chuỗi | Quốc gia |
+| Vùng / Chi nhánh | Quốc gia, chuỗi hoặc vùng |
+| Tỉnh / Thành phố | Quốc gia (không chứa đơn vị con trong cây) |
+| Cửa hàng | Quốc gia, chuỗi hoặc vùng |
+| Kho | Quốc gia, chuỗi hoặc vùng |
 
 **Quy tắc:**
 
-- **Quản lý theo tỉnh, xuyên chuỗi:** mỗi cửa hàng (vẫn nằm trong chuỗi của nó) được **chủ** gắn vào một tỉnh. Người làm tại đơn vị tỉnh thấy mọi cửa hàng gắn với tỉnh đó, của mọi chuỗi, và coi chúng là đơn vị cấp dưới khi phân công (bổ nhiệm được quản lý cửa hàng). Họ sửa được thông tin cửa hàng nhưng không tạo, chuyển hay xóa đơn vị. Tỉnh còn cửa hàng thì không xóa được.
+- **Mỗi đơn vị (trừ doanh nghiệp) thuộc đúng một nước và không bao giờ chuyển sang nước khác**, kể cả chủ làm. Muốn mở cửa hàng ở nước khác thì đóng cửa hàng cũ và tạo cửa hàng mới. Mã nước của đơn vị quốc gia cũng không đổi.
+- **Giám đốc nước** là người được phân công tại đơn vị quốc gia: thấy mọi đơn vị, nhân viên, tồn, đơn và báo cáo của nước mình, không thấy nước khác.
+- Tiền tệ, đầu số điện thoại và mô-đun bật theo nước ghi trong `config/quoc-gia.php`.
+- **Quản lý theo tỉnh, xuyên chuỗi:** mỗi cửa hàng (vẫn nằm trong chuỗi của nó) được **chủ** gắn vào một tỉnh cùng nước. Người làm tại đơn vị tỉnh thấy mọi cửa hàng gắn với tỉnh đó, của mọi chuỗi, và coi chúng là đơn vị cấp dưới khi phân công (bổ nhiệm được quản lý cửa hàng). Họ sửa được thông tin cửa hàng nhưng không tạo, chuyển hay xóa đơn vị. Tỉnh còn cửa hàng thì không xóa được.
 - Mỗi đơn vị có **tên, mã ngắn không trùng** (ví dụ `A01`, dùng trên hóa đơn và phiếu kho), điện thoại, địa chỉ.
 - **Cửa hàng và kho có tọa độ** (vĩ độ, kinh độ), dán thẳng từ Google Maps. Tọa độ dùng để tìm cửa hàng gần khách nhất.
 - **Không đổi loại đơn vị** sau khi tạo.
