@@ -93,6 +93,7 @@ class PhieuChuyenKhoResource extends Resource
         return OrgUnit::query()
             ->whereIn('type', [OrgUnitType::Store, OrgUnitType::Warehouse])
             ->where('is_active', true)
+            ->where('quoc_gia_id', $tu->quoc_gia_id)
             ->whereKeyNot($tu->id)
             ->where(fn (Builder $q): Builder => $q
                 ->whereIn('id', OrgUnit::queryVisibleTo(self::nguoi())->select('id'))

@@ -145,6 +145,24 @@ class OrgUnit extends Model
     }
 
     /**
+     * Id cac don vi o nuoc co bat mo-dun, de loc truy van.
+     *
+     * @return Builder<OrgUnit>
+     */
+    public static function idCoMoDun(string $moDun): Builder
+    {
+        $ma = array_keys(array_filter(config('quoc-gia'), fn (array $nuoc): bool => in_array($moDun, $nuoc['mo_dun'], true)));
+
+        return self::query()->select('id')->whereIn('quoc_gia_id', self::query()->select('id')->whereIn('ma_quoc_gia', $ma));
+    }
+
+    /** Man hinh quan tri an mo-dun khi don vi dang lam thuoc nuoc chua bat; don vi goc (khong co nuoc) van thay. */
+    public function anMoDun(string $moDun): bool
+    {
+        return $this->quoc_gia_id !== null && ! $this->batMoDun($moDun);
+    }
+
+    /**
      * Cac cua hang gan voi tinh nay (thuoc chuoi nao cung duoc).
      *
      * @return HasMany<OrgUnit, $this>

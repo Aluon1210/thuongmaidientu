@@ -35,10 +35,10 @@
 
 ## 5. Mô-đun, kho và tra cứu theo nước (thẻ 5, sau thẻ 1)
 
-- [ ] 5.1 Kiểm tra `batMoDun` ở phía máy chủ tại mọi điểm vào của `HoaDonVanHanh`, `ThanhToan` (tạo QR, nhận tiền về), tích và đổi điểm. Ẩn nút trên màn hình theo cùng hàm. Xong khi có kiểm thử: đơn ở Lào gọi thẳng xuất hóa đơn bị từ chối, không cộng điểm, không có lựa chọn SePay; đơn ở Việt Nam chạy như cũ.
-- [ ] 5.2 `ChuyenKho` từ chối nơi gửi và nơi nhận khác nước, kể cả với chủ. Ô chọn nơi nhận chỉ có đơn vị cùng nước. Xong khi các kịch bản của đặc tả `chuyen-kho` có kiểm thử đạt.
-- [ ] 5.3 Tra cứu còn hàng chỉ có cửa hàng cùng nước với đơn vị đang làm. Xong khi kịch bản "Chỉ cửa hàng nước khác còn hàng" có kiểm thử đạt.
-- [ ] 5.4 Sửa `docs/nghiep-vu.md` (chuyển kho, tra cứu, mô-đun theo nước). Xong khi tài liệu khớp với mã.
+- [x] 5.1 Kiểm tra `batMoDun` ở phía máy chủ tại mọi điểm vào của `HoaDonVanHanh`, `ThanhToan` (tạo QR, nhận tiền về), tích và đổi điểm. Ẩn nút trên màn hình theo cùng hàm. Xong khi có kiểm thử: đơn ở Lào gọi thẳng xuất hóa đơn bị từ chối, không cộng điểm, không có lựa chọn SePay; đơn ở Việt Nam chạy như cũ.
+- [x] 5.2 `ChuyenKho` từ chối nơi gửi và nơi nhận khác nước, kể cả với chủ. Ô chọn nơi nhận chỉ có đơn vị cùng nước. Xong khi các kịch bản của đặc tả `chuyen-kho` có kiểm thử đạt.
+- [x] 5.3 Tra cứu còn hàng chỉ có cửa hàng cùng nước với đơn vị đang làm. Xong khi kịch bản "Chỉ cửa hàng nước khác còn hàng" có kiểm thử đạt.
+- [x] 5.4 Sửa `docs/nghiep-vu.md` (chuyển kho, tra cứu, mô-đun theo nước). Xong khi tài liệu khớp với mã.
 
 ## 6. Trang bán hàng theo nước (thẻ 6, sau thẻ 3 và 4)
 

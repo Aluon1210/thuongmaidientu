@@ -167,7 +167,7 @@ class BanTaiQuay
             if ($phaiTra !== $duLieu['tong_da_xem']) {
                 $this->tuChoi('gio', 'Giá, giỏ hoặc mức điểm vừa thay đổi. Xem lại tổng tiền rồi bấm thu tiền lại.');
             }
-            $khoan = $this->khoanThu($duLieu['khoan_tra'], $phaiTra);
+            $khoan = $this->khoanThu($duLieu['khoan_tra'], $phaiTra, $ca->donVi->batMoDun('sepay'));
 
             foreach ($doc['dong'] as $d) {
                 // gia_von do truTon ghi lai theo gia von binh quan luc xuat.
@@ -217,7 +217,7 @@ class BanTaiQuay
      * @param  list<array{hinh_thuc?: mixed, so_tien?: mixed}>  $nhap
      * @return list<array{string, int}>
      */
-    private function khoanThu(array $nhap, int $phaiTra): array
+    private function khoanThu(array $nhap, int $phaiTra, bool $coSepay): array
     {
         $tienMat = 0;
         $khac = [];
@@ -229,6 +229,8 @@ class BanTaiQuay
                     $this->tuChoi('tien_khach_dua', 'Tiền khách đưa là số nguyên từ 0.');
                 }
                 $tienMat += $so;
+            } elseif ($hinhThuc === 'chuyen_khoan' && ! $coSepay) {
+                $this->tuChoi('khoan_tra', 'Cửa hàng ở nước này không nhận chuyển khoản.');
             } elseif (! isset(GhiThanhToan::TAI_QUAY[$hinhThuc]) || ! $so) {
                 $this->tuChoi('khoan_tra', 'Mỗi dòng thẻ, ví, chuyển khoản cần số tiền lớn hơn 0; không dùng thì bỏ dòng.');
             } else {

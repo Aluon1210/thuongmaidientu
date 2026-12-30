@@ -78,6 +78,8 @@ class TraCuuConHang
             ->where('ton_kho.bien_the_id', $bienTheId)
             ->where('org_units.type', OrgUnitType::Store->value)
             ->where('org_units.is_active', true)
+            // Chi cua hang cung nuoc; dung o don vi goc (khong co nuoc) thi thay ca.
+            ->when($noi?->quoc_gia_id, fn (Builder $q, int $nuoc) => $q->where('org_units.quoc_gia_id', $nuoc))
             ->get(['org_units.id', 'org_units.name', 'org_units.address', 'org_units.phone', 'org_units.latitude', 'org_units.longitude', 'ton_kho.so_luong']);
         // Con ban duoc: tru hang dang giu cho don truc tuyen (the KHO-19).
         $giu = GiuHang::theo($cuaHang->pluck('id')->all(), [$bienTheId]);

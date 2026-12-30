@@ -4,6 +4,7 @@ namespace App\Modules\KhachHang\Actions;
 
 use App\Modules\DonTrucTuyen\Events\DonDaHuy;
 use App\Modules\DonTrucTuyen\Events\DonHoanThanh;
+use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Settings\BusinessSettings;
 use Brick\Math\BigInteger;
 use Brick\Math\RoundingMode;
@@ -137,6 +138,7 @@ class TichDiem
     /** Don tra hang la don am tro ve don goc, khong tich diem: xem traHang(). */
     private function donDuocTich(): Builder
     {
-        return DB::table('don_hang')->where('trang_thai', 'hoan_thanh')->whereNotNull('khach_hang_id')->whereNull('don_goc_id');
+        return DB::table('don_hang')->where('trang_thai', 'hoan_thanh')->whereNotNull('khach_hang_id')->whereNull('don_goc_id')
+            ->whereIn('don_vi_id', OrgUnit::idCoMoDun('diem_thanh_vien'));
     }
 }

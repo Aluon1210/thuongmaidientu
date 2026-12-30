@@ -10,6 +10,7 @@ use App\Modules\BanTaiQuay\Support\GioQuay;
 use App\Modules\DonTrucTuyen\Actions\XuLyDonHang;
 use App\Modules\KhachHang\Actions\DoiDiem;
 use App\Modules\KhachHang\Models\KhachHang;
+use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Settings\BusinessSettings;
 use App\Modules\Nen\Support\SoDienThoai;
 use App\Modules\ThanhToan\Actions\DoiChieuTienVe;
@@ -159,6 +160,9 @@ trait ThuTien
             $soTien = BanTaiQuay::soTien($this->soTienVe);
             DB::transaction(function () use ($soTien): void {
                 app(CaLamViec::class)->caHomNay(self::nguoi());
+                if (! $this->cuaHang()->batMoDun('sepay')) {
+                    throw new AuthorizationException('Cửa hàng ở nước này không nhận chuyển khoản.');
+                }
                 app(DoiChieuTienVe::class)->nhan((int) $soTien, $this->noiDungCk(), $this->maGiaoDich, self::nguoi());
             });
             $this->reset('maGiaoDich', 'soTienVe');
@@ -176,7 +180,7 @@ trait ThuTien
     {
         // Moi cach mot dong la du; chan bam them mai.
         if (count($this->khoanKhac) < count(GhiThanhToan::TAI_QUAY) - 1) {
-            $this->khoanKhac[] = ['hinh_thuc' => 'chuyen_khoan', 'so_tien' => ''];
+            $this->khoanKhac[] = ['hinh_thuc' => $this->cuaHang()->batMoDun('sepay') ? 'chuyen_khoan' : 'the_ngan_hang', 'so_tien' => ''];
         }
     }
 
@@ -189,6 +193,11 @@ trait ThuTien
     public function updatedSoDienThoai(): void
     {
         $this->reset('soDiem');
+    }
+
+    private function cuaHang(): OrgUnit
+    {
+        return app(CaLamViec::class)->cuaHangDangLam(self::nguoi());
     }
 
     /** Khach da co ho so theo so dang go; chi de xem diem va hang, khong mo ho so. */
@@ -207,7 +216,7 @@ trait ThuTien
     private function diemHien(?KhachHang $khach, int $phaiTra): array
     {
         $giaTri = app(BusinessSettings::class)->loyalty_point_value;
-        if ($khach === null || $phaiTra <= 0 || $giaTri <= 0) {
+        if ($khach === null || $phaiTra <= 0 || $giaTri <= 0 || ! $this->cuaHang()->batMoDun('diem_thanh_vien')) {
             return ['diemCo' => null, 'diemToiDa' => 0, 'truDiem' => 0, 'loiDiem' => null];
         }
 
@@ -226,7 +235,7 @@ trait ThuTien
     /**
      * Tong sau giam de hien tren man hinh; gio trong thi bo giam gia cua khach truoc.
      *
-     * @return array{tienGiam: int, phaiTra: int, canLyDo: bool, canDuyet: bool, yeuCau: YeuCauGiamGia|null, hangKhach: string|null, diemCo: int|null, diemToiDa: int, truDiem: int, loiDiem: string|null, taiKhoanNhan: array{ngan_hang: string, so: string, chu: string}|null, noiDungCk: string, maQr: array<int, array{anh: string, so_tien: int}>, canCk: int, daVe: int}
+     * @return array{tienGiam: int, phaiTra: int, canLyDo: bool, canDuyet: bool, yeuCau: YeuCauGiamGia|null, hangKhach: string|null, diemCo: int|null, diemToiDa: int, truDiem: int, loiDiem: string|null, taiKhoanNhan: array{ngan_hang: string, so: string, chu: string}|null, noiDungCk: string, maQr: array<int, array{anh: string, so_tien: int}>, canCk: int, daVe: int, coSepay: bool, coHoaDon: bool}
      */
     protected function giamGiaHien(int $tienHang): array
     {
@@ -249,7 +258,8 @@ trait ThuTien
             ? app(DuyetGiamGia::class)->cuaGio(self::nguoi()->id, app(CaLamViec::class)->cuaHangDangLam(self::nguoi())->id, $this->gio(), $tienHang, $giam)
             : null;
 
-        return ['tienGiam' => $giam, 'phaiTra' => $phaiTra, 'canLyDo' => BanTaiQuay::vuotNguong($tienHang, $giam), 'canDuyet' => $canDuyet, 'yeuCau' => $yeuCau, 'hangKhach' => $khach?->dongHang()] + $diem + $this->maQrHien($phaiTra);
+        return ['tienGiam' => $giam, 'phaiTra' => $phaiTra, 'canLyDo' => BanTaiQuay::vuotNguong($tienHang, $giam), 'canDuyet' => $canDuyet, 'yeuCau' => $yeuCau, 'hangKhach' => $this->cuaHang()->batMoDun('diem_thanh_vien') ? $khach?->dongHang() : null,
+            'coSepay' => $this->cuaHang()->batMoDun('sepay'), 'coHoaDon' => $this->cuaHang()->batMoDun('hoa_don_dien_tu')] + $diem + $this->maQrHien($phaiTra);
     }
 
     /**
@@ -261,7 +271,7 @@ trait ThuTien
     {
         $kq = ['taiKhoanNhan' => null, 'noiDungCk' => '', 'maQr' => [], 'canCk' => 0, 'daVe' => 0];
         $chuyenKhoan = array_filter($this->khoanKhac, fn (array $k): bool => $k['hinh_thuc'] === 'chuyen_khoan');
-        if ($chuyenKhoan === []) {
+        if ($chuyenKhoan === [] || ! $this->cuaHang()->batMoDun('sepay')) {
             return $kq;
         }
 

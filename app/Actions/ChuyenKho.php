@@ -63,6 +63,10 @@ class ChuyenKho
         $den = OrgUnit::query()->find((int) $duLieu['den_don_vi_id']);
         $this->giuHang($tu, 'tu_don_vi_id');
         $this->giuHang($den, 'den_don_vi_id');
+        // Truoc moi quy tac quyen: ca chu cung khong chuyen duoc giua hai nuoc.
+        if ($tu->quoc_gia_id !== $den->quoc_gia_id) {
+            throw ValidationException::withMessages(['den_don_vi_id' => 'Không chuyển kho giữa hai nước.']);
+        }
 
         // Khac chuoi (hoac khong thuoc chuoi nao) thi nguoi lap phai bao trum ca noi nhan.
         $chuoi = $this->chuoiCua($tu);

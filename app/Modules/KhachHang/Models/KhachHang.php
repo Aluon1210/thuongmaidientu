@@ -99,7 +99,8 @@ class KhachHang extends Model
     public function hang(): array
     {
         $chi = (int) $this->donHang()->where('trang_thai', 'hoan_thanh')
-            ->where('hoan_thanh_luc', '>=', now()->subMonthsNoOverflow(12))->sum('tong_tien');
+            ->where('hoan_thanh_luc', '>=', now()->subMonthsNoOverflow(12))
+            ->whereIn('don_vi_id', OrgUnit::idCoMoDun('diem_thanh_vien'))->sum('tong_tien');
         $cai = app(BusinessSettings::class);
         $ten = 'Thành viên';
 

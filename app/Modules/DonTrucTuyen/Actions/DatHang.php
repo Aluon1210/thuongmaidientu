@@ -117,6 +117,9 @@ class DatHang
         }
 
         [$donVi, $ton] = $this->chonCuaHang($gio, $bienThe, $viDo, $kinhDo);
+        if ($traQr && ! OrgUnit::query()->findOrFail($donVi)->batMoDun('sepay')) {
+            $this->tuChoi('Cửa hàng giao đơn này không nhận chuyển khoản. Chọn trả khi nhận hàng.');
+        }
         $luc = now();
         $moc = ['created_at' => $luc, 'updated_at' => $luc];
 

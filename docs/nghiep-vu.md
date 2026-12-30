@@ -78,6 +78,7 @@ Doanh nghiệp
 - **Mỗi đơn vị (trừ doanh nghiệp) thuộc đúng một nước và không bao giờ chuyển sang nước khác**, kể cả chủ làm. Muốn mở cửa hàng ở nước khác thì đóng cửa hàng cũ và tạo cửa hàng mới. Mã nước của đơn vị quốc gia cũng không đổi.
 - **Giám đốc nước** là người được phân công tại đơn vị quốc gia: thấy mọi đơn vị, nhân viên, tồn, đơn và báo cáo của nước mình, không thấy nước khác.
 - Tiền tệ, đầu số điện thoại và mô-đun bật theo nước ghi trong `config/quoc-gia.php`.
+- **Mô-đun chỉ chạy ở nước được bật** (hiện chỉ Việt Nam): hóa đơn điện tử, chuyển khoản đối soát SePay (mã QR, ghi tiền đã về), tích và đổi điểm. Ở Lào màn hình không hiện các lựa chọn này và máy chủ từ chối nếu bị gọi thẳng; quầy thu tiền mặt, thẻ hoặc ví. Đơn mua ở Lào không cộng điểm, không tính vào hạng thành viên, số điểm đang có giữ nguyên. Thư cảm ơn vẫn gửi, không kèm điểm.
 - **Quản lý theo tỉnh, xuyên chuỗi:** mỗi cửa hàng (vẫn nằm trong chuỗi của nó) được **chủ** gắn vào một tỉnh cùng nước. Người làm tại đơn vị tỉnh thấy mọi cửa hàng gắn với tỉnh đó, của mọi chuỗi, và coi chúng là đơn vị cấp dưới khi phân công (bổ nhiệm được quản lý cửa hàng). Họ sửa được thông tin cửa hàng nhưng không tạo, chuyển hay xóa đơn vị. Tỉnh còn cửa hàng thì không xóa được.
 - Mỗi đơn vị có **tên, mã ngắn không trùng** (ví dụ `A01`, dùng trên hóa đơn và phiếu kho), điện thoại, địa chỉ.
 - **Cửa hàng và kho có tọa độ** (vĩ độ, kinh độ), dán thẳng từ Google Maps. Tọa độ dùng để tìm cửa hàng gần khách nhất.
@@ -168,7 +169,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 - **Ngừng bán thì tắt, không xóa.** Biến thể đã có tồn kho, phiếu hoặc đơn không xóa được.
 - **Ảnh** chọn từ kho ảnh dùng chung: mỗi sản phẩm có ảnh đại diện và bộ ảnh có thứ tự, mỗi biến thể có một ảnh riêng (mục 7.1).
 - **Quản lý cửa hàng chọn sản phẩm** từ danh mục chung đưa vào cửa hàng mình. Cửa hàng **không có sản phẩm riêng**: sản phẩm thủ kho tạo cũng vào danh mục chung. Hàng thật về cửa hàng qua phiếu nhập.
-- **Tra cứu "còn hàng ở đâu":** khi khách hỏi món cửa hàng không có, nhân viên quét mã hoặc gõ tên. Màn hình hiện các cửa hàng (mọi chuỗi) còn hàng, sắp theo khoảng cách gần nhất, kèm địa chỉ và điện thoại, để tư vấn khách đến cửa hàng gần nhất. Chỉ hiện cửa hàng đang hoạt động (không tính kho); mọi nhân viên đang làm việc tra được, không thấy giá vốn hay doanh thu.
+- **Tra cứu "còn hàng ở đâu":** khi khách hỏi món cửa hàng không có, nhân viên quét mã hoặc gõ tên. Màn hình hiện các cửa hàng (mọi chuỗi trong cùng nước với đơn vị đang làm; người làm ở doanh nghiệp thấy cả hai nước) còn hàng, sắp theo khoảng cách gần nhất, kèm địa chỉ và điện thoại, để tư vấn khách đến cửa hàng gần nhất. Chỉ hiện cửa hàng đang hoạt động (không tính kho); mọi nhân viên đang làm việc tra được, không thấy giá vốn hay doanh thu.
 
 ---
 
@@ -185,11 +186,11 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 - **Xem giá vốn là quyền riêng** (`Xem:GiaVon`, chốt 28/12/2026): Chủ, Quản lý, Kế toán có. Người không có quyền không thấy giá vốn ở Sổ kho, lãi gộp và giá trị tồn theo giá vốn ở bảng tổng quan, và giá trên phiếu nhập do người khác lập; sửa bản nháp của người khác thì phải gõ lại giá (khác 0) theo hóa đơn.
 - **Giá nhập trên phiếu là giá chưa thuế GTGT, thuế ghi riêng** (chủ chốt 23/12/2026, kế toán chưa xác nhận). Tổng tiền phiếu gồm thuế. Giá vốn, kể cả tồn đầu kỳ, là giá chưa thuế. Phiếu đã hoàn thành không sửa, không xóa.
 - **Phiếu:** nhập hàng, chuyển kho, kiểm kê. Tồn kho chỉ đổi qua phiếu.
-- **Cách chuyển kho** (KHO-06): nơi gửi lập phiếu, người duyệt được nơi gửi duyệt thì hàng rời kho; nơi nhận xác nhận mới vào tồn, theo giá vốn lúc xuất. Hàng đang trên đường không tính ở đâu. Đang chuyển không hủy được. Nhận thiếu thì vẫn nhận theo phiếu rồi kiểm kê phần thiếu ở nơi nhận (QĐ-06). Chuyển sang chuỗi khác phải do người quản lý cả hai nơi lập.
+- **Cách chuyển kho** (KHO-06): nơi gửi lập phiếu, người duyệt được nơi gửi duyệt thì hàng rời kho; nơi nhận xác nhận mới vào tồn, theo giá vốn lúc xuất. Hàng đang trên đường không tính ở đâu. Đang chuyển không hủy được. Nhận thiếu thì vẫn nhận theo phiếu rồi kiểm kê phần thiếu ở nơi nhận (QĐ-06). Chuyển sang chuỗi khác phải do người quản lý cả hai nơi lập. **Không chuyển kho giữa hai nước**, kể cả chủ lập; ô nơi nhận chỉ có đơn vị cùng nước với nơi gửi.
 - **Màn hình chuyển kho** (`/admin/phieu-chuyen-kho`, nhóm "Kho"): lập và sửa nháp; trên trang một phiếu có Gửi duyệt, Duyệt, Từ chối, Nhận hàng, Hủy phiếu theo quyền. Không hiện giá vốn. Dòng chuyển kho ở Sổ kho mở được phiếu.
 - **Chuyển kho cần duyệt. Nhập hàng vượt hạn mức cần duyệt** (hạn mức trong Cài đặt, mặc định 20 triệu).
 - **Kiểm kê vào giữa tháng và cuối tháng.** Chênh lệch kiểm kê phải được duyệt.
-- **Màn hình tra cứu còn hàng** (`/admin/tra-cuu-con-hang`, nhóm "Kho", mọi nhân viên): quét mã hoặc gõ tên, chọn mặt hàng, hiện cửa hàng của mọi chuỗi còn hàng, gần nơi đang làm nhất trước, kèm địa chỉ, điện thoại, số còn. Không tính kho, không hiện giá vốn hay doanh thu.
+- **Màn hình tra cứu còn hàng** (`/admin/tra-cuu-con-hang`, nhóm "Kho", mọi nhân viên): quét mã hoặc gõ tên, chọn mặt hàng, hiện cửa hàng cùng nước của mọi chuỗi còn hàng, gần nơi đang làm nhất trước, kèm địa chỉ, điện thoại, số còn. Không tính kho, không hiện giá vốn hay doanh thu.
 - **Nhắc kiểm kê:** mỗi nửa tháng (ngày 1–15, ngày 16 đến cuối tháng, giờ Việt Nam). Cửa hàng đã làm khi có phiếu kiểm kê lập trong kỳ và đã gửi duyệt hoặc hoàn thành; không tính kho và phiếu tồn đầu kỳ. 8 giờ sáng ngày 15 và ngày cuối tháng, người được lập phiếu tại cửa hàng chưa làm nhận chuông. Người xem được phiếu kiểm kê thấy khối "Cửa hàng chưa kiểm kê" (kèm kỳ trước) trên trang Tổng quan. Chuông chỉ chạy trên máy đã bật lịch của Laravel (`schedule:run` mỗi phút).
 - **Màn hình kiểm kê** (`/admin/phieu-kiem-ke`, nhóm "Kho"): quét mã vạch hoặc gõ mã hàng rồi Enter thì cộng 1; gõ số bằng "Nhập số" ở từng dòng; "Bỏ đếm" đưa dòng về chưa đếm. Trước khi gửi, duyệt, từ chối đều hiện danh sách lệch (hệ thống, đếm được, chênh), không kèm giá vốn. Kế toán chỉ xem. Dòng kiểm kê ở sổ kho bấm được để mở phiếu.
 - **Cách kiểm kê** (KHO-11): phiếu chép số hệ thống lúc bắt đầu; mặt hàng chưa đếm không bị đổi tồn, đếm 0 là thiếu hết. Chênh lệch tính tại lúc đếm từng mặt hàng nên vẫn bán được trong lúc đếm và chờ duyệt. Phiếu không lệch hoàn thành ngay; phiếu lệch chờ duyệt, người lập và người ghi số đếm cuối không tự duyệt (trừ chủ). Mỗi nơi một phiếu đang mở. Hàng thừa lấy giá vốn bình quân, chưa từng có giá vốn ở đâu thì phải nhập bằng phiếu nhập hoặc tồn đầu kỳ.
@@ -211,7 +212,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 
 ### 6.2 Thanh toán
 
-- Tiền mặt, chuyển khoản hoặc QR, thẻ, ví điện tử. Một đơn trả được bằng nhiều cách (ví dụ một phần tiền mặt, một phần QR).
+- Tiền mặt, chuyển khoản hoặc QR, thẻ, ví điện tử. Một đơn trả được bằng nhiều cách (ví dụ một phần tiền mặt, một phần QR). Ở nước chưa bật SePay (Lào) không có chuyển khoản.
 - **QR tự viết** (chủ chốt 24/12/2026): phần mềm tự sinh mã QR chuyển khoản, không thuê dịch vụ. Xác nhận tiền đã về có hai mức: người thu nhập mã giao dịch rồi bấm "Đã nhận tiền", dùng được với mọi ngân hàng; và mức tự động, màn hình tự báo khi ngân hàng của công ty gửi thông báo tới phần mềm (thẻ QUAY-15, QUAY-16).
 - **Quy tắc bắt buộc:** mã QR luôn do hệ thống sinh ra theo từng đơn (đúng số tiền, mã đơn trong nội dung) và chuyển vào **tài khoản của doanh nghiệp**. Không bao giờ cho nhân viên đưa mã QR tài khoản cá nhân.
 
@@ -271,7 +272,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 ## 8. Khách hàng thân thiết
 
 - Nhận diện khách bằng **số điện thoại**; lưu thông tin và lịch sử mua.
-- **Tích điểm:** 10.000đ = 1 điểm; **đổi điểm:** 1 điểm = 100đ. Điểm dùng chung mọi chuỗi.
+- **Tích điểm:** 10.000đ = 1 điểm; **đổi điểm:** 1 điểm = 100đ. Điểm dùng chung mọi chuỗi ở nước bật điểm thành viên (hiện chỉ Việt Nam).
 - **Hạng thành viên:** Bạc, Vàng, Kim cương, xét theo **tổng chi tiêu 12 tháng gần nhất**. Tạm giữ mốc 5, 20, 50 triệu, xem lại sau ba tháng.
 - Mọi con số trên **chỉnh được trong Cài đặt**.
 
@@ -396,6 +397,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 
 ## 12. Hóa đơn điện tử
 
+- **Chỉ dùng cho đơn vị ở Việt Nam.** Đơn ở Lào không lập, không gửi hóa đơn điện tử.
 - **Chỉ xuất khi khách yêu cầu.** Thông tin người mua (tên, mã số thuế, địa chỉ, email) nhập lúc xuất.
 - **Công ty kê khai thuế theo phương pháp khấu trừ**, nên hóa đơn ghi thuế suất từng món. Mỗi dòng đơn lưu lại thuế suất lúc bán, nên hóa đơn xuất sau vẫn đúng thuế suất của ngày bán.
 - **Tự viết** phần lập, lưu, gửi lại, tra cứu, thay thế hóa đơn (chủ chốt 24/12/2026). Đường gửi lên cơ quan thuế chỉ được nối thẳng khi có bình quân từ 1 triệu hóa đơn mỗi tháng, hoặc theo mô hình công ty mẹ – con có dữ liệu hóa đơn tập trung; còn lại phải qua tổ chức cung cấp dịch vụ hóa đơn (khoản 3 Điều 16 [Nghị định 254/2026/NĐ-CP](https://vbpl.vn/van-ban/chi-tiet/37c68630-8037-11f1-b45e-3127ba599b1c)). Chờ trả lời ở thẻ QĐ-14.

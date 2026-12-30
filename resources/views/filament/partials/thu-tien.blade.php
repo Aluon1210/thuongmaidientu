@@ -34,6 +34,7 @@
         @error('ten_khach') <p role="alert" style="color: var(--danger-600)">{{ $message }}</p> @enderror
     </div>
     {{-- Nguoi mua tren hoa don dien tu (HD-02). wire:ignore.self giu muc dang mo khi man hinh ve lai. --}}
+    @if ($coHoaDon)
     <details wire:ignore.self @if ($errors->has('nguoi_mua.*')) open @endif>
         <summary style="cursor: pointer">Người mua lấy hóa đơn (không bắt buộc)</summary>
         <div style="display: flex; flex-direction: column; gap: .5rem; margin-top: .5rem">
@@ -48,6 +49,7 @@
             @endforeach
         </div>
     </details>
+    @endif
     <div>
         <label for="nguoi-ban">Người bán</label>
         <x-filament::input.wrapper :valid="! $errors->has('nguoi_ban_id')">
@@ -121,7 +123,7 @@
         <div wire:key="khoan-{{ $i }}" style="display: flex; flex-wrap: wrap; gap: .5rem">
             <x-filament::input.wrapper style="width: 10rem">
                 <x-filament::input.select wire:model.live="khoanKhac.{{ $i }}.hinh_thuc" aria-label="Cách trả">
-                    @foreach (array_diff_key(\App\Modules\ThanhToan\Actions\GhiThanhToan::TAI_QUAY, ['tien_mat' => 0]) as $ma => $ten)
+                    @foreach (array_diff_key(\App\Modules\ThanhToan\Actions\GhiThanhToan::TAI_QUAY, ['tien_mat' => 0] + ($coSepay ? [] : ['chuyen_khoan' => 0])) as $ma => $ten)
                         <option value="{{ $ma }}">{{ $ten }}</option>
                     @endforeach
                 </x-filament::input.select>
