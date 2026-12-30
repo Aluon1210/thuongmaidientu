@@ -328,9 +328,9 @@ class TongQuanTest extends TestCase
             ->assertTableColumnStateSet('doanh_thu', 11_000_000, $b)
             ->assertTableColumnStateSet('doanh_thu', 111_000, $a)
             ->assertTableColumnStateSet('so_don', 3, $a);
-        // Chuoi chua ban duoc van co dong 0d.
+        // Chuoi chua ban duoc van co dong 0d (ke ca chuoi o Lao trong du lieu mau).
         Livewire::test(DoanhThuTheoChuoi::class, ['pageFilters' => ['ky' => 'thang-truoc']])
-            ->assertCountTableRecords(2)
+            ->assertCountTableRecords(3)
             ->assertTableColumnStateSet('doanh_thu', 0, $a);
         // Loc theo vung: chi chuoi cua vung do, chi tien cua vung do.
         Livewire::test(DoanhThuTheoChuoi::class, ['pageFilters' => ['don_vi_id' => $this->unit('A-MB')->id]])

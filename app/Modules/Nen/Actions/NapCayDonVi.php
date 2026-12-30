@@ -17,6 +17,7 @@ class NapCayDonVi
 
     private const LOAI = [
         'doanh_nghiep' => OrgUnitType::Company,
+        'quoc_gia' => OrgUnitType::Country,
         'chuoi' => OrgUnitType::Chain,
         'vung' => OrgUnitType::Region,
         'tinh' => OrgUnitType::Province,
@@ -36,7 +37,8 @@ class NapCayDonVi
         return DB::transaction(function () use ($tep): int {
             $goc = OrgUnit::query()->whereNull('parent_id')->lockForUpdate()->firstOrFail();
 
-            if ($goc->children()->exists()) {
+            // Migration tao san doanh nghiep va nuoc Viet Nam, nen chi tinh don vi ngoai hai loai do.
+            if (OrgUnit::query()->whereNotIn('type', [OrgUnitType::Company, OrgUnitType::Country])->exists()) {
                 return 0;
             }
 
@@ -154,8 +156,26 @@ class NapCayDonVi
             return $goc;
         }
 
+        // Nuoc da co san (Viet Nam) thi tham chieu duoc ngay, khong can khai dong rieng.
         $timTheoMa = fn (string $ma): OrgUnit => $donVi[$ma]
+            ?? OrgUnit::query()->where('code', $ma)->where('type', OrgUnitType::Country)->first()
             ?? throw new RuntimeException("mã \"{$ma}\" chưa khai ở dòng nào phía trên.");
+
+        if ($loai === OrgUnitType::Country) {
+            if (! array_key_exists($o['ma'], config('quoc-gia'))) {
+                throw new RuntimeException('mã nước phải là một trong: '.implode(', ', array_keys(config('quoc-gia'))).'.');
+            }
+
+            $nuoc = OrgUnit::query()->where('ma_quoc_gia', $o['ma'])->first();
+
+            if ($nuoc !== null) {
+                $nuoc->update($thongTin);
+
+                return $nuoc;
+            }
+
+            $thongTin['ma_quoc_gia'] = $o['ma'];
+        }
 
         return OrgUnit::query()->create($thongTin + [
             'code' => $o['ma'],

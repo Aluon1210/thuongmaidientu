@@ -20,7 +20,7 @@ use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
 /**
- * Mot don vi trong cay to chuc: doanh nghiep, chuoi, vung, cua hang hoac kho.
+ * Mot don vi trong cay to chuc: doanh nghiep, quoc gia, chuoi, vung, tinh, cua hang hoac kho.
  *
  * @property int $id
  * @property int|null $parent_id
@@ -28,6 +28,8 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property int $_rgt
  * @property OrgUnitType $type
  * @property int|null $province_id
+ * @property string|null $ma_quoc_gia
+ * @property int|null $quoc_gia_id
  * @property string $name
  * @property string $code
  * @property string|null $phone
@@ -41,8 +43,9 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read OrgUnit|null $parent
+ * @property-read OrgUnit|null $nuoc
  */
-#[Fillable(['parent_id', 'province_id', 'type', 'name', 'code', 'phone', 'address', 'coordinates', 'is_active', 'nhan_don_truc_tuyen', 'nhan_don_tu_ngay'])]
+#[Fillable(['parent_id', 'province_id', 'type', 'ma_quoc_gia', 'name', 'code', 'phone', 'address', 'coordinates', 'is_active', 'nhan_don_truc_tuyen', 'nhan_don_tu_ngay'])]
 class OrgUnit extends Model
 {
     /** @use HasFactory<OrgUnitFactory> */
@@ -69,6 +72,7 @@ class OrgUnit extends Model
         return [
             'type' => OrgUnitType::class,
             'province_id' => 'integer',
+            'quoc_gia_id' => 'integer',
             'latitude' => 'float',
             'longitude' => 'float',
             'is_active' => 'boolean',
@@ -83,6 +87,14 @@ class OrgUnit extends Model
         // di vao tu noi khac (seeder, tinker, code moi).
         static::saving(function (OrgUnit $unit): void {
             $unit->ensureValidPlacement();
+        });
+
+        // Don vi nuoc tro vao chinh no, nen chi ghi duoc sau khi co id.
+        static::created(function (OrgUnit $unit): void {
+            if ($unit->type === OrgUnitType::Country) {
+                static::query()->whereKey($unit->id)->update(['quoc_gia_id' => $unit->id]);
+                $unit->forceFill(['quoc_gia_id' => $unit->id])->syncOriginalAttribute('quoc_gia_id');
+            }
         });
 
         // NodeTrait xoa ca nhanh con khi xoa mot don vi, nen chan truoc.
@@ -107,6 +119,29 @@ class OrgUnit extends Model
     public function province(): BelongsTo
     {
         return $this->belongsTo(self::class, 'province_id');
+    }
+
+    /** @return BelongsTo<OrgUnit, $this> */
+    public function nuoc(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'quoc_gia_id');
+    }
+
+    /**
+     * Thong so nuoc cua don vi (config/quoc-gia.php), null voi doanh nghiep.
+     *
+     * @return array{ten: string, tien_te: string, ky_hieu: string, dau_so: string, mau_so: string, mo_dun: list<string>, ngon_ngu: string}|null
+     */
+    public function quocGia(): ?array
+    {
+        $ma = $this->nuoc?->ma_quoc_gia;
+
+        return $ma === null ? null : config("quoc-gia.{$ma}");
+    }
+
+    public function batMoDun(string $moDun): bool
+    {
+        return in_array($moDun, $this->quocGia()['mo_dun'] ?? [], true);
     }
 
     /**
@@ -268,7 +303,7 @@ class OrgUnit extends Model
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['parent_id', 'province_id', 'type', 'name', 'code', 'phone', 'address', 'latitude', 'longitude', 'is_active', 'nhan_don_truc_tuyen', 'nhan_don_tu_ngay'])
+            ->logOnly(['parent_id', 'province_id', 'type', 'ma_quoc_gia', 'name', 'code', 'phone', 'address', 'latitude', 'longitude', 'is_active', 'nhan_don_truc_tuyen', 'nhan_don_tu_ngay'])
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
     }
@@ -279,9 +314,15 @@ class OrgUnit extends Model
             throw new LogicException('Không được đổi loại của đơn vị đã tạo.');
         }
 
-        if ($this->province_id !== null && ($this->type !== OrgUnitType::Store
-            || ! static::query()->whereKey($this->province_id)->where('type', OrgUnitType::Province->value)->exists())) {
-            throw new LogicException('Chỉ cửa hàng gắn được vào một đơn vị tỉnh.');
+        // Doi ma nuoc la doi tien te va mo-dun cua moi chung tu da lap.
+        if ($this->exists && ($this->isDirty('ma_quoc_gia') || $this->isDirty('quoc_gia_id'))) {
+            throw new LogicException('Không được đổi nước của đơn vị đã tạo.');
+        }
+
+        $laNuoc = $this->type === OrgUnitType::Country;
+
+        if ($laNuoc ? ! array_key_exists((string) $this->ma_quoc_gia, config('quoc-gia')) : $this->ma_quoc_gia !== null) {
+            throw new LogicException('Mã nước chỉ dành cho đơn vị quốc gia và phải là nước hệ thống hỗ trợ.');
         }
 
         $parent = $this->parent_id ? static::query()->find($this->parent_id) : null;
@@ -302,6 +343,20 @@ class OrgUnit extends Model
 
         if ($parent === null || ! in_array($parent->type, $this->type->allowedParents(), true)) {
             throw new LogicException("{$this->type->getLabel()} không thể đặt dưới đơn vị này.");
+        }
+
+        if (! $laNuoc) {
+            if (! $this->exists) {
+                $this->quoc_gia_id = $parent->quoc_gia_id;
+            } elseif ($parent->quoc_gia_id !== $this->quoc_gia_id) {
+                throw new LogicException('Không chuyển được đơn vị sang nước khác.');
+            }
+        }
+
+        if ($this->province_id !== null && ($this->type !== OrgUnitType::Store
+            || ! static::query()->whereKey($this->province_id)->where('type', OrgUnitType::Province->value)
+                ->where('quoc_gia_id', $this->quoc_gia_id)->exists())) {
+            throw new LogicException('Chỉ cửa hàng gắn được vào một đơn vị tỉnh cùng nước.');
         }
     }
 }

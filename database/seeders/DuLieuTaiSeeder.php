@@ -53,8 +53,10 @@ class DuLieuTaiSeeder extends Seeder
 
     private function cuaHang(): void
     {
-        $cha = OrgUnit::query()->whereIn('type', [OrgUnitType::Chain->value, OrgUnitType::Region->value])->orderBy('id')->get();
-        $tinh = OrgUnit::query()->where('type', OrgUnitType::Province->value)->orderBy('id')->pluck('id')->all();
+        // Du lieu tai nam het o Viet Nam, va cua hang chi gan duoc tinh cung nuoc.
+        $vietNam = OrgUnit::query()->where('ma_quoc_gia', 'VN')->valueOrFail('id');
+        $cha = OrgUnit::query()->where('quoc_gia_id', $vietNam)->whereIn('type', [OrgUnitType::Chain->value, OrgUnitType::Region->value])->orderBy('id')->get();
+        $tinh = OrgUnit::query()->where('quoc_gia_id', $vietNam)->where('type', OrgUnitType::Province->value)->orderBy('id')->pluck('id')->all();
         $co = OrgUnit::query()->where('type', OrgUnitType::Store->value)->count();
 
         for ($i = $co; $i < self::SO_CUA_HANG; $i++) {

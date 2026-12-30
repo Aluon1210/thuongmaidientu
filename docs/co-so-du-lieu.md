@@ -57,7 +57,9 @@ Sơ đồ chỉ ghi khóa và vài cột chính; danh sách cột đầy đủ x
 
 ### 4.1 Tổ chức và phân quyền (giai đoạn 1)
 
-`org_units` là cây đơn vị (doanh nghiệp → chuỗi → vùng → cửa hàng hoặc kho), lưu bằng cột `parent_id`, `_lft`, `_rgt`. Mỗi dòng `model_has_roles` là một phân công: người + vai trò + đơn vị (`org_unit_id`). Mọi bảng nghiệp vụ bên dưới có `don_vi_id` trỏ `org_units` để lọc phạm vi theo cây.
+`org_units` là cây đơn vị (doanh nghiệp → quốc gia → chuỗi → vùng → cửa hàng hoặc kho), lưu bằng cột `parent_id`, `_lft`, `_rgt`. Mỗi dòng `model_has_roles` là một phân công: người + vai trò + đơn vị (`org_unit_id`). Mọi bảng nghiệp vụ bên dưới có `don_vi_id` trỏ `org_units` để lọc phạm vi theo cây.
+
+`org_units.ma_quoc_gia` (2 ký tự, không trùng, cho phép trống) chỉ có ở đơn vị loại `country`, khớp khóa trong `config/quoc-gia.php`. `org_units.quoc_gia_id` (cho trống, khóa ngoại tự trỏ, có chỉ mục) ghi nước của mỗi đơn vị: đơn vị quốc gia trỏ vào chính nó, doanh nghiệp để trống, đơn vị khác lấy theo đơn vị cha lúc tạo và không đổi. Tệp tạo bảng tạo sẵn doanh nghiệp (`id` 1) và nước Việt Nam.
 
 `org_units.province_id` (cho trống, khóa ngoại tự trỏ) gắn cửa hàng vào một đơn vị loại `province`. Đây là nhóm xuyên chuỗi, không phải quan hệ cha con: phạm vi của quản lý tỉnh là chính đơn vị tỉnh và các dòng có `province_id` bằng nó (`OrgUnit::queryWithin`). Cửa hàng chỉ nhận đơn trên trang web khi `nhan_don_truc_tuyen` bật và `nhan_don_tu_ngay` trống hoặc đã đến (`OrgUnit::nhanDonWeb`).
 

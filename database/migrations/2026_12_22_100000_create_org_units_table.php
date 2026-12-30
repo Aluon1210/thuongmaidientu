@@ -19,6 +19,10 @@ return new class extends Migration
             // Them parent_id, _lft, _rgt de truy van "moi don vi con" bang mot cau lenh.
             NestedSet::columns($table);
             $table->string('type', 20)->index();
+            // Nuoc cua don vi (config/quoc-gia.php). Chi don vi loai quoc gia co ma_quoc_gia; moi don vi duoi nuoc
+            // ghi san quoc_gia_id va khong bao gio doi nuoc, doanh nghiep de trong.
+            $table->char('ma_quoc_gia', 2)->nullable()->unique();
+            $table->foreignId('quoc_gia_id')->nullable()->constrained('org_units')->nullOnDelete();
             // Tinh cua cua hang: nhom xuyen qua cac chuoi, de quan ly tinh thay duoc (khong phai quan he cha con).
             $table->foreignId('province_id')->nullable()->constrained('org_units');
             $table->string('name');
@@ -35,12 +39,12 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // He thong danh cho mot doanh nghiep, nen goc cay luon ton tai.
-        // Chu doanh nghiep doi ten trong /admin.
-        DB::table('org_units')->insert([
+        // He thong danh cho mot doanh nghiep, nen goc cay luon ton tai, kem san nuoc Viet Nam
+        // (moi chuoi, tinh, cua hang, kho phai nam trong mot nuoc). Chu doanh nghiep doi ten trong /admin.
+        $goc = DB::table('org_units')->insertGetId([
             'parent_id' => null,
             '_lft' => 1,
-            '_rgt' => 2,
+            '_rgt' => 4,
             'type' => 'company',
             'name' => 'Doanh nghiệp',
             'code' => 'DN',
@@ -48,6 +52,20 @@ return new class extends Migration
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+
+        $vietNam = DB::table('org_units')->insertGetId([
+            'parent_id' => $goc,
+            '_lft' => 2,
+            '_rgt' => 3,
+            'type' => 'country',
+            'ma_quoc_gia' => 'VN',
+            'name' => 'Việt Nam',
+            'code' => 'VN',
+            'is_active' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        DB::table('org_units')->where('id', $vietNam)->update(['quoc_gia_id' => $vietNam]);
     }
 
     public function down(): void

@@ -1,14 +1,14 @@
 ## 1. Đơn vị quốc gia (thẻ 1, làm trước mọi thẻ khác)
 
 - [ ] 1.1 Xin chủ chọn giờ dựng lại cơ sở dữ liệu dùng chung `khoinghiep`, vì thẻ sửa tệp tạo bảng đã chạy. Xong khi có giờ được chủ đồng ý, ghi trong bình luận thẻ.
-- [ ] 1.2 Thêm `config/quoc-gia.php` (VN, LA: tên, tiền tệ, ký hiệu, đầu số, mẫu số, mô-đun bật, ngôn ngữ mặc định). Xong khi kiểm thử đơn vị đọc được cấu hình của hai nước.
-- [ ] 1.3 Thêm `OrgUnitType::Country`, sửa `allowedParents` (nước dưới doanh nghiệp; chuỗi, tỉnh dưới nước; vùng, cửa hàng, kho dưới nước, chuỗi hoặc vùng). Sửa tệp tạo `org_units`: thêm `ma_quoc_gia` (không trùng) và `quoc_gia_id` (khóa ngoại, chỉ mục), tạo sẵn nước Việt Nam. Xong khi kiểm thử chứng minh tạo chuỗi thẳng dưới doanh nghiệp bị từ chối, tạo dưới nước thì được.
-- [ ] 1.4 Đặt `quoc_gia_id` khi tạo đơn vị theo đơn vị cha. Chặn đổi cha sang nước khác ở máy chủ, kể cả với chủ. Thêm `OrgUnit::quocGia()` và `batMoDun()`. Xong khi các kịch bản "Không chuyển đơn vị sang nước khác" và "Mọi đơn vị khác thuộc đúng một nước" có kiểm thử đạt.
-- [ ] 1.5 Chỉ chủ tạo, sửa, xóa đơn vị nước. Không trùng mã nước. Nước còn đơn vị con thì không xóa được. Xong khi có kiểm thử cho người không phải chủ, cho mã trùng và cho xóa nước còn con.
-- [ ] 1.6 Sửa `OrgUnitForm`: loại "Quốc gia" kèm ô mã nước; ô "Thuộc đơn vị" nhóm theo nước; ô "Tỉnh" chỉ có tỉnh cùng nước (đặc tả `quan-ly-tinh`), máy chủ từ chối tỉnh khác nước. Xong khi kiểm thử Livewire của biểu mẫu đạt và đã đi lại trên trình duyệt ở khổ điện thoại 375 px và khổ máy tính, với tài khoản chủ và quản lý chuỗi.
-- [ ] 1.7 Cập nhật dữ liệu mẫu (`DemoOrgSeeder`, `DanhMucVanHanhMau`, `cong-ty-mau.csv`, bộ dữ liệu tải lớn): mọi đơn vị nằm dưới Việt Nam, thêm nước Lào gồm một chuỗi, một cửa hàng, một kho, một giám đốc nước. Xong khi `php artisan db:seed` chạy sạch trên cơ sở dữ liệu kiểm thử riêng.
-- [ ] 1.8 Kiểm thử phạm vi: giám đốc nước Lào chỉ thấy đơn vị, nhân viên, tồn, đơn ở Lào; mở thẳng cửa hàng Việt Nam thì báo không tìm thấy; quản lý chuỗi Việt Nam không thấy Lào. Xong khi `php artisan test --filter=OrgScopeTest` và kiểm thử mới đều đạt.
-- [ ] 1.9 Sửa `docs/nghiep-vu.md` mục 2 (cây có cấp nước, bảng loại cha, quy tắc không chuyển nước) và `docs/co-so-du-lieu.md`. Xong khi hai tài liệu khớp với mã.
+- [x] 1.2 Thêm `config/quoc-gia.php` (VN, LA: tên, tiền tệ, ký hiệu, đầu số, mẫu số, mô-đun bật, ngôn ngữ mặc định). Xong khi kiểm thử đơn vị đọc được cấu hình của hai nước.
+- [x] 1.3 Thêm `OrgUnitType::Country`, sửa `allowedParents` (nước dưới doanh nghiệp; chuỗi, tỉnh dưới nước; vùng, cửa hàng, kho dưới nước, chuỗi hoặc vùng). Sửa tệp tạo `org_units`: thêm `ma_quoc_gia` (không trùng) và `quoc_gia_id` (khóa ngoại, chỉ mục), tạo sẵn nước Việt Nam. Xong khi kiểm thử chứng minh tạo chuỗi thẳng dưới doanh nghiệp bị từ chối, tạo dưới nước thì được.
+- [x] 1.4 Đặt `quoc_gia_id` khi tạo đơn vị theo đơn vị cha. Chặn đổi cha sang nước khác ở máy chủ, kể cả với chủ. Thêm `OrgUnit::quocGia()` và `batMoDun()`. Xong khi các kịch bản "Không chuyển đơn vị sang nước khác" và "Mọi đơn vị khác thuộc đúng một nước" có kiểm thử đạt.
+- [x] 1.5 Chỉ chủ tạo, sửa, xóa đơn vị nước. Không trùng mã nước. Nước còn đơn vị con thì không xóa được. Xong khi có kiểm thử cho người không phải chủ, cho mã trùng và cho xóa nước còn con.
+- [x] 1.6 Sửa `OrgUnitForm`: loại "Quốc gia" kèm ô mã nước; ô "Thuộc đơn vị" nhóm theo nước; ô "Tỉnh" chỉ có tỉnh cùng nước (đặc tả `quan-ly-tinh`), máy chủ từ chối tỉnh khác nước. Xong khi kiểm thử Livewire của biểu mẫu đạt và đã đi lại trên trình duyệt ở khổ điện thoại 375 px và khổ máy tính, với tài khoản chủ và quản lý chuỗi.
+- [x] 1.7 Cập nhật dữ liệu mẫu (`DemoOrgSeeder`, `DanhMucVanHanhMau`, `cong-ty-mau.csv`, bộ dữ liệu tải lớn): mọi đơn vị nằm dưới Việt Nam, thêm nước Lào gồm một chuỗi, một cửa hàng, một kho, một giám đốc nước. Xong khi `php artisan db:seed` chạy sạch trên cơ sở dữ liệu kiểm thử riêng.
+- [x] 1.8 Kiểm thử phạm vi: giám đốc nước Lào chỉ thấy đơn vị, nhân viên, tồn, đơn ở Lào; mở thẳng cửa hàng Việt Nam thì báo không tìm thấy; quản lý chuỗi Việt Nam không thấy Lào. Xong khi `php artisan test --filter=OrgScopeTest` và kiểm thử mới đều đạt.
+- [x] 1.9 Sửa `docs/nghiep-vu.md` mục 2 (cây có cấp nước, bảng loại cha, quy tắc không chuyển nước) và `docs/co-so-du-lieu.md`. Xong khi hai tài liệu khớp với mã.
 
 ## 2. Tiền theo nước (thẻ 2, sau thẻ 1)
 
