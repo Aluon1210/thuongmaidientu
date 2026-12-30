@@ -36,7 +36,7 @@ class DungDiemTaiQuayTest extends TestCase
         parent::setUp();
         $this->seed([RoleSeeder::class, DemoOrgSeeder::class, DemoSanPhamSeeder::class]);
         $this->chuanBiHang();
-        DB::table('bien_the')->where('id', $this->op)->update(['gia_ban' => 100_000]);
+        $this->datGia($this->op, 100_000);
         DB::table('san_pham')->update(['so_thang_bao_hanh' => 0, 'thue_suat' => 'KCT']);
         $this->actingAs($this->thuNgan = $this->lamViec('ql.a01@example.com', 'A02'));
         app(CaLamViec::class)->mo($this->thuNgan, 0);

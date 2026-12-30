@@ -41,7 +41,7 @@ class DemKetTest extends TestCase
         parent::setUp();
         $this->seed([RoleSeeder::class, DemoOrgSeeder::class, DemoSanPhamSeeder::class]);
         $this->chuanBiHang();
-        DB::table('bien_the')->where('id', $this->op)->update(['gia_ban' => 1_000_000]);
+        $this->datGia($this->op, 1_000_000);
         DB::table('san_pham')->update(['so_thang_bao_hanh' => 0]);
         // thungan.a01 ban o A01; ql.a01 la Quan ly A01.
         $this->actingAs($this->thuNgan = $this->lamViec('thungan.a01@example.com', 'A01'));

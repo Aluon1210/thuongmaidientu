@@ -322,7 +322,8 @@ class TaiKhoanKhachTest extends TestCase
         $khachHang = DB::table('khach_hang')->insertGetId(['so_dien_thoai' => self::SO, 'ten' => 'An', 'tai_khoan_id' => $khach->id]);
         $don = $this->don(['kenh' => 'tai_quay', 'khach_hang_id' => $khachHang]);
         $bienThe = $this->bienThe();
-        $khac = DB::table('bien_the')->insertGetId(['san_pham_id' => DB::table('bien_the')->where('id', $bienThe)->value('san_pham_id'), 'ma_hang' => 'OP-2', 'gia_ban' => 150000]);
+        $khac = DB::table('bien_the')->insertGetId(['san_pham_id' => DB::table('bien_the')->where('id', $bienThe)->value('san_pham_id'), 'ma_hang' => 'OP-2']);
+        $this->datGia($khac, 150000);
         // Hai may cung loai nam hai dong chi tinh la mot mon.
         foreach ([[$bienThe, 'Ốp trong'], [$bienThe, 'Ốp trong'], [$khac, 'Ốp đen']] as [$id, $ten]) {
             DB::table('chi_tiet_don_hang')->insert(['don_hang_id' => $don, 'bien_the_id' => $id, 'ten_hang' => $ten, 'so_luong' => 1, 'don_gia' => 50000, 'gia_von' => 1, 'thue_suat' => '10']);
@@ -370,6 +371,9 @@ class TaiKhoanKhachTest extends TestCase
     {
         $sanPham = DB::table('san_pham')->insertGetId(['ten' => 'Ốp lưng', 'duong_dan' => 'op-lung-thu']);
 
-        return DB::table('bien_the')->insertGetId(['san_pham_id' => $sanPham, 'ma_hang' => 'OP-1', 'gia_ban' => 150000]);
+        $id = DB::table('bien_the')->insertGetId(['san_pham_id' => $sanPham, 'ma_hang' => 'OP-1']);
+        $this->datGia($id, 150000);
+
+        return $id;
     }
 }

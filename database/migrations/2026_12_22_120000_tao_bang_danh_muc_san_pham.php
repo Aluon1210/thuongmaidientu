@@ -68,16 +68,27 @@ return new class extends Migration
             $table->string('ma_vach', 50)->nullable()->unique();
             $table->string('thuoc_tinh_1', 50)->nullable();
             $table->string('thuoc_tinh_2', 50)->nullable();
-            // Tien tinh bang dong, mot gia chung cho moi cua hang.
-            $table->bigInteger('gia_ban');
             $table->foreignId('anh_id')->nullable()->constrained('anh');
             $table->boolean('dang_hoat_dong')->default(true);
             $table->timestamps();
+        });
+
+        // Gia ban theo nuoc (OpenSpec da-quoc-gia): khong co dong = chua ban o nuoc do. Tien theo nuoc, da gom thue.
+        Schema::create('gia_ban_theo_nuoc', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('bien_the_id')->constrained('bien_the')->cascadeOnDelete();
+            $table->foreignId('quoc_gia_id')->constrained('org_units')->cascadeOnDelete();
+            $table->bigInteger('gia_ban');
+            $table->timestamps();
+
+            $table->unique(['bien_the_id', 'quoc_gia_id']);
+            $table->index(['quoc_gia_id', 'bien_the_id']);
         });
     }
 
     public function down(): void
     {
+        Schema::dropIfExists('gia_ban_theo_nuoc');
         Schema::dropIfExists('bien_the');
         Schema::dropIfExists('san_pham');
         Schema::dropIfExists('nhom_hang');

@@ -42,7 +42,7 @@ class QuenDongCaTest extends TestCase
         parent::setUp();
         $this->seed([RoleSeeder::class, DemoOrgSeeder::class, DemoSanPhamSeeder::class]);
         $this->chuanBiHang();
-        DB::table('bien_the')->where('id', $this->op)->update(['gia_ban' => 100_000]);
+        $this->datGia($this->op, 100_000);
         DB::table('san_pham')->whereIn('id', DB::table('bien_the')->where('id', $this->op)->select('san_pham_id'))->update(['so_thang_bao_hanh' => 0]);
         // 22 gio Viet Nam: con hai tieng nua sang ngay, trong khi UTC van cung ngay.
         $this->travelTo(Carbon::parse('2026-12-27 22:00', 'Asia/Ho_Chi_Minh')->utc());

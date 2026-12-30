@@ -40,7 +40,7 @@ class TraBangQrTest extends TestCase
         parent::setUp();
         $this->seed([RoleSeeder::class, DemoOrgSeeder::class, DemoSanPhamSeeder::class]);
         $this->chuanBiHang();
-        DB::table('bien_the')->where('id', $this->op)->update(['gia_ban' => 500_000]);
+        $this->datGia($this->op, 500_000);
         DB::table('org_units')->where('code', 'A02')->update(['latitude' => 21.0, 'longitude' => 105.8]);
         $this->datTaiKhoan('970436');
         $this->khach = User::factory()->create();

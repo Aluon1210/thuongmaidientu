@@ -5,8 +5,10 @@ namespace App\Filament\Pages;
 use App\Actions\ChonSanPham;
 use App\Filament\Pages\Concerns\ChonCuaHang;
 use App\Models\BienThe;
+use App\Models\GiaBanTheoNuoc;
 use App\Models\SanPham;
 use App\Models\TonKho;
+use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Support\TienIch;
 use BackedEnum;
 use Filament\Actions\BulkAction;
@@ -116,7 +118,10 @@ class ChonHang extends Page implements HasTable
                 ->with('sanPham')
                 ->addSelect(['da_co' => TonKho::query()->selectRaw('1')
                     ->whereColumn('bien_the_id', 'bien_the.id')
-                    ->where('don_vi_id', (int) $this->cuaHangDangChon())])
+                    ->where('don_vi_id', (int) $this->cuaHangDangChon()),
+                    'gia_tai_cua_hang' => GiaBanTheoNuoc::query()->select('gia_ban')
+                        ->whereColumn('bien_the_id', 'bien_the.id')
+                        ->where('quoc_gia_id', OrgUnit::query()->select('quoc_gia_id')->whereKey((int) $this->cuaHangDangChon()))])
                 ->when($this->cuaHangDangChon() === null, fn (Builder $q): Builder => $q->whereRaw('1 = 0')))
             ->defaultSort('ma_hang')
             ->stackedOnMobile()
@@ -131,7 +136,8 @@ class ChonHang extends Page implements HasTable
                     ->searchable(query: fn (Builder $query, string $search): Builder => $query->where(fn (Builder $q) => $q
                         ->where('ma_hang', 'like', '%'.$search.'%')
                         ->orWhereRelation('sanPham', 'ten', 'like', '%'.$search.'%'))),
-                TextColumn::make('gia_ban')->label('Giá bán')->alignEnd()->formatStateUsing(fn (int $state): string => TienIch::tien($state)),
+                TextColumn::make('gia_tai_cua_hang')->label('Giá bán')->alignEnd()->placeholder('Chưa có giá')
+                    ->formatStateUsing(fn (int|string $state): string => TienIch::tien($state, OrgUnit::tienTeCua((int) $this->cuaHangDangChon()))),
                 TextColumn::make('tinh_trang')->label('Tình trạng')->badge()
                     ->state(fn (BienThe $record): string => $record->getAttribute('da_co') ? 'Đã chọn' : 'Chưa chọn')
                     ->color(fn (string $state): string => $state === 'Đã chọn' ? 'success' : 'gray'),

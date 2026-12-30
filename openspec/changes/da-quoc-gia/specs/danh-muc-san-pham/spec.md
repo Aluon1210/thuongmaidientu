@@ -7,7 +7,7 @@
 
 ### Requirement: Giá bán theo nước
 
-Mỗi biến thể MUST có tối đa một giá bán ở mỗi nước, tính bằng tiền tệ của nước đó, không có phần lẻ. Trong một nước, mọi chuỗi và cửa hàng MUST dùng cùng giá đó. Hệ thống MUST NOT lưu giá riêng theo chuỗi hay cửa hàng. Biến thể chưa có giá ở một nước MUST NOT bán được ở nước đó. Chỉ chủ doanh nghiệp MUST đặt hoặc sửa giá.
+Mỗi biến thể MUST có tối đa một giá bán ở mỗi nước, tính bằng tiền tệ của nước đó, không có phần lẻ. Trong một nước, mọi chuỗi và cửa hàng MUST dùng cùng giá đó. Hệ thống MUST NOT lưu giá riêng theo chuỗi hay cửa hàng. Biến thể chưa có giá ở một nước MUST NOT bán được ở nước đó. Chỉ chủ doanh nghiệp MUST đặt giá ở nước khác Việt Nam và sửa giá đã có. Người được tạo sản phẩm MUST vẫn đặt được giá Việt Nam cho biến thể mới, như quy tắc đang có.
 
 #### Scenario: Cùng giá ở hai cửa hàng
 
@@ -25,6 +25,11 @@ Mỗi biến thể MUST có tối đa một giá bán ở mỗi nước, tính b
 
 - **WHEN** thu ngân ở Lào quét một biến thể chưa có giá ở Lào
 - **THEN** màn hình báo mặt hàng chưa có giá ở Lào và không thêm vào đơn
+
+#### Scenario: Thủ kho tạo sản phẩm
+
+- **WHEN** thủ kho tạo sản phẩm và gửi kèm giá Lào
+- **THEN** giá Việt Nam được lưu, giá Lào bị bỏ qua
 
 #### Scenario: Giá cũ sau khi nâng cấp
 

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Anh;
+use App\Models\GiaBanTheoNuoc;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\Nen\Models\User;
 use App\Modules\Nen\Settings\BusinessSettings;
@@ -170,7 +171,7 @@ class TimKiemTest extends TestCase
 
         $html = $this->get('/san-pham/'.self::MA)->assertOk()->assertDontSee('<script>alert(1)', false)->getContent();
         $duLieu = $this->duLieu($html);
-        $gia = DB::table('bien_the')->where('san_pham_id', $id)->where('dang_hoat_dong', true)->orderBy('id')->pluck('gia_ban')->map(fn ($g) => (int) $g)->all();
+        $gia = DB::table('bien_the')->join('gia_ban_theo_nuoc', 'bien_the_id', '=', 'bien_the.id')->where('quoc_gia_id', GiaBanTheoNuoc::idNuoc())->where('san_pham_id', $id)->where('dang_hoat_dong', true)->orderBy('bien_the.id')->pluck('gia_ban')->map(fn ($g) => (int) $g)->all();
 
         $this->assertSame($ten, $duLieu['name']);
         $this->assertSame($gia, array_column($duLieu['offers'], 'price'));

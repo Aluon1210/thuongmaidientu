@@ -148,9 +148,12 @@ class InTemTest extends TestCase
     /** @param array<string, mixed> $them */
     private function bienThe(string $maHang, string $mau, array $them = []): BienThe
     {
-        return BienThe::query()->create([
+        $bienThe = BienThe::query()->create([
             'san_pham_id' => $this->sanPham->id, 'ma_hang' => $maHang, 'thuoc_tinh_1' => $mau,
-            'gia_ban' => 150000, 'dang_hoat_dong' => true, ...$them,
+            'dang_hoat_dong' => true, ...$them,
         ]);
+        $this->datGia($bienThe->id, 150000);
+
+        return $bienThe;
     }
 }

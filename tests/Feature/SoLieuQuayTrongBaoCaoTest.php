@@ -43,8 +43,8 @@ class SoLieuQuayTrongBaoCaoTest extends TestCase
         $this->chuanBiHang();
         // KCT va khong bao hanh: bo qua thue va se-ri, chi con phep tinh tien hang/giam gia/gia von.
         DB::table('san_pham')->update(['so_thang_bao_hanh' => 0, 'thue_suat' => 'KCT']);
-        DB::table('bien_the')->where('id', $this->op)->update(['gia_ban' => 33_333]);
-        DB::table('bien_the')->where('id', $this->may)->update(['gia_ban' => 50_000]);
+        $this->datGia($this->op, 33_333);
+        $this->datGia($this->may, 50_000);
         // chuanBiHang() chi de 5 ton moi noi; ngay dung trong bai nay ban toi 9 don vi op o A02.
         DB::table('ton_kho')->where(['don_vi_id' => $this->unit('A02')->id, 'bien_the_id' => $this->op])->update(['so_luong' => 50]);
         $this->actingAs($this->thuNgan = $this->lamViec('ql.a01@example.com', 'A02'));

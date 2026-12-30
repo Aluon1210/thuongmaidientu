@@ -91,7 +91,7 @@ class HoaDonDienTuTest extends TestCase
     /** @param array<string, string> $nguoiMua */
     private function ban(array $nguoiMua = [], int $soLuong = 1): DonHang
     {
-        $gia = (int) DB::table('bien_the')->where('id', $this->op)->value('gia_ban');
+        $gia = $this->giaCua($this->op);
 
         return app(BanTaiQuay::class)->hoanThanh($this->thuNgan, [
             'gio' => [$this->op => $soLuong],
@@ -204,7 +204,7 @@ class HoaDonDienTuTest extends TestCase
 
     public function test_o_nguoi_mua_o_hop_thu_tien(): void
     {
-        $gia = (int) DB::table('bien_the')->where('id', $this->op)->value('gia_ban');
+        $gia = $this->giaCua($this->op);
 
         Livewire::test(BanHang::class)
             ->call('chon', $this->op)

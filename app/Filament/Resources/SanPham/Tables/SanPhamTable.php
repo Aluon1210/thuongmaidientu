@@ -4,6 +4,7 @@ namespace App\Filament\Resources\SanPham\Tables;
 
 use App\Filament\Resources\SanPham\SanPhamResource;
 use App\Filament\Resources\SanPham\Schemas\SanPhamForm;
+use App\Models\GiaBanTheoNuoc;
 use App\Models\NhomHang;
 use App\Models\SanPham;
 use App\Modules\Nen\Support\TienIch;
@@ -26,7 +27,11 @@ class SanPhamTable
             ->modifyQueryUsing(fn (Builder $query): Builder => $query
                 ->with(['nhomHang', 'anhDaiDien.media'])
                 ->withCount('bienThe')
-                ->withMin('bienThe', 'gia_ban'))
+                ->addSelect(['gia_tu' => GiaBanTheoNuoc::query()
+                    ->join('bien_the', 'bien_the.id', '=', 'gia_ban_theo_nuoc.bien_the_id')
+                    ->whereColumn('bien_the.san_pham_id', 'san_pham.id')
+                    ->where('quoc_gia_id', GiaBanTheoNuoc::nuocDangXem()[0])
+                    ->selectRaw('min(gia_ban)')]))
             ->defaultSort('id', 'desc')
             ->emptyStateHeading('Không có sản phẩm nào')
             ->emptyStateDescription('Đổi từ khóa hoặc bộ lọc. Nếu chưa nhập hàng, hãy tạo nhóm hàng rồi thêm sản phẩm đầu tiên.')
@@ -44,9 +49,10 @@ class SanPhamTable
                         ->where('ten', 'like', "%{$search}%")
                         ->orWhereHas('bienThe', fn (Builder $bienThe): Builder => $bienThe->where('ma_hang', 'like', "%{$search}%"))),
                 TextColumn::make('nhomHang.ten')->label('Nhóm')->placeholder('—'),
-                TextColumn::make('bien_the_min_gia_ban')
+                TextColumn::make('gia_tu')
                     ->label('Giá từ')
-                    ->formatStateUsing(fn (int|string $state): string => TienIch::tien($state)),
+                    ->placeholder('Chưa có giá')
+                    ->formatStateUsing(fn (int|string $state): string => TienIch::tien($state, GiaBanTheoNuoc::nuocDangXem()[1])),
                 TextColumn::make('bien_the_count')->label('Biến thể'),
                 TextColumn::make('trang_thai')
                     ->label('Trạng thái')

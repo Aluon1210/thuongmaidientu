@@ -304,7 +304,7 @@ class TongQuanTest extends TestCase
     public function test_gia_tri_ton_theo_gia_von_va_gia_ban(): void
     {
         $may = $this->bienThe('May');
-        DB::table('bien_the')->where('id', $may)->update(['gia_ban' => 1_000_000]);
+        $this->datGia($may, 1_000_000);
         $this->ton('A01', $may, 3, 0, 700_000);
         $this->ton('A02', $may, 50, 0, 700_000);
         $this->lamViec('ql.a01@example.com', 'A01');
@@ -625,7 +625,10 @@ class TongQuanTest extends TestCase
     {
         $sanPham = DB::table('san_pham')->insertGetId(['ten' => 'Hàng '.$ma, 'duong_dan' => 'hang-'.$ma]);
 
-        return DB::table('bien_the')->insertGetId(['san_pham_id' => $sanPham, 'ma_hang' => $ma, 'gia_ban' => 100_000, 'dang_hoat_dong' => $dangBan]);
+        $id = DB::table('bien_the')->insertGetId(['san_pham_id' => $sanPham, 'ma_hang' => $ma, 'dang_hoat_dong' => $dangBan]);
+        $this->datGia($id, 100_000);
+
+        return $id;
     }
 
     private function ton(string $ma, int $bienThe, int $soLuong, int $toiThieu, int $giaVon = 0): TonKho

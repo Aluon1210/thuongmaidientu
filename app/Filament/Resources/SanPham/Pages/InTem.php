@@ -4,6 +4,7 @@ namespace App\Filament\Resources\SanPham\Pages;
 
 use App\Filament\Resources\SanPham\SanPhamResource;
 use App\Models\BienThe;
+use App\Models\GiaBanTheoNuoc;
 use App\Models\SanPham;
 use App\Modules\Nen\Support\TienIch;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
@@ -71,7 +72,11 @@ class InTem extends Page
             ->map(fn (string $ma): string => mb_strtolower($ma))
             ->all();
 
-        return array_values($bienThe->map(function (BienThe $b) use ($maVach): array {
+        // Tem ghi gia cua nuoc noi dang lam.
+        [$nuoc, $tienTe] = GiaBanTheoNuoc::nuocDangXem();
+        $gia = GiaBanTheoNuoc::query()->where('quoc_gia_id', $nuoc)->whereIn('bien_the_id', $bienThe->modelKeys())->pluck('gia_ban', 'bien_the_id');
+
+        return array_values($bienThe->map(function (BienThe $b) use ($maVach, $gia, $tienTe): array {
             $ma = $b->maTem();
             $vach = $this->veVach($ma);
 
@@ -83,7 +88,7 @@ class InTem extends Page
                 'id' => $b->id,
                 'nhan' => $b->nhan(),
                 'thuoc_tinh' => implode(' / ', array_filter([$b->thuoc_tinh_1, $b->thuoc_tinh_2])),
-                'gia' => TienIch::tien($b->gia_ban),
+                'gia' => $gia->has($b->id) ? TienIch::tien($gia[$b->id], $tienTe) : '',
                 'ma' => $ma,
                 ...$vach,
                 'so' => $vach['loi'] === null ? min(max((int) ($this->soTem[$b->id] ?? 0), 0), self::TOI_DA_MOI_BIEN_THE) : 0,

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Anh;
+use App\Models\GiaBanTheoNuoc;
 use App\Modules\Nen\Enums\OrgUnitType;
 use App\Modules\Nen\Models\OrgUnit;
 use DateTimeImmutable;
@@ -41,8 +42,9 @@ class DuLieuTaiSeeder extends Seeder
         $this->cuaHang();
         DB::transaction(function (): void {
             $cuaHang = DB::table('org_units')->where('type', OrgUnitType::Store->value)->orderBy('id')->pluck('id')->all();
-            $bienThe = DB::table('bien_the')->join('san_pham', 'san_pham.id', '=', 'bien_the.san_pham_id')->orderBy('bien_the.id')
-                ->get(['bien_the.id', 'bien_the.gia_ban', 'san_pham.ten', 'san_pham.so_thang_bao_hanh'])->all();
+            $bienThe = GiaBanTheoNuoc::noi(DB::table('bien_the'), GiaBanTheoNuoc::idNuoc())
+                ->join('san_pham', 'san_pham.id', '=', 'bien_the.san_pham_id')->orderBy('bien_the.id')
+                ->get(['bien_the.id', 'gia_ban_theo_nuoc.gia_ban', 'san_pham.ten', 'san_pham.so_thang_bao_hanh'])->all();
 
             $this->anh();
             $this->ton($cuaHang, $bienThe);

@@ -160,7 +160,8 @@ class StorefrontTest extends TestCase
     {
         // Du lieu mau don ton kho vao bien the dau, nen tat bien the do la het hang.
         $bienThe = DB::table('bien_the')->where('san_pham_id', $this->idSanPham(self::IPHONE))->orderBy('id')->value('id');
-        DB::table('bien_the')->where('id', $bienThe)->update(['gia_ban' => 1000, 'thuoc_tinh_2' => 'Hồng phấn', 'dang_hoat_dong' => false]);
+        DB::table('bien_the')->where('id', $bienThe)->update(['thuoc_tinh_2' => 'Hồng phấn', 'dang_hoat_dong' => false]);
+        $this->datGia($bienThe, 1000);
 
         $sp = $this->sanPham(self::IPHONE);
 

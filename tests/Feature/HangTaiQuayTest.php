@@ -25,7 +25,8 @@ class HangTaiQuayTest extends TestCase
         parent::setUp();
         $this->seed([RoleSeeder::class, DemoOrgSeeder::class, DemoSanPhamSeeder::class]);
         $this->chuanBiHang();
-        DB::table('bien_the')->where('id', $this->op)->update(['ma_vach' => '8930000000017', 'gia_ban' => 120_000]);
+        DB::table('bien_the')->where('id', $this->op)->update(['ma_vach' => '8930000000017']);
+        $this->datGia($this->op, 120_000);
     }
 
     public function test_quet_ma_vach_hoac_ma_hang_tra_gia_va_so_con_cua_cua_hang_dang_lam(): void
@@ -81,12 +82,12 @@ class HangTaiQuayTest extends TestCase
     public function test_gio_lay_gia_moi_tu_may_chu_va_bao_dong_khong_ban_duoc(): void
     {
         $nguoi = $this->lamViec('ql.a01@example.com', 'A02');
-        $giaMay = (int) DB::table('bien_the')->where('id', $this->may)->value('gia_ban');
+        $giaMay = $this->giaCua($this->may);
 
         $gio = HangTaiQuay::gio($nguoi, [$this->op => '2', $this->may => 1]);
         $this->assertSame([2 * 120_000 + $giaMay, true], [$gio['tong'], $gio['hop_le']]);
 
-        DB::table('bien_the')->where('id', $this->op)->update(['gia_ban' => 150_000]);
+        $this->datGia($this->op, 150_000);
         $gio = HangTaiQuay::gio($nguoi, [$this->op => 6, $this->may => 0, 999_999 => 1]);
 
         $this->assertFalse($gio['hop_le']);

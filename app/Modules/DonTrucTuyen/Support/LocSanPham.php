@@ -2,6 +2,7 @@
 
 namespace App\Modules\DonTrucTuyen\Support;
 
+use App\Models\GiaBanTheoNuoc;
 use App\Modules\Nen\Support\TienIch;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
@@ -166,7 +167,7 @@ final class LocSanPham
     /** San pham dang ban co it nhat mot bien the dang ban, kem gia thap nhat. */
     public function goc(): Builder
     {
-        $gia = DB::table('bien_the')->where('dang_hoat_dong', true)->groupBy('san_pham_id')->selectRaw('san_pham_id, min(gia_ban) as gia');
+        $gia = GiaBanTheoNuoc::noi(DB::table('bien_the'), GiaBanTheoNuoc::idNuoc())->where('dang_hoat_dong', true)->groupBy('san_pham_id')->selectRaw('san_pham_id, min(gia_ban) as gia');
 
         return DanhMucWeb::sanPhamDangBan()->joinSub($gia, 'gia_sp', 'gia_sp.san_pham_id', '=', 'san_pham.id');
     }

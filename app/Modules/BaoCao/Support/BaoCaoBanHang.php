@@ -11,6 +11,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -96,9 +97,12 @@ final class BaoCaoBanHang
     public static function giaTriTon(EloquentBuilder $donVi, bool $kemGiaVon = true): array
     {
         $tong = DB::table('ton_kho')
-            ->join('bien_the', 'bien_the.id', '=', 'ton_kho.bien_the_id')
+            // Gia ban theo nuoc cua noi dang giu hang; chua co gia thi phan gia ban tinh 0.
+            ->join('org_units', 'org_units.id', '=', 'ton_kho.don_vi_id')
+            ->leftJoin('gia_ban_theo_nuoc', fn (JoinClause $noi) => $noi->on('gia_ban_theo_nuoc.bien_the_id', '=', 'ton_kho.bien_the_id')
+                ->on('gia_ban_theo_nuoc.quoc_gia_id', '=', 'org_units.quoc_gia_id'))
             ->whereIn('ton_kho.don_vi_id', $donVi)
-            ->selectRaw(($kemGiaVon ? 'coalesce(sum(ton_kho.so_luong * ton_kho.gia_von_binh_quan), 0)' : '0').' as gia_von, coalesce(sum(ton_kho.so_luong * bien_the.gia_ban), 0) as gia_ban')
+            ->selectRaw(($kemGiaVon ? 'coalesce(sum(ton_kho.so_luong * ton_kho.gia_von_binh_quan), 0)' : '0').' as gia_von, coalesce(sum(ton_kho.so_luong * gia_ban_theo_nuoc.gia_ban), 0) as gia_ban')
             ->first();
 
         return ['gia_von' => (int) $tong->gia_von, 'gia_ban' => (int) $tong->gia_ban];

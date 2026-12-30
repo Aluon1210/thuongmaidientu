@@ -66,6 +66,12 @@ Chỉ chủ thấy loại "Quốc gia"; chọn loại này thì ô "Thuộc đơ
 - Phát hiện: ký hiệu tiền bị rớt xuống dòng trong ô số liệu hẹp; đã thêm CSS giữ trên một dòng ở trang quản trị.
 - Chưa đi lại: khung điện thoại, thao tác bằng bàn phím, các trang báo cáo khác (chỉ có kiểm thử tự động).
 
+### Giá bán theo nước (thẻ 3)
+
+Mỗi biến thể có ô "Giá bán Việt Nam (₫)" (bắt buộc) và "Giá bán Lào (₭)" ngay trong dòng biến thể, không thêm màn hình. Người không phải chủ chỉ đặt được giá Việt Nam cho biến thể mới. Trang web đọc giá Việt Nam; tem, cột "Giá từ" và trang chọn hàng lấy giá nước của nơi đang làm; giá trị tồn theo giá bán lấy giá nước của nơi giữ hàng.
+
+Đi lại trên trình duyệt ngày 30/12/2026 (`php -S` trên SQLite riêng, tài khoản chủ): ở 375 px hai ô giá xếp dọc, không tràn ngang; ở 1280×800 giá Lào âm báo "Giá bán Lào (₭) phải từ 0 trở lên.", giá hợp lệ lưu và còn nguyên sau khi tải lại. Quầy ở Lào chỉ kiểm bằng kiểm thử Livewire. Chưa đi lại bằng bàn phím và trình đọc màn hình.
+
 ## Rủi ro và đánh đổi
 
 - [Sót một chỗ cộng tiền hoặc hiện tiền] → Kiểm thử dữ liệu hai nước cho từng lớp báo cáo. Tìm mọi chỗ gọi `sum(` trên cột tiền và mọi chỗ gọi `TienIch::tien` trong danh sách việc.

@@ -36,7 +36,7 @@ Laravel mặc định đoán tên bảng và khóa ngoại theo tiếng Anh số
 - Mỗi lớp khai báo tên bảng: `protected $table = 'san_pham';`. Tên lớp vẫn tiếng Anh, ví dụ `Product`.
 - Tệp thay đổi cơ sở dữ liệu luôn ghi rõ bảng được trỏ: `foreignId('san_pham_id')->constrained('san_pham')`.
 - Quan hệ luôn ghi rõ cột khóa ngoại: `belongsTo(Product::class, 'san_pham_id')`, `hasMany(ProductVariant::class, 'san_pham_id')`.
-- Quan hệ đa hình của `bien_dong_kho` ghi rõ cột: `morphTo('chung_tu', 'loai_chung_tu', 'chung_tu_id')`, và khai báo bảng ánh xạ tên ngắn bằng `Relation::morphMap` trong `AppServiceProvider`. Đã khai: `anh` (bảng `media`), `san_pham`, `bien_the`, `nhom_hang`, `don_hang`, `phieu_nhap_hang`, `phieu_kiem_ke`, `phieu_chuyen_kho`, `bai_viet`, `chuyen_muc`. Không dùng `enforceMorphMap`: hàm này bắt mọi lớp phải có tên ngắn, trong khi bảng phân công đang lưu tên lớp `App\Models\User`.
+- Quan hệ đa hình của `bien_dong_kho` ghi rõ cột: `morphTo('chung_tu', 'loai_chung_tu', 'chung_tu_id')`, và khai báo bảng ánh xạ tên ngắn bằng `Relation::morphMap` trong `AppServiceProvider`. Đã khai: `anh` (bảng `media`), `san_pham`, `bien_the`, `gia_ban_theo_nuoc`, `nhom_hang`, `don_hang`, `phieu_nhap_hang`, `phieu_kiem_ke`, `phieu_chuyen_kho`, `bai_viet`, `chuyen_muc`. Không dùng `enforceMorphMap`: hàm này bắt mọi lớp phải có tên ngắn, trong khi bảng phân công đang lưu tên lớp `App\Models\User`.
 - Quên một chỗ thì báo lỗi ngay khi chạy (bảng hoặc cột không tồn tại); kiểm thử của giai đoạn đó sẽ bắt được.
 
 ## 3. Thêm bảng, cột hoặc quan hệ mới
@@ -98,11 +98,11 @@ erDiagram
         string ma_vach "không trùng, cho phép trống"
         string thuoc_tinh_1
         string thuoc_tinh_2
-        bigint gia_ban "một giá chung"
         bigint anh_id "trỏ anh"
     }
 ```
 
+- Giá bán nằm ở `gia_ban_theo_nuoc` (`bien_the_id`, `quoc_gia_id` trỏ đơn vị quốc gia, `gia_ban`): không trùng (`bien_the_id`, `quoc_gia_id`), chỉ mục (`quoc_gia_id`, `bien_the_id`). Không có dòng giá là chưa bán ở nước đó.
 - Biến thể là đơn vị bán và lưu kho; tồn kho, chi tiết phiếu và chi tiết đơn đều trỏ `bien_the`, không trỏ `san_pham`.
 - `dang_hoat_dong` là "còn kinh doanh" (quầy và trang web); `trang_thai` chỉ quyết định việc hiện trên trang web. Ảnh sản phẩm, bộ ảnh, ảnh biến thể lấy từ kho ảnh: xem 4.6.
 
@@ -111,6 +111,7 @@ erDiagram
 ```mermaid
 erDiagram
     org_units ||--o{ ton_kho : "don_vi_id"
+    bien_the ||--o{ gia_ban_theo_nuoc : "bien_the_id"
     bien_the ||--o{ ton_kho : "bien_the_id"
     org_units ||--o{ bien_dong_kho : "don_vi_id"
     bien_the ||--o{ bien_dong_kho : "bien_the_id"
