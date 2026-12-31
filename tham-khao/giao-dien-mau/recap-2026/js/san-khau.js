@@ -13,11 +13,15 @@ export function nguoiTrongAnh(k) {
   return o('ngo', 'nam', -lech, -8) + o('mui', 'nu', lech, 46);
 }
 
+/** Day keo rem, khung 80 x 460; soi day noi dai len tren khung de khi keo xuong khong thay dau day. */
+export const veDayKeo = () => `<path d="M40,-900 V318" stroke="${NET}" stroke-width="13"/><path d="M40,-900 V318" stroke="${VANG}" stroke-width="8"/><path d="M40,-900 V318" stroke="${VANG_DAM}" stroke-width="8" stroke-dasharray="4 9"/>${tron(40, 326, 19, '#c4261c', `stroke="${NET}" stroke-width="3"`)}${tron(34, 320, 6, '#ff9a7a')}<path d="M24,344 H56 L62,366 H18Z" fill="${VANG}" stroke="${NET}" stroke-width="3"/><path d="M20,366 C12,400 14,430 10,450 H70 C66,430 68,400 60,366Z" fill="#ff6f86" stroke="${NET}" stroke-width="3"/><path d="M28,370 L22,446 M36,370 L33,448 M44,370 L47,448 M52,370 L58,446" stroke="${VANG_SANG}" stroke-width="3"/>`;
+
 const doi = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export class SanKhau {
-  constructor(goc, { tinh, khiBan = () => {}, khiMo = () => {} }) {
-    this.goc = goc; this.tinh = tinh; this.khiBan = khiBan; this.khiMo = khiMo; this.buoc = 'cho';
+  /** dien(batDau) chay tiet muc theo nhip; tra ve false khi may khong dien duoc, luc do rem mo kieu thuong. */
+  constructor(goc, { tinh, khiBan = () => {}, dien = async () => false, khiMo = () => {} }) {
+    this.goc = goc; this.tinh = tinh; this.khiBan = khiBan; this.dien = dien; this.khiMo = khiMo; this.buoc = 'cho';
     this.$ = (s) => goc.querySelector(s);
     const day = this.$('.day-keo');
     day.addEventListener('click', () => this.moMan());
@@ -40,7 +44,7 @@ export class SanKhau {
     if (!this.$('.nv--ngo svg')) {
       this.$('.nv--ngo').innerHTML = maRieng(veLinhThu('ngo', 'nam', { song: true, sanKhau: true })); this.$('.nv--mui').innerHTML = maRieng(veLinhThu('mui', 'nu', { song: true, sanKhau: true }));
       this.$('.den-nam').innerHTML = maRieng(veDen({ chu: ' ' })).replace(/<text[\s\S]*?<\/text>/, '<g class="so-nam"><text class="so-cu" x="120" y="206">2026</text><text class="so-moi" x="120" y="206">2027</text></g>');
-      this.$('.day-keo__hinh').innerHTML = `<svg viewBox="0 0 80 460" aria-hidden="true"><path d="M40,-900 V318" stroke="${NET}" stroke-width="13"/><path d="M40,-900 V318" stroke="${VANG}" stroke-width="8"/><path d="M40,-900 V318" stroke="${VANG_DAM}" stroke-width="8" stroke-dasharray="4 9"/>${tron(40, 326, 19, '#c4261c', `stroke="${NET}" stroke-width="3"`)}${tron(34, 320, 6, '#ff9a7a')}<path d="M24,344 H56 L62,366 H18Z" fill="${VANG}" stroke="${NET}" stroke-width="3"/><path d="M20,366 C12,400 14,430 10,450 H70 C66,430 68,400 60,366Z" fill="#ff6f86" stroke="${NET}" stroke-width="3"/><path d="M28,370 L22,446 M36,370 L33,448 M44,370 L47,448 M52,370 L58,446" stroke="${VANG_SANG}" stroke-width="3"/></svg>`;
+      this.$('.day-keo__hinh').innerHTML = `<svg viewBox="0 0 80 460" aria-hidden="true">${veDayKeo()}</svg>`;
     }
   }
 
@@ -69,6 +73,8 @@ export class SanKhau {
 
   async moMan() {
     if (this.buoc !== 'cho-keo') return; this.buoc = 'mo';
-    const g = this.goc.classList; g.remove('cho-keo'); g.add('keo-xuong'); await doi(this.tinh ? 0 : 260); g.add('mo'); this.$('.day-keo').disabled = true; this.khiMo();
+    const g = this.goc.classList; g.remove('cho-keo'); g.add('keo-xuong'); this.$('.day-keo').disabled = true;
+    if (!this.tinh && (await this.dien(() => g.add('ngay', 'mo')))) return g.remove('ngay');
+    await doi(this.tinh ? 0 : 260); g.add('mo'); this.khiMo();
   }
 }

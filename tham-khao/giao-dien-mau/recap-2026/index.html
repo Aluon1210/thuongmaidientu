@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Recap 2026 Cherry</title>
-<meta name="claude:search" content="Bản xem thử trang Recap 2026 của cửa hàng Cherry, mừng năm mới 2027. Khách bấm menu Recap 2026, cửa cung mở ra sân chầu mùa xuân có 12 linh thú đứng hai bên và pháo hoa. Trên sân khấu, Ngọ 2026 trao đèn cho Mùi 2027, kéo rèm để xem các món đã mua, 5 món đắt nhất, 3 món quà giảm 50% và lời cảm ơn viết tay.">
+<meta name="claude:search" content="Bản xem thử trang Recap 2026 của cửa hàng Cherry, mừng năm mới 2027. Khách bấm menu Recap 2026, cửa cung mở ra sân chầu mùa xuân có 12 linh thú đứng hai bên và pháo hoa. Trên sân khấu, Ngọ 2026 trao đèn cho Mùi 2027. Khách kéo rèm: rèm mở hết, hiện chữ RECAP 2026, đếm 3 2 1, rồi các món đã mua giật theo nhịp trống và xếp lên kệ. Bên dưới là 5 món đắt nhất, 3 món quà giảm 50% và lời cảm ơn viết tay.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2e9fe6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,6 +21,9 @@
   <symbol id="i-xuong" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-ngung" viewBox="0 0 24 24"><path d="M8.5 6v12M15.5 6v12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
   <symbol id="i-chay" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-lai" viewBox="0 0 24 24"><path d="M5.5 12a6.5 6.5 0 1 0 2.2-4.9M5 4.5v4h4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-loa" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.2 9.2a4 4 0 0 1 0 5.6M17.9 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-loa-tat" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="m15.5 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
   <symbol id="i-mai" viewBox="-12 -12 24 24"><g fill="currentColor"><path id="cn" d="M0,-1.5C-4.6,-3 -5,-9.4 -1.4,-10.6L0,-9.2L1.4,-10.6C5,-9.4 4.6,-3 0,-1.5Z"/><use href="#cn" transform="rotate(72)"/><use href="#cn" transform="rotate(144)"/><use href="#cn" transform="rotate(216)"/><use href="#cn" transform="rotate(288)"/></g><circle r="2.1" fill="#fff"/></symbol>
 </defs></svg>
 
@@ -54,7 +57,7 @@
   <div class="cua-dien__nang"></div>
   <div class="cua-dien__canh cua-dien__canh--trai"></div>
   <div class="cua-dien__canh cua-dien__canh--phai"></div>
-  <div class="cua-dien__bien"><b>Recap 2026</b></div>
+  <div class="cua-dien__bien"><b>Cung Xuân</b></div>
 </div>
 
 <main id="dien" hidden tabindex="-1" aria-label="Recap 2026">
@@ -78,12 +81,19 @@
         <div class="den-bay" aria-hidden="true"><div class="den-nam"></div></div>
       </div>
 
+      <canvas class="quay" id="quay" aria-hidden="true"></canvas>
+      <div class="goc-nut">
+        <button class="nut-trang" type="button" id="nut-bo" hidden>Bỏ qua</button>
+        <button class="nut-trang nut-tron" type="button" id="nut-tieng" hidden aria-label="Tiếng trống" aria-pressed="true"><svg aria-hidden="true"><use href="#i-loa"/></svg></button>
+      </div>
+
       <div class="chan-canh">
         <div class="chu-dan" id="chu-dan"><b></b><span></span></div>
         <div class="chan-canh__nut">
           <button class="nut-trang" type="button" id="nut-di"><svg aria-hidden="true"><use href="#i-ngung"/></svg><span>Dừng lại</span></button>
           <button class="nut-xuan" type="button" id="nut-toi">Tới sân khấu</button>
           <button class="nut-xuan" type="button" id="nut-keo" hidden>Kéo dây mở rèm</button>
+          <button class="nut-trang" type="button" id="nut-lai" hidden><svg aria-hidden="true"><use href="#i-lai"/></svg>Xem lại</button>
           <button class="nut-xuan" type="button" id="nut-xem" hidden>Xem từng món<svg aria-hidden="true"><use href="#i-xuong"/></svg></button>
         </div>
       </div>

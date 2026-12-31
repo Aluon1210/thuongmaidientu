@@ -5,8 +5,10 @@ import { NET, VANG, VANG_DAM, VANG_SANG, bau, doc, guong, khoi, net, nhom, pha, 
 const HONG_MA = '#f07a6a';
 
 /** Hai mat, doi xung quanh truc giua; dom sang luon o cung mot phia vi chi co mot nguon sang. */
-function haiMat(x, y, { nu, rx = 13.5, ry = 16.5, mong = '#7a3d1c', dong = 'tron', vien = NET, long = true } = {}) {
+function haiMat(x, y, { nu, rx = 13.5, ry = 16.5, mong = '#7a3d1c', dong = 'tron', vien = NET, long = true, nham = 0 } = {}) {
   const mot = (b) => {
+    // nham = 1: nhay mot mat; 2: cuoi tit ca hai mat.
+    if (nham === 2 || (nham === 1 && b > 0)) return `<g transform="translate(${b * x} ${y})">${net(`M${-rx - 5},6 Q0,${-ry - 7} ${rx + 5},6`, vien, 6.4)}${nu ? net(`M${b * (rx + 3)},1 l${b * 10},-5 M${b * (rx - 3)},-6 l${b * 8},-9`, vien, 3) : ''}</g>`;
     const den = '#1a0907';
     const nhan = dong === 'doc' ? bau(0, 0, rx * 0.34, ry * 0.86, den) : dong === 'ngang' ? `<rect x="${-rx * 0.72}" y="-4.5" width="${rx * 1.44}" height="9" rx="4.5" fill="${den}"/>` : bau(0, -1, rx * 0.66, ry * 0.68, den);
     const mi = nu
@@ -148,7 +150,7 @@ const VE = {
     };
   },
 
-  ngo({ id, nu }) {
+  ngo({ id, nu, nham }) {
     const l = nu ? '#c06a3c' : '#a4492a';
     const bom = nu ? '#7b2c1c' : '#3a130f';
     const tai = khoi(`${id}-t`, 'M28,-66 C22,-104 36,-138 54,-146 C72,-128 78,-94 66,-58Z', l, to('M40,-72 C38,-100 46,-122 54,-128 C64,-112 64,-90 58,-66Z', '#eeb096'));
@@ -165,11 +167,11 @@ const VE = {
         + guong(bau(22, 68, 7, 8.5, '#5a2a1c', 'transform="rotate(16 22 68)"')) + net('M-22,88 Q0,104 22,88', NET, 3.2)
         + to('M-30,-78 C-34,-104 -8,-128 14,-120 C36,-112 40,-92 30,-78 C34,-60 26,-42 14,-30 C16,-46 8,-56 2,-60 C2,-48 -6,-38 -14,-34 C-10,-50 -20,-62 -30,-78Z', bom, `stroke="${NET}" stroke-width="2.4"`)
         + net('M0,-112 C-14,-100 -16,-84 -8,-66 M12,-112 C18,-96 18,-76 14,-56', sang(bom, 0.35), 2.6, 'opacity=".8"')
-        + haiMat(46, -10, { nu, mong: '#6d2f14' }) + maHong(56, 26, 13) + (nu ? '' : may(46, -40, 14, bom, 8)),
+        + haiMat(46, -10, { nu, nham, mong: '#6d2f14' }) + maHong(56, 26, 13) + (nu ? '' : may(46, -40, 14, bom, 8)),
     };
   },
 
-  mui({ id, nu }) {
+  mui({ id, nu, nham }) {
     const l = nu ? '#fff6e8' : '#f3e4cd';
     const sung = khoi(`${id}-s`, 'M26,-72 C36,-118 74,-150 124,-140 C142,-134 146,-118 134,-110 C102,-112 82,-88 74,-54 C58,-46 36,-52 26,-72Z', `url(#${id}-gs)`,
       net('M38,-92 q16,4 24,20 M50,-112 q18,4 26,18 M68,-128 q14,6 20,18 M90,-138 q10,8 12,18 M110,-140 q6,8 6,20', '#8d5a22', 3, 'opacity=".65"'));
@@ -184,7 +186,7 @@ const VE = {
         + [[-34, -72, 15], [34, -72, 15], [-16, -84, 18], [16, -84, 18], [0, -66, 17], [-22, -60, 11], [22, -60, 11]].map((a) => len(...a)).join('') + bau(0, -74, 26, 12, '#fffdf7')
         + to('M-15,46 Q0,38 15,46 C14,58 5,62 0,64 C-5,62 -14,58 -15,46Z', '#e07f7b') + bau(-4, 47, 4, 2.2, '#ffd9d3')
         + net('M0,64 V72 M-18,74 Q-8,84 0,72 Q8,84 18,74', NET, 3)
-        + haiMat(43, -6, { nu, mong: '#c98a1e', dong: 'ngang' }) + maHong(58, 28, 15) + (nu ? '' : may(43, -36, 14, '#b08a5e', 7)),
+        + haiMat(43, -6, { nu, nham, mong: '#c98a1e', dong: 'ngang' }) + maHong(58, 28, 15) + (nu ? '' : may(43, -36, 14, '#b08a5e', 7)),
     };
   },
 

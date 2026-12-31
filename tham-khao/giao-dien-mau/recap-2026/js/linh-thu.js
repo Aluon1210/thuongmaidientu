@@ -146,17 +146,20 @@ const BO = {
     }),
   },
 };
-/** Hai linh thu tren san khau: Ngo (quan Hanh khien nam cu) va Mui (nam moi). Tay phia giua tach rieng de cu dong. */
+/** Hai linh thu tren san khau: Ngo (quan Hanh khien nam cu) va Mui (nam moi). Tay phia giua tach rieng de cu dong.
+ * dang = [goc tay phai, goc tay trai] khi nhay: ca hai tay deu dua ra. */
+const haiTay = (id, dang, ...a) => `<g transform="translate(-74 360) scale(-1 1) rotate(${dang[1]})">${T.tayDua(id, ...a)}</g><g transform="translate(74 360) rotate(${dang[0]})">${T.tayDua(id, ...a)}</g>`;
+const SOC_NHAT_BINH = ['#c4261c', '#fff0c8', '#2f5fa8', '#e8b04a'].map((m, i) => net(`M${74 - i * 11},-22 C${80 - i * 11},16 ${74 - i * 11},60 ${54 - i * 10},${94 - i * 8}`, m, 9)).join('');
 const BO_SAN_KHAU = {
-  ngo: (id, l) => ({
+  ngo: (id, l, dang) => ({
     than: CHAN.quan('#fff1e0', '#241620') + T.thanAo(id, 'nam', '#c4201a', { ho: 'tron', vien: '#1f5c74', van: HOA_VAN.may('#f3b94c') + HOA_VAN.thuyBa() }) + tron(0, 398, 40, VANG_DAM, `stroke="${NET}" stroke-width="2.6"`) + tron(0, 398, 34, '#1f5c74') + T.CHU_THO(0, 398, 25, VANG_SANG) + net('M-88,452 Q0,474 88,452', NET, 21) + net('M-88,452 Q0,474 88,452', '#1f7a63', 15) + [-52, -26, 0, 26, 52].map((x) => tron(x, 460 - Math.abs(x) * 0.06, 6, VANG_SANG)).join(''),
     co: net('M-38,316 C-24,346 24,346 38,316', '#fff1e0', 10), mu: MU.canhChuon(),
-    truoc: T.tayBung('#c4201a', '#1f5c74', l) + `<g transform="translate(74 360)">${T.tayDua(id, '#c4201a', '#1f5c74', l)}</g>`,
+    truoc: dang ? haiTay(id, dang, '#c4201a', '#1f5c74', l) : T.tayBung('#c4201a', '#1f5c74', l) + `<g transform="translate(74 360)">${T.tayDua(id, '#c4201a', '#1f5c74', l)}</g>`,
   }),
-  mui: (id, l) => ({
+  mui: (id, l, dang) => ({
     than: CHAN.lua('#fffaf2', '#e2a13a') + T.thanAo(id, 'nam', '#ec6f92', { ho: 'khong', vien: '#1f8a78', van: HOA_VAN.mai('#ffe39a') }) + to('M-32,318 H32 V404 H-32Z', '#fff6ea') + net('M-34,320 V404 H34 V320', VANG, 9) + net('M0,408 V600', VANG, 7) + CO_NHAT_BINH,
     co: T.kieng(), halo: MU.man('#f0b63c', '#e8486c'),
-    truoc: `<g transform="scale(-1 1)">${T.tayBung('#ec6f92', '#1f8a78', l)}</g><g transform="translate(-74 360) scale(-1 1)">${T.tayDua(id, '#ec6f92', '#1f8a78', l, ['#c4261c', '#fff0c8', '#2f5fa8', '#e8b04a'].map((m, i) => net(`M${74 - i * 11},-22 C${80 - i * 11},16 ${74 - i * 11},60 ${54 - i * 10},${94 - i * 8}`, m, 9)).join(''))}</g>`,
+    truoc: dang ? haiTay(id, dang, '#ec6f92', '#1f8a78', l, SOC_NHAT_BINH) : `<g transform="scale(-1 1)">${T.tayBung('#ec6f92', '#1f8a78', l)}</g><g transform="translate(-74 360) scale(-1 1)">${T.tayDua(id, '#ec6f92', '#1f8a78', l, SOC_NHAT_BINH)}</g>`,
   }),
 };
 const CO_NHAT_BINH = guong(net('M34,322 V404 H4', '#c4261c', 3));
@@ -164,15 +167,16 @@ const CO_NHAT_BINH = guong(net('M34,322 V404 H4', '#c4261c', 3));
 /**
  * Ve mot linh thu. Tra ve chuoi <svg>. "song" them lop CSS de chop mat, tho; ban tinh dung cho canvas.
  * Khung nhin rong 420, cao 760; chan cham dat o y = 672.
+ * Rieng san khau: dang = goc hai tay khi nhay, nghieng = goc nghieng dau, nham = mat nham, khung = khung nhin khac.
  */
-export function veLinhThu(ma, gioi, { song = false, sanKhau = false, gocTay = null } = {}) {
+export function veLinhThu(ma, gioi, { song = false, sanKhau = false, gocTay = null, dang = null, nghieng = 0, nham = 0, khung = [-210, -80, 420, 760] } = {}) {
   const id = `${ma}-${gioi}${sanKhau ? '-sk' : ''}${song ? '-s' : ''}`, nu = gioi === 'nu';
   const mauLong = veDau(ma, { id: `${id}-x`, nu }).long;
-  const b = (sanKhau ? BO_SAN_KHAU[ma] : BO[ma][gioi])(id, mauLong);
-  const d = veDau(ma, { id, nu, veMat: b.veMat });
+  const b = (sanKhau ? BO_SAN_KHAU[ma] : BO[ma][gioi])(id, mauLong, dang);
+  const d = veDau(ma, { id, nu, nham, veMat: b.veMat }), xoayDau = nghieng ? ` transform="rotate(${nghieng} 0 330)"` : '';
   const o = (s) => (s ? nhom(s, 'transform="translate(0 212)"') : '');
   // Mu nam giua hai tai, nen ve sau dau; vong man thi nam sau dau.
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-210 -80 420 760" width="420" height="760" class="linh-thu${song ? ' linh-thu--song' : ''}" aria-hidden="true">`
-    + `<g class="lt-sau">${b.sau ?? ''}${o(d.sau)}${o(b.sau2)}</g><g class="lt-than">${to('M-30,282 H30 L38,336 Q0,356 -38,336Z', toi(mauLong, 0.24), `stroke="${NET}" stroke-width="2.6"`)}${b.than}</g>`
-    + `<g class="lt-dau">${o(b.halo)}${o(b.sauMu)}${b.co ?? ''}${o(d.dau)}${o(b.mu ?? b.mu2)}${o(b.hoa)}</g><g class="lt-tay">${gocTay === null ? b.truoc : b.truoc.replace('class="tay-dua"', `transform="rotate(${gocTay})"`)}${b.tren ?? ''}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${khung.join(' ')}" width="${khung[2]}" height="${khung[3]}" class="linh-thu${song ? ' linh-thu--song' : ''}" aria-hidden="true">`
+    + `<g class="lt-sau"${xoayDau}>${b.sau ?? ''}${o(d.sau)}${o(b.sau2)}</g><g class="lt-than">${to('M-30,282 H30 L38,336 Q0,356 -38,336Z', toi(mauLong, 0.24), `stroke="${NET}" stroke-width="2.6"`)}${b.than}</g>`
+    + `<g class="lt-dau"${xoayDau}>${o(b.halo)}${o(b.sauMu)}${b.co ?? ''}${o(d.dau)}${o(b.mu ?? b.mu2)}${o(b.hoa)}</g><g class="lt-tay">${gocTay === null ? b.truoc : b.truoc.replace('class="tay-dua"', `transform="rotate(${gocTay})"`)}${b.tren ?? ''}</g></svg>`;
 }
