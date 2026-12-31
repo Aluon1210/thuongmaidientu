@@ -3,6 +3,7 @@
 namespace App\Modules\DonTrucTuyen\Support;
 
 use App\Modules\Nen\Support\TienIch;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * Gio hang luu trong phien: [bien_the_id => so_luong] (thiet ke: mua-hang-va-tai-khoan-khach).
@@ -83,7 +84,7 @@ final class GioHang
      * Cac dong de hien, theo gia hien tai o nuoc dang chon. Mon khong con ban bi bo khoi gio va dem vao "boDi".
      * Mon chua ban o nuoc nay (doi nuoc khi gio co hang) van giu, gia null, dem vao "chuaBan" va khong tinh vao tong.
      *
-     * @return array{dong: list<array{id: int, ten: string, gia: int|null, so_luong: int}>, tong: int, boDi: int, chuaBan: int}
+     * @return array{dong: list<array{id: int, ten: string, gia: int|null, so_luong: int, giaQua: int|null, tien: int, quaHetHan: bool}>, tong: int, boDi: int, chuaBan: int}
      */
     public static function chiTiet(): array
     {
@@ -91,6 +92,8 @@ final class GioHang
         $bienThe = DanhMucWeb::bienTheDangBan(giuChuaCoGia: true)->whereIn('bien_the.id', array_keys($gio))->get()->keyBy('id');
         $dong = [];
         $boDi = 0;
+        $qua = QuaNamMoi::chuaDung(Auth::user());
+        $hetHan = QuaNamMoi::hetHan(Auth::user());
 
         foreach ($gio as $id => $soLuong) {
             $b = $bienThe->get($id);
@@ -100,12 +103,15 @@ final class GioHang
 
                 continue;
             }
-            $dong[] = ['id' => $id, 'ten' => TienIch::tenBienThe($b), 'gia' => $b->gia_ban === null ? null : (int) $b->gia_ban, 'so_luong' => $soLuong];
+            $gia = $b->gia_ban === null ? null : (int) $b->gia_ban;
+            $giaQua = $gia !== null && isset($qua[$id]) ? QuaNamMoi::gia($gia) : null;
+            $dong[] = ['id' => $id, 'ten' => TienIch::tenBienThe($b), 'gia' => $gia, 'so_luong' => $soLuong, 'giaQua' => $giaQua,
+                'tien' => (int) $gia * $soLuong - ($giaQua === null ? 0 : $gia - $giaQua), 'quaHetHan' => in_array($id, $hetHan, true)];
         }
 
         return [
             'dong' => $dong,
-            'tong' => array_sum(array_map(fn (array $d) => (int) $d['gia'] * $d['so_luong'], $dong)),
+            'tong' => array_sum(array_column($dong, 'tien')),
             'boDi' => $boDi,
             'chuaBan' => count(array_filter($dong, fn (array $d): bool => $d['gia'] === null)),
         ];

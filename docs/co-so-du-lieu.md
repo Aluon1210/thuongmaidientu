@@ -315,6 +315,10 @@ Tệp `2026_12_27_100000_tao_bang_hoa_hong` tạo `hoa_hong` (BC-08): một dòn
 - Trạng thái chỉ đi tới: `tiep_nhan`, `dang_xu_ly`, `cho_tra`, `da_tra`. Mỗi dòng đơn chỉ có một phiếu chưa `da_tra`; `XuLyBaoHanh` và `TraHang` khóa đơn gốc rồi dòng đơn theo cùng thứ tự để giữ quy tắc này.
 - `ten_hang`, `so_seri`, `bao_hanh_den` chép lúc nhận. Phiếu không xóa được, không đổi tồn kho, thanh toán hay doanh thu. Lịch sử ở `activity_log`, tên nhật ký `bao_hanh`.
 
+### 4.13 Quà năm mới (tệp `2026_12_31_100000_tao_bang_qua_nam_moi`)
+
+`qua_nam_moi`: `nam`, `tai_khoan_id` (`users`, để trống khi tài khoản bị xóa), `so_hop` (1 đến 3), `bien_the_id` (xóa theo), `don_hang_id` (trống cho tới khi đặt hàng), `tien_giam`. Không trùng `(nam, tai_khoan_id, so_hop)` và `(nam, tai_khoan_id, bien_the_id)`. Món quà là "đã dùng" khi `don_hang_id` trỏ tới đơn không thuộc `da_huy`, `giao_that_bai`, `het_han`.
+
 ## 5. Tra cứu đơn để bảo hành và xuất hóa đơn
 
 | Nhân viên nhập | Đường tra | Chỉ mục |

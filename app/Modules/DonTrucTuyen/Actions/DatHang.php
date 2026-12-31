@@ -8,6 +8,7 @@ use App\Modules\DonTrucTuyen\Notifications\ThuTinhTrangDon;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\DonTrucTuyen\Support\GiuHang;
 use App\Modules\DonTrucTuyen\Support\NuocWeb;
+use App\Modules\DonTrucTuyen\Support\QuaNamMoi;
 use App\Modules\DonTrucTuyen\Support\TinhPhuong;
 use App\Modules\KhachHang\Actions\KhachTheoSo;
 use App\Modules\Nen\Models\OrgUnit;
@@ -116,9 +117,12 @@ class DatHang
             $this->tuChoi('Một món trong giỏ không còn bán ở '.NuocWeb::ten().'. Kiểm tra lại giỏ rồi đặt lại.');
         }
 
+        // Mot chiec cua moi mon qua tinh nua gia; khoa dong qua de don khac khong dung lai.
+        $qua = array_intersect_key(QuaNamMoi::chuaDung($khach, khoa: true), $gio);
         $tong = 0;
         foreach ($gio as $id => $soLuong) {
-            $tong += (int) $bienThe[$id]->gia_ban * $soLuong;
+            $gia = (int) $bienThe[$id]->gia_ban;
+            $tong += $gia * $soLuong - (isset($qua[$id]) ? $gia - QuaNamMoi::gia($gia) : 0);
         }
         if ($tong !== $tongDaXem) {
             $this->tuChoi('Giỏ hàng hoặc giá vừa thay đổi. Xem lại tổng tiền rồi bấm đặt hàng lại.');
@@ -159,9 +163,17 @@ class DatHang
                 'gia_von' => $ton[$id]->gia_von_binh_quan,
                 'thue_suat' => $b->thue_suat,
             ];
+            // Mon qua la mot dong rieng voi don gia da giam: tra hang, hoa don, diem va bao cao tu dung.
+            if (isset($qua[$id])) {
+                $gia = QuaNamMoi::gia((int) $b->gia_ban);
+                DB::table('chi_tiet_don_hang')->insert(['ten_hang' => mb_substr($dong['ten_hang'], 0, 255 - mb_strlen(QuaNamMoi::HAU_TO)).QuaNamMoi::HAU_TO,
+                    'don_gia' => $gia, 'so_luong' => 1] + $dong);
+                DB::table('qua_nam_moi')->where('id', $qua[$id])->update(['don_hang_id' => $don, 'tien_giam' => (int) $b->gia_ban - $gia, 'updated_at' => $luc]);
+                $soLuong--;
+            }
             // Hang bao hanh moi may mot dong de sau nay ghi so se-ri.
             $moiMay = $b->so_thang_bao_hanh > 0;
-            for ($i = 0; $i < ($moiMay ? $soLuong : 1); $i++) {
+            for ($i = 0; $i < ($moiMay ? $soLuong : min($soLuong, 1)); $i++) {
                 DB::table('chi_tiet_don_hang')->insert($dong + ['so_luong' => $moiMay ? 1 : $soLuong]);
             }
         }

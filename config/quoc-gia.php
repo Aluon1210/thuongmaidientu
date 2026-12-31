@@ -12,7 +12,7 @@ return [
         'mau_so' => '/^0\d{9}$/',
         'nhom_so' => [3, 3, 3],
         'bao_loi_so' => 'Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.',
-        'mo_dun' => ['hoa_don_dien_tu', 'sepay', 'diem_thanh_vien'],
+        'mo_dun' => ['hoa_don_dien_tu', 'sepay', 'diem_thanh_vien', 'qua_nam_moi'],
         'ngon_ngu' => 'vi',
         // Danh sach noi giao cua trang ban hang (TinhPhuong); mac_dinh la phuong xep hang khi khach chua chon.
         'noi_giao' => ['tep' => resource_path('du-lieu/tinh-phuong.php'), 'cap_1' => 'Tỉnh, thành phố', 'cap_2' => 'Phường, xã', 'goi_tat' => 'tỉnh và phường', 'mac_dinh' => 166],

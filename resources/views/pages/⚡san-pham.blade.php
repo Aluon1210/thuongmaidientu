@@ -339,6 +339,9 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
                         </div>
                     @endforeach
 
+                    @if ($qua = $this->quaCuaToi[$duongDan] ?? null)
+                        <p class="sp__qua"><b>Quà năm mới:</b> một chiếc {{ $qua['ten'] }} tính {{ \App\Modules\DonTrucTuyen\Support\NuocWeb::tien($qua['gia']) }} trong giỏ.</p>
+                    @endif
                     <p @class(['sp__con', 'con-xanh' => $giaoDuoc, 'con-xam' => ! $giaoDuoc])>
                         <i @class(['cham', 'cham-xanh' => $giaoDuoc, 'cham-xam' => ! $giaoDuoc])></i>
                         {{-- Mot the span de chu va ten cua hang khong thanh cac cot flex rieng. --}}

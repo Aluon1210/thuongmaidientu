@@ -9,6 +9,7 @@ import { dungTongKet } from './tong-ket.js';
 import { ThuPhap, dungCamOn } from './thu-phap.js';
 import { Loa } from './nhip.js';
 import { TietMuc } from './tiet-muc.js';
+import { dungQua } from './qua.js';
 
 const $ = (s, g = document) => g.querySelector(s), $$ = (s, g = document) => [...g.querySelectorAll(s)];
 const doi = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -33,6 +34,7 @@ function moTongKet() {
   tongKetEl.hidden = false; if (daDung) return; daDung = true;
   canh.classList.add('co-may'); document.documentElement.classList.add('da-mo-rem');
   if (SO_LIEU) dungTongKet(tongKetEl, { tinh });
+  dungQua(tongKetEl, { tinh });
   const cam = $('.cam-on'), van = $('.cam-on__van', cam); dungCamOn(cam); new ThuPhap(cam, { tinh, anh: sanh.anh });
   // khach doi ngon ngu: bo dich ghi lang vao doan van, luc do hien ban dich thay cho chu viet tay
   const doiChu = () => cam.classList.toggle('ban-dich', !!van.lang && van.lang !== 'vi'); new MutationObserver(doiChu).observe(van, { attributeFilter: ['lang'] }); doiChu();

@@ -73,6 +73,13 @@ class BusinessSettings extends Settings
     /** Cac moc diem gui thu tri an, vi du "1000, 5000". Trong la khong gui. */
     public string $moc_diem_tri_an = '';
 
+    /** Qua nam moi cua trang Recap: cong tac (chi chu doi) va khoang gia goc duoc boc. */
+    public bool $qua_nam_moi = false;
+
+    public int $qua_nam_moi_gia_tu = 50_000;
+
+    public int $qua_nam_moi_gia_den = 500_000;
+
     /** @return list<int> cac moc tang dan, bo so khong hop le */
     public function mocDiem(): array
     {

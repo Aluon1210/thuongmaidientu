@@ -2,6 +2,7 @@
 
 namespace App\Modules\Nen\Filament\Pages;
 
+use App\Modules\DonTrucTuyen\Support\QuaNamMoi;
 use App\Modules\Nen\Settings\BusinessSettings;
 use App\Modules\Nen\Support\GuiThu;
 use App\Modules\ThanhToan\Support\MaQrChuyenKhoan;
@@ -189,6 +190,25 @@ class ManageBusinessSettings extends SettingsPage
                             ->maxValue(10_080)
                             ->suffix('phút')
                             ->required(),
+                    ]),
+
+                Section::make('Quà năm mới')
+                    ->columnSpanFull()
+                    ->description(function (): string {
+                        ['mo' => $mo, 'dung' => $dung, 'giam' => $giam] = QuaNamMoi::thongKe();
+
+                        return "Trang Recap 2026. Đã mở {$mo} hộp, đã dùng {$dung} quà, đã giảm ".number_format($giam, 0, ',', '.').' ₫.';
+                    })
+                    ->visible(fn (): bool => Auth::user()?->isOwner() ?? false)
+                    ->columns(2)
+                    ->schema([
+                        Toggle::make('qua_nam_moi')
+                            ->label('Quà năm mới giảm 50%')
+                            ->helperText('Chỉ bật trên trang thật sau khi kế toán xác nhận thủ tục khuyến mại. Tắt thì không mở thêm hộp, quà đã mở vẫn dùng được.')
+                            ->columnSpanFull(),
+                        self::oTien('qua_nam_moi_gia_tu', 'Bốc món có giá gốc từ', 'Giá bán trên trang web.'),
+                        self::oTien('qua_nam_moi_gia_den', 'Đến', 'Khách được bớt nhiều nhất một nửa số này cho mỗi món.')
+                            ->gte('qua_nam_moi_gia_tu'),
                     ]),
 
                 Section::make('Biểu tượng xác nhận của cơ quan quản lý')

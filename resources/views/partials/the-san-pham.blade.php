@@ -7,8 +7,9 @@
     $noi = \App\Modules\DonTrucTuyen\Support\NoiGiao::daChon();
     $quanh = $noi ? 'bạn' : \Illuminate\Support\Str::lcfirst(\App\Modules\DonTrucTuyen\Support\NoiGiao::lay()['ten']);
     $tomTat = collect($sp['tt'])->map(fn ($v, $ten) => $ten === 'Màu' ? count($v).' màu' : implode(' · ', $v))->implode(' · ');
+    $qua = $this->quaCuaToi[$sp['ma']] ?? null;
 @endphp
-<li class="sp" wire:key="sp-{{ $sp['ma'] }}">
+<li @class(['sp', 'sp--qua' => $qua]) wire:key="sp-{{ $sp['ma'] }}">
     <div class="sp__anh">
         {{-- Bam anh cung mo trang san pham; ban phim va trinh doc man hinh dung lien ket o ten. --}}
         <a href="{{ route('san-pham', $sp['ma']) }}" tabindex="-1" aria-hidden="true">
@@ -23,6 +24,9 @@
         <h3><a href="{{ route('san-pham', $sp['ma']) }}">{{ $sp['ten'] }}</a></h3>
         <p class="sp__bien-the">{{ $tomTat }}</p>
         <p class="sp__gia so">{{ \App\Modules\DonTrucTuyen\Support\NuocWeb::tien($sp['gia']) }}</p>
+        @if ($qua)
+            <p class="sp__qua"><b>Quà -50%</b> {{ \App\Modules\DonTrucTuyen\Support\NuocWeb::tien($qua['gia']) }} cho 1 chiếc{{ $qua['ten'] ? ' '.$qua['ten'] : '' }}</p>
+        @endif
         @if ($sp['dg'])
             <p class="sp__sao">
                 <span aria-hidden="true">★</span>{{ number_format($sp['sao'], 1, ',', '') }}<span class="sp__dg so">({{ $sp['dg'] }})</span>

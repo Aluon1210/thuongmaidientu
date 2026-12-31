@@ -5,8 +5,10 @@ namespace App\Modules\DonTrucTuyen\Livewire;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\DonTrucTuyen\Support\GioHang;
 use App\Modules\DonTrucTuyen\Support\NoiGiao;
+use App\Modules\DonTrucTuyen\Support\QuaNamMoi;
 use App\Modules\Nen\Settings\BusinessSettings;
 use App\Modules\Nen\Support\TienIch;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
@@ -47,6 +49,17 @@ abstract class TrangMuaHang extends Component
     public function noiGiao(): array
     {
         return NoiGiao::lay();
+    }
+
+    /**
+     * Mon qua chua dung cua khach dang dang nhap, theo duong dan san pham (the va trang san pham).
+     *
+     * @return array<string, array{id: int, ten: string, gia: int}>
+     */
+    #[Computed]
+    public function quaCuaToi(): array
+    {
+        return QuaNamMoi::theoSanPham(Auth::user());
     }
 
     /** O chon noi giao da ghi vao phien; ve lai trang la theo noi moi. */

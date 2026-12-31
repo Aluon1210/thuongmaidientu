@@ -786,3 +786,9 @@ Hai đường dẫn công khai, không cần đăng nhập, qua lớp kiểm tra
 - **Lập:** đơn trả (`DonHoanThanh`) và đơn hủy (`DonDaHuy`) ghi một dòng `loai = dieu_chinh` (hoặc `thay_the` theo `services.hoa_don_dien_tu.cach_dieu_chinh`), `hoa_don_goc_id` trỏ về gốc. Gốc chưa phát hành thì dòng thành `bo`, gốc gửi phần còn lại hoặc thành `bo`.
 - **Màn hình:** `/admin/hoa-don-chua-gui` tên "Hóa đơn điện tử", bộ lọc mặc định "Chưa gửi được".
 - **Kiểm thử:** `HoaDonDieuChinhTest`. Chờ kế toán xác nhận cách điều chỉnh.
+
+### Quà năm mới (OpenSpec `tong-ket-nam-2026`, phần 2)
+
+- `moHop(int $hop)` của thành phần `qua-nam-moi` trên `/tong-ket-nam`: chỉ nhận số hộp 1 đến 3; thành công thì ghi một dòng `qua_nam_moi` và phát sự kiện `qua-mo`; từ chối thì lỗi ở khóa `qua`, không ghi gì. Chưa đăng nhập: 403.
+- `GioHang::chiTiet()` mỗi dòng thêm `giaQua`, `tien`, `quaHetHan`; `tong` là tổng các `tien`.
+- `DatHang::handle()` không đổi tham số; `tongDaXem` là tổng đã tính giá quà.

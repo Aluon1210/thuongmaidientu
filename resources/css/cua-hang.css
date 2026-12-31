@@ -666,3 +666,10 @@ body:has(.ct-dinh) .chan-trang { padding-bottom: 96px; }
 .tra-qr img { background: #fff; }
 .dark .bai__noi-dung .color { color: var(--dark-color, var(--color)); }
 .dark .bai__noi-dung mark { color: #1d1d1f; }
+
+/* The mon qua nam moi (OpenSpec tong-ket-nam-2026): vien vang, hoa mai goc trai, hoa dao goc phai. */
+.sp.sp--qua { border: 2px solid #ffcf4d; }
+.sp--qua .sp__anh::before, .sp--qua .sp__anh::after { content: ""; position: absolute; z-index: 1; width: 44%; aspect-ratio: 140 / 112; top: 0; pointer-events: none; background: no-repeat top / contain; }
+.sp--qua .sp__anh::before { left: 0; transform: scaleX(-1); background-image: url('../images/hoa-mai.svg'); }
+.sp--qua .sp__anh::after { right: 0; bottom: 0; top: auto; background-image: url('../images/hoa-dao.svg'); }
+.sp__qua { font-size: 13px; color: #b9264f; }

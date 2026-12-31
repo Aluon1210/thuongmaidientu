@@ -40,7 +40,7 @@ Nhóm 1 đến 3 là phần 1 (trang Recap). Nhóm 4 đến 6 là phần 2 (quà
 ## 6. Nghiệm thu phần 2
 
 - [ ] 6.1 Đi lại trên trình duyệt ở 375 px và 1280 px với tài khoản khách mẫu có đơn hoàn thành: chủ bật công tắc, khách mở ba hộp, thêm vào giỏ, đặt hàng, cửa hàng xem đơn, khách hủy rồi đặt lại, chủ xem tổng đã giảm rồi tắt công tắc. Ghi kết quả vào `design.md`.
-- [ ] 6.2 Sửa `docs/nghiep-vu.md` mục 6.3, 9.2 và 14, `docs/ca-su-dung.md` và bản `.html` (UC-406 và ca sử dụng mở quà), `docs/co-so-du-lieu.md`, `docs/api-contract.md`, `docs/ke-hoach-agile-scrum.md`: ghi ngoại lệ, người duyệt và ngày duyệt.
+- [x] 6.2 Sửa `docs/nghiep-vu.md` mục 6.3, 9.2 và 14, `docs/ca-su-dung.md` và bản `.html` (UC-406 và ca sử dụng mở quà), `docs/co-so-du-lieu.md`, `docs/api-contract.md`, `docs/ke-hoach-agile-scrum.md`: ghi ngoại lệ, người duyệt và ngày duyệt.
 - [ ] 6.3 Kế toán xác nhận thủ tục khuyến mại. Chưa có xác nhận thì công tắc trên trang thật để tắt.
 
 ## 7. Kiểm chứng chung

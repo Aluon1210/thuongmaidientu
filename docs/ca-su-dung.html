@@ -2080,7 +2080,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 - **1a. Giảm quá tổng đơn:** từ chối.
 - **3b. Vượt ngưỡng mà không ghi lý do:** từ chối, giỏ còn nguyên.
 
-**Quy tắc:** giảm trên cả đơn, không giảm từng dòng, không có mã khuyến mãi.
+**Quy tắc:** giảm trên cả đơn, không giảm từng dòng, không có mã khuyến mãi. Ngoại lệ duy nhất: ba món quà năm mới trên trang web ([UC-517](#uc-517)).
 
 <a id="uc-407"></a>
 ### UC-407 · Báo quản lý xem lại hủy đơn
@@ -2752,7 +2752,9 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 2. Ngọ 2026 trao đèn cho Mùi 2027.
 3. Khách kéo dây hoặc bấm "Kéo dây mở rèm": tiết mục theo nhịp trống giới thiệu các món đã mua và tổng tiền.
 4. Khách xem các món theo tháng, năm món đắt nhất, mười hai cánh diều, bốn câu chuyện; chọn từng năm hoặc "Tất cả".
-5. Lời cảm ơn viết tay hiện từng nét.
+5. Khách đủ điều kiện mở ba hộp quà (bước 3 đến 6 dưới đây), rồi tới lời cảm ơn viết tay hiện từng nét.
+
+**Mở hộp quà** (chỉ Việt Nam, công tắc quà bật, trang web đang nhận đơn, có đơn hoàn thành trước 01/01/2027): chạm hộp, máy chủ bốc một món và giữ lại; khách bấm "Thêm vào giỏ", một chiếc tính nửa giá khi đặt hàng. Không còn món phù hợp thì hộp vẫn đóng, không mất lượt. Món đã dùng ghi rõ ở đơn nào; hết hàng thì nút bị khóa, quà vẫn giữ tới 05/02/2027.
 
 **Luồng khác và lỗi**
 
@@ -2762,7 +2764,7 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 - **3c. Chưa có đơn hoàn thành:** “Chưa có món nào để kể”, kèm liên kết xác minh số điện thoại ([UC-602](#uc-602)) và xem hàng.
 
 **Quy tắc:** chỉ tính đơn khách thấy ở [UC-507](#uc-507), đã hoàn thành trước 01/01/2027, thuộc nước đang chọn; tiền là số thực trả, hàng trả trừ vào tháng đã mua.
-**Liên quan:** `TongKetNam`, `config/tong-ket-nam.php`. Kiểm thử: `TongKetNamTest`.
+**Liên quan:** `TongKetNam`, `QuaNamMoi`, `MoQuaNamMoi`, `config/tong-ket-nam.php`. Kiểm thử: `TongKetNamTest`, `QuaNamMoiTest`.
 
 <a id="nhom-6"></a>
 ## Nhóm 6 · Khách hàng và điểm

@@ -203,6 +203,21 @@ final class DanhMucWeb
     }
 
     /**
+     * Anh thu nho cua phien ban, khong co thi anh dai dien cua san pham.
+     *
+     * @param  list<int>  $idBienThe
+     * @return array<int, string|null>
+     */
+    public static function anhBienThe(array $idBienThe): array
+    {
+        $ma = DB::table('bien_the')->join('san_pham', 'san_pham.id', '=', 'bien_the.san_pham_id')->whereIn('bien_the.id', $idBienThe)
+            ->selectRaw('bien_the.id, coalesce(bien_the.anh_id, san_pham.anh_dai_dien_id) as anh')->pluck('anh', 'id');
+        $anh = Anh::query()->with('media')->whereIn('id', $ma->filter())->get()->keyBy('id');
+
+        return $ma->map(fn ($id): ?string => $anh->get((int) $id)?->getFirstMediaUrl('tep', 'thu_nho') ?: null)->all();
+    }
+
+    /**
      * So luong da ban theo san pham. Don tra hang la don am, nen tong da tru hang tra.
      * shortcut: cham toi 10 phut va van cong moi don; toi hang trieu dong thi luu san tong theo san pham.
      *

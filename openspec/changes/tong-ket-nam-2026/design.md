@@ -160,4 +160,8 @@ Không trùng `(nam, tai_khoan_id, so_hop)` và `(nam, tai_khoan_id, bien_the_id
 
 **Chủ duyệt gộp phần 1 vào `main` ngày 31/12/2026**, bằng câu: "đẩy lên main để dự án thấy được cho tôi". Phần 1 chỉ đọc đơn đã hoàn thành, không đổi cơ sở dữ liệu, giá, tồn hay điểm.
 
-Chưa có trong phê duyệt: gộp phần 2 vào `main` (phần chạm tiền phải có người khác rà trước), bật công tắc quà trên trang thật, đưa trang bán hàng lên máy chủ thật.
+**Chủ yêu cầu làm phần 2 ngày 31/12/2026** ("Làm phần 2 đi") và trong lúc làm yêu cầu "làm xong thì cập nhật lên main cho tôi liền". Phần 2 được gộp vào `main` theo lời này, **chưa có người khác rà phần chạm tiền** (việc 7.2 còn để ngỏ).
+
+**Đã kiểm phần 2** (trình duyệt trong ứng dụng, dữ liệu trên máy, tài khoản khách mẫu): mở đủ ba hộp ở màn rộng; ở 375 px và 768 px không tràn ngang; thêm quà vào giỏ tính đúng nửa giá; thẻ ở trang cửa hàng có hoa và giá quà. Đã sửa hai lỗi bố cục lấy từ bản mẫu: hộp lệch ở màn rộng và ba thẻ đè nhau ở máy tính bảng. Chưa đi trọn luồng đặt, hủy, đặt lại và trang Cài đặt trên trình duyệt (việc 6.1); đặt, hủy đơn chỉ kiểm bằng `QuaNamMoiTest`.
+
+Chưa có trong phê duyệt: bật công tắc quà trên trang thật, đưa trang bán hàng lên máy chủ thật.

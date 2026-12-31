@@ -236,6 +236,11 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
                                     @else
                                         <span class="phu so">{{ NuocWeb::tien($d['gia']) }}</span>
                                     @endif
+                                    @if ($d['giaQua'] !== null)
+                                        <span class="phu con-xanh">Quà năm mới: {{ $d['so_luong'] > 1 ? 'một chiếc' : 'còn' }} {{ NuocWeb::tien($d['giaQua']) }}{{ $d['so_luong'] > 1 ? ', '.($d['so_luong'] - 1).' chiếc còn lại tính giá thường' : '' }}</span>
+                                    @elseif ($d['quaHetHan'])
+                                        <span class="phu">Quà năm mới đã hết hạn, món này tính giá thường.</span>
+                                    @endif
                                     @if (in_array($d['id'], $giao['thieu'] ?? [], true))
                                         <span class="loi thieu">Không đủ hàng để giao cùng giỏ này. Giảm số lượng, bỏ món hoặc đổi nơi giao.</span>
                                     @endif
@@ -245,7 +250,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
                                     <span class="so" aria-live="polite"><span class="an-chu">Số lượng </span>{{ $d['so_luong'] }}</span>
                                     <button type="button" class="nut-tron" wire:click="doiSoLuong({{ $d['id'] }}, {{ $d['so_luong'] + 1 }})" aria-label="Thêm một {{ $d['ten'] }}" @disabled($d['so_luong'] >= \App\Modules\DonTrucTuyen\Support\GioHang::TOI_DA_MOI_MON)>+</button>
                                 </div>
-                                <b class="so thanh-tien">{{ $d['gia'] === null ? '—' : NuocWeb::tien($d['gia'] * $d['so_luong']) }}</b>
+                                <b class="so thanh-tien">{{ $d['gia'] === null ? '—' : NuocWeb::tien($d['tien']) }}</b>
                                 <button type="button" class="xoa-het" wire:click="doiSoLuong({{ $d['id'] }}, 0)" aria-label="Xóa {{ $d['ten'] }}">Xóa</button>
                             </li>
                         @endforeach

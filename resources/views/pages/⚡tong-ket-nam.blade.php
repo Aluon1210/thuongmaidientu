@@ -185,6 +185,9 @@ new #[Layout('layouts::cua-hang')] #[Title('Recap 2026')] class extends Componen
                     </div>
                 </section>
             @endif
+            @auth
+                <livewire:qua-nam-moi />
+            @endauth
             {!! $vienMay('#58b9f0') !!}
             <section class="cam-on" aria-labelledby="cam-on-ten">
                 <h2 class="an-chu" id="cam-on-ten">Lời cảm ơn</h2>

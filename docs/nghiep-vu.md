@@ -219,7 +219,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 
 ### 6.3 Giảm giá, hủy, đổi trả
 
-- Chỉ giảm giá **trên từng đơn**, không có chương trình khuyến mãi.
+- Chỉ giảm giá **trên từng đơn**, không có chương trình khuyến mãi. Ngoại lệ duy nhất là ba món quà năm mới ở trang Recap ([mục 7.2](#72-trang-recap-2026-dịp-năm-mới-openspec-tong-ket-nam-2026-chủ-duyệt-31122026), chủ duyệt 31/12/2026).
 - Thu ngân giảm trong ngưỡng (mặc định không quá 20% tiền hàng **và** không quá 500.000đ). **Vượt một trong hai thì phải được quản lý duyệt trước khi thu tiền** (chủ chốt 28/12/2026); quản lý duyệt trên máy của mình, không tự duyệt, trừ chủ.
 - **Phiếu nộp tiền về công ty** vượt 10.000.000đ phải chờ duyệt (chủ chốt 28/12/2026).
 - **Hủy đơn đã thu tiền:** thu ngân tự hủy, phải ghi lý do, chỉ khi ca còn mở; quản lý nhận chuông để xem lại. Ca đã đóng thì dùng trả hàng.
@@ -285,7 +285,8 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 - **Phần tổng kết** (chọn từng năm hoặc tất cả): các món đã mua, năm món đắt nhất, tiền từng tháng vẽ thành cánh diều, món mua nhiều nhất, nhóm hàng chi nhiều nhất, đơn lớn nhất, điểm thành viên.
 - **Cách tính:** lấy đúng các đơn khách thấy ở trang "Đơn hàng đã mua" (đơn tự đặt, cộng đơn mua tại cửa hàng của số điện thoại đã xác minh), đã hoàn thành trước 01/01/2027 và thuộc nước đang chọn. Tiền là số khách thực trả sau giảm giá và đổi điểm. Hàng trả được trừ vào tháng đã mua. "Đắt nhất" xếp theo đơn giá, mỗi sản phẩm một lần.
 - **Chưa đăng nhập hoặc chưa mua gì** vẫn xem được các cảnh và lời chúc. Sau rèm có nút đăng nhập (đăng nhập xong quay lại đúng chỗ) hoặc lời mời xem hàng.
-- **Ba món quà giảm 50%** là phần 2 của hồ sơ, chưa có trong cửa hàng.
+- **Ba món quà giảm 50%** (chỉ Việt Nam, trang web đang nhận đơn): khách đã đăng nhập và có đơn hoàn thành trước 01/01/2027 mở ba hộp, mỗi hộp bốc ngẫu nhiên một sản phẩm khác nhau, đang còn hàng gần nơi giao, giá gốc trong khoảng đặt ở Cài đặt (mặc định 50.000 ₫ đến 500.000 ₫). Một chiếc của món đó tính nửa giá hiện tại (lẻ thì làm tròn lên), dùng cho một đơn, đến hết 05/02/2027. Đơn hủy, giao không thành hoặc hết hạn trả tiền thì quà dùng lại được; trả hàng thì hoàn đúng số đã trả, quà không dùng lại. Giá quà ghi vào đơn giá của một dòng riêng.
+- **Chủ kiểm soát:** công tắc "Quà năm mới giảm 50%" ở Cài đặt, mặc định tắt, chỉ chủ đổi; trang đó hiện số hộp đã mở, quà đã dùng, tổng tiền đã giảm. Tắt thì không mở thêm hộp, quà đã mở vẫn dùng được. **Kế toán phải xác nhận thủ tục khuyến mại trước khi bật trên trang thật.**
 
 ---
 
@@ -540,7 +541,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 - Công cụ thiết kế quy trình hoặc luồng duyệt nhiều bước.
 - Cửa hàng tự tạo sản phẩm riêng.
 - Quản lý lô hàng, hạn dùng, theo dõi số sê-ri trong kho (số sê-ri chỉ ghi lúc bán).
-- Chương trình khuyến mãi (mua X tặng Y, combo, voucher).
+- Chương trình khuyến mãi (mua X tặng Y, combo, voucher). Ngoại lệ duy nhất là ba món quà năm mới ở trang Recap ([mục 7.2](#72-trang-recap-2026-dịp-năm-mới-openspec-tong-ket-nam-2026-chủ-duyệt-31122026), chủ duyệt 31/12/2026).
 - Giá riêng theo chuỗi hoặc cửa hàng.
 - Bán khi mất mạng.
 - Hãng vận chuyển, nhận hàng tại cửa hàng.

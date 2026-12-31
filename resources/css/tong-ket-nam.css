@@ -232,3 +232,55 @@ html:not(.da-mo-rem) .chan-trang { display: none; } .chan-trang { margin-top: 0;
 .ban-dich :is(.cam-on__chu canvas, .cam-on__but, #viet-lai) { display: none; }
 .ban-dich .cam-on__chu { height: auto !important; } .ban-dich .cam-on__van { margin: 0; padding: 22px 12px 74px; font: 700 clamp(24px, 6.6vw, 42px)/1.35 var(--rx-tieu-de); text-align: center; text-wrap: balance; }
 .ban-dich .cam-on__dau { top: auto !important; bottom: 6px; }
+
+/* Ba hop qua (chuyen tu ban mau recap-2026). */
+.rx-qua { background: linear-gradient(180deg, #ffeaf0, #ffdbe4); overflow: hidden; overflow: clip; }
+.qua-ds { display: grid; gap: 18px; margin-top: 24px; }
+.qua { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-height: 262px; } .qua > * { grid-area: 1 / 1; min-width: 0; }
+.qua__hop { place-self: center; width: 216px; padding: 0; border: 0; background: none; border-radius: 20px; } .qua__hop svg { width: 100%; height: auto; overflow: visible; }
+.qua:nth-child(2) .qua__hop { transform: translateX(18%); } .qua:nth-child(1) .qua__hop { transform: translateX(-16%); }
+.hop__nap, .hop__than { transition: transform .75s cubic-bezier(.3, .8, .4, 1), opacity .45s .2s; } .hop__nap { transform-origin: 110px 90px; }
+.qua__hop:hover .hop__nap { transform: translateY(-9px) rotate(-3deg); }
+.qua.mo .hop__nap { transform: translate(40px, -130px) rotate(34deg); opacity: 0; } .qua.mo .hop__than { transform: translateY(26px) scale(.92); opacity: 0; } .qua.mo .qua__hop { pointer-events: none; } .qua.mo .hop ellipse { opacity: 0; }
+.qua__the { align-self: center; pointer-events: none; } .qua.mo .qua__the { pointer-events: auto; }
+.sp--tet { overflow: visible; border: 2px solid #ffcf4d; border-radius: 22px; background: linear-gradient(150deg, #fffbe9 0, #fff 40%, #fff0f4 100%); box-shadow: 0 20px 40px -26px rgb(160 28 68 / .75); color: #143b57; }
+.sp--tet:hover { border-color: #ffb800; box-shadow: 0 20px 40px -24px rgb(160 28 68 / .85); }
+.sp--tet .sp__anh { background: none; } .sp--tet .sp__anh img { position: relative; mix-blend-mode: multiply; } .sp--tet h3 { color: #143b57; } .sp--tet .sp__bien-the { color: var(--rx-muc-2); }
+.sp--tet .sp__gia { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: 22px; color: #b9264f; } .sp--tet .sp__gia s { font-size: 15px; font-weight: 500; color: var(--rx-muc-2); }
+.sp-tet__bot { font-size: 14px; font-weight: 600; color: var(--rx-ngoc-dam); }
+.sp-tet__dao, .sp-tet__mai, .sp-tet__chum { position: absolute; z-index: 2; pointer-events: none; } .sp--tet .nhanh { width: 100%; height: auto; max-width: none; overflow: visible; }
+.sp-tet__dao { right: -12px; top: -18px; width: 58%; } .sp-tet__mai { left: -12px; top: -14px; width: 46%; transform: scaleX(-1); } .sp-tet__chum { right: -10px; bottom: -10px; width: min(40%, 118px); }
+.sp--tet .sp__anh { padding: 17% 9% 2%; } .sp--tet .sp__anh img { position: static; }
+.sp-tet__dau { position: absolute; z-index: 3; right: 5%; bottom: -4%; width: clamp(58px, 33%, 90px); transform: rotate(-10deg); pointer-events: none; } .sp--tet .con-dau { width: 100%; height: auto; max-width: none; overflow: visible; transform: none; } .con-dau text { fill: #fff; } .con-dau__nho { font: 600 14px var(--chu); } .con-dau__to { font: 800 25px var(--rx-tieu-de); }
+.sp--tet .sp__than { position: relative; z-index: 3; padding-bottom: 24px; }
+.qua__cuoi { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 26px; font-size: 14px; color: #6d3348; }
+/* mo hop: ca phan toi di mot nhip, hop sang len, cot sang va tia nang bung ra, the lat bay len tu long hop */
+.rx-qua::before { content: ""; position: absolute; z-index: 1; inset: 0; background: rgb(16 52 84 / .5); opacity: 0; transition: opacity .45s; pointer-events: none; } .rx-qua.toi-lai::before { opacity: 1; }
+.qua:is(.dang-mo, .mo) { z-index: 2; } .qua__hop { -webkit-tap-highlight-color: transparent; position: relative; } .hop__sang { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
+.qua__tia { place-self: center; position: relative; width: 640px; margin: -200px -160px; aspect-ratio: 1; opacity: 0; } .qua__cot { place-self: end center; width: 300px; height: 460px; margin: -260px 0 62px; opacity: 0; transform-origin: 50% 100%; background: linear-gradient(0deg, #fffdf0, rgb(255 230 130 / .85) 30%, transparent); clip-path: polygon(34% 100%, 66% 100%, 100% 0, 0 0); pointer-events: none; }
+.qua__the { perspective: 1100px; }
+@media (max-width: 759px) {
+  .qua .sp--tet { display: grid; grid-template-columns: 44% minmax(0, 1fr); align-items: center; min-height: 236px; } .qua .sp--tet .sp__than { padding: 72px 14px 26px 6px; } .qua .sp--tet .sp__anh { align-self: end; margin: 0 0 8px 8px; padding-top: 26%; aspect-ratio: .82; } .qua .sp--tet h3 { min-height: 0; -webkit-line-clamp: 3; font-size: 16px; }
+  .qua .sp-tet__dao { width: 47%; } .qua .sp-tet__mai { width: 40%; } .qua .sp-tet__chum { width: 104px; }
+}
+@media (min-width: 760px) { .qua-ds { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 44px; } .qua { min-height: 490px; } .qua:nth-child(n) .qua__hop { transform: none; width: min(100%, 260px); } }
+.qua__hop > span, .sp--tet [data-ve] { display: block; }
+.qua__hop:disabled { cursor: default; }
+.qua .sp--tet .sp__than .qua__them { margin-top: 10px; min-height: 44px; position: relative; z-index: 4; }
+.qua__them:disabled { opacity: .5; }
+.qua__trang-thai, .qua__bao { margin-top: 10px; font-weight: 600; color: #6d3348; }
+@media (prefers-reduced-motion: no-preference) {
+  .qua.dang-mo:not(.mo) .hop__sang { animation: khe-sang 1.15s ease-in both; } @keyframes khe-sang { 0%, 30% { opacity: 0; transform: scale(.7, .2); } 70% { opacity: .85; transform: scale(1, .7); } 100% { opacity: 1; transform: scale(1.3, 1.5); } }
+  .qua.dang-mo:not(.mo) .hop__nap { animation: nap-he 1.15s ease-in both; } @keyframes nap-he { 0%, 48% { transform: none; } 60% { transform: translateY(-7px) rotate(-2deg); } 72% { transform: translateY(-4px) rotate(2deg); } 86% { transform: translateY(-13px) rotate(-3deg); } 100% { transform: translateY(-20px); } }
+  .qua.mo.dang-mo .hop__nap { transition: none; animation: nap-bay 1s cubic-bezier(.15, .7, .4, 1) both; } @keyframes nap-bay { 0% { opacity: 1; transform: translateY(-20px); } 45% { opacity: 1; transform: translate(70px, -250px) rotate(200deg); } 100% { opacity: 0; transform: translate(150px, -60px) rotate(430deg); } }
+  .qua.mo.dang-mo .qua__cot { animation: cot-sang 1.7s ease-out both; } @keyframes cot-sang { 0% { opacity: 0; transform: scale(.3, .1); } 14% { opacity: 1; transform: scale(1.15, 1.06); } 55% { opacity: .7; transform: scale(1, 1); } 100% { opacity: 0; transform: scale(1.5, 1); } }
+  .qua.mo.dang-mo .qua__tia { animation: tia-bung 2.6s ease-out both; } @keyframes tia-bung { 0% { opacity: 0; transform: scale(.1); } 18% { opacity: 1; transform: scale(1.1) rotate(16deg); } 70% { opacity: .85; transform: scale(1) rotate(62deg); } 100% { opacity: 0; transform: scale(.9) rotate(90deg); } }
+  .qua.mo .sp--tet:not(.no-san) { animation: the-hien 1.15s .1s cubic-bezier(.2, .9, .3, 1) both; } @keyframes the-hien { 0% { opacity: 0; transform: translateY(70px) scale(.12) rotateY(-540deg); } 20% { opacity: 1; } 58% { transform: translateY(-34px) scale(.9) rotateY(-40deg); } 78% { transform: translateY(8px) scale(1.06) rotateY(8deg); } 100% { transform: none; } }
+  .qua.mo .sp--tet:not(.no-san) .bong { animation: no-hoa .6s calc(.95s + var(--i) * 48ms) cubic-bezier(.3, 1.6, .5, 1) both; } @keyframes no-hoa { from { transform: scale(0) rotate(-80deg); } }
+  .qua.mo .sp--tet:not(.no-san) .sp__gia s { background: linear-gradient(#cf2f5b, #cf2f5b) 0 55% / 0 2px no-repeat; text-decoration: none; animation: gach-gia .35s 1.05s ease-out forwards; } @keyframes gach-gia { to { background-size: 100% 2px; } }
+  .qua.mo .sp--tet:not(.no-san) .gia-moi { display: inline-block; animation: gia-nay .5s 1.75s cubic-bezier(.3, 1.8, .5, 1); } @keyframes gia-nay { 40% { transform: scale(1.22); } }
+  .qua.mo .sp--tet:not(.no-san) .sp-tet__bot { animation: bot-hien .4s 2s ease-out both; } @keyframes bot-hien { from { opacity: 0; transform: translateY(8px); } }
+  .qua.mo .sp--tet:not(.no-san) .sp-tet__dau { animation: dong-dau .4s 1.72s cubic-bezier(.5, 0, .6, 1) both; } @keyframes dong-dau { 0% { opacity: 0; transform: rotate(38deg) scale(4.2); } 70% { opacity: 1; transform: rotate(-14deg) scale(.88); } 100% { transform: rotate(-10deg) scale(1); } }
+  .qua:not(.mo) .qua__hop svg { animation: hop-lac 3.6s ease-in-out infinite; } .qua:nth-child(2) .qua__hop svg { animation-delay: -1.2s; } .qua:nth-child(3) .qua__hop svg { animation-delay: -2.4s; } @keyframes hop-lac { 0%, 78%, 100% { transform: none; } 82% { transform: rotate(-3deg); } 87% { transform: rotate(3.4deg); } 92% { transform: rotate(-2deg); } }
+}
+@media (max-width: 759px) { .qua .sp--tet .sp__than { padding-top: 78px; } .qua .sp-tet__dao { width: 45%; } .qua .sp-tet__dau { width: 72px; right: -4%; bottom: -8%; } }

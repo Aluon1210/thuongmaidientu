@@ -625,6 +625,8 @@ Mùng 1 là 06/02/2027. Không xếp việc. Việc nên khởi động trước
 
 **Chưa có trong nghiệp vụ, nên hỏi khi tới đợt kho:** trả hàng lại cho nhà cung cấp. Hiện chưa có loại phiếu nào cho việc này.
 
+**Ngoại lệ đã duyệt 31/12/2026:** ba món quà năm mới giảm 50% ở trang Recap ([nghiệp vụ mục 7.2](nghiep-vu.md#72-trang-recap-2026-dịp-năm-mới-openspec-tong-ket-nam-2026-chủ-duyệt-31122026)).
+
 **Cố ý không làm:** danh sách đầy đủ ở [mục 14 của nghiệp vụ](nghiep-vu.md#14-những-thứ-cố-ý-không-làm), gồm khuyến mãi, bán khi mất mạng, hãng vận chuyển, tính lương, giá riêng theo cửa hàng, theo dõi lô và hạn dùng. Có yêu cầu rơi vào danh sách này thì sửa nghiệp vụ trước, rồi mới thêm vào kế hoạch.
 
 ---
