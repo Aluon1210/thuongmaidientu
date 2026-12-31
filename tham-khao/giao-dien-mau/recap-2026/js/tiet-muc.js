@@ -28,16 +28,17 @@ const nghi = () => new Promise((r) => setTimeout(r, 16)); // nhuong khung hinh c
 /**
  * Cac cu dap: [nhip, phong, rung, tach mau, loe sang, nhoe toa, bong hinh]. Loe chi nam o vach nhip nguyen, tuc chua toi hai lan moi giay;
  * cho don dap thi chi giat hinh, de khong vuot nguong an toan ba lan chop moi giay.
+ * Do bang anh mon thu va anh den trang xen ke: dang o dung nguong ba lan, nen sua so nao o day hay o cac canh 8 toi 20 thi phai do lai.
  */
 const CU = [
   [0, 0.1, 16, 10, 0.16, 0.12, 0], [0.5, 0, 4, 6, 0, 0, 0], [1, 0.2, 26, 16, 0.4, 0.24, 0.24], [1.5, 0, 0, 7, 0, 0, 0],
   [2, 0.2, 26, 18, 0.24, 0.22, 0], [2.5, 0, 0, 7, 0, 0, 0], [3, 0.22, 26, 18, 0.24, 0.22, 0], [3.5, 0, 0, 7, 0, 0, 0], [4, 0.12, 18, 14, 0, 0.14, 0], [4.5, 0.02, 7, 12, 0, 0.03, 0], [4.75, 0.02, 7, 12, 0, 0.03, 0],
   [5, 0.24, 26, 20, 0.24, 0.26, 0], [6, 0.26, 28, 22, 0.24, 0.28, 0], [7, 0.14, 24, 24, 0.16, 0.18, 0], [7.5, 0, 4, 10, 0, 0.04, 0], [7.75, 0, 6, 14, 0, 0.08, 0],
-  [8, 0.34, 34, 28, 0.7, 0.4, 0.16], [8.5, 0, 0, 9, 0, 0, 0], [9, 0.16, 22, 17, 0, 0.18, 0], [9.5, 0, 0, 9, 0, 0, 0], [10, 0.16, 22, 18, 0, 0.18, 0], [10.5, 0, 0, 9, 0, 0, 0],
-  [11, 0.16, 22, 18, 0, 0.18, 0], [11.5, 0, 0, 10, 0, 0, 0], [11.75, 0, 0, 10, 0, 0, 0],
-  [12, 0.12, 20, 18, 0, 0.14, 0], [12.5, 0, 6, 12, 0, 0, 0], [13, 0.12, 20, 18, 0, 0.14, 0], [13.5, 0, 6, 12, 0, 0, 0],
-  [14, 0.06, 14, 17, 0, 0.08, 0], [14.25, 0, 6, 10, 0, 0.02, 0], [14.5, 0, 7, 11, 0, 0.02, 0], [14.75, 0, 8, 12, 0, 0.02, 0], [15, 0.05, 8, 12, 0.12, 0.06, 0.2],
-  [16, 0.36, 34, 28, 0.6, 0.38, 0.28], [17, 0.14, 22, 18, 0, 0.16, 0], [18, 0.14, 22, 18, 0, 0.16, 0], [19, 0.14, 22, 18, 0, 0.16, 0], [19.5, 0, 0, 10, 0, 0, 0], [19.75, 0, 0, 10, 0, 0, 0],
+  [8, 0.22, 20, 26, 0.55, 0.34, 0.1], [8.5, 0, 0, 9, 0, 0, 0], [9, 0.08, 10, 17, 0, 0.16, 0], [9.5, 0, 0, 9, 0, 0, 0], [10, 0.1, 12, 18, 0, 0.18, 0], [10.5, 0, 0, 9, 0, 0, 0],
+  [11, 0.1, 12, 18, 0, 0.18, 0], [11.5, 0, 0, 10, 0, 0, 0],
+  [12, 0.06, 10, 18, 0, 0.14, 0], [12.5, 0, 3, 12, 0, 0, 0], [13, 0.06, 10, 18, 0, 0.14, 0], [13.5, 0, 3, 12, 0, 0, 0],
+  [14, 0.03, 7, 17, 0, 0.08, 0], [14.25, 0, 2, 10, 0, 0.02, 0], [14.5, 0, 2, 11, 0, 0.02, 0], [14.75, 0, 2, 12, 0, 0.02, 0], [15, 0.05, 6, 12, 0.06, 0.06, 0.1],
+  [16, 0.18, 16, 24, 0.3, 0.3, 0.14], [17, 0.14, 22, 18, 0, 0.16, 0], [18, 0.14, 22, 18, 0, 0.16, 0], [19, 0.14, 22, 18, 0, 0.16, 0], [19.5, 0, 0, 10, 0, 0, 0], [19.75, 0, 0, 10, 0, 0, 0],
   [20, 0.32, 34, 30, 0.55, 0.34, 0.28],
 ];
 /** Dang nhay doi moi nua nhip: [Ngo, Mui]. 0 la dang dung cuoi canh, 1 va 2 chi mot tay len, 3 gio hai tay cuoi tit. */
@@ -225,7 +226,7 @@ export class TietMuc {
   }
   tenRecap(b) {
     const { H, h, g, doc, o: { cx, w, h: caoO } } = this, cy = doc ? this.o.cy : H * 0.5, lac = Math.floor(b) % 2 ? 1.6 : -1.6, nay = b >= 4 ? 1.05 : 1, r1 = doc ? Math.min(w * 0.94, caoO * 1.05) : H * 0.95, r2 = r1 * 0.94, c1 = (r1 * h.recap.h) / h.recap.w, c2 = (r2 * h.nam.h) / h.nam.w;
-    const dap = (hinh, moc, y, rong, goc) => { const d = (b - moc) * NHIP; if (d >= 0) this.bongMau(hinh, cx, y, rong * noi(1.8, 1, ra(d / 0.14)) * nay, (4 + 26 * tat(d, 0.1)) * g, { goc, mo: kep(d / 0.03) }); };
+    const dap = (hinh, moc, y, rong, goc) => { const d = (b - moc) * NHIP; if (d >= 0) this.bongMau(hinh, cx, y, rong * noi(1 + 0.8 * this.nhe, 1, ra(d / 0.14)) * nay, (4 + 26 * tat(d, 0.1)) * g, { goc, mo: kep(d / 0.03) }); };
     dap(h.recap, 2, noi(cy, cy - c2 * 0.46, ra(((b - 3) * NHIP) / 0.12)), r1, -3 + lac); dap(h.nam, 3, cy + c1 * 0.5, r2, 2 - lac);
   }
   demNguoc(b, e) {
@@ -242,7 +243,7 @@ export class TietMuc {
   /** 8: Ngo nhay vot len. 9: cat sang Mui, hoi lech phai roi truot ve. Phia sau la hang bong mau xoe ra moi lan doi dang. */
   khoeMon(b, e, mui) {
     const { W, H, doc } = this, d = this.tu(b), nua = b % 1 >= 0.5, [len, dep] = this.nhun(b), ep = 0.05 * this.nhe * dep, ma = mui ? 'mui' : 'ngo', tu = nua ? 3 : mui ? 2 : 1;
-    const vao = mui ? this.lech[0] * 0.14 * (1 - ra(d / 0.13)) : 0, cao = doc ? Math.min(H * 0.98, W * 1.86) : H * 1.02, xL = W * (doc ? 0.5 : mui ? 0.7 : 0.3), yL = H * (doc ? 0.925 : 1.04) + (mui ? 0 : H * 0.14 * (1 - ra(d / 0.12))) - cao * 0.022 * this.nhe ** 2 * len, xoe = noi(0.8, 1, ra(d / 0.13));
+    const vao = mui ? this.lech[0] * 0.07 * (1 - ra(d / 0.13)) : 0, cao = doc ? Math.min(H * 0.98, W * 1.86) : H * 1.02, xL = W * (doc ? 0.5 : mui ? 0.7 : 0.3), yL = H * (doc ? 0.925 : 1.04) + (mui ? 0 : H * 0.14 * (1 - ra(d / 0.12))) - cao * 0.022 * this.nhe ** 2 * len, xoe = noi(0.8, 1, ra(d / 0.13));
     this.nen(mui ? NEN.dao : NEN.xanh, b); this.vachToc(b);
     for (let j = 3; j >= 1; j--) for (const q of [-1, 1]) this.linh(ma, tu, xL + vao * 1.2 + q * j * W * (doc ? 0.17 : 0.085) * xoe, yL, cao * (1 - j * 0.035), { ep, nhuom: BONG[(j + (q > 0 ? 1 : 0)) % 3], goc: q * j * 5 * xoe });
     this.linh(ma, tu, xL + vao, yL, cao, { ep });
@@ -255,7 +256,7 @@ export class TietMuc {
     m.moKhung(NEN.nang[0]); m.ve(h.tia, W / 2, H / 2, H * 1.3, { nhuom: NEN.nang[1], goc: b * 9 + Math.floor(b * 2) * 14 });
     for (const [ma, o, q, mau] of [['ngo', 0, -1, '#8fdcff'], ['mui', 2, 1, '#ffc9d8']]) {
       const y = c * o, thap = q > 0 && doc; m.gioiHan(0, y, W, c); m.o(0, y, W, c, mau); m.ve(h.tia, W / 2, y + c / 2, W * 1.6, { nhuom: '#ffffff', mo: 0.35, goc: -b * 12 });
-      m.ve(h[`mat-${ma}${nua ? 1 : 0}`], W / 2 + q * W * lech, y + c * (thap ? 0.24 : 0.5), rong * (thap ? 1.14 : 1) * (nua ? 1.07 : 1.02), { goc: q * (nua ? 2.5 : -2) });
+      m.ve(h[`mat-${ma}${nua ? 1 : 0}`], W / 2 + q * W * lech, y + c * (thap ? 0.24 : 0.5), rong * (thap ? 1.14 : 1) * (nua ? 1.05 : 1.02), { goc: q * (nua ? 2.5 : -2) });
       if (nua) { const s = (0.5 + 0.5 * ra(dn / 0.16)) * g; m.ve(h.sao, W * (q < 0 ? 0.8 : 0.82), y + c * 0.2, 86 * s, { goc: b * 60, nhuom: '#fff7c0' }); m.ve(h.sao, W * (q < 0 ? 0.91 : 0.7), y + c * 0.4, 42 * s, { goc: -b * 80 }); }
     }
     m.gioiHan(); for (const i of [1, 2]) m.o(0, c * i - 5 * g, W, 10 * g, '#ffffff'); this.tungHoa(b, 10, W / 2, H / 2, 10, 1.2); this.the(2, W / 2, H / 2, doc ? Math.min(W * 0.58, H * 0.33) : H * 0.5, 6, d); this.soTien(2, d); e.nhoe[0] = this.lech[0] * 0.24 * tat(d, 0.035);
@@ -267,7 +268,7 @@ export class TietMuc {
       const y = H * (doc ? 0.785 : 1.03) - (nua === q > 0 ? H * 0.026 * this.nhe ** 2 * len : 0), tu = nua ? (q < 0 ? 1 : 2) : 3;
       for (const j of [2, 1]) this.linh(ma, tu, W / 2 + q * (xa + j * W * 0.09 * ra(d / 0.2)), y, cao, { ep, nhuom: j === 2 ? BONG[2] : q < 0 ? BONG[0] : BONG[1], goc: q * j * 4 }); this.linh(ma, tu, W / 2 + q * xa * ra(d / 0.1), y, cao, { ep, goc: q * 4 });
     }
-    const y = H * (doc ? 0.665 : 0.46); this.tungHoa(b, 11, W / 2, y, 10, 1.2); this.the(3, W / 2, y, doc ? Math.min(W * 0.57, H * 0.31) : H * 0.5, -6, d); this.soTien(3, d); if (nua) { e.guong = 1; e.phong *= f >= 0.75 && this.nhe > 0.75 ? 1.22 : 1.1; }
+    const y = H * (doc ? 0.665 : 0.46); this.tungHoa(b, 11, W / 2, y, 10, 1.2); this.the(3, W / 2, y, doc ? Math.min(W * 0.57, H * 0.31) : H * 0.5, -6, d); this.soTien(3, d); if (nua) { e.guong = 1; e.phong *= 1.08; }
   }
   /** 12 toi 13,5: hai mon mot nhip, cat thang sang the moi hoi lech roi truot ve dung cho. May dung thi the sau de len the truoc; may ngang thi hai cho hai ben thay phien nhau. */
   quatThe(b, e) {
@@ -279,7 +280,7 @@ export class TietMuc {
       for (const v of [-1, 1]) this.linh(ma, 3, x + v * W * (doc ? 0.2 : 0.07) * (doc || b < 13 ? ra(this.tu(b) / 0.15) : 1), yL, cao, { nhuom: v < 0 ? BONG[0] : BONG[1], goc: v * 7 }); this.linh(ma, 3, x, yL, cao, { goc: doc ? -le * 6 : ben * 4 });
     }
     for (const i of doc ? [q - 1] : [q - 2, q - 1]) if ((doc || i >= 0) && (con > 0.004 || (!doc && i === q - 1))) this.bongMau(this.hinhTheThu(4 + i), W / 2 + cho(i), cy, rong * (doc ? 0.95 + 0.05 * con : 1), 5 * g, { goc: nga(i) });
-    this.bongMau(this.hinhTheThu(4 + q), W / 2 + cho(q) + hx * con * this.lech[0] * 0.2, cy + hy * con * this.lech[1] * (doc ? 0.12 : 0.04), rong * (1 + 0.03 * tat(d, 0.1)), (5 + 20 * tat(d, 0.08)) * g, { goc: nga(q) * (1 + con) });
+    this.bongMau(this.hinhTheThu(4 + q), W / 2 + cho(q) + hx * con * this.lech[0] * 0.07, cy + hy * con * this.lech[1] * (doc ? 0.045 : 0.03), rong * (1 + 0.03 * tat(d, 0.1)), (5 + 20 * tat(d, 0.08)) * g, { goc: nga(q) * (1 + con) });
     this.soTien(4 + q, d); if (doc) e.nhoe = [hx * this.lech[0] * 0.22 * tat(d, 0.03), hy * this.lech[1] * 0.07 * tat(d, 0.03)];
   }
   /** Cho cua the thu i khi nam trong chong: [x, y, rong, goc]. Bon the cuoi nam bon goc, nen moi cho tren man hinh chi doi mot lan. */
@@ -290,7 +291,7 @@ export class TietMuc {
   /** 14: bon mon trong mot nhip dap vao bon goc cua chong the, may lui dan. */
   chongThe(b, e) {
     const q = Math.min(3, Math.floor((b - 14) * 4)), d = this.tu(b, 0.25), lui = 1.16 - 0.16 * kep(b - 14); this.nen(NEN.xanh, b); this.vachToc(b);
-    for (let i = 0; i < 8 + q; i++) { const [x, y, r, goc] = this.choChong(i); this.bongMau(this.hinhTheThu(i), x, y, r, 2 * this.g, { goc }); } const [x, y, r, goc] = this.choChong(8 + q); this.the(8 + q, x, y - this.H * 0.05 * (1 - kep(d / 0.09)), r, goc, d, { tu: 1.14 });
+    for (let i = 0; i < 8 + q; i++) { const [x, y, r, goc] = this.choChong(i); this.bongMau(this.hinhTheThu(i), x, y, r, 2 * this.g, { goc }); } const [x, y, r, goc] = this.choChong(8 + q); this.the(8 + q, x, y, r, goc, d, { tu: 1.05 });
     this.soTien(8 + q, d); e.phong *= lui;
   }
   /** 15: ham nhip; muoi hai the thanh vong quanh tong tien, cuoi nhip may lui nhanh lay da cho cu dap 16. */
@@ -304,11 +305,11 @@ export class TietMuc {
 
   /** 16 toi het: tung hang dap len ke; khung cuoi trung voi trang that phia duoi. */
   xepKe(b, e) {
-    const m = this.may, { W, H, h, dv, hang } = this, buoc = hang > 2 ? 1 : 2, xong = b >= 20, cham = this.nhe < 0.75, dn = this.tu(b), luc = (o) => (b - 16 - o.r * buoc - o.c * 0.09) * NHIP;
+    const m = this.may, { W, H, h, dv, hang } = this, buoc = hang > 2 ? 1 : 2, xong = b >= 20, cham = this.nhe < 0.75, dn = this.tu(b), luc = (o) => (b - 16 - o.r * buoc - o.c * 0.025) * NHIP;
     const vanKe = () => { for (const o of this.ke) { const d = luc(o); if (d > 0) [[0, '#ffd45e'], [6, '#d98a1c']].forEach(([y, mau]) => m.o(o.x - 1, o.y + o.h + y * dv, (o.w + 2) * ra(d / 0.15), 6 * dv, mau)); } };
     this.sanKhau(b, { mo: 1, bang: 1, den: xong ? this.denO : null, truoc: vanKe, nguoi: { dang: xong ? [0, 0] : dang(b, cham), ra: this.nguoi.ra, nhay: xong ? 0 : 26 * dv * this.nhe, goc: xong ? 0 : Math.floor(b * (cham ? 1 : 2)) % 2 ? 5 : -5 } }); const { cx, cy } = this.o; this.vachToc(b, xong ? 0.5 : 0.8);
     this.ke.forEach((o, i) => {
-      const d = luc(o); if (d < 0) return; const bay = ra(d / 0.13), tl = noi(1 + 0.8 * this.nhe ** 2, 1, ra(d / 0.16)) * (xong ? 1 + 0.14 * this.nhe * tat(dn, 0.08) : 1); m.ve(h[`mon${i}`], o.x + o.w / 2, o.y + o.h / 2 - (1 - bay) * o.h * 0.9 * this.nhe ** 2, o.w * tl, { cao: o.h * tl, tron: 'nhan', goc: (1 - bay) * (i % 2 ? 30 : -30) });
+      const d = luc(o); if (d < 0) return; const bay = ra(d / 0.13), tl = noi(1 + 0.45 * this.nhe ** 2, 1, ra(d / 0.16)) * (xong ? 1 + 0.14 * this.nhe * tat(dn, 0.08) : 1); m.ve(h[`mon${i}`], o.x + o.w / 2, o.y + o.h / 2 - (1 - bay) * o.h * 0.45 * this.nhe ** 2, o.w * tl, { cao: o.h * tl, tron: 'nhan', goc: (1 - bay) * (i % 2 ? 20 : -20) });
     });
     [16, 17, 18, 19].forEach((moc) => this.tungHoa(b, moc, cx, cy, moc === 16 ? 26 : 10)); this.tungHoa(b, 20, W / 2, H * 0.3, 34, 1.3);
     const oh = this.ke.find((o) => o.r === kep(Math.floor((b - 16) / buoc), 0, hang - 1)); e.tam = [0.5, (xong || !oh ? cy : oh.y + oh.h / 2) / H]; if (xong) e.phong = 1 + (e.phong - 1) * (1 - kep((dn - 0.2) / 0.2)); else e.phong *= 1.1;

@@ -112,15 +112,26 @@ Không trùng `(nam, tai_khoan_id, so_hop)` và `(nam, tai_khoan_id, bien_the_id
 - Tiếng trống: các cú gõ rơi đúng nhịp, không vỡ tiếng theo số liệu của sóng âm. Chưa có người nghe.
 - Trong khung xem thử, cú bấm làm trang nhích vài điểm ảnh đã đẩy khách ra khỏi sân khấu ngay lúc mở rèm. Đã sửa: ở sân khấu, trang lùi chưa quá 4% quãng đường sảnh thì vẫn coi là đang đứng tại chỗ.
 
-**Chưa kiểm:** tiết mục trên iPhone thật và Safari; nghe tiếng trống bằng tai; trình đọc màn hình; số liệu thật; bản dịch của trang này.
+**Đã kiểm trên trang của cửa hàng (Chromium, dữ liệu thử, 31/12/2026):**
+
+- Đi từ nút "Recap 2026" tới lời cảm ơn, về cửa hàng rồi bấm lùi ở 375×667, 402×757, 844×390 và 1280×720 bằng khách có 12 đơn; ở 402×757 bằng khách chưa mua gì, khách một món, khách ba món, khách 24 món, và khách vãng lai đăng nhập giữa chừng; ở 390×844 khi máy đặt giảm chuyển động. Không tràn ngang, không có lỗi trong bảng điều khiển của trình duyệt, bấm lùi về đúng chỗ đang xem.
+- Số liệu của khách thử khớp trang "Đơn hàng đã mua": 9 đơn, 89.112.000 ₫, đúng tiền từng tháng.
+- Đầu trang không tràn ngang ở 320 đến 1500 px, lúc đã và chưa đăng nhập, khi trang web đang nhận đơn. Từ 861 đến 1060 px nút chỉ còn bông hoa, dưới 1280 px các mục bên phải bỏ chữ.
+- Chỉ dùng bàn phím đi được từ cửa cung tới hết tiết mục. Giao diện tối: trang Recap giữ màu ngày xuân, nút trên đầu trang đọc rõ.
+- Tiếng Anh: tiêu đề, câu chuyện của linh thú và lời cảm ơn đều hiện bản dịch. Tên hàng và nhãn ngắn trong biểu đồ ("27 triệu") giữ tiếng Việt.
+- Ở khách một món, ba món và 12 món: tắt tiếng, bỏ qua, xem lại, cuộn đi giữa chừng đều đúng; tải lại trang vẫn nhớ đã tắt tiếng. Trang chủ không tải thêm tệp nào của trang Recap.
+- Mức chớp của tiết mục, đo lại trên trang này bằng hình thật của các món: lần đầu cỡ 430×932 có chỗ chớp 4 lần một giây. Đã sửa nhịp 8 đến 16: thẻ mới không trượt xa, hàng đáp lên kệ cùng lúc, bớt rung và bớt lóe. Đo lại trọn bài ở tám cỡ từ 360×640 đến 1440×900: nhiều nhất 3 lần một giây, phần chớp cùng lúc không quá 25% trường nhìn. Thay ảnh món bằng ảnh đen hoặc đen trắng xen kẽ, là trường hợp xấu nhất, vẫn không quá 3 lần ở bốn cỡ điện thoại.
+- `TongKetNamTest` có 17 kiểm thử, đạt trên cả SQLite và MariaDB 11.8. Toàn bộ kiểm thử của dự án: 1.160, đạt 1.118, bỏ qua 42, không hỏng.
+
+**Chưa kiểm:** iPhone thật và Safari; nghe tiếng trống bằng tai; trình đọc màn hình; số liệu thật của khách; mười bốn thứ tiếng còn lại, bản dịch cần người biết tiếng rà.
 
 ## Rủi ro và đánh đổi
 
 - **Quà bán dưới giá vốn.** Dữ liệu mẫu đặt giá vốn 70% đến 80% giá bán, nên nửa giá là lỗ. Khoảng giá 50.000 ₫ đến 500.000 ₫ giới hạn mức bớt nhiều nhất 250.000 ₫ một món, 750.000 ₫ một khách. Trang Cài đặt hiện tổng đã giảm để chủ tắt kịp.
 - **Quy định khuyến mại.** Nguồn tra được ngày 31/12/2026 (chỉ đọc tóm tắt, chưa đọc được văn bản gốc vì mạng của phiên làm việc chặn trang luật): mức giảm không quá 50% giá ngay trước khuyến mại ([Luật sư Việt Nam](https://lsvn.vn/giam-gia-khuyen-mai-hang-hoa-dich-vu-khong-duoc-vuot-qua-50-gia-ban-a148560.html)); thông báo Sở Công Thương trước ít nhất 3 ngày làm việc, trừ một số trường hợp tổng giá trị dưới 100 triệu đồng ([EY](https://www.ey.com/content/dam/ey-unified-site/ey-com/vi-vn/technical/tax/documents/tax-update-january-2025-decree-amending-decree-vn-24-jan-2025.pdf)); Nghị định 239 có hiệu lực từ 26/06/2026 sửa thêm một số điều ([KPMG](https://assets.kpmg.com/content/dam/kpmgsites/vn/pdf/2026/07/decree-239-on-trade-promotion-vi.pdf.coredownload.inline.pdf)). Chưa rõ việc bốc ngẫu nhiên có bị xếp vào khuyến mại mang tính may rủi hay không. Kế toán phải xác nhận trước khi bật công tắc trên trang thật.
 - **Điện thoại yếu.** Cảnh sảnh vẽ liên tục. Bản mẫu vẽ sẵn linh thú ra ảnh rồi mới ghép, và tiết mục tự giảm độ nét khi máy vẽ không kịp, nhưng chưa đo trên máy thật.
-- **Ánh sáng nhấp nháy.** Mỗi vùng chớp nhiều nhất 3 lần một giây, nhưng khi cộng dồn mọi ô rời nhau thì phần màn hình chớp hơn 3 lần chiếm 21% đến 28%, nhỉnh hơn mức 25% ở ba cỡ 402×757, 430×932 và 1440×900. Cách cộng dồn này nghiêm hơn cách tính theo vùng liền nhau. Khi chuyển sang mã thật phải đo lại; muốn chắc hơn thì giảm cú giật ở nhịp 9.
-- **Khách mua một đến ba món.** Kệ của bản mẫu xếp món từ góc trái trên, trông lệch. Mã thật phải căn giữa.
+- **Ánh sáng nhấp nháy.** Mỗi vùng chớp nhiều nhất 3 lần một giây, bằng đúng ngưỡng, nên ai sửa tiết mục phải đo lại. Đã đo bằng ảnh món thử và ảnh xấu nhất, chưa đo bằng ảnh thật của mọi mặt hàng. Khách đặt máy giảm chuyển động thì không thấy tiết mục; khách khác bấm bỏ qua được bất cứ lúc nào.
+- **Khách mua một đến ba món.** Kệ của bản mẫu xếp món từ góc trái trên, trông lệch. Trang của cửa hàng đã căn giữa, xem với khách một món và khách ba món.
 - **Ít hàng trong khoảng giá.** Có thể không đủ ba món giao được tới nơi khách chọn. Khi đó hộp vẫn đóng và khách không mất lượt.
 - **Quà đã bốc bị hết hàng.** Không đổi món khác, để tránh khách bốc lại cho tới khi ra món đắt.
 
@@ -144,5 +155,7 @@ Không trùng `(nam, tai_khoan_id, so_hop)` và `(nam, tai_khoan_id, bien_the_id
 - Câu hỏi 3: bốc món có giá gốc từ 50.000 ₫ đến 500.000 ₫, tức mỗi khách được giảm nhiều nhất 750.000 ₫.
 - Câu hỏi 4: quà dùng đến hết 05/02/2027.
 - Câu hỏi 5: công tắc quà để tắt cho tới khi kế toán xác nhận thủ tục khuyến mại.
+
+**Chủ thu hẹp phạm vi tối 31/12/2026:** "Phần recap thôi". Đã làm xong mã của phần 1; phần 2 (ba món quà) để sau, trang Recap của cửa hàng chưa nhắc tới quà.
 
 Chưa có trong phê duyệt này: gộp vào `main` (phần chạm tiền phải có người khác rà trước), bật công tắc quà trên trang thật, đưa trang bán hàng lên máy chủ thật.

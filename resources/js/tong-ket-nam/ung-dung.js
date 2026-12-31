@@ -133,7 +133,7 @@ function theoCuon() {
     if (coCanh() === co && Math.abs(scrollY - yTruoc) < 60) return; boQua();
   }
   if (co && coCanh() !== co) return giuCho(); const c = (cuoiCu = cuoiDuong());
-  $('.nut-ve').classList.toggle('an', scrollY > sanChau.offsetHeight - 120 && scrollY > yTruoc); yTruoc = scrollY;
+  if (scrollY !== yTruoc) $('.nut-ve').classList.toggle('an', scrollY > sanChau.offsetHeight - 120 && scrollY > yTruoc); yTruoc = scrollY; // cho dung khong doi thi nut giu nguyen
   // o san khau co vung giu: ngon tay truot nhe luc bam khong lam roi san khau, phai vuot lui han moi roi
   const p = Math.max(0, Math.min(1, scrollY / c)); sanh.pDich = p > (sk.goc.classList.contains('hien') ? 0.96 : 0.9975) ? 1 : p; if (tinh) sanh.ve(0, 0);
   if (scrollY > sanChau.offsetHeight - 20) sanh.dung(); else if (!sanh.dangChay) sanh.chay();
