@@ -151,7 +151,7 @@ flowchart LR
 <a id="danh-muc"></a>
 ## 4. Danh mục ca sử dụng và sơ đồ từng nhóm
 
-Tổng số **91 ca**: 62 đã có, 4 một phần, 25 chưa làm. Màu trong sơ đồ: xanh là đã có, vàng là một phần, xám nét đứt là chưa làm.
+Tổng số **92 ca**: 63 đã có, 4 một phần, 25 chưa làm. Màu trong sơ đồ: xanh là đã có, vàng là một phần, xám nét đứt là chưa làm.
 
 ### Nhóm 1 · Nền: tổ chức, tài khoản, quyền
 
@@ -418,11 +418,13 @@ flowchart LR
         U514(["UC-514 Gửi thư báo khách"])
         U515(["UC-515 Chọn vị trí giao"])
         U516(["UC-516 Hoàn tiền trả trước"])
+        U517(["UC-517 Xem Recap 2026"])
     end
     V --- U501
     V --- U502
     V --- U503
     V --- U504
+    V --- U517
     K --- U505
     K --- U507
     N --- U509
@@ -441,7 +443,7 @@ flowchart LR
     classDef co fill:#dcfce7,stroke:#15803d,color:#14532d
     classDef chua fill:#f3f4f6,stroke:#6b7280,color:#374151,stroke-dasharray:4 3
     classDef tn fill:#e0e7ff,stroke:#4338ca,color:#312e81
-    class U501,U502,U503,U504,U505,U507,U508,U509,U510,U511,U512,U513,U515 co
+    class U501,U502,U503,U504,U505,U507,U508,U509,U510,U511,U512,U513,U515,U517 co
     class U506,U514,U516 chua
     class V,K,N,T,M,P tn
 ```
@@ -464,6 +466,7 @@ flowchart LR
 | [UC-514](#uc-514) | Gửi thư báo tình trạng đơn | Hệ thống | Đã có | WEB-06 |
 | [UC-515](#uc-515) | Chọn vị trí giao hàng thật | Khách | Đã có | |
 | [UC-516](#uc-516) | Hoàn tiền đơn đã trả trước | Kế toán, Quản lý | Chưa làm | WEB-03 mục 3 |
+| [UC-517](#uc-517) | Xem Recap 2026 (theo mùa) | Khách vãng lai | Đã có | |
 
 ### Nhóm 6 · Khách hàng và điểm
 
@@ -2578,6 +2581,36 @@ Mọi ca bán hàng trong nhóm này đòi **nơi đang làm là một cửa hà
 - **3a. Đánh dấu hai lần:** lần sau bị từ chối.
 
 **Quy tắc:** không hoàn tự động (QĐ-21).
+
+<a id="uc-517"></a>
+### UC-517 · Xem Recap 2026
+
+| | |
+|---|---|
+| **Trạng thái** | Đã có |
+| **Tác nhân** | Khách vãng lai, Khách có tài khoản |
+| **Vào từ** | Mục "Recap 2026" ở đầu trang bán hàng, `/tong-ket-nam` |
+| **Điều kiện trước** | Trong mùa: từ 31/12/2026 đến hết 05/02/2027 |
+| **Kết quả** | Khách xem lại những món đã mua, năm món đắt nhất, tiền từng tháng và lời cảm ơn |
+| **Khi thất bại** | Không áp dụng, chỉ xem |
+
+**Luồng chính**
+
+1. Khách bấm "Recap 2026". Cửa cung mở ra sân chầu mười hai linh thú, trang tự đi tới sân khấu.
+2. Ngọ 2026 trao đèn cho Mùi 2027.
+3. Khách kéo dây hoặc bấm "Kéo dây mở rèm": tiết mục theo nhịp trống giới thiệu các món đã mua và tổng tiền.
+4. Khách xem các món theo tháng, năm món đắt nhất, mười hai cánh diều, bốn câu chuyện; chọn từng năm hoặc "Tất cả".
+5. Lời cảm ơn viết tay hiện từng nét.
+
+**Luồng khác và lỗi**
+
+- **1a. Ngoài mùa:** mục "Recap 2026" ẩn, mở thẳng đường dẫn thì báo không tìm thấy.
+- **3a. Khách bấm "Bỏ qua" hoặc tắt tiếng:** tới thẳng kết quả sau rèm, hoặc xem không có tiếng trống.
+- **3b. Chưa đăng nhập:** sau rèm là lời chúc và nút "Đăng nhập để xem"; đăng nhập xong quay lại đúng chỗ, rèm đã mở.
+- **3c. Chưa có đơn hoàn thành:** “Chưa có món nào để kể”, kèm liên kết xác minh số điện thoại ([UC-602](#uc-602)) và xem hàng.
+
+**Quy tắc:** chỉ tính đơn khách thấy ở [UC-507](#uc-507), đã hoàn thành trước 01/01/2027, thuộc nước đang chọn; tiền là số thực trả, hàng trả trừ vào tháng đã mua.
+**Liên quan:** `TongKetNam`, `config/tong-ket-nam.php`. Kiểm thử: `TongKetNamTest`.
 
 <a id="nhom-6"></a>
 ## Nhóm 6 · Khách hàng và điểm

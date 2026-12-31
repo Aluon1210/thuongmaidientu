@@ -278,6 +278,15 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 - **Kho ảnh dùng chung** như Media Library của WordPress: ảnh tải lên vào kho, khi cần thì chọn ảnh có sẵn hoặc tải ảnh mới. Ảnh xếp vào album để dễ tìm (mỗi ảnh một album, khách không thấy album). Sản phẩm có ảnh đại diện và bộ ảnh có thứ tự, mỗi biến thể có ảnh riêng, bài viết có ảnh đại diện. Ảnh đang dùng không xóa được.
 - **Bình luận dưới tin tức và đánh giá sản phẩm (1–5 sao)** phải duyệt trước khi hiện; cửa hàng trả lời được. Khách có tài khoản hoặc khách vãng lai (họ tên, email) đều gửi được; email không hiện trên trang web.
 
+### 7.2 Trang "Recap 2026" dịp năm mới (OpenSpec `tong-ket-nam-2026`, chủ duyệt 31/12/2026)
+
+- **Chỉ mở theo mùa:** từ 0 giờ 31/12/2026 đến hết 05/02/2027 (giờ Việt Nam), đặt ở `config/tong-ket-nam.php`. Trong mùa, đầu mọi trang bán hàng có mục "Recap 2026"; ngoài mùa mục này ẩn và đường dẫn `/tong-ket-nam` báo không tìm thấy.
+- **Các cảnh:** cửa cung mở ra sân chầu có mười hai linh thú đứng hai bên, bên nam bên nữ; trên sân khấu Ngọ 2026 trao đèn cho Mùi 2027; khách kéo dây mở rèm, xem những món đã mua hiện theo nhịp trống; tới phần tổng kết và lời cảm ơn viết tay. Khách bỏ qua hoặc tắt tiếng được. Thiết bị bật giảm chuyển động thì xem bản tĩnh.
+- **Phần tổng kết** (chọn từng năm hoặc tất cả): các món đã mua, năm món đắt nhất, tiền từng tháng vẽ thành cánh diều, món mua nhiều nhất, nhóm hàng chi nhiều nhất, đơn lớn nhất, điểm thành viên.
+- **Cách tính:** lấy đúng các đơn khách thấy ở trang "Đơn hàng đã mua" (đơn tự đặt, cộng đơn mua tại cửa hàng của số điện thoại đã xác minh), đã hoàn thành trước 01/01/2027 và thuộc nước đang chọn. Tiền là số khách thực trả sau giảm giá và đổi điểm. Hàng trả được trừ vào tháng đã mua. "Đắt nhất" xếp theo đơn giá, mỗi sản phẩm một lần.
+- **Chưa đăng nhập hoặc chưa mua gì** vẫn xem được các cảnh và lời chúc. Sau rèm có nút đăng nhập (đăng nhập xong quay lại đúng chỗ) hoặc lời mời xem hàng.
+- **Ba món quà giảm 50%** là phần 2 của hồ sơ, chưa có trong cửa hàng.
+
 ---
 
 ## 8. Khách hàng thân thiết

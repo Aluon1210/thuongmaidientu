@@ -51,7 +51,7 @@ Chỉ ghi những điều làm thay đổi thiết kế. "Đo" là đọc bằng
 - **Đồng hồ đếm ngược, giờ vàng, vòng quay, mã giảm giá**: nghiệp vụ không có khuyến mãi.
 - **Trả góp, thu cũ đổi mới, giá thành viên riêng** (CellphoneS ghi "Smember giảm đến…"): không có trong nghiệp vụ. Hạng thành viên của mình chỉ để tích và đổi điểm.
 - **Danh mục lớn kiểu Fahasa** (hàng chục nhóm): chuỗi bán ít nhóm hàng hơn, 8 nhóm đủ.
-- **Chủ đề trang trí theo mùa**: tốn công thay đổi, làm sau nếu cần.
+- **Đổi cả giao diện theo mùa**: tốn công thay đổi, vẫn bỏ qua. Dịp năm mới 2027 chỉ thêm một trang riêng "Recap 2026" (`/tong-ket-nam`); mẫu tĩnh kèm số liệu minh họa ở `giao-dien-mau/recap-2026/index.html`.
 
 ## Chưa kiểm chứng được
 
