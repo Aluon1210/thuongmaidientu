@@ -45,12 +45,67 @@ Trên sân khấu, linh thú Ngọ 2026 và Mùi 2027 MUST đứng hai bên và 
 
 - **Trước đó** Ngọ đã trao xong cho Mùi
 - **WHEN** khách kéo dây xuống
-- **THEN** rèm mở, sau rèm là kệ các món đã mua, và phần tổng kết hiện bên dưới
+- **THEN** rèm mở, tiết mục giật theo nhịp chạy, hết tiết mục thì các món đã mua nằm trên kệ sau rèm và phần tổng kết hiện bên dưới
+
+#### Scenario: Ngón tay trượt nhẹ lúc bấm
+
+- **WHEN** khách chạm nút mở rèm mà ngón tay làm trang nhích đi một chút
+- **THEN** khách vẫn ở sân khấu và rèm vẫn mở; phải vuốt lùi hẳn mới quay ra sảnh
 
 #### Scenario: Xoay điện thoại
 
 - **WHEN** khách xoay điện thoại khi đang ở giữa sảnh hoặc trên sân khấu
 - **THEN** khách vẫn ở đúng chỗ đang xem, không quay lại từ đầu
+
+### Requirement: Tiết mục giật theo nhịp
+
+Khi khách có món đã mua mở rèm, trang MUST diễn một tiết mục khoảng 11 giây, mỗi lần đổi hình rơi đúng vào một nhịp trống. Thứ tự MUST là: rèm mở hết, chữ "RECAP 2026", đếm 3, 2, 1 trong ba nhịp, Ngọ và Mùi lần lượt đưa ra các món đắt nhất kèm giá, tổng tiền cả năm, rồi các món xếp lên kệ. Khách MUST bỏ qua, tắt tiếng và xem lại được. Màn hình MUST NOT có vùng nào chớp quá ba lần trong một giây.
+
+#### Scenario: Đúng thứ tự
+
+- **WHEN** khách kéo rèm
+- **THEN** rèm mở hết rồi mới hiện "RECAP 2026", tiếp theo là 3, 2, 1, mỗi số một nhịp, rồi mới tới các món
+- **Và** trước lúc đó cửa cung, sảnh và sân khấu không ghi chữ "Recap 2026"
+
+#### Scenario: Con số khớp phần tổng kết
+
+- **WHEN** tiết mục hiện giá từng món, tổng tiền, số món và số đơn
+- **THEN** các số đó bằng đúng các số của cùng năm ở phần tổng kết bên dưới
+
+#### Scenario: Bỏ qua
+
+- **WHEN** khách bấm "Bỏ qua" khi tiết mục đang diễn
+- **THEN** hình và tiếng dừng ngay, các món đã nằm trên kệ, có nút "Xem lại" và "Xem từng món"
+
+#### Scenario: Xem lại
+
+- **WHEN** khách bấm "Xem lại"
+- **THEN** tiết mục diễn lại từ đoạn mở rèm
+
+#### Scenario: Tắt tiếng
+
+- **WHEN** khách tắt tiếng rồi mở lại trang vào lúc khác trên cùng máy
+- **THEN** tiết mục vẫn diễn đủ và không có tiếng cho tới khi khách bật lại
+
+#### Scenario: Giảm chuyển động hoặc máy không vẽ được
+
+- **WHEN** khách đang bật giảm chuyển động, hoặc trình duyệt không vẽ được tiết mục
+- **THEN** rèm mở kiểu thường, các món hiện trên kệ, không có hình giật và không có tiếng
+
+#### Scenario: Mua ít món
+
+- **WHEN** khách chỉ có một đến ba món trong năm đang xem
+- **THEN** tiết mục vẫn đủ các phần, các món thay nhau xuất hiện, không có thẻ trống và kệ được căn giữa
+
+#### Scenario: Chưa có món nào để diễn
+
+- **WHEN** người chưa đăng nhập hoặc khách chưa mua gì mở rèm
+- **THEN** rèm mở kiểu thường, rồi hiện lời mời đăng nhập hoặc lời nhắn cho khách chưa mua món nào
+
+#### Scenario: Rời sân khấu giữa chừng
+
+- **WHEN** khách xoay điện thoại hoặc vuốt sang chỗ khác khi tiết mục đang diễn
+- **THEN** hình và tiếng cùng dừng, các món đã nằm trên kệ
 
 ### Requirement: Màu của ngày xuân
 

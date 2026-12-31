@@ -45,6 +45,11 @@ Lý do và phạm vi xem `proposal.md`. Khảo sát ngày 31/12/2026 bằng các
 9. **Đơn hỏng thì quà tự dùng lại được.** Món quà là "đã dùng" khi `don_hang_id` trỏ tới đơn không thuộc `da_huy`, `giao_that_bai`, `het_han`. Nhờ vậy không phải sửa ba luồng hủy đơn, giao không thành và hết hạn trả tiền.
 10. **Tắt công tắc không thu lại quà đã mở.** Thẻ đã ghi ngày hết hạn cho khách nên phải giữ lời. Muốn dừng ngay mọi thứ thì tắt "Nhận đơn trên trang web".
 11. **Không qua duyệt từng đơn.** Chủ bật công tắc và đặt khoảng giá tức là đã duyệt trước. Quy tắc duyệt giảm giá ở quầy giữ nguyên.
+12. **Tiết mục sau rèm ghép hình bằng WebGL, tự viết.** Sân khấu, rèm, linh thú, chữ và thẻ món được vẽ sẵn thành ảnh trong lúc khách đi qua sảnh. Khi kéo rèm, một chương trình vẽ nhỏ ghép các ảnh đó theo nhịp: giật khung hình, lệch màu, xé dải, nhòe khi lao vào. Kịch bản là một bảng theo số thứ tự nhịp. Khung cuối trùng với kệ hàng thật trên trang nên không thấy chỗ nối.
+    *Phương án bỏ:* chỉ dùng CSS, vì muốn lệch màu và xé hình cả khung thì phải nhân bản nhiều lớp trang, nặng cho điện thoại; video dựng sẵn, vì không có món và số tiền của từng khách; thư viện ngoài, vì phần tự viết chỉ khoảng 21 KB sau khi nén.
+13. **Nhịp 112 một phút để giữ mức chớp trong ngưỡng.** Loại video này thường chớp dày, có thể gây hại cho người nhạy với ánh sáng nhấp nháy. Nhịp 112 và nền các cảnh có độ sáng gần nhau giữ mỗi vùng chớp không quá ba lần một giây, theo ngưỡng [WCAG 2.3.1](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html). Muốn nhanh hơn hoặc thêm nháy trắng thì phải đo lại.
+14. **Tiếng trống tạo bằng mã ngay trên máy khách.** Không có tệp nhạc nào nên không vướng bản quyền và không phải tải. Chỉ phát sau khi khách tự bấm. Điện thoại đang gạt im lặng thì không có tiếng, trang không tìm cách vượt qua.
+15. **Nút mở rèm chờ hình sẵn sàng, tối đa 6 giây.** Quá 6 giây hoặc máy không vẽ được thì rèm mở kiểu thường, khách không bao giờ bị kẹt.
 
 ## Luồng dữ liệu và hợp đồng
 
@@ -79,13 +84,14 @@ Không trùng `(nam, tai_khoan_id, so_hop)` và `(nam, tai_khoan_id, bien_the_id
 
 **Kỹ năng đã gọi:** `thiet-ke-chuc-nang` (khảo sát và luồng), `frontend-design:frontend-design` (tạo hình), `dataviz` (biểu đồ, kiểm màu), `anthropic-skills:artifact-emulator` (xem trong khung hiển thị thật). Bối cảnh cung đình dựng theo lời chủ tả, không tra ảnh tham khảo.
 
-**Yêu cầu của chủ về hình:** mở cửa ra thấy hai hàng cung nhân, thay bằng mười hai linh thú; sắc xuân tươi mới, "trời xanh mây trắng nắng vàng", không phải đỏ và đen. Bản vẽ đầu tông đỏ, đen ban đêm đã bỏ và vẽ lại toàn bộ.
+**Yêu cầu của chủ về hình:** mở cửa ra thấy hai hàng cung nhân, thay bằng mười hai linh thú; sắc xuân tươi mới, "trời xanh mây trắng nắng vàng", không phải đỏ và đen. Bản vẽ đầu tông đỏ, đen ban đêm đã bỏ và vẽ lại toàn bộ. Sau khi xem bản mẫu trên iPhone, chủ thấy đoạn kéo rèm quá đơn giản, muốn giật như video của các thần tượng trên Douyin; rèm phải mở ra rồi mới ghi "Recap 2026", có ba nhịp đếm 3, 2, 1 rồi mới tới các phần sau. Vì vậy biển trên cửa cung đổi từ "Recap 2026" thành "Cung Xuân". Kiểu giật dựng theo hiểu biết chung về loại video này, không chép video nào.
 
 | Cảnh | Khách làm gì | Dữ liệu | Khi khác thường |
 |---|---|---|---|
 | Đầu trang | bấm "Recap 2026" | mùa trong cấu hình | hết mùa thì ẩn |
 | Cửa cung và sảnh | xem trang tự đi, tự vuốt, dừng, hoặc bấm "Tới sân khấu" | không có | giảm chuyển động: đứng yên |
 | Sân khấu | kéo dây hoặc bấm nút mở rèm | ảnh các món đã mua | chưa đăng nhập: mời đăng nhập; chưa mua: lời nhắn |
+| Tiết mục sau rèm | xem khoảng 11 giây, bỏ qua, tắt tiếng, xem lại | tối đa 12 món đắt nhất, tổng tiền, số món, số đơn của `TongKetNam` | giảm chuyển động, máy không vẽ được, chưa đăng nhập, chưa mua: rèm mở kiểu thường |
 | Tổng kết | đổi năm, chạm cánh diều, vuốt dây phơi các món | `TongKetNam` | thiếu dữ liệu thì bỏ câu, không hiện số 0 |
 | Ba hộp quà | mở hộp, thêm vào giỏ | `QuaNamMoi` | hết món phù hợp, tạm hết hàng, đã dùng |
 | Lời cảm ơn | xem viết, bấm hiện hết chữ | chữ cố định | ngôn ngữ khác: thêm bản dịch |
@@ -93,17 +99,28 @@ Không trùng `(nam, tai_khoan_id, so_hop)` và `(nam, tai_khoan_id, bien_the_id
 - **Menu trên điện thoại.** Hàng đầu của đầu trang đã kín (ngôn ngữ, nước, sáng tối, giỏ hàng, tài khoản), nên từ 640 px trở xuống mục "Recap 2026" là một dải ngang cao 44 px, nằm dưới hàng chọn nơi giao và cùng thu lại khi cuộn. Rộng hơn thì là một nút trong hàng đầu.
 - **Biểu đồ.** Một màu `#e0416c`, các thanh chung một thang đo, có bảng số.
 - **Thẻ quà ở trang khác.** Hoa mai, hoa đào và dấu 50% xuất thành tệp SVG, nạp qua CSS, nên trang không có quà thì không phải tải.
-- **Dung lượng.** JavaScript khoảng 85 KB và CSS 7 KB sau khi nén, chỉ nạp ở trang Recap.
+- **Dung lượng.** JavaScript khoảng 110 KB và CSS 8 KB sau khi nén, trong đó tiết mục khoảng 21 KB; chỉ nạp ở trang Recap. Hình của tiết mục chiếm khoảng 130 MB bộ nhớ ở độ nét iPhone và được trả lại khi khách rời trang.
+- **Kịch bản tiết mục.** Nhịp 0 đến 1 rèm giật mở; 2 đến 4 "RECAP 2026"; 5, 6, 7 đếm 3, 2, 1; 8 đến 11 Ngọ và Mùi đưa món, nháy mắt; 12 đến 15 các thẻ dồn dập rồi tổng tiền cả năm; 16 đến 20 về lại sân khấu, các món xếp lên kệ.
 
-**Đã kiểm trên bản mẫu (Chromium):** đi hết luồng từ menu tới lời cảm ơn ở 390×660, 375×553, 844×390 và 1280×780, có và không giảm chuyển động; kéo dây bằng chạm; xoay máy giữa chừng; các nút cuối màn hình bằng chạm và chuột; kệ hàng không bị che ở mười cỡ màn hình; không cuộn ngang; không có lỗi trong bảng điều khiển của trình duyệt.
+**Đã kiểm trên bản mẫu (Chromium):** đi hết luồng từ menu tới lời cảm ơn ở 390×660, 375×553, 844×390 và 1280×780, có và không giảm chuyển động; kéo dây bằng chạm; xoay máy giữa chừng; các nút cuối màn hình bằng chạm và chuột; kệ hàng không bị che ở mười cỡ màn hình; không cuộn ngang; không có lỗi trong bảng điều khiển của trình duyệt. Sau khi thêm tiết mục, đi lại hết luồng ở 360×640, 402×757, 844×390 và 1280×720.
 
-**Chưa kiểm:** iPhone thật và Safari; trình đọc màn hình; số liệu thật; bản dịch của trang này.
+**Đã kiểm riêng tiết mục (Chromium, 31/12/2026):**
+
+- Mười lăm tình huống đều đạt, trong đó có bỏ qua, tắt tiếng và nhớ lựa chọn, xem lại, xoay máy, vuốt đi, ngón tay trượt nhẹ, rời trang rồi vào lại, giảm chuyển động, không có WebGL, thanh công cụ của trình duyệt co giãn.
+- Mức chớp, đo trên từng khung hình đã kết xuất ở 60 hình một giây, bảy cỡ màn hình từ 360×640 đến 1440×900: vùng chớp nhiều nhất là 3 lần một giây, bằng đúng ngưỡng.
+- Hình sẵn sàng sau khoảng 8 giây kể từ lúc bấm menu, khoảng 17 giây khi giả lập máy chậm gấp bốn; khách đi hết sảnh mất khoảng 20 giây.
+- Tiếng trống: các cú gõ rơi đúng nhịp, không vỡ tiếng theo số liệu của sóng âm. Chưa có người nghe.
+- Trong khung xem thử, cú bấm làm trang nhích vài điểm ảnh đã đẩy khách ra khỏi sân khấu ngay lúc mở rèm. Đã sửa: ở sân khấu, trang lùi chưa quá 4% quãng đường sảnh thì vẫn coi là đang đứng tại chỗ.
+
+**Chưa kiểm:** tiết mục trên iPhone thật và Safari; nghe tiếng trống bằng tai; trình đọc màn hình; số liệu thật; bản dịch của trang này.
 
 ## Rủi ro và đánh đổi
 
 - **Quà bán dưới giá vốn.** Dữ liệu mẫu đặt giá vốn 70% đến 80% giá bán, nên nửa giá là lỗ. Khoảng giá 50.000 ₫ đến 500.000 ₫ giới hạn mức bớt nhiều nhất 250.000 ₫ một món, 750.000 ₫ một khách. Trang Cài đặt hiện tổng đã giảm để chủ tắt kịp.
 - **Quy định khuyến mại.** Nguồn tra được ngày 31/12/2026 (chỉ đọc tóm tắt, chưa đọc được văn bản gốc vì mạng của phiên làm việc chặn trang luật): mức giảm không quá 50% giá ngay trước khuyến mại ([Luật sư Việt Nam](https://lsvn.vn/giam-gia-khuyen-mai-hang-hoa-dich-vu-khong-duoc-vuot-qua-50-gia-ban-a148560.html)); thông báo Sở Công Thương trước ít nhất 3 ngày làm việc, trừ một số trường hợp tổng giá trị dưới 100 triệu đồng ([EY](https://www.ey.com/content/dam/ey-unified-site/ey-com/vi-vn/technical/tax/documents/tax-update-january-2025-decree-amending-decree-vn-24-jan-2025.pdf)); Nghị định 239 có hiệu lực từ 26/06/2026 sửa thêm một số điều ([KPMG](https://assets.kpmg.com/content/dam/kpmgsites/vn/pdf/2026/07/decree-239-on-trade-promotion-vi.pdf.coredownload.inline.pdf)). Chưa rõ việc bốc ngẫu nhiên có bị xếp vào khuyến mại mang tính may rủi hay không. Kế toán phải xác nhận trước khi bật công tắc trên trang thật.
-- **Điện thoại yếu.** Cảnh sảnh vẽ liên tục. Bản mẫu vẽ sẵn linh thú ra ảnh rồi mới ghép, nhưng chưa đo trên máy thật.
+- **Điện thoại yếu.** Cảnh sảnh vẽ liên tục. Bản mẫu vẽ sẵn linh thú ra ảnh rồi mới ghép, và tiết mục tự giảm độ nét khi máy vẽ không kịp, nhưng chưa đo trên máy thật.
+- **Ánh sáng nhấp nháy.** Mỗi vùng chớp nhiều nhất 3 lần một giây, nhưng khi cộng dồn mọi ô rời nhau thì phần màn hình chớp hơn 3 lần chiếm 21% đến 28%, nhỉnh hơn mức 25% ở ba cỡ 402×757, 430×932 và 1440×900. Cách cộng dồn này nghiêm hơn cách tính theo vùng liền nhau. Khi chuyển sang mã thật phải đo lại; muốn chắc hơn thì giảm cú giật ở nhịp 9.
+- **Khách mua một đến ba món.** Kệ của bản mẫu xếp món từ góc trái trên, trông lệch. Mã thật phải căn giữa.
 - **Ít hàng trong khoảng giá.** Có thể không đủ ba món giao được tới nơi khách chọn. Khi đó hộp vẫn đóng và khách không mất lượt.
 - **Quà đã bốc bị hết hàng.** Không đổi món khác, để tránh khách bốc lại cho tới khi ra món đắt.
 
@@ -119,4 +136,4 @@ Không trùng `(nam, tai_khoan_id, so_hop)` và `(nam, tai_khoan_id, bien_the_id
 
 ## Người duyệt
 
-Chủ **chưa duyệt** thiết kế này (31/12/2026). Lời chủ nhắn trong phiên làm việc cùng ngày là yêu cầu đầu vào, chưa phải phê duyệt: trình tự các cảnh, ba món quà giảm 50%, hai hàng linh thú thay cung nhân, và sắc xuân trời xanh mây trắng nắng vàng. Chưa sửa mã ứng dụng; mới có hồ sơ này và bản mẫu trong `tham-khao/`.
+Chủ **chưa duyệt** thiết kế này (31/12/2026). Lời chủ nhắn trong phiên làm việc cùng ngày là yêu cầu đầu vào, chưa phải phê duyệt: trình tự các cảnh, ba món quà giảm 50%, hai hàng linh thú thay cung nhân, sắc xuân trời xanh mây trắng nắng vàng, tiết mục giật sau khi kéo rèm, và thứ tự rèm mở, "Recap 2026", đếm 3, 2, 1. Chưa sửa mã ứng dụng; mới có hồ sơ này và bản mẫu trong `tham-khao/`.

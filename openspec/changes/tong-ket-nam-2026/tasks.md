@@ -11,16 +11,17 @@ Nhóm 1 đến 3 là phần 1 (trang Recap). Nhóm 4 đến 6 là phần 2 (quà
 
 ## 2. Các cảnh và menu
 
-- [ ] 2.1 Chuyển bản mẫu `tham-khao/giao-dien-mau/recap-2026` sang `resources/js/tong-ket-nam` và `resources/css/tong-ket-nam.css`, thêm vào `vite.config.js` cùng phông Phudu, chỉ nạp ở trang này. Bỏ số liệu mẫu, nút "Bốc lại ba món khác" và khung cửa hàng giả. Xong khi `npm run build` chạy sạch và trang chủ không tải thêm tệp nào.
+- [ ] 2.1 Chuyển bản mẫu `tham-khao/giao-dien-mau/recap-2026` sang `resources/js/tong-ket-nam` và `resources/css/tong-ket-nam.css`, thêm vào `vite.config.js` cùng phông Phudu, chỉ nạp ở trang này. Gồm cả ba tệp của tiết mục: `may-quay.js`, `nhip.js`, `tiet-muc.js`. Bỏ số liệu mẫu, nút "Bốc lại ba món khác" và khung cửa hàng giả. Xong khi `npm run build` chạy sạch và trang chủ không tải thêm tệp nào.
 - [ ] 2.2 Nối số liệu máy chủ vào kệ sau rèm, dây phơi, bảng vàng, cánh diều và câu chuyện. Các năm trong bộ lọc lấy từ số liệu. Xong khi số trên trang khớp trang "Đơn hàng đã mua" của tài khoản thử.
 - [ ] 2.3 Ba trạng thái sau rèm: chưa đăng nhập, chưa mua gì, có số liệu. Đăng nhập xong quay lại trang với rèm đã mở. Xong khi có kiểm thử cho cả ba.
 - [ ] 2.4 Thêm mục "Recap 2026" vào `components/dau-trang`: dải ngang 44 px từ 640 px trở xuống, nút trong hàng đầu khi rộng hơn. Xong khi đầu trang không tràn ngang ở 360, 390, 768, 1024 và 1280 px, cả lúc đã đăng nhập và trang web đang nhận đơn.
 - [ ] 2.5 Bản dịch của lời cảm ơn hiện khi khách chọn ngôn ngữ khác; các cảnh vẽ không bị bộ dịch sửa. Xong khi xem bằng tiếng Anh thấy đủ.
+- [ ] 2.6 Nối tiết mục sau rèm với số liệu của năm đang mở: tối đa 12 món đắt nhất, tổng tiền, số món, số đơn. Không dựng tiết mục khi chưa đăng nhập hoặc chưa có món nào. Kệ căn giữa khi có một đến ba món. Xong khi các kịch bản của "Tiết mục giật theo nhịp" đạt trên trình duyệt với tài khoản có một món, ba món và hơn 12 món, và đo lại ở bảy cỡ màn hình không vùng nào chớp quá ba lần một giây.
 
 ## 3. Nghiệm thu phần 1
 
-- [ ] 3.1 Đi lại trên trình duyệt qua đúng mục menu, với dữ liệu mẫu, ở 375 px cầm dọc, 844×390 cầm ngang và 1280 px: tài khoản có nhiều đơn, tài khoản chưa mua gì, chưa đăng nhập, giao diện tối, giảm chuyển động, chỉ dùng bàn phím. Ghi kết quả vào `design.md`.
-- [ ] 3.2 Chủ mở trên iPhone thật: cảnh chạy mượt, kéo dây được, chữ viết tay hiện đủ dấu. Ghi kiểu máy và kết quả vào `design.md`.
+- [ ] 3.1 Đi lại trên trình duyệt qua đúng mục menu, với dữ liệu mẫu, ở 375 px cầm dọc, 844×390 cầm ngang và 1280 px: tài khoản có nhiều đơn, tài khoản chưa mua gì, chưa đăng nhập, giao diện tối, giảm chuyển động, chỉ dùng bàn phím; xem hết tiết mục sau rèm, bỏ qua, tắt tiếng, xem lại. Ghi kết quả vào `design.md`.
+- [ ] 3.2 Chủ mở trên iPhone thật: cảnh chạy mượt, kéo dây được, tiết mục giật khớp với tiếng trống và không gây khó chịu, chữ viết tay hiện đủ dấu. Ghi kiểu máy và kết quả vào `design.md`.
 - [ ] 3.3 Sửa `docs/nghiep-vu.md` mục 7, `docs/ca-su-dung.md` và `docs/ca-su-dung.html` (thêm ca sử dụng xem Recap), `tham-khao/README.md` (trang trí theo mùa). Xong khi tài liệu khớp với trang.
 
 ## 4. Quà: dữ liệu, cài đặt và mở hộp
