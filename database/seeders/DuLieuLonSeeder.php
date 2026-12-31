@@ -31,8 +31,10 @@ class DuLieuLonSeeder extends Seeder
         $nhom = DB::table('nhom_hang')->whereNotNull('nhom_cha_id')->pluck('id')->all();
         $cuaHang = DB::table('org_units')->where('type', OrgUnitType::Store->value)->pluck('id')->all();
         $moc = ['created_at' => now(), 'updated_at' => now()];
+        $vietNam = GiaBanTheoNuoc::idNuoc();
+        $lao = GiaBanTheoNuoc::idNuoc('LA');
 
-        DB::transaction(function () use ($nhom, $cuaHang, $moc): void {
+        DB::transaction(function () use ($nhom, $cuaHang, $moc, $vietNam, $lao): void {
             for ($i = DB::table('san_pham')->count(); $i < self::SO_SAN_PHAM; $i++) {
                 $sanPham = DB::table('san_pham')->insertGetId([
                     'nhom_hang_id' => $nhom[$i % count($nhom)],
@@ -52,7 +54,12 @@ class DuLieuLonSeeder extends Seeder
                         'thuoc_tinh_1' => $mau,
                         ...$moc,
                     ]);
-                    DB::table('gia_ban_theo_nuoc')->insert(['bien_the_id' => $bienThe, 'quoc_gia_id' => GiaBanTheoNuoc::idNuoc(), 'gia_ban' => (($i * 137) % 400 + 1) * 100_000, ...$moc]);
+                    $muc = ($i * 137) % 400 + 1;
+                    DB::table('gia_ban_theo_nuoc')->insert(['bien_the_id' => $bienThe, 'quoc_gia_id' => $vietNam, 'gia_ban' => $muc * 100_000, ...$moc]);
+                    // Gia kip chi de do hai nuoc, khong phai ty gia; cu muoi san pham co mot cai chua ban o Lao.
+                    if ($i % 10 !== 5) {
+                        DB::table('gia_ban_theo_nuoc')->insert(['bien_the_id' => $bienThe, 'quoc_gia_id' => $lao, 'gia_ban' => $muc * 85_000, ...$moc]);
+                    }
                     // Cu muoi san pham co mot cai het hang o moi cua hang.
                     if ($i % 10 !== 0) {
                         DB::table('ton_kho')->insert(['don_vi_id' => $cuaHang[($i + $j) % count($cuaHang)], 'bien_the_id' => $bienThe, 'so_luong' => 5, ...$moc]);

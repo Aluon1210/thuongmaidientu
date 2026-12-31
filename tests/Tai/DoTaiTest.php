@@ -11,11 +11,13 @@ use App\Modules\BaoCao\Filament\Widgets\DoanhThuTheoChuoi;
 use App\Modules\BaoCao\Filament\Widgets\HangBanChay;
 use App\Modules\BaoCao\Filament\Widgets\HangSapHet;
 use App\Modules\BaoCao\Filament\Widgets\SoLieuTongQuan;
+use App\Modules\DonTrucTuyen\Support\NuocWeb;
 use App\Modules\DonTrucTuyen\Support\TraCuuHoaDon;
 use App\Modules\KhachHang\Models\KhachHang;
 use App\Modules\KhachHang\Support\LichSuMua;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
+use App\Modules\Nen\Support\PhamViTien;
 use Closure;
 use Filament\Facades\Filament;
 use Illuminate\Database\Events\QueryExecuted;
@@ -54,9 +56,21 @@ class DoTaiTest extends TestCase
         $slug = (string) SanPham::query()->where('duong_dan', 'like', 'san-pham-thu-%')->orderBy('id')->value('duong_dan');
         $sanPham = (int) SanPham::query()->where('duong_dan', $slug)->value('id');
 
-        foreach (['/', '/cua-hang', '/cua-hang?sap=ban-chay', "/san-pham/{$slug}"] as $duong) {
+        $trangKhach = ['/', '/cua-hang', '/cua-hang?sap=ban-chay', "/san-pham/{$slug}"];
+        foreach ($trangKhach as $duong) {
             $this->do("Trang {$duong}", fn () => $this->get($duong)->assertOk()->getContent());
         }
+
+        // da-quoc-gia 7.2: khach chon Lao. Danh sach huyen Lao that dang cho chu, nen chi tro cau hinh sang tep gia trong luc do.
+        $tep = tempnam(sys_get_temp_dir(), 'tinh-huyen-lao-gia').'.php';
+        file_put_contents($tep, '<?php return '.var_export([9001 => ['Tỉnh giả để đo', [900001 => ['Huyện giả để đo', 17.97, 102.61]]]], true).';');
+        $this->beforeApplicationDestroyed(fn () => @unlink($tep));
+        config(['quoc-gia.LA.noi_giao.tep' => $tep]);
+        $this->withCookie(NuocWeb::COOKIE, 'LA');
+        foreach ($trangKhach as $duong) {
+            $this->do("Trang {$duong} (Lao)", fn () => $this->get($duong)->assertOk()->assertSee('Nước mua hàng: Lào')->getContent());
+        }
+        $this->defaultCookies = [];
 
         $this->actingAs($chu->workAt($goc));
         Filament::setCurrentPanel(Filament::getPanel('admin'));
@@ -69,6 +83,15 @@ class DoTaiTest extends TestCase
             $this->do('Bang tong quan: '.class_basename($khoi), fn () => Livewire::test($khoi, ['pageFilters' => []])->assertOk()->html());
         }
         $this->do('Xep hang cua hang', fn () => Livewire::test(XepHangCuaHang::class)->assertOk()->html());
+
+        // Chu chon nuoc Lao o bang tong quan (lua chon nam trong phien dang nhap).
+        PhamViTien::nuoc($chu, OrgUnit::query()->where('ma_quoc_gia', 'LA')->valueOrFail('id'));
+        $this->do('Bang tong quan (Lao): khung trang', fn () => Livewire::test(TongQuan::class)->assertOk()->html());
+        foreach ([SoLieuTongQuan::class, DoanhThuTheoChuoi::class, HangBanChay::class, HangSapHet::class] as $khoi) {
+            $this->do('Bang tong quan (Lao): '.class_basename($khoi), fn () => Livewire::test($khoi, ['pageFilters' => []])->assertOk()->html());
+        }
+        Livewire::test(SoLieuTongQuan::class, ['pageFilters' => []])->assertSee('₭');
+        $this->do('Xep hang cua hang (Lao)', fn () => Livewire::test(XepHangCuaHang::class)->assertOk()->html());
 
         $seri = (string) DB::table('chi_tiet_don_hang')->whereNotNull('so_seri')->where('don_hang_id', '>', 50_000)->orderBy('id')->value('so_seri');
         $sdt = (string) DB::table('khach_hang')->orderBy('id')->skip(500)->value('so_dien_thoai');

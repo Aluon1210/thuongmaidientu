@@ -133,3 +133,17 @@ Các quyết định thiết kế ở trên do trợ lý chốt ngày 30/12/2026
 Chủ duyệt ngày 30/12/2026 trong phiên điều phối. Trợ lý trình phương án gồm 6 quyết định chính (cấp nước trong cây; tiền tệ suy từ nước, không chuyển nước; bảng giá theo nước; số Việt Nam lưu như cũ; hóa đơn, SePay, điểm chỉ bật ở Việt Nam; không quy đổi tỷ giá) và hỏi duyệt hay đổi. Chủ trả lời "Thẻ 1": cho làm nhóm việc 1, không đổi quyết định nào.
 
 Mục 1.1 (giờ dựng lại `khoinghiep`) dời tới lúc gộp nhánh thẻ 1 vào `main`. Phiên làm thẻ chỉ kiểm thử trên cơ sở dữ liệu kiểm thử.
+
+### Kiểm chứng chung (nhóm 7, 31/12/2026)
+
+**Người duyệt phần làm xong: chờ chủ duyệt.** Phần dưới do trợ lý ghi. Chủ chưa xem kết quả này.
+
+Đã kiểm trên nhánh tách từ `main` ở `89ce178` (đã gộp nhóm 1 đến 6), cộng phần sửa tốc độ của nhóm 7:
+- **`composer ci:check`** (Pint, PHPStan cấp 7, PHPUnit trên SQLite): đạt. 1.143 kiểm thử, 1.101 đạt, 0 hỏng, 42 bỏ qua. 42 bài bỏ qua là các bài chỉ chạy trên MariaDB. Chạy hai lần, trước và sau khi sửa tốc độ, cùng kết quả.
+- **Nhóm kiểm thử MariaDB** trên `khoinghiep_kiem_thu` (`--filter='CungLuc|SoLieuQuayTrongBaoCao|DaBanTest'`, gồm 8 tệp chỉ chạy trên MariaDB và `DaBanTest`): 46/46 đạt, chạy lại với mã cuối vẫn đạt.
+- **Đo tải** trên `khoinghiep_do_tai` với dữ liệu hai nước (100.000 đơn, 12.031 đơn ở Lào, 2.577 giá kíp): trang bán hàng, cả khi khách chọn Lào, không chậm hơn ngày 24/12/2026. Bảng tổng quan cả trang từ 1,19 giây còn 0,49 giây, sau khi sửa ba chỗ do nhóm 2 gây ra (gọi lại hàm chọn nước, lọc theo nước bằng truy vấn con, hỏi lại phạm vi nước ở mọi ô). Riêng ô "hết hàng" chậm hơn 0,02 giây (0,04 lên 0,06). Số đo và lý do ở `docs/do-tai.md`, mục "Đo lại sau khi chia theo nước".
+
+Còn chờ chủ:
+- Mục 6.4: danh sách tỉnh, huyện Lào. Lúc đo chỉ dùng danh sách giả, trỏ qua cấu hình tạm.
+- Duyệt phần làm xong của cả hồ sơ, rồi mới lưu trữ hồ sơ.
+- Chấp nhận hay không việc ô "hết hàng" chậm hơn 0,02 giây.
