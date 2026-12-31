@@ -3,6 +3,7 @@
 namespace App\Modules\NoiDung\Support;
 
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
+use App\Modules\DonTrucTuyen\Support\NuocWeb;
 use App\Modules\NoiDung\Models\BaiViet;
 use Illuminate\Support\Str;
 use RalphJSmit\Laravel\SEO\Support\SEOData;
@@ -104,7 +105,7 @@ final class TheSeo
                 ->name($b['ten'])
                 ->url($diaChi.'?bt='.$b['id'])
                 ->price($b['gia'])
-                ->priceCurrency('VND')
+                ->priceCurrency(NuocWeb::tienTe())
                 ->setProperty('availability', $b['kho'] === [] ? ItemAvailability::OutOfStock : $conHang), $chiTiet['bienThe']));
 
         if ($chiTiet['anh'] !== []) {

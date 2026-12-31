@@ -286,9 +286,10 @@ class NgonNguTest extends TestCase
             }
             $bang = $dich->bang($ma);
             $this->assertNotNull($bang, "Thieu bang {$ma}");
-            $this->assertGreaterThan(800, count($bang['bang']), "Bang {$ma} qua it muc");
+            // Ngon ngu chi dich tay (tieng Lao) chi gom chu trang ban hang.
+            $this->assertGreaterThan(config("ngon-ngu.ngon_ngu.{$ma}.dich_may", true) ? 800 : 150, count($bang['bang']), "Bang {$ma} qua it muc");
             $this->assertSame('Cart', $dich->bang('en')['bang']['Giỏ hàng']);
         }
-        $this->getJson('/ngon-ngu')->assertOk()->assertJsonCount(15, 'ngon_ngu');
+        $this->getJson('/ngon-ngu')->assertOk()->assertJsonCount(16, 'ngon_ngu');
     }
 }

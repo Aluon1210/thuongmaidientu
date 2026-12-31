@@ -29,8 +29,12 @@ final class GioHang
     public static function them(int $bienTheId): ?string
     {
         // Ngung ban xet truoc: mon do co giam so luong cung khong them lai duoc.
-        if (! DanhMucWeb::bienTheDangBan()->where('bien_the.id', $bienTheId)->exists()) {
+        $gia = DanhMucWeb::bienTheDangBan(giuChuaCoGia: true)->where('bien_the.id', $bienTheId)->first();
+        if ($gia === null) {
             return self::NGUNG_BAN;
+        }
+        if ($gia->gia_ban === null) {
+            return self::chuaBan();
         }
         $soLuong = self::lay()[$bienTheId] ?? 0;
         if ($soLuong >= self::TOI_DA_MOI_MON) {
@@ -59,6 +63,12 @@ final class GioHang
         session([self::KHOA => $gio]);
     }
 
+    /** Mon dang ban o nuoc khac nhung chua co gia o nuoc khach dang chon. */
+    public static function chuaBan(): string
+    {
+        return 'Chưa bán ở '.NuocWeb::ten();
+    }
+
     public static function xoaHet(): void
     {
         session()->forget(self::KHOA);
@@ -70,14 +80,15 @@ final class GioHang
     }
 
     /**
-     * Cac dong de hien, theo gia hien tai. Mon khong con ban bi bo khoi gio va dem vao "boDi".
+     * Cac dong de hien, theo gia hien tai o nuoc dang chon. Mon khong con ban bi bo khoi gio va dem vao "boDi".
+     * Mon chua ban o nuoc nay (doi nuoc khi gio co hang) van giu, gia null, dem vao "chuaBan" va khong tinh vao tong.
      *
-     * @return array{dong: list<array{id: int, ten: string, gia: int, so_luong: int}>, tong: int, boDi: int}
+     * @return array{dong: list<array{id: int, ten: string, gia: int|null, so_luong: int}>, tong: int, boDi: int, chuaBan: int}
      */
     public static function chiTiet(): array
     {
         $gio = self::lay();
-        $bienThe = DanhMucWeb::bienTheDangBan()->whereIn('bien_the.id', array_keys($gio))->get()->keyBy('id');
+        $bienThe = DanhMucWeb::bienTheDangBan(giuChuaCoGia: true)->whereIn('bien_the.id', array_keys($gio))->get()->keyBy('id');
         $dong = [];
         $boDi = 0;
 
@@ -89,13 +100,14 @@ final class GioHang
 
                 continue;
             }
-            $dong[] = ['id' => $id, 'ten' => TienIch::tenBienThe($b), 'gia' => (int) $b->gia_ban, 'so_luong' => $soLuong];
+            $dong[] = ['id' => $id, 'ten' => TienIch::tenBienThe($b), 'gia' => $b->gia_ban === null ? null : (int) $b->gia_ban, 'so_luong' => $soLuong];
         }
 
         return [
             'dong' => $dong,
-            'tong' => array_sum(array_map(fn (array $d) => $d['gia'] * $d['so_luong'], $dong)),
+            'tong' => array_sum(array_map(fn (array $d) => (int) $d['gia'] * $d['so_luong'], $dong)),
             'boDi' => $boDi,
+            'chuaBan' => count(array_filter($dong, fn (array $d): bool => $d['gia'] === null)),
         ];
     }
 }

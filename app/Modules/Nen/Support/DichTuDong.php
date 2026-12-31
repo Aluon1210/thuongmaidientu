@@ -12,7 +12,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class DichTuDong
 {
-    /** @return array<string, array{ten: string, nhan: string, ma_dich: string}> */
+    /** @return array<string, array{ten: string, nhan: string, ma_dich: string, dich_may?: bool}> */
     public function cauHinh(): array
     {
         return config('ngon-ngu.ngon_ngu');
@@ -64,7 +64,7 @@ class DichTuDong
             $coBang = $ma !== 'vi' && config('ngon-ngu.bat') && is_file(config('ngon-ngu.thu_muc_bang').DIRECTORY_SEPARATOR.$ma.'.json');
             if ($ma === 'vi' || $coBang) {
                 $ketQua[] = ['ma' => $ma, 'ten' => $ngonNgu['ten'], 'nhan' => $ngonNgu['nhan'],
-                    'dich_may' => $ma !== 'vi' && in_array($ngonNgu['ma_dich'], $cap['vi'] ?? [], true)];
+                    'dich_may' => $ma !== 'vi' && $this->choDichMay($ma) && in_array($ngonNgu['ma_dich'], $cap['vi'] ?? [], true)];
             }
         }
 
@@ -77,7 +77,8 @@ class DichTuDong
      */
     public function dich(array $doan, string $nguon, string $dich, string $nguCanh): array
     {
-        if ($nguon === $dich) {
+        // Ngon ngu chi co bang dich tay: tra ban goc, khong goi may dich.
+        if ($nguon === $dich || ! $this->choDichMay($nguon) || ! $this->choDichMay($dich)) {
             return $doan;
         }
 
@@ -134,6 +135,11 @@ class DichTuDong
             'ma' => $dong['ma'],
             'noi_dung' => $banDich[$this->khoa($nguon, $dich, $nguCanh, $dong['noi_dung'])],
         ], $doan);
+    }
+
+    private function choDichMay(string $ma): bool
+    {
+        return $this->cauHinh()[$ma]['dich_may'] ?? true;
     }
 
     /** @return array<string, list<string>> */

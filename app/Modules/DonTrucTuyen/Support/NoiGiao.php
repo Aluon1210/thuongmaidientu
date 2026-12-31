@@ -5,26 +5,36 @@ namespace App\Modules\DonTrucTuyen\Support;
 use App\Modules\Nen\Support\TienIch;
 
 /**
- * Phuong khach chon lam noi giao, luu trong phien (WEB-08).
+ * Phuong khach chon lam noi giao, luu trong phien (WEB-08), moi nuoc mot khoa (doi nuoc khong mang phuong sang nuoc kia).
  * Chi luu ma phuong, khong luu vi tri that cua khach.
  *
  * @phpstan-type Phuong array{ma: int, ten: string, ma_tinh: int, tinh: string, vi_do: float, kinh_do: float}
  */
 final class NoiGiao
 {
-    /** Phuong Cau Giay, Ha Noi: de xep hang khi khach chua chon; gio hang dien san va hoi lai (WEB-14). */
-    private const MAC_DINH = 166;
+    /** Khoa phien cua nuoc dang chon; Viet Nam giu khoa cu. */
+    public static function khoa(): string
+    {
+        return NuocWeb::ma() === NuocWeb::GOC ? 'phuong_giao' : 'phuong_giao_'.NuocWeb::ma();
+    }
 
     /** @return Phuong|null null khi khach chua chon */
     public static function daChon(): ?array
     {
-        return TinhPhuong::tim((int) session('phuong_giao'));
+        return TinhPhuong::tim((int) session(self::khoa()));
     }
 
-    /** @return Phuong */
+    /**
+     * Noi de xep hang khi khach chua chon (gio hang dien san va hoi lai, WEB-14): phuong mac dinh cua nuoc
+     * (Viet Nam: Cau Giay, Ha Noi), khong khai thi phuong dau tien trong danh sach.
+     *
+     * @return Phuong
+     */
     public static function lay(): array
     {
-        return self::daChon() ?? TinhPhuong::tim(self::MAC_DINH) ?? throw new \LogicException('Thieu phuong mac dinh trong tinh-phuong.php.');
+        $macDinh = TinhPhuong::cauHinh()['mac_dinh'] ?? array_key_first(TinhPhuong::phuong((int) array_key_first(TinhPhuong::tinh())));
+
+        return self::daChon() ?? TinhPhuong::tim((int) $macDinh) ?? throw new \LogicException('Thieu noi giao mac dinh cua nuoc '.NuocWeb::ma().'.');
     }
 
     /**
@@ -35,13 +45,13 @@ final class NoiGiao
      */
     public static function choGio(): ?array
     {
-        return session()->exists('phuong_giao') ? self::daChon() : self::lay();
+        return session()->exists(self::khoa()) ? self::daChon() : self::lay();
     }
 
     /** Ma la hoac 0 thi thanh chua chon. */
     public static function chon(int $maPhuong): void
     {
-        session(['phuong_giao' => TinhPhuong::tim($maPhuong)['ma'] ?? null]);
+        session([self::khoa() => TinhPhuong::tim($maPhuong)['ma'] ?? null]);
     }
 
     /** Khach da chon noi ma moi cua hang deu o ngoai ban kinh giao. */

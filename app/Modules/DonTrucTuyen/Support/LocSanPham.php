@@ -143,8 +143,9 @@ final class LocSanPham
         $tt = [];
 
         if ($nhom !== '') {
-            $dong = $loc->truyVan()
-                ->join('bien_the', fn (JoinClause $j) => $j->on('bien_the.san_pham_id', '=', 'san_pham.id')->where('bien_the.dang_hoat_dong', true))
+            // Chi gia tri cua bien the co gia o nuoc dang chon.
+            $dong = GiaBanTheoNuoc::noi($loc->truyVan()
+                ->join('bien_the', fn (JoinClause $j) => $j->on('bien_the.san_pham_id', '=', 'san_pham.id')->where('bien_the.dang_hoat_dong', true)), NuocWeb::id())
                 ->selectRaw('san_pham.ten_thuoc_tinh_1 as t1, bien_the.thuoc_tinh_1 as g1, san_pham.ten_thuoc_tinh_2 as t2, bien_the.thuoc_tinh_2 as g2, min(san_pham.id) as sp, min(bien_the.id) as bt')
                 ->groupBy('t1', 'g1', 't2', 'g2')
                 ->orderBy('sp')->orderBy('bt')
@@ -167,7 +168,7 @@ final class LocSanPham
     /** San pham dang ban co it nhat mot bien the dang ban, kem gia thap nhat. */
     public function goc(): Builder
     {
-        $gia = GiaBanTheoNuoc::noi(DB::table('bien_the'), GiaBanTheoNuoc::idNuoc())->where('dang_hoat_dong', true)->groupBy('san_pham_id')->selectRaw('san_pham_id, min(gia_ban) as gia');
+        $gia = GiaBanTheoNuoc::noi(DB::table('bien_the'), NuocWeb::id())->where('dang_hoat_dong', true)->groupBy('san_pham_id')->selectRaw('san_pham_id, min(gia_ban) as gia');
 
         return DanhMucWeb::sanPhamDangBan()->joinSub($gia, 'gia_sp', 'gia_sp.san_pham_id', '=', 'san_pham.id');
     }
@@ -229,6 +230,7 @@ final class LocSanPham
         $q->whereExists(fn (Builder $s) => $s->from('bien_the as b')
             ->whereColumn('b.san_pham_id', 'san_pham.id')
             ->where('b.dang_hoat_dong', true)
+            ->whereExists(fn (Builder $g) => $g->from('gia_ban_theo_nuoc')->whereColumn('gia_ban_theo_nuoc.bien_the_id', 'b.id')->where('gia_ban_theo_nuoc.quoc_gia_id', NuocWeb::id()))
             ->where(fn (Builder $w) => $w
                 ->where(fn (Builder $m) => $m->whereIn('san_pham.ten_thuoc_tinh_1', $ten)->whereIn('b.thuoc_tinh_1', $giaTri))
                 ->orWhere(fn (Builder $m) => $m->whereIn('san_pham.ten_thuoc_tinh_2', $ten)->whereIn('b.thuoc_tinh_2', $giaTri))));
@@ -241,8 +243,8 @@ final class LocSanPham
         $dem = [];
 
         foreach ([1, 2] as $so) {
-            $dong = (clone $q)
-                ->join('bien_the', fn (JoinClause $j) => $j->on('bien_the.san_pham_id', '=', 'san_pham.id')->where('bien_the.dang_hoat_dong', true))
+            $dong = GiaBanTheoNuoc::noi((clone $q)
+                ->join('bien_the', fn (JoinClause $j) => $j->on('bien_the.san_pham_id', '=', 'san_pham.id')->where('bien_the.dang_hoat_dong', true)), NuocWeb::id())
                 ->whereIn("san_pham.ten_thuoc_tinh_$so", $ten)
                 ->whereNotNull("bien_the.thuoc_tinh_$so")
                 ->selectRaw("bien_the.thuoc_tinh_$so as g, count(distinct san_pham.id) as so")

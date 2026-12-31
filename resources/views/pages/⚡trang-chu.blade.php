@@ -4,6 +4,7 @@ use App\Modules\DonTrucTuyen\Livewire\TrangMuaHang;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\DonTrucTuyen\Support\NoiGiao;
 use App\Modules\DonTrucTuyen\Support\LocSanPham;
+use App\Modules\DonTrucTuyen\Support\NuocWeb;
 use App\Modules\DonTrucTuyen\Support\TinhPhuong;
 use App\Modules\NoiDung\Support\TheSeo;
 use App\Modules\NoiDung\Support\TinTuc;
@@ -16,7 +17,7 @@ use App\Modules\Nen\Support\TienIch;
 new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMuaHang {
     private const SO_SAN_PHAM = 8;
 
-    /** Phuong Hoan Kiem, Hai Chau, Sai Gon: ba thanh pho, de minh hoa mot gia. */
+    /** Phuong Hoan Kiem, Hai Chau, Sai Gon: ba thanh pho, de minh hoa mot gia o Viet Nam; nuoc khac lay ba cua hang dau. */
     private const NOI_SO_GIA = [70, 20242, 26740];
 
     /** San pham giao duoc den noi giao: cua hang gan truoc, bang nhau thi ban chay truoc. */
@@ -48,9 +49,9 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
         $cuaHang = $this->cuaHangTheoKhoangCach($this->noiGiao['vi_do'], $this->noiGiao['kinh_do']);
         $soMau = DanhMucWeb::nho('dem-nhom', LocSanPham::demNhom(...))['nhom'];
 
-        $noiSoGia = [];
-        foreach (self::NOI_SO_GIA as $noi) {
-            ['vi_do' => $viDo, 'kinh_do' => $kinhDo] = TinhPhuong::tim($noi);
+        $noiSoGia = NuocWeb::ma() === NuocWeb::GOC ? [] : array_column(array_slice($cuaHang, 0, 3), null, 'id');
+        foreach (NuocWeb::ma() === NuocWeb::GOC ? self::NOI_SO_GIA : [] as $noi) {
+            ['vi_do' => $viDo, 'kinh_do' => $kinhDo] = TinhPhuong::tim($noi, NuocWeb::GOC);
             if ($gan = $this->cuaHangTheoKhoangCach($viDo, $kinhDo)[0] ?? null) {
                 $noiSoGia[$gan->id] = $gan;
             }
@@ -78,7 +79,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Trang chủ')] class extends TrangMu
 
 @php
     $dsNhom = $this->danhMuc['nhom'];
-    $gia = fn (int $dong) => \App\Modules\Nen\Support\TienIch::tien($dong);
+    $gia = fn (int $dong) => \App\Modules\DonTrucTuyen\Support\NuocWeb::tien($dong);
 @endphp
 
 <div>

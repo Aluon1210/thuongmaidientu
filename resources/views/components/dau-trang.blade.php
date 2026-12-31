@@ -10,6 +10,7 @@
         @php $soMon = \App\Modules\DonTrucTuyen\Support\GioHang::tongSoLuong(); @endphp
         <nav class="dau-trang__lien-ket" aria-label="Tiện ích">
             <x-chon-ngon-ngu />
+            <x-chon-nuoc />
             <div class="giao-dien" wire:ignore>
                 <svg class="bt" aria-hidden="true"><use href="#i-giao-dien"/></svg>
                 <select data-giao-dien aria-label="Giao diện sáng tối" title="Giao diện sáng tối">

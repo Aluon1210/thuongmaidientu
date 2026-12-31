@@ -82,21 +82,23 @@ test('dem am tiet bo qua dau cau va ky hieu', () => {
     assert.equal(soAmTiet('— · …'), 0);
 });
 
-test('bang dich that: du 14 ngon ngu, cung bo khoa, moi khoa tra duoc', async () => {
+test('bang dich that: du 15 ngon ngu, cung bo khoa (tru tieng Lao dich tay), moi khoa tra duoc', async () => {
     const fs = await import('node:fs');
     const { khoaBang } = await import('../../resources/js/ngon-ngu-noi-dung.js');
     const thuMuc = new URL('../../lang/giao-dien/', import.meta.url);
     const tep = fs.readdirSync(thuMuc).filter(ten => ten.endsWith('.json')).sort();
-    assert.deepEqual(tep, ['cs', 'de', 'en', 'es', 'fr', 'id', 'it', 'ja', 'ko', 'nl', 'pt', 'th', 'zh-Hant', 'zh'].map(ma => `${ma}.json`).sort());
+    assert.deepEqual(tep, ['cs', 'de', 'en', 'es', 'fr', 'id', 'it', 'ja', 'ko', 'lo', 'nl', 'pt', 'th', 'zh-Hant', 'zh'].map(ma => `${ma}.json`).sort());
     const docBang = ten => JSON.parse(fs.readFileSync(new URL(ten, thuMuc), 'utf8'));
     const khoa = Object.keys(docBang('en.json')).sort();
+    // Tieng Lao chi dich tay chu cua trang ban hang (khong co may dich); chu thieu hien tieng Viet.
+    const dichTay = ['lo.json'];
     for (const ten of tep) {
         const bang = docBang(ten);
-        assert.deepEqual(Object.keys(bang).sort(), khoa, `${ten} khac bo khoa`);
+        if (!dichTay.includes(ten)) assert.deepEqual(Object.keys(bang).sort(), khoa, `${ten} khac bo khoa`);
         for (const [goc, dich] of Object.entries(bang)) assert.ok(typeof dich === 'string' && dich.trim(), `${ten}: ${goc} rong`);
     }
     // Khoa phai dung la mot phan chu sau khi tach so, ma, tien; neu khong se khong bao gio khop.
-    for (const goc of khoa) {
+    for (const goc of new Set([...khoa, ...dichTay.flatMap(ten => Object.keys(docBang(ten)))])) {
         const phan = tachNoiDung(goc).filter(part => !part.keep);
         assert.ok(phan.length === 1 && khoaBang(phan[0].text) === goc, `khoa khong tra duoc: ${goc}`);
     }

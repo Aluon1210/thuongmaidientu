@@ -2,6 +2,7 @@
 
 namespace App\Modules\Nen\Support;
 
+use App\Modules\DonTrucTuyen\Support\NuocWeb;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
 use Closure;
@@ -16,12 +17,13 @@ final class SoDienThoai
     /** Nuoc co so luu dang trong nuoc (khong kem dau so), va la nuoc mac dinh. */
     private const GOC = 'VN';
 
-    /** Nuoc cua don vi dang lam viec; khach va nguoi chua chon don vi thi la Viet Nam. */
+    /** Nuoc cua don vi dang lam viec; khach va nguoi chua co don vi thi la nuoc dang chon tren trang ban hang. */
     public static function maNuocDangLam(): string
     {
         $nguoi = auth()->user();
+        $donVi = $nguoi instanceof User ? $nguoi->activeUnit() : null;
 
-        return self::maNuocCua($nguoi instanceof User ? $nguoi->activeUnit() : null);
+        return $donVi === null ? NuocWeb::ma() : self::maNuocCua($donVi);
     }
 
     /** Nuoc cua don vi; doanh nghiep hoac khong co don vi thi la Viet Nam. */

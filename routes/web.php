@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\BanTaiQuay\Http\Controllers\HoaDonController;
+use App\Modules\DonTrucTuyen\Http\Controllers\ChonNuocController;
 use App\Modules\KhachHang\Http\Controllers\NgungNhanThuController;
 use App\Modules\Nen\Http\Controllers\NgonNguController;
 use App\Modules\Nen\Http\Controllers\SwitchActiveOrgUnitController;
@@ -24,6 +25,9 @@ Route::get('ngon-ngu/bang/{ma}', [NgonNguController::class, 'bang'])->middleware
 // Trang cua hang cong khai: danh muc, bo loc, sap xep. Du lieu doc qua App\Modules\DonTrucTuyen\Support\DanhMucWeb.
 Route::livewire('cua-hang', 'pages::cua-hang')->name('cua-hang');
 Route::livewire('san-pham/{duongDan}', 'pages::san-pham')->name('san-pham');
+
+// Bo chon nuoc mua hang o dau trang: ghi cookie quoc_gia (OpenSpec da-quoc-gia).
+Route::post('quoc-gia', ChonNuocController::class)->middleware('throttle:60,1')->name('quoc-gia.chon');
 
 // Gio hang mo cho moi nguoi; dat hang moi can dang nhap va xac nhan email (kiem tra trong trang).
 Route::livewire('gio-hang', 'pages::gio-hang')->name('gio-hang');

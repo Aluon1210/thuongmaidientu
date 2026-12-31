@@ -6,6 +6,8 @@ use App\Modules\ThanhToan\Support\MaQrChuyenKhoan;
 use App\Modules\Nen\Settings\BusinessSettings;
 use App\Modules\DonTrucTuyen\Support\GioHang;
 use App\Modules\DonTrucTuyen\Support\NoiGiao;
+use App\Modules\DonTrucTuyen\Support\NuocWeb;
+use App\Modules\DonTrucTuyen\Support\TinhPhuong;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Support\SoDienThoai;
 use Illuminate\Support\Facades\Auth;
@@ -85,7 +87,9 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
         if ($noi === null || ! $this->gio['dong']) {
             return null;
         }
-        $tim = app(DatHang::class)->timCuaHang(GioHang::lay(), $noi['vi_do'], $noi['kinh_do']);
+        // Mon chua ban o nuoc nay khong dat duoc, nen khong tinh khi tim cua hang.
+        $dangBan = array_column(array_filter($this->gio['dong'], fn (array $d): bool => $d['gia'] !== null), 'id');
+        $tim = app(DatHang::class)->timCuaHang(array_intersect_key(GioHang::lay(), array_flip($dangBan)), $noi['vi_do'], $noi['kinh_do']);
 
         return [
             'ten' => isset($tim['id']) ? OrgUnit::query()->whereKey($tim['id'])->value('name') : null,
@@ -126,6 +130,12 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
         $this->resetErrorBag();
     }
 
+    /** Ly do khoa nut dat hang khi gio co mon chua ban o nuoc dang chon. */
+    public function lyDoKhoa(): string
+    {
+        return 'Giỏ có '.$this->gio['chuaBan'].' món chưa bán ở '.NuocWeb::ten().'. Bỏ món đó khỏi giỏ để đặt hàng.';
+    }
+
     public function datHang(DatHang $datHang): void
     {
         $user = Auth::user();
@@ -139,21 +149,24 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
 
         $noi = NoiGiao::choGio();
         $this->withValidator(fn ($v) => $v->after(function ($v) use ($noi) {
+            if ($this->gio['chuaBan'] > 0) {
+                $v->errors()->add('dat_hang', $this->lyDoKhoa());
+            }
             if ($noi === null) {
-                $v->errors()->add('noi_giao', 'Chọn tỉnh và phường nhận hàng, hoặc bấm "Dùng vị trí của tôi".');
+                $v->errors()->add('noi_giao', 'Chọn '.TinhPhuong::cauHinh()['goi_tat'].' nhận hàng, hoặc bấm "Dùng vị trí của tôi".');
             }
         }));
         $nguoiNhan = $this->validate(
             [
                 'ten' => ['required', 'string', 'max:255'],
-                'so_dien_thoai' => ['required', 'string', SoDienThoai::luat()],
+                'so_dien_thoai' => ['required', 'string', SoDienThoai::luat(NuocWeb::ma())],
                 'dia_chi' => ['required', 'string', 'max:255'],
                 'ghi_chu' => ['nullable', 'string', 'max:255'],
             ],
             [],
             ['ten' => 'tên người nhận', 'so_dien_thoai' => 'số điện thoại', 'dia_chi' => 'địa chỉ giao', 'ghi_chu' => 'ghi chú'],
         );
-        $nguoiNhan['so_dien_thoai'] = SoDienThoai::chuanHoa($nguoiNhan['so_dien_thoai']);
+        $nguoiNhan['so_dien_thoai'] = SoDienThoai::chuanHoa($nguoiNhan['so_dien_thoai'], NuocWeb::ma());
 
         $daXem = $this->tongDaXem;
         unset($this->gio);
@@ -218,7 +231,11 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
                             <li wire:key="dong-{{ $d['id'] }}">
                                 <div>
                                     <b>{{ $d['ten'] }}</b>
-                                    <span class="phu so">{{ \App\Modules\Nen\Support\TienIch::tien($d['gia']) }}</span>
+                                    @if ($d['gia'] === null)
+                                        <span class="loi">{{ GioHang::chuaBan() }}</span>
+                                    @else
+                                        <span class="phu so">{{ NuocWeb::tien($d['gia']) }}</span>
+                                    @endif
                                     @if (in_array($d['id'], $giao['thieu'] ?? [], true))
                                         <span class="loi thieu">Không đủ hàng để giao cùng giỏ này. Giảm số lượng, bỏ món hoặc đổi nơi giao.</span>
                                     @endif
@@ -228,7 +245,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
                                     <span class="so" aria-live="polite"><span class="an-chu">Số lượng </span>{{ $d['so_luong'] }}</span>
                                     <button type="button" class="nut-tron" wire:click="doiSoLuong({{ $d['id'] }}, {{ $d['so_luong'] + 1 }})" aria-label="Thêm một {{ $d['ten'] }}" @disabled($d['so_luong'] >= \App\Modules\DonTrucTuyen\Support\GioHang::TOI_DA_MOI_MON)>+</button>
                                 </div>
-                                <b class="so thanh-tien">{{ \App\Modules\Nen\Support\TienIch::tien($d['gia'] * $d['so_luong']) }}</b>
+                                <b class="so thanh-tien">{{ $d['gia'] === null ? '—' : NuocWeb::tien($d['gia'] * $d['so_luong']) }}</b>
                                 <button type="button" class="xoa-het" wire:click="doiSoLuong({{ $d['id'] }}, 0)" aria-label="Xóa {{ $d['ten'] }}">Xóa</button>
                             </li>
                         @endforeach
@@ -248,7 +265,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
                         </label>
                     @endforeach
 
-                    <p class="tong"><span>Tổng cộng</span><b class="so">{{ \App\Modules\Nen\Support\TienIch::tien($gio['tong']) }}</b></p>
+                    <p class="tong"><span>Tổng cộng</span><b class="so">{{ NuocWeb::tien($gio['tong']) }}</b></p>
                     <div role="status">
                         @if ($giao && $giao['ten'] !== null)
                             <p>Giao bởi <b translate="no">{{ $giao['ten'] }}</b> ({{ number_format($giao['km'], 1, ',', '.') }} km) · cửa hàng gọi xác nhận trước khi giao</p>
@@ -258,7 +275,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
                             <p class="loi">Chưa có cửa hàng nào giao được đến nơi này.</p>
                         @endif
                     </div>
-                    @if (MaQrChuyenKhoan::taiKhoan())
+                    @if (MaQrChuyenKhoan::taiKhoan() && in_array('sepay', config('quoc-gia.'.NuocWeb::ma().'.mo_dun'), true))
                         <fieldset class="chon-tra">
                             <legend>Cách trả tiền</legend>
                             <label><input type="radio" wire:model.live="cachTra" value="khi_nhan"> Trả khi nhận hàng</label>
@@ -270,11 +287,14 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
                     @endif
 
                     @error('dat_hang') <p class="loi" role="alert">{{ $message }}</p> @enderror
+                    @if ($gio['chuaBan'] > 0 && ! $errors->has('dat_hang'))
+                        <p class="loi" id="ly-do-khoa">{{ $this->lyDoKhoa() }}</p>
+                    @endif
 
                     @guest
                         <p class="phu">Cần tài khoản để bạn theo dõi đơn. Thông tin đã nhập được giữ lại.</p>
                     @endguest
-                    <button type="submit" class="nut nut-chinh" wire:loading.attr="disabled" wire:target="datHang">
+                    <button type="submit" class="nut nut-chinh" wire:loading.attr="disabled" wire:target="datHang" @disabled($gio['chuaBan'] > 0) @if ($gio['chuaBan'] > 0) aria-describedby="ly-do-khoa" @endif>
                         @guest
                             Tiếp tục: đăng nhập để xác nhận đơn
                         @else
