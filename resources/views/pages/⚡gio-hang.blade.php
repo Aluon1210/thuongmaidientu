@@ -232,7 +232,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Giỏ hàng')] class extends Compone
                                 <div>
                                     <b>{{ $d['ten'] }}</b>
                                     @if ($d['gia'] === null)
-                                        <span class="loi">{{ GioHang::chuaBan() }}</span>
+                                        <span class="loi chua-ban">{{ GioHang::chuaBan() }}</span>
                                     @else
                                         <span class="phu so">{{ NuocWeb::tien($d['gia']) }}</span>
                                     @endif

@@ -70,7 +70,11 @@ final class TinhPhuong
         return $duLieu[$tep] ??= require $tep;
     }
 
-    /** Nhan o chon cap 1, cap 2 va noi mac dinh cua nuoc. @return array{tep: string, cap_1: string, cap_2: string, goi_tat: string, mac_dinh: int|null} */
+    /**
+     * Nhan o chon cap 1, cap 2 va noi mac dinh cua nuoc.
+     *
+     * @return array{tep: string, cap_1: string, cap_2: string, goi_tat: string, mac_dinh: int|null}
+     */
     public static function cauHinh(?string $maNuoc = null): array
     {
         return config('quoc-gia.'.($maNuoc ?? NuocWeb::ma()).'.noi_giao');

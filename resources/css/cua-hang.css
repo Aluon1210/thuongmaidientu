@@ -354,7 +354,7 @@ div.thong-bao button { flex: none; display: grid; place-items: center; width: 32
 .ds-dong li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--vien); }
 .ds-dong li:first-child { padding-top: 0; }
 .ds-dong li:last-child { border-bottom: 0; padding-bottom: 0; }
-.ds-dong .thieu { display: block; }
+.ds-dong .thieu, .ds-dong .chua-ban { display: block; }
 .thong-bao .hoan-tac { width: auto; padding: 0 12px; border-radius: 999px; font-weight: 600; text-decoration: underline; }
 .so-luong { display: flex; align-items: center; gap: 10px; }
 .so-luong button:disabled { opacity: .35; cursor: not-allowed; }
