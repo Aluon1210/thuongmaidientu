@@ -158,4 +158,6 @@ Không trùng `(nam, tai_khoan_id, so_hop)` và `(nam, tai_khoan_id, bien_the_id
 
 **Chủ thu hẹp phạm vi tối 31/12/2026:** "Phần recap thôi". Đã làm xong mã của phần 1; phần 2 (ba món quà) để sau, trang Recap của cửa hàng chưa nhắc tới quà.
 
-Chưa có trong phê duyệt này: gộp vào `main` (phần chạm tiền phải có người khác rà trước), bật công tắc quà trên trang thật, đưa trang bán hàng lên máy chủ thật.
+**Chủ duyệt gộp phần 1 vào `main` ngày 31/12/2026**, bằng câu: "đẩy lên main để dự án thấy được cho tôi". Phần 1 chỉ đọc đơn đã hoàn thành, không đổi cơ sở dữ liệu, giá, tồn hay điểm.
+
+Chưa có trong phê duyệt: gộp phần 2 vào `main` (phần chạm tiền phải có người khác rà trước), bật công tắc quà trên trang thật, đưa trang bán hàng lên máy chủ thật.
