@@ -56,7 +56,12 @@ class TongQuan extends Dashboard
                     Select::make('don_vi_id')
                         ->label('Đơn vị')
                         ->placeholder('Mọi đơn vị trong phạm vi')
-                        ->options(fn (): array => OrgUnit::treeOptions($user, fn (OrgUnit $dv): bool => in_array($dv->quoc_gia_id, [null, PhamViTien::nuoc($user)], true))),
+                        ->options(function () use ($user): array {
+                            // Tinh nuoc mot lan, khong goi lai cho tung don vi trong cay.
+                            $nuoc = PhamViTien::nuoc($user);
+
+                            return OrgUnit::treeOptions($user, fn (OrgUnit $dv): bool => in_array($dv->quoc_gia_id, [null, $nuoc], true));
+                        }),
                     ...XepHangCuaHang::oKy(),
                 ]),
         ]);

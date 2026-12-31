@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
- * Du lieu de thu tai (the VH-06): 50 cua hang, 100.000 don, 3.000 anh, ton o moi cua hang.
+ * Du lieu de thu tai (the VH-06): 50 cua hang (mot phan muoi o Lao), 100.000 don, 3.000 anh, ton o moi cua hang.
  * Chay sau DuLieuLonSeeder, tren co so du lieu do rieng. Ghi thang vao bang: khong co so kho, thanh toan
  * hay tep anh, nen chi dung de do toc do, khong dung de thu nghiep vu.
  */
@@ -41,10 +41,14 @@ class DuLieuTaiSeeder extends Seeder
         mt_srand(2026);
         $this->cuaHang();
         DB::transaction(function (): void {
-            $cuaHang = DB::table('org_units')->where('type', OrgUnitType::Store->value)->orderBy('id')->pluck('id')->all();
-            $bienThe = GiaBanTheoNuoc::noi(DB::table('bien_the'), GiaBanTheoNuoc::idNuoc())
-                ->join('san_pham', 'san_pham.id', '=', 'bien_the.san_pham_id')->orderBy('bien_the.id')
-                ->get(['bien_the.id', 'gia_ban_theo_nuoc.gia_ban', 'san_pham.ten', 'san_pham.so_thang_bao_hanh'])->all();
+            // Cua hang => nuoc; gia, ton va don cua moi cua hang lay theo nuoc cua no.
+            $cuaHang = DB::table('org_units')->where('type', OrgUnitType::Store->value)->orderBy('id')->pluck('quoc_gia_id', 'id')->all();
+            $bienThe = [];
+            foreach (array_unique($cuaHang) as $nuoc) {
+                $bienThe[$nuoc] = GiaBanTheoNuoc::noi(DB::table('bien_the'), $nuoc)
+                    ->join('san_pham', 'san_pham.id', '=', 'bien_the.san_pham_id')->orderBy('bien_the.id')
+                    ->get(['bien_the.id', 'gia_ban_theo_nuoc.gia_ban', 'san_pham.ten', 'san_pham.so_thang_bao_hanh'])->all();
+            }
 
             $this->anh();
             $this->ton($cuaHang, $bienThe);
@@ -55,17 +59,19 @@ class DuLieuTaiSeeder extends Seeder
 
     private function cuaHang(): void
     {
-        // Du lieu tai nam het o Viet Nam, va cua hang chi gan duoc tinh cung nuoc.
+        // Cu muoi cua hang co mot cai o Lao (duoi Chuoi Lao, chua co tinh); con lai o Viet Nam, gan tinh cung nuoc.
         $vietNam = OrgUnit::query()->where('ma_quoc_gia', 'VN')->valueOrFail('id');
+        $chuoiLao = OrgUnit::query()->where('code', 'L')->valueOrFail('id');
         $cha = OrgUnit::query()->where('quoc_gia_id', $vietNam)->whereIn('type', [OrgUnitType::Chain->value, OrgUnitType::Region->value])->orderBy('id')->get();
         $tinh = OrgUnit::query()->where('quoc_gia_id', $vietNam)->where('type', OrgUnitType::Province->value)->orderBy('id')->pluck('id')->all();
         $co = OrgUnit::query()->where('type', OrgUnitType::Store->value)->count();
 
         for ($i = $co; $i < self::SO_CUA_HANG; $i++) {
+            $oLao = $i % 10 === 9;
             OrgUnit::query()->create([
                 'code' => sprintf('TAI%03d', $i), 'name' => sprintf('Cửa hàng thử tải %03d', $i), 'type' => OrgUnitType::Store, 'nhan_don_truc_tuyen' => true,
-                'parent_id' => $cha[$i % $cha->count()]->id, 'province_id' => $tinh[$i % count($tinh)],
-                'coordinates' => sprintf('%.4f, %.4f', 10 + ($i % 11), 105.5 + ($i % 4) * 0.7),
+                'parent_id' => $oLao ? $chuoiLao : $cha[$i % $cha->count()]->id, 'province_id' => $oLao ? null : $tinh[$i % count($tinh)],
+                'coordinates' => $oLao ? sprintf('%.4f, %.4f', 17.9 + ($i % 5) * 0.1, 102.6) : sprintf('%.4f, %.4f', 10 + ($i % 11), 105.5 + ($i % 4) * 0.7),
             ]);
         }
     }
@@ -94,23 +100,26 @@ class DuLieuTaiSeeder extends Seeder
     /**
      * Moi cua hang ban 600 mat hang, khoang mot phan muoi sap het.
      *
-     * @param  array<int, int>  $cuaHang
-     * @param  array<int, \stdClass>  $bienThe
+     * @param  array<int, int>  $cuaHang  id cua hang => id nuoc
+     * @param  array<int, array<int, \stdClass>>  $bienThe  id nuoc => bien the co gia o nuoc do
      */
     private function ton(array $cuaHang, array $bienThe): void
     {
         $moc = ['created_at' => now(), 'updated_at' => now()];
         $dong = [];
+        $c = 0;
 
-        foreach ($cuaHang as $c => $donVi) {
+        foreach ($cuaHang as $donVi => $nuoc) {
+            $ds = $bienThe[$nuoc];
             for ($k = 0; $k < 600; $k++) {
                 $dong[] = [
-                    'don_vi_id' => $donVi, 'bien_the_id' => $bienThe[($c * 61 + $k) % count($bienThe)]->id,
+                    'don_vi_id' => $donVi, 'bien_the_id' => $ds[($c * 61 + $k) % count($ds)]->id,
                     'so_luong' => mt_rand(0, 40), 'ton_toi_thieu' => 3, 'gia_von_binh_quan' => 100_000, ...$moc,
                 ];
             }
             DB::table('ton_kho')->upsert($dong, ['don_vi_id', 'bien_the_id'], ['so_luong', 'ton_toi_thieu', 'gia_von_binh_quan']);
             $dong = [];
+            $c++;
         }
     }
 
@@ -124,15 +133,16 @@ class DuLieuTaiSeeder extends Seeder
     }
 
     /**
-     * Don trong 12 thang gan day; 80% tai quay, chu yeu da hoan thanh, moi don 1-3 dong.
+     * Don trong 12 thang gan day; 80% tai quay, chu yeu da hoan thanh, moi don 1-3 dong, gia theo nuoc cua cua hang.
      *
-     * @param  array<int, int>  $cuaHang
-     * @param  array<int, \stdClass>  $bienThe
+     * @param  array<int, int>  $cuaHang  id cua hang => id nuoc
+     * @param  array<int, array<int, \stdClass>>  $bienThe  id nuoc => bien the co gia o nuoc do
      */
     private function don(array $cuaHang, array $bienThe): void
     {
         $don = $dong = [];
         $bayGio = now()->getTimestamp();
+        $idCuaHang = array_keys($cuaHang);
 
         for ($id = 1; $id <= self::SO_DON; $id++) {
             $trucTuyen = $id % 5 === 0;
@@ -144,9 +154,11 @@ class DuLieuTaiSeeder extends Seeder
             };
             $luc = date('Y-m-d H:i:s', $bayGio - intdiv((self::SO_DON - $id) * 365 * 86400, self::SO_DON));
             $tong = 0;
+            $donVi = $idCuaHang[mt_rand(0, count($idCuaHang) - 1)];
+            $ds = $bienThe[$cuaHang[$donVi]];
 
             for ($k = mt_rand(1, 3); $k > 0; $k--) {
-                $b = $bienThe[mt_rand(0, count($bienThe) - 1)];
+                $b = $ds[mt_rand(0, count($ds) - 1)];
                 $soLuong = mt_rand(1, 2);
                 $tong += $soLuong * $b->gia_ban;
                 $baoHanh = $b->so_thang_bao_hanh > 0;
@@ -160,7 +172,7 @@ class DuLieuTaiSeeder extends Seeder
 
             $don[] = [
                 'id' => $id, 'kenh' => $trucTuyen ? 'truc_tuyen' : 'tai_quay', 'trang_thai' => $trangThai,
-                'don_vi_id' => $cuaHang[mt_rand(0, count($cuaHang) - 1)], 'khach_hang_id' => mt_rand(1, self::SO_KHACH),
+                'don_vi_id' => $donVi, 'khach_hang_id' => mt_rand(1, self::SO_KHACH),
                 'tien_hang' => $tong, 'tong_tien' => $tong, 'hoan_thanh_luc' => $trangThai === 'hoan_thanh' ? $luc : null,
                 'created_at' => $luc, 'updated_at' => $luc,
             ];

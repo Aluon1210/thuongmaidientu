@@ -15,9 +15,23 @@ final class PhamViTien
 {
     private const KHOA = 'nuoc_tien';
 
-    /** @return array<int, string> id don vi nuoc => ten, chi nuoc co don vi trong pham vi nguoi xem */
+    /**
+     * Nho trong mot yeu cau, theo nguoi va noi dang lam: moi khoi cua bang tong quan deu hoi lai.
+     *
+     * @return array<int, string> id don vi nuoc => ten, chi nuoc co don vi trong pham vi nguoi xem
+     */
     public static function nuocThayDuoc(User $user): array
     {
+        // once() lay khoa tu bien closure dung: dua them don vi dang lam, vi workAt doi noi lam ma giu nguyen doi tuong.
+        $dangLam = getPermissionsTeamId();
+
+        return once(fn (): array => self::truyNuocThayDuoc($user, $dangLam));
+    }
+
+    /** @return array<int, string> */
+    private static function truyNuocThayDuoc(User $user, int|string|null $dangLam): array
+    {
+        // $dangLam chi de phan biet khoa nho; pham vi doc tu chinh nguoi dung.
         return OrgUnit::query()->where('type', OrgUnitType::Country->value)
             ->whereIn('id', OrgUnit::queryVisibleTo($user)->select('org_units.quoc_gia_id'))
             ->orderBy('id')->pluck('name', 'id')->all();
@@ -63,7 +77,9 @@ final class PhamViTien
         $nuoc = self::nuoc($user);
 
         if ($nuoc !== null) {
-            $query->whereIn($cot, self::donVi($nuoc)->select('org_units.id'));
+            // Danh sach id thay cho truy van con: voi truy van con MariaDB doc het don cua tung cua hang
+            // thay vi dung chi muc theo ngay, cham gap 10 lan tren 100.000 don (do tai 31/12/2026).
+            $query->whereIn($cot, once(fn (): array => self::donVi($nuoc)->pluck('org_units.id')->all()));
         }
 
         return $query;

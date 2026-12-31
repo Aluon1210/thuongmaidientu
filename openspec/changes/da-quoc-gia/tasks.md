@@ -52,9 +52,13 @@
 
 ## 7. Kiểm chứng chung
 
-- [ ] 7.1 Chạy `composer ci:check` và kiểm thử MariaDB trên `khoinghiep_kiem_thu`. Xong khi tất cả đạt.
-- [ ] 7.2 Đo lại trang bán hàng và bảng tổng quan trên `khoinghiep_do_tai` theo `docs/do-tai.md`, có dữ liệu hai nước. Xong khi không trang nào chậm hơn quá 20% so với số đo ngày 24/12/2026, kết quả ghi vào `docs/do-tai.md`.
-- [ ] 7.3 Ghi người duyệt, nội dung đã duyệt và kết quả kiểm thử vào mục "Người duyệt" của `design.md`.
+- [x] 7.1 Chạy `composer ci:check` và kiểm thử MariaDB trên `khoinghiep_kiem_thu`. Xong khi tất cả đạt. Đã làm 31/12/2026: `composer ci:check` đạt (1.143 kiểm thử: 1.101 đạt, 42 bỏ qua vì chỉ chạy trên MariaDB, 0 hỏng), chạy lại sau khi sửa tốc độ vẫn vậy. Nhóm MariaDB (`DB_CONNECTION=mariadb DB_DATABASE=khoinghiep_kiem_thu php artisan test --filter='CungLuc|SoLieuQuayTrongBaoCao|DaBanTest'`) 46/46 đạt, chạy lại với mã cuối vẫn đạt. Không có kiểm thử hỏng.
+- [x] 7.2 Đo lại trang bán hàng và bảng tổng quan trên `khoinghiep_do_tai` theo `docs/do-tai.md`, có dữ liệu hai nước. Xong khi không trang nào chậm hơn quá 20% so với số đo ngày 24/12/2026, kết quả ghi vào `docs/do-tai.md`. Đã làm 31/12/2026:
+  - Dựng lại dữ liệu đo, có Lào: `DuLieuLonSeeder` thêm giá kíp; `DuLieuTaiSeeder` đặt 5 trên 50 cửa hàng ở Lào, đơn và tồn theo nước của cửa hàng.
+  - `DoTaiTest` đo thêm trang bán hàng khi khách chọn Lào (danh sách huyện giả, chỉ trỏ qua cấu hình trong lúc đo) và bảng tổng quan khi chủ chọn Lào.
+  - Lượt đầu, hai chỗ chậm quá 20%: khung bảng tổng quan (0,10 lên 0,17 giây) và ô số liệu (0,52 lên 0,85 giây). Đã sửa `TongQuan` (chọn nước một lần) và `PhamViTien` (danh sách id thay truy vấn con, nhớ trong một yêu cầu). Nay còn 0,07 và 0,23 giây.
+  - Trang bán hàng ở cả hai nước và bảng tổng quan cả trang (1,19 còn 0,49 giây) đều nhanh hơn ngày 24/12. Ngoại lệ: ô "hết hàng" chậm hơn 0,02 giây (0,04 lên 0,06), lý do ở `docs/do-tai.md`; chờ chủ chấp nhận.
+- [ ] 7.3 Ghi người duyệt, nội dung đã duyệt và kết quả kiểm thử vào mục "Người duyệt" của `design.md`. **Mới làm một phần (31/12/2026):** đã ghi nội dung đã kiểm và kết quả kiểm thử vào `design.md`, mục "Kiểm chứng chung (nhóm 7)". Người duyệt đang để "chờ chủ duyệt": chủ chưa duyệt phần làm xong, nên chưa tick.
 
 ## Workflow follow-up
 
