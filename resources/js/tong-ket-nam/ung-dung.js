@@ -33,7 +33,9 @@ function moTongKet() {
   tongKetEl.hidden = false; if (daDung) return; daDung = true;
   canh.classList.add('co-may'); document.documentElement.classList.add('da-mo-rem');
   if (SO_LIEU) dungTongKet(tongKetEl, { tinh });
-  const cam = $('.cam-on'); dungCamOn(cam); new ThuPhap(cam, { tinh, anh: sanh.anh });
+  const cam = $('.cam-on'), van = $('.cam-on__van', cam); dungCamOn(cam); new ThuPhap(cam, { tinh, anh: sanh.anh });
+  // khach doi ngon ngu: bo dich ghi lang vao doan van, luc do hien ban dich thay cho chu viet tay
+  const doiChu = () => cam.classList.toggle('ban-dich', !!van.lang && van.lang !== 'vi'); new MutationObserver(doiChu).observe(van, { attributeFilter: ['lang'] }); doiChu();
   if (!daMo) { const u = new URL(location.href); u.searchParams.set('rem', 'mo'); history.replaceState(history.state, '', u); }
 }
 $('#ke').innerHTML = MON.map((_, i) => `<span class="ke__mon" style="--i:${i}"><img alt="" width="440" height="440"></span>`).join('');
@@ -158,6 +160,7 @@ async function vao() {
   } else {
     scrollTo(0, 0); sanSang = true; sanh.p = sanh.pDich = 0; chuDan('Mười hai linh thú đứng chầu', 'Bên trái là nam, bên phải là nữ'); hienNut('nut-di', 'nut-toi'); nutDi(); sanh.chay(); napTietMuc();
   }
+  await Promise.all($$('#ke img').map((o) => o.decode().catch(() => {}))); if (tinh) await doi(500); // giam chuyen dong thi cua bien mat ngay, nen cho canh ben trong ve xong
   cua.classList.add('mo'); if (document.activeElement === document.body) dien.focus({ preventScroll: true });
   await doi(tinh ? 0 : 1500); if (!daMo && !tinh && !di.dang && scrollY < 8) batDi(1);
   await doi(tinh ? 0 : 800); cua.hidden = true;

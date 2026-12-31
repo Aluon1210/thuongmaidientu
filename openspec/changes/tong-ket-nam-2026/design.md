@@ -96,7 +96,7 @@ Không trùng `(nam, tai_khoan_id, so_hop)` và `(nam, tai_khoan_id, bien_the_id
 | Ba hộp quà | mở hộp, thêm vào giỏ | `QuaNamMoi` | hết món phù hợp, tạm hết hàng, đã dùng |
 | Lời cảm ơn | xem viết, bấm hiện hết chữ | chữ cố định | ngôn ngữ khác: thêm bản dịch |
 
-- **Menu trên điện thoại.** Hàng đầu của đầu trang đã kín (ngôn ngữ, nước, sáng tối, giỏ hàng, tài khoản), nên từ 640 px trở xuống mục "Recap 2026" là một dải ngang cao 44 px, nằm dưới hàng chọn nơi giao và cùng thu lại khi cuộn. Rộng hơn thì là một nút trong hàng đầu.
+- **Menu trên điện thoại.** Hàng đầu của đầu trang đã kín (ngôn ngữ, nước, sáng tối, giỏ hàng, tài khoản), nên từ 860 px trở xuống mục "Recap 2026" là một dải ngang cao 44 px, nằm dưới hàng chọn nơi giao và cùng thu lại khi cuộn. Rộng hơn thì là một nút trong hàng đầu.
 - **Biểu đồ.** Một màu `#e0416c`, các thanh chung một thang đo, có bảng số.
 - **Thẻ quà ở trang khác.** Hoa mai, hoa đào và dấu 50% xuất thành tệp SVG, nạp qua CSS, nên trang không có quà thì không phải tải.
 - **Dung lượng.** JavaScript khoảng 110 KB và CSS 8 KB sau khi nén, trong đó tiết mục khoảng 21 KB; chỉ nạp ở trang Recap. Hình của tiết mục chiếm khoảng 130 MB bộ nhớ ở độ nét iPhone và được trả lại khi khách rời trang.

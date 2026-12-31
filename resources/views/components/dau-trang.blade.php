@@ -8,7 +8,7 @@
         {{ $slot }}
 
         @if (\App\Modules\DonTrucTuyen\Support\TongKetNam::dangMo())
-            <a class="menu-recap" href="{{ route('tong-ket-nam') }}"><svg aria-hidden="true"><use href="#i-mai"/></svg>Recap 2026</a>
+            <a class="menu-recap" href="{{ route('tong-ket-nam') }}"><svg aria-hidden="true"><use href="#i-mai"/></svg><span>Recap 2026</span></a>
         @endif
 
         @php $soMon = \App\Modules\DonTrucTuyen\Support\GioHang::tongSoLuong(); @endphp

@@ -228,7 +228,7 @@ html:not(.da-mo-rem) .chan-trang { display: none; } .chan-trang { margin-top: 0;
   .cam-on__tia { animation: tia-xoay 40s linear infinite; } @keyframes tia-xoay { to { transform: rotate(360deg); } }
 }
 /* Ban tieng Viet doc bang chu viet tay tren khung ve; doan van chi danh cho may doc man hinh. Ngon ngu khac thi hien doan van da dich. */
-html:not([lang]) .cam-on__van, html[lang="vi"] .cam-on__van { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-html[lang]:not([lang="vi"]) :is(.cam-on__chu canvas, .cam-on__but, #viet-lai) { display: none; }
-html[lang]:not([lang="vi"]) .cam-on__chu { height: auto !important; } html[lang]:not([lang="vi"]) .cam-on__van { margin: 0; padding: 22px 12px 74px; font: 700 clamp(24px, 6.6vw, 42px)/1.35 var(--rx-tieu-de); text-align: center; text-wrap: balance; }
-html[lang]:not([lang="vi"]) .cam-on__dau { top: auto !important; bottom: 6px; }
+.cam-on:not(.ban-dich) .cam-on__van { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ban-dich :is(.cam-on__chu canvas, .cam-on__but, #viet-lai) { display: none; }
+.ban-dich .cam-on__chu { height: auto !important; } .ban-dich .cam-on__van { margin: 0; padding: 22px 12px 74px; font: 700 clamp(24px, 6.6vw, 42px)/1.35 var(--rx-tieu-de); text-align: center; text-wrap: balance; }
+.ban-dich .cam-on__dau { top: auto !important; bottom: 6px; }
