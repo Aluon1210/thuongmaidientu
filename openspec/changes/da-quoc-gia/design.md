@@ -72,6 +72,29 @@ Mỗi biến thể có ô "Giá bán Việt Nam (₫)" (bắt buộc) và "Giá 
 
 Đi lại trên trình duyệt ngày 30/12/2026 (`php -S` trên SQLite riêng, tài khoản chủ): ở 375 px hai ô giá xếp dọc, không tràn ngang; ở 1280×800 giá Lào âm báo "Giá bán Lào (₭) phải từ 0 trở lên.", giá hợp lệ lưu và còn nguyên sau khi tải lại. Quầy ở Lào chỉ kiểm bằng kiểm thử Livewire. Chưa đi lại bằng bàn phím và trình đọc màn hình.
 
+### Trang bán hàng theo nước (thẻ 6)
+
+Đã gọi kỹ năng `thiet-ke-chuc-nang` khi khảo sát. Luồng: khách mở trang, chọn nước ở nút "Nước mua hàng" cạnh bộ chọn ngôn ngữ, trang tải lại theo nước đó; thêm giỏ, chọn nơi giao theo danh sách của nước, đặt đơn. Các quyết định trợ lý tự chốt ngày 31/12/2026:
+
+- **Đọc cookie ở `NuocWeb::ma()` thay cho lớp kiểm tra yêu cầu riêng.** Yêu cầu Livewire cập nhật cũng mang cookie, nên mọi lối vào (trang, Livewire, `SoDienThoai`) đọc cùng một chỗ, ghi nhớ trong thuộc tính của yêu cầu. Nếu làm lớp kiểm tra yêu cầu thì phải gắn thêm vào đường dẫn Livewire.
+- **Nước chỉ mở trên trang web khi có cửa hàng nhận đơn trực tuyến và có danh sách nơi giao.** Thiếu danh sách tỉnh, huyện thì khách không chọn được địa chỉ, nên Lào chưa hiện ở bộ chọn cho tới khi chủ đưa danh sách. Bộ chọn ẩn khi chỉ một nước mở.
+- **Danh sách nơi giao mỗi nước một tệp** (`config/quoc-gia.php` khóa `noi_giao`: tệp, nhãn cấp 1, cấp 2, nơi mặc định). Lào: `resources/du-lieu/tinh-huyen-lao.php`, đang rỗng, dạng giống tệp Việt Nam. Nơi giao đã chọn lưu trong phiên theo từng nước (`phuong_giao`, `phuong_giao_LA`) để mã huyện Lào không bị đọc như mã phường Việt Nam.
+- **Bộ chọn dùng `details`/`summary` và nút gửi biểu mẫu**, không cần JavaScript, mở và chọn được bằng bàn phím (Enter, Tab). Đổi nước gửi `POST /quoc-gia` rồi về lại trang đang xem. Không gộp chung nút với bộ chọn ngôn ngữ như bảng trên dự tính: ở 375 px hai nút vẫn vừa một hàng.
+- **Mở thẳng sản phẩm chưa bán ở nước đang chọn** thì về trang cửa hàng kèm câu "Sản phẩm này chưa bán ở Lào.", giống cách trang đang báo sản phẩm ngừng bán. Sản phẩm không có ở nước nào vẫn báo không tìm thấy như cũ.
+- **Giỏ giữ món chưa bán** (giá `null`, không tính vào tổng), nút đặt hàng khóa kèm lý do; món ngừng bán hẳn vẫn bị bỏ khỏi giỏ như cũ. `DatHang` kiểm lại: nơi giao phải nằm trong danh sách của nước đang chọn, giá đọc theo nước đó, cửa hàng chỉ lấy trong nước đó.
+- **Chuyển đơn chỉ trong một nước:** `XuLyDonHang::cuaHangDuHang` lọc cửa hàng cùng `quoc_gia_id` với cửa hàng đang giữ đơn (lỗi thẻ 5 tìm thấy).
+- Ở nước chưa bật SePay, giỏ không hiện lựa chọn chuyển khoản QR. Dữ liệu sản phẩm cho máy tìm kiếm ghi tiền tệ theo nước đang chọn. Ô giá tự nhập ở trang cửa hàng ghi "triệu kíp" khi ở Lào.
+- **Tiếng Lào:** `lo` trong `config/ngon-ngu.php` với `'dich_may' => false`; `DichTuDong` trả nguyên văn khi nguồn hoặc đích là ngôn ngữ chỉ dịch tay. Bảng `lang/giao-dien/lo.json` có 170 chữ: chữ của trang bán hàng có trong bảng chung, thêm chữ mới của thẻ này. Bản dịch do trợ lý soạn, **cần người đọc tiếng Lào rà lại**.
+
+Đi lại trên trình duyệt ngày 31/12/2026 (máy chủ thử `php -S` trên SQLite riêng, dữ liệu mẫu, L01 bật nhận đơn, danh sách huyện Lào **giả** chỉ dùng để thử rồi trả lại tệp rỗng, tài khoản khách tạo trên SQLite đó):
+
+- 375 px: đầu trang một hàng gồm ngôn ngữ, "VN", giao diện, giỏ, tài khoản; không tràn ngang. Mở bộ chọn nước bằng Enter, Tab tới "Lào", Enter: trang tải lại, nhãn thành "LA", nơi xem là huyện thử, trang chủ chỉ có giá ₭ và cửa hàng L01.
+- Đang ở Lào mở thẳng củ sạc (chỉ bán ở Việt Nam): về trang cửa hàng, báo "Sản phẩm này chưa bán ở Lào.".
+- Về Việt Nam, thêm củ sạc và iPhone 17, đổi sang Lào ngay trên trang iPhone (giữ trang, giá 19.158.000 ₭). Giỏ: iPhone giá kíp, củ sạc "Chưa bán ở Lào", thành tiền "—", nút "Đặt hàng" khóa kèm lý do, ô địa chỉ "Tỉnh"/"Huyện", không có QR. Bỏ củ sạc, số `020 5555 1234`, đặt hàng: đơn của L01, 19.158.000 ₭, số lưu `+8562055551234`.
+- 1280×800: chọn tiếng Lào, nhãn có trong bảng hiện tiếng Lào, phần còn lại tiếng Việt, tên sản phẩm giữ nguyên; chỉ có yêu cầu `GET /ngon-ngu/bang/lo`, không có `POST /ngon-ngu/dich`.
+- Phát hiện và đã sửa: câu "Chưa bán ở Lào" dính liền tên món trong giỏ, nay xuống dòng riêng.
+- Chưa đi lại: trình đọc màn hình, chế độ tối của bảng chọn nước, danh sách tỉnh, huyện Lào thật (chưa có).
+
 ## Rủi ro và đánh đổi
 
 - [Sót một chỗ cộng tiền hoặc hiện tiền] → Kiểm thử dữ liệu hai nước cho từng lớp báo cáo. Tìm mọi chỗ gọi `sum(` trên cột tiền và mọi chỗ gọi `TienIch::tien` trong danh sách việc.
@@ -99,7 +122,7 @@ Các câu dưới đây không đổi đặc tả hay cách chia việc đã vi�
 - Ở Lào khách trả tiền bằng cách nào ngoài tiền mặt? Có quy định hóa đơn nào bắt buộc không?
 - Tỷ lệ tích và đổi điểm ở Lào bằng kíp. Chừng nào chưa có, điểm chỉ bật ở Việt Nam.
 - Dạng số điện thoại Lào cần nhận: tạm lấy di động `020` + 8 chữ số. Có cần nhận số bàn không?
-- Danh sách tỉnh, huyện của Lào để chọn địa chỉ giao: chủ cung cấp, hoặc duyệt một nguồn công khai. Thẻ trang bán hàng ở Lào chờ câu này.
+- Danh sách tỉnh, huyện của Lào để chọn địa chỉ giao: chủ cung cấp, hoặc duyệt một nguồn công khai. Thẻ 6 đã làm sẵn chỗ nạp (`resources/du-lieu/tinh-huyen-lao.php`); nạp xong thì Lào hiện ở bộ chọn nước. Mục 6.4 chờ câu này.
 - Lào có bắt lưu dữ liệu khách trên máy chủ đặt tại Lào không? Câu này ảnh hưởng tới thẻ QĐ-17, không ảnh hưởng mã.
 - Sau này có cần báo cáo gộp hai nước theo tỷ giá không? Nếu có thì thêm bảng tỷ giá ở một thay đổi khác.
 

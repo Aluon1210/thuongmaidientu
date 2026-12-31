@@ -257,6 +257,16 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 - Trạng thái đơn: *Chờ xác nhận → Đang giao → Đã giao / Giao không thành* (hoặc Hủy). Đơn ghi rõ người giao.
 - **Khách tự hủy** được đơn của mình khi cửa hàng chưa xác nhận; lý do không bắt buộc, cửa hàng được báo.
 
+### 7.0 Trang bán hàng theo nước (OpenSpec `da-quoc-gia`, thẻ 6)
+
+- **Khách chọn nước mua hàng** ở nút "Nước mua hàng" cạnh bộ chọn ngôn ngữ, đầu mọi trang. Lần đầu là Việt Nam; lựa chọn nhớ một năm trên cùng trình duyệt (cookie `quoc_gia`). Nút chỉ hiện khi có từ hai nước mở. Một nước **mở trên trang web** khi có ít nhất một cửa hàng đang nhận đơn trực tuyến **và** đã có danh sách nơi giao của nước đó. Mã nước lạ hoặc nước chưa mở thì về Việt Nam.
+- **Mọi thứ theo nước đang chọn:** giá (kèm ký hiệu ₫ hoặc ₭), danh mục, bộ lọc, hàng còn, khoảng cách và danh sách cửa hàng chỉ tính cửa hàng của nước đó. Sản phẩm chưa có giá ở nước đó không hiện; mở thẳng đường dẫn thì về trang cửa hàng kèm câu "Sản phẩm này chưa bán ở Lào.". Cửa hàng nước khác còn hàng không làm món đó thành "còn hàng".
+- **Nơi giao theo danh sách của nước:** Việt Nam chọn tỉnh, phường; Lào chọn tỉnh, huyện. Mỗi nước nhớ nơi giao riêng, đổi nước không mang nơi giao sang. Danh sách tỉnh, huyện Lào **chưa có** (đang chờ chủ cung cấp hoặc duyệt nguồn, mục 15), nên Lào chưa mở trên trang web.
+- **Giỏ hàng khi đổi nước:** giữ nguyên các món, tính lại giá theo nước mới. Món chưa bán ở nước mới ghi "Chưa bán ở Lào", không tính vào tổng, và nút đặt hàng bị khóa kèm lý do cho tới khi khách bỏ món đó.
+- **Đơn thuộc nước đang chọn:** máy chủ chỉ chọn cửa hàng giao ở nước đó, lấy giá của nước đó và từ chối nơi giao ngoài danh sách của nước đó. Tiền của đơn là tiền của nước cửa hàng giao. Ở Lào không có chuyển khoản QR (mục 2). Số điện thoại người nhận theo dạng của nước đang chọn (mục 8).
+- **Chuyển đơn chỉ trong một nước:** khi cửa hàng từ chối hoặc chuyển đơn, chỉ cửa hàng cùng nước với đơn được nhận.
+- **Tiếng Lào** có trong bộ chọn ngôn ngữ (khi bật tính năng dịch). Chữ giao diện lấy từ bảng dịch tay `lang/giao-dien/lo.json`, hiện gồm chữ của trang bán hàng; chữ chưa có bản dịch hiện tiếng Việt. Không bao giờ gửi yêu cầu dịch máy cho tiếng Lào (bộ dịch đang dùng không có tiếng Lào); tên, mô tả sản phẩm và bài viết hiện bản gốc. Bản dịch tiếng Lào do trợ lý soạn, cần người đọc tiếng Lào rà lại trước khi mở cho khách.
+
 ### 7.1 Nội dung trang web (quản lý theo kiểu WordPress)
 
 - **Biên tập trực quan:** bài viết hỗ trợ kéo thả đổi thứ tự khối, định dạng chữ, màu/tô nền, liên kết, ảnh từ kho có thay kích thước và hoàn tác/làm lại; lưu rồi mở lại giữ thứ tự và định dạng. Có xem trước được bảo vệ, SEO riêng và chuyển hướng địa chỉ cũ. Hướng dẫn thao tác và giới hạn tại [Soạn bài viết và SEO](bai-viet.md).
@@ -275,7 +285,7 @@ Hệ thống kiểm tra lại các quy tắc này lúc lưu, không chỉ dựa 
 - Nhận diện khách bằng **số điện thoại**; lưu thông tin và lịch sử mua.
 - **Số điện thoại theo nước** (khách, tài khoản, người giao máy bảo hành), mẫu số ở `config/quoc-gia.php`:
   - Việt Nam: 10 chữ số bắt đầu bằng 0. Lào: `020` và 8 chữ số (tạm lấy, chưa có nguồn xác nhận; chưa nhận số bàn).
-  - Gõ số trong nước của nơi nhập (nước của đơn vị đang làm; trang bán hàng hiện tính là Việt Nam cho tới khi khách chọn được nước) hoặc số có đầu số `+84`, `+856`. Khoảng trắng, dấu chấm, gạch nối, ngoặc được bỏ qua.
+  - Gõ số trong nước của nơi nhập (nước của đơn vị đang làm; trên trang bán hàng là nước khách đang chọn) hoặc số có đầu số `+84`, `+856`. Khoảng trắng, dấu chấm, gạch nối, ngoặc được bỏ qua.
   - Lưu: số Việt Nam dạng `0912345678`, số nước khác kèm đầu số (`+8562055551234`), nên hai nước không trùng nhau.
   - Hiện: số cùng nước người xem theo dạng trong nước (`020 5555 1234`), số khác nước kèm đầu số (`+856 20 5555 1234`).
   - Tìm theo một phần số ra cả số Lào, kể cả khi gõ dạng `020 …`.
@@ -478,7 +488,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 
 ### 13.7 Màn hình sản phẩm (23/12/2026)
 
-- **Nhập giá:** ở thẻ "Giá và biến thể", mỗi biến thể có một ô giá cho mỗi nước ("Giá bán Việt Nam (₫)", "Giá bán Lào (₭)"). Ô Lào để trống là chưa bán ở Lào. Ô "Giá Việt Nam chung cho biến thể mới" chỉ điền giá Việt Nam. Nhập từ tệp: cột "Giá bán" là giá Việt Nam; giá nước khác đặt trên trang sửa sản phẩm. Trang bán hàng hiện đọc giá Việt Nam. Tem mã vạch và cột "Giá từ" lấy giá nước của nơi đang làm (chủ ở cấp công ty thấy giá Việt Nam).
+- **Nhập giá:** ở thẻ "Giá và biến thể", mỗi biến thể có một ô giá cho mỗi nước ("Giá bán Việt Nam (₫)", "Giá bán Lào (₭)"). Ô Lào để trống là chưa bán ở Lào. Ô "Giá Việt Nam chung cho biến thể mới" chỉ điền giá Việt Nam. Nhập từ tệp: cột "Giá bán" là giá Việt Nam; giá nước khác đặt trên trang sửa sản phẩm. Trang bán hàng đọc giá của nước khách đang chọn (mục 7.0). Tem mã vạch và cột "Giá từ" lấy giá nước của nơi đang làm (chủ ở cấp công ty thấy giá Việt Nam).
 - **Mục "Hàng hóa" trong `/admin`:** Sản phẩm (kèm biến thể, giá, đăng web và hẹn giờ theo giờ Việt Nam), Nhóm hàng (hai cấp), Kho ảnh, Album ảnh.
 - **Ai làm được gì:** xem thì cần quyền xem; sửa, xóa thì cần quyền tương ứng **và** phải đang làm ở đơn vị gốc; tạo thì theo mục 4. Nhập tồn đầu kỳ là quyền riêng, chủ cấp ở trang Vai trò, thẻ "Custom Permissions". Vai trò mẫu Thủ kho và Quản lý được xem và tạo sản phẩm; Quản lý thêm quyền chọn hàng vào cửa hàng.
 - **Không xóa được:** biến thể đã lưu (chỉ tắt "Đang bán"), sản phẩm đã có tồn kho hoặc chứng từ, nhóm còn sản phẩm hoặc nhóm con, ảnh đang dùng.
@@ -542,6 +552,7 @@ Chưa kiểm chứng được chính sách nội bộ của họ. Cách giải t
 | Thuế suất | Kế toán xác nhận thuế suất của từng nhóm mặt hàng (mặc định `10`, hàng giảm thuế `8`) | Giai đoạn 2, khi nhập sản phẩm |
 | Hóa đơn điện tử bắt buộc | Kế toán xác nhận có phải xuất cho mọi lần bán không | Trước giai đoạn 4 |
 | Số điện thoại Lào | Dạng cần nhận (tạm lấy `020` và 8 chữ số) và có nhận số bàn không; cách lưu và hiện đã chốt ở mục 8 | Trước khi mở cửa hàng ở Lào |
+| Tỉnh, huyện Lào | Danh sách tỉnh, huyện kèm tọa độ trung tâm để khách chọn nơi giao: chủ cung cấp hoặc duyệt một nguồn công khai. Nạp vào `resources/du-lieu/tinh-huyen-lao.php` (dạng ghi ở đầu tệp) là Lào mở trên trang web | Trước khi mở trang web ở Lào |
 
 ---
 

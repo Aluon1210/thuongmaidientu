@@ -4,6 +4,8 @@ use App\Modules\DonTrucTuyen\Livewire\TrangMuaHang;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\DonTrucTuyen\Support\GioHang;
 use App\Modules\DonTrucTuyen\Support\LocSanPham;
+use App\Modules\DonTrucTuyen\Support\NuocWeb;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use App\Modules\NoiDung\Actions\GuiDanhGia;
 use App\Modules\NoiDung\Support\TheSeo;
 use Illuminate\Support\Facades\Auth;
@@ -43,6 +45,11 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
     public function mount(string $duongDan): void
     {
         $this->duongDan = $duongDan;
+        // Dang ban o nuoc khac ma chua co gia o nuoc khach chon: bao ro thay vi 404.
+        $bienThe = fn (bool $giu) => DanhMucWeb::bienTheDangBan($giu)->where('san_pham.duong_dan', $duongDan)->exists();
+        if (! $bienThe(false) && $bienThe(true)) {
+            throw new HttpResponseException(redirect()->route('cua-hang')->with('khong_con_ban', 'Sản phẩm này chưa bán ở '.NuocWeb::ten().'.'));
+        }
         // Ma phien ban khong thuoc san pham nay thi ve phien ban mac dinh.
         $this->bt = (string) $this->dangChon['id'];
     }
@@ -203,7 +210,7 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
         $diaChi = TheSeo::diaChi('san-pham', $this->duongDan);
         $seo = TheSeo::trang(
             $ct['seo']['tieuDe'] ?: $sp['ten'],
-            $ct['seo']['moTa'] ?: TheSeo::moTa($ct['moTa']) ?? $sp['ten'].' giá từ '.number_format($sp['gia'], 0, ',', '.').'đ, đã gồm thuế GTGT.',
+            $ct['seo']['moTa'] ?: TheSeo::moTa($ct['moTa']) ?? $sp['ten'].' giá từ '.\App\Modules\DonTrucTuyen\Support\NuocWeb::tien($sp['gia']).', đã gồm thuế GTGT.',
             $diaChi,
             $anh['url'] ?? null,
             'product',
@@ -232,7 +239,7 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
         ->map(fn ($c) => ['c' => $c, 'km' => \App\Modules\Nen\Support\TienIch::kmGiua($this->noiGiao['vi_do'], $this->noiGiao['kinh_do'], $c), 'con' => in_array($c->id, $chon['kho'], true)])
         ->sortBy(fn (array $d) => $d['km'] ?? INF)
         ->values();
-    $gia = \App\Modules\Nen\Support\TienIch::tien($chon['gia']);
+    $gia = \App\Modules\DonTrucTuyen\Support\NuocWeb::tien($chon['gia']);
 @endphp
 
 <div x-data="{ dinh: false }">
@@ -325,7 +332,7 @@ new #[Layout('layouts::cua-hang')] class extends TrangMuaHang
                                 <button type="button" wire:key="chon-{{ $loop->parent->index }}-{{ $loop->index }}" wire:click="$set('bt', '{{ $l['id'] }}')" aria-pressed="{{ $l['chon'] ? 'true' : 'false' }}">
                                     <span>{{ $l['nhan'] }}</span>
                                     @if ($khacGia)
-                                        <small class="so">{{ \App\Modules\Nen\Support\TienIch::tien($l['gia']) }}</small>
+                                        <small class="so">{{ \App\Modules\DonTrucTuyen\Support\NuocWeb::tien($l['gia']) }}</small>
                                     @endif
                                 </button>
                             @endforeach

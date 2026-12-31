@@ -737,7 +737,7 @@ Hai đường dẫn công khai, không cần đăng nhập, qua lớp kiểm tra
 
 #### `GET /ngon-ngu` (`ngon-ngu.danh-sach`)
 
-- **Kết quả `200`:** `{"san_sang": bool, "ngon_ngu": [{"ma", "ten", "nhan", "dich_may"}]}`. Liệt kê `vi` (luôn đứng đầu) và các ngôn ngữ trong cấu hình có tệp bảng dịch `lang/giao-dien/<mã>.json`. `dich_may` cho biết bộ dịch có mô hình từ tiếng Việt sang ngôn ngữ đó; `false` thì trang chỉ dịch nhãn theo bảng, đoạn dài giữ tiếng Việt. Mất kết nối hoặc địa chỉ không phải nội bộ: vẫn liệt kê ngôn ngữ có bảng, với `dich_may: false`. Tắt cờ hoặc chưa có bảng nào: chỉ có `vi`, `san_sang: false`.
+- **Kết quả `200`:** `{"san_sang": bool, "ngon_ngu": [{"ma", "ten", "nhan", "dich_may"}]}`. Liệt kê `vi` (luôn đứng đầu) và các ngôn ngữ trong cấu hình có tệp bảng dịch `lang/giao-dien/<mã>.json`. `dich_may` cho biết bộ dịch có mô hình từ tiếng Việt sang ngôn ngữ đó; `false` thì trang chỉ dịch nhãn theo bảng, đoạn dài giữ tiếng Việt. Ngôn ngữ khai `'dich_may' => false` trong cấu hình (tiếng Lào `lo`) luôn có `dich_may: false`, kể cả khi bộ dịch báo có mô hình. Mất kết nối hoặc địa chỉ không phải nội bộ: vẫn liệt kê ngôn ngữ có bảng, với `dich_may: false`. Tắt cờ hoặc chưa có bảng nào: chỉ có `vi`, `san_sang: false`.
 
 #### `GET /ngon-ngu/bang/{ma}` (`ngon-ngu.bang`)
 
@@ -750,8 +750,19 @@ Hai đường dẫn công khai, không cần đăng nhập, qua lớp kiểm tra
 #### `POST /ngon-ngu/dich` (`ngon-ngu.dich`)
 
 - **Đầu vào:** `ngon_ngu_nguon`, `ngon_ngu` (mã trong `config/ngon-ngu.php`, `zh-Hant` ứng với mã dịch `zt`); `doan`: 1–30 phần tử `{"ma", "noi_dung"}`, `ma` không trùng, chỉ chữ số, `-`, `_`, tối đa 64; `noi_dung` tối đa 1.000 ký tự, tổng 4.000. Cần mã chống giả mạo (`X-CSRF-TOKEN`).
-- **Kết quả `200`:** `{"ngon_ngu": "<mã>", "ban_dich": [{"ma", "noi_dung"}]}` cùng thứ tự đầu vào. Nguồn trùng đích thì trả lại nguyên văn, không gọi bộ dịch. Bản dịch lưu đệm 1 giờ theo phiên, người dùng và đơn vị đang chọn, không dùng chung giữa các tài khoản.
+- **Kết quả `200`:** `{"ngon_ngu": "<mã>", "ban_dich": [{"ma", "noi_dung"}]}` cùng thứ tự đầu vào. Nguồn trùng đích, hoặc nguồn hay đích là ngôn ngữ chỉ dịch tay (`lo`), thì trả lại nguyên văn, không gọi bộ dịch, kể cả khi tắt cờ. Bản dịch lưu đệm 1 giờ theo phiên, người dùng và đơn vị đang chọn, không dùng chung giữa các tài khoản.
 - **Lỗi:** `419` thiếu mã chống giả mạo; `422` sai đầu vào hoặc ngôn ngữ chưa có mô hình; `429` quá giới hạn hoặc quá 2 lượt dịch cùng lúc (`Retry-After: 5`); `502` bộ dịch trả thiếu hoặc sai bản dịch; `503` tắt cờ, chưa cấu hình địa chỉ nội bộ hoặc mất kết nối. Câu lỗi tiếng Việt, không lộ địa chỉ bộ dịch; không theo chuyển hướng.
+
+### Chọn nước mua hàng (OpenSpec `da-quoc-gia`, thẻ 6)
+
+**Trạng thái:** đã giao, 31/12/2026. Nơi gọi: `resources/views/components/chon-nuoc.blade.php` (biểu mẫu thường trong đầu trang cửa hàng, không cần JavaScript).
+
+#### `POST /quoc-gia` (`quoc-gia.chon`)
+
+- **Lớp kiểm tra yêu cầu:** nhóm `web` (mã chống giả mạo), `throttle:60,1`. Không cần đăng nhập.
+- **Đầu vào:** `ma`: mã nước trong `config/quoc-gia.php`.
+- **Kết quả:** chuyển hướng về trang trước (không có thì trang chủ), kèm cookie `quoc_gia` (mã hóa như mọi cookie của Laravel, giữ 1 năm). Mã lạ hoặc nước chưa mở (`NuocWeb::danhSach()`: có cửa hàng nhận đơn trực tuyến và có danh sách nơi giao) thì cookie là `VN`. Không trả lỗi kiểm tra.
+- **Đọc lại:** `App\Modules\DonTrucTuyen\Support\NuocWeb::ma()` đọc cookie một lần mỗi yêu cầu (kể cả yêu cầu Livewire cập nhật), giá trị lạ hoặc nước chưa mở thành `VN`. `DanhMucWeb`, `LocSanPham`, `NoiGiao`, `TinhPhuong`, `GioHang`, `DatHang` và `SoDienThoai::maNuocDangLam()` (khi người dùng không có đơn vị đang làm) dùng giá trị này.
 
 ### BC-12 · Kỳ theo tuần, số bán theo biến thể, giá trị tồn
 

@@ -7,6 +7,8 @@ use App\Modules\DonTrucTuyen\Models\DonHang;
 use App\Modules\DonTrucTuyen\Notifications\ThuTinhTrangDon;
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\DonTrucTuyen\Support\GiuHang;
+use App\Modules\DonTrucTuyen\Support\NuocWeb;
+use App\Modules\DonTrucTuyen\Support\TinhPhuong;
 use App\Modules\KhachHang\Actions\KhachTheoSo;
 use App\Modules\Nen\Models\OrgUnit;
 use App\Modules\Nen\Models\User;
@@ -23,6 +25,7 @@ use Throwable;
 
 /**
  * Tao don truc tuyen thu ho tu gio hang (thiet ke: mua-hang-va-tai-khoan-khach).
+ * Don thuoc nuoc khach dang chon (NuocWeb): gia, cua hang giao va noi giao deu cua nuoc do, kiem lai o day.
  * Gia, gia von, thue suat doc lai tu co so du lieu. Khong tru ton kho: cua hang xac nhan moi tru; don cho xac nhan giu hang (GiuHang).
  * Dat xong thi bao cua hang duoc gan va gui thu cho khach. Tra bang QR (the WEB-03) thi doi tien ve
  * (ChotDonChoTraTien) roi moi bao.
@@ -103,9 +106,14 @@ class DatHang
      */
     private function tao(User $khach, array $gio, float $viDo, float $kinhDo, array $nguoiNhan, int $tongDaXem, bool $traQr): int
     {
+        if (TinhPhuong::ganNhat($viDo, $kinhDo) === null) {
+            $this->tuChoi('Nơi giao không thuộc '.NuocWeb::ten().'. Chọn lại nơi giao.');
+        }
+
+        // Gia cua nuoc dang chon; mon chua co gia o nuoc nay bi loai nhu mon ngung ban.
         $bienThe = DanhMucWeb::bienTheDangBan()->whereIn('bien_the.id', array_keys($gio))->get()->keyBy('id');
         if ($bienThe->count() !== count($gio)) {
-            $this->tuChoi('Một món trong giỏ không còn bán. Kiểm tra lại giỏ rồi đặt lại.');
+            $this->tuChoi('Một món trong giỏ không còn bán ở '.NuocWeb::ten().'. Kiểm tra lại giỏ rồi đặt lại.');
         }
 
         $tong = 0;
@@ -196,7 +204,7 @@ class DatHang
     public function timCuaHang(array $gio, float $viDo, float $kinhDo, bool $khoa = false): ?array
     {
         $banKinh = DanhMucWeb::banKinhGiao();
-        $km = OrgUnit::query()->nhanDonWeb()->toBase()
+        $km = OrgUnit::query()->nhanDonWeb()->where('quoc_gia_id', NuocWeb::id())->toBase()
             ->get(['id', 'latitude', 'longitude'])
             ->map(fn (\stdClass $c): array => ['id' => (int) $c->id, 'km' => TienIch::kmGiua($viDo, $kinhDo, $c)])
             ->filter(fn (array $c): bool => $c['km'] !== null && $c['km'] < $banKinh)

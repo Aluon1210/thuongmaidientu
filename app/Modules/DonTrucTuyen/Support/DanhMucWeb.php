@@ -86,13 +86,13 @@ final class DanhMucWeb
     }
 
     /**
-     * Menu va cua hang dang nhan don web. Hai truy van nho nen khong dem.
+     * Menu va cua hang dang nhan don web o nuoc khach dang chon. Hai truy van nho nen khong dem.
      *
      * @return array{nhom: array<string, array<string, mixed>>, cuaHang: array<int, \stdClass>}
      */
     public static function khung(): array
     {
-        $cuaHang = OrgUnit::query()->nhanDonWeb()->toBase()
+        $cuaHang = OrgUnit::query()->nhanDonWeb()->where('quoc_gia_id', NuocWeb::id())->toBase()
             ->get(['id', 'code', 'name', 'address', 'phone', 'latitude', 'longitude'])
             ->keyBy('id')
             ->all();
@@ -114,8 +114,7 @@ final class DanhMucWeb
         }
         $nhomTheoId = self::dongNhom()->keyBy('id')->all();
 
-        // Trang web van doc gia Viet Nam (trang ban hang theo nuoc la the 6).
-        $bienThe = GiaBanTheoNuoc::noi(DB::table('bien_the'), GiaBanTheoNuoc::idNuoc())
+        $bienThe = GiaBanTheoNuoc::noi(DB::table('bien_the'), NuocWeb::id())
             ->where('dang_hoat_dong', true)
             ->whereIn('san_pham_id', $id)
             ->orderBy('bien_the.id')
@@ -275,8 +274,8 @@ final class DanhMucWeb
     public static function nho(string $ten, Closure $tinh): mixed
     {
         $csdl = DB::getDatabaseName();
-        // Kem ban kinh va ngay: doi cai dat hay sang ngay cua hang mo thi dem lai ngay.
-        $phienBan = Cache::get('danh-muc:phien-ban:'.$csdl, '0').':'.self::banKinhGiao().':'.now('Asia/Ho_Chi_Minh')->toDateString();
+        // Kem ban kinh va ngay: doi cai dat hay sang ngay cua hang mo thi dem lai ngay. Kem nuoc: gia, cua hang moi nuoc mot khac.
+        $phienBan = Cache::get('danh-muc:phien-ban:'.$csdl, '0').':'.self::banKinhGiao().':'.now('Asia/Ho_Chi_Minh')->toDateString().':'.NuocWeb::ma();
 
         return Cache::remember('danh-muc:'.md5(base_path().$csdl).":$phienBan:$ten", self::hanDem(...), $tinh);
     }
@@ -326,7 +325,7 @@ final class DanhMucWeb
             return null;
         }
 
-        $bienThe = GiaBanTheoNuoc::noi(DB::table('bien_the'), GiaBanTheoNuoc::idNuoc())
+        $bienThe = GiaBanTheoNuoc::noi(DB::table('bien_the'), NuocWeb::id())
             ->where('san_pham_id', $sp->id)->where('dang_hoat_dong', true)->orderBy('bien_the.id')
             ->get(['bien_the.id', 'thuoc_tinh_1', 'thuoc_tinh_2', 'gia_ban', 'anh_id']);
         if ($bienThe->isEmpty()) {
@@ -390,10 +389,13 @@ final class DanhMucWeb
             ->where('san_pham.dang_hoat_dong', true);
     }
 
-    /** Bien the khach dat duoc, kem thong tin san pham can de hien va ghi don. */
-    public static function bienTheDangBan(): Builder
+    /**
+     * Bien the khach dat duoc o nuoc dang chon, kem thong tin san pham can de hien va ghi don.
+     * $giuChuaCoGia: giu ca bien the chua ban o nuoc nay (gia_ban null), de gio hang danh dau thay vi bo.
+     */
+    public static function bienTheDangBan(bool $giuChuaCoGia = false): Builder
     {
-        return GiaBanTheoNuoc::noi(self::sanPhamDangBan()->join('bien_the', 'bien_the.san_pham_id', '=', 'san_pham.id'), GiaBanTheoNuoc::idNuoc())
+        return GiaBanTheoNuoc::noi(self::sanPhamDangBan()->join('bien_the', 'bien_the.san_pham_id', '=', 'san_pham.id'), NuocWeb::id(), $giuChuaCoGia)
             ->where('bien_the.dang_hoat_dong', true)
             ->select(['bien_the.id', 'gia_ban_theo_nuoc.gia_ban', 'bien_the.thuoc_tinh_1', 'bien_the.thuoc_tinh_2', 'san_pham.ten', 'san_pham.duong_dan', 'san_pham.so_thang_bao_hanh', 'san_pham.thue_suat']);
     }

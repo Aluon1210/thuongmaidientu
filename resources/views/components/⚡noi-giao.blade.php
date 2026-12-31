@@ -2,6 +2,7 @@
 
 use App\Modules\DonTrucTuyen\Support\DanhMucWeb;
 use App\Modules\DonTrucTuyen\Support\NoiGiao;
+use App\Modules\DonTrucTuyen\Support\NuocWeb;
 use App\Modules\DonTrucTuyen\Support\TinhPhuong;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
@@ -42,7 +43,7 @@ new class extends Component {
     {
         $gan = TinhPhuong::ganNhat($viDo, $kinhDo);
         if ($gan === null) {
-            $this->thongBao = 'Vị trí của bạn nằm ngoài Việt Nam. Chọn tỉnh và phường nhận hàng.';
+            $this->thongBao = 'Vị trí của bạn nằm ngoài '.NuocWeb::ten().'. Chọn '.TinhPhuong::cauHinh()['goi_tat'].' nhận hàng.';
 
             return;
         }
@@ -67,12 +68,21 @@ new class extends Component {
         $this->phuong = (string) ($noi['ma'] ?? '');
     }
 
+    /** @return array{string, string, string} nhan cap 1, cap 2 va goi tat cua nuoc dang chon */
+    private function cap(): array
+    {
+        $cauHinh = TinhPhuong::cauHinh();
+
+        return [$cauHinh['cap_1'], $cauHinh['cap_2'], $cauHinh['goi_tat']];
+    }
+
     public function with(): array
     {
         return [
             'noi' => NoiGiao::daChon(),
             'dangXem' => NoiGiao::lay(),
-            'hoiLai' => ! $this->gon && ! session()->exists('phuong_giao'),
+            'hoiLai' => ! $this->gon && ! session()->exists(NoiGiao::khoa()),
+            'cap' => $this->cap(),
             'ngoaiVung' => NoiGiao::ngoaiVung(),
         ];
     }
@@ -97,13 +107,13 @@ new class extends Component {
             loi: '', cho: false,
             tim() {
                 this.loi = '';
-                if (! navigator.geolocation) { this.loi = 'Trình duyệt không lấy được vị trí. Chọn tỉnh và phường là đủ.'; return; }
+                if (! navigator.geolocation) { this.loi = 'Trình duyệt không lấy được vị trí. Chọn {{ $cap[2] }} là đủ.'; return; }
                 this.cho = true;
                 navigator.geolocation.getCurrentPosition(
                     (p) => $wire.dungViTri(p.coords.latitude, p.coords.longitude).finally(() => this.cho = false),
                     (e) => {
                         this.cho = false;
-                        this.loi = e.code === 1 ? 'Trình duyệt không cho biết vị trí. Chọn tỉnh và phường là đủ.' : 'Chưa lấy được vị trí. Thử lại, hoặc chọn tỉnh và phường.';
+                        this.loi = e.code === 1 ? 'Trình duyệt không cho biết vị trí. Chọn {{ $cap[2] }} là đủ.' : 'Chưa lấy được vị trí. Thử lại, hoặc chọn {{ $cap[2] }}.';
                     },
                     { timeout: 10000, maximumAge: 600000 },
                 );
@@ -117,18 +127,18 @@ new class extends Component {
             <svg class="bt" aria-hidden="true"><use href="#i-ghim"/></svg><span x-text="cho ? 'Đang tìm vị trí…' : 'Dùng vị trí của tôi'">Dùng vị trí của tôi</span>
         </button>
         <label class="o">
-            <span>Tỉnh, thành phố</span>
+            <span>{{ $cap[0] }}</span>
             <select wire:model.live="tinh">
-                <option value="">Chọn tỉnh, thành phố</option>
+                <option value="">Chọn {{ Str::lcfirst($cap[0]) }}</option>
                 @foreach (TinhPhuong::tinh() as $ma => $ten)
                     <option value="{{ $ma }}">{{ $ten }}</option>
                 @endforeach
             </select>
         </label>
         <label class="o">
-            <span>Phường, xã</span>
+            <span>{{ $cap[1] }}</span>
             <select wire:model.live="phuong" wire:key="phuong-{{ $tinh }}" @disabled($tinh === '')>
-                <option value="">Chọn phường, xã</option>
+                <option value="">Chọn {{ Str::lcfirst($cap[1]) }}</option>
                 {{-- Ten truoc, loai sau, de go chu dau la nhay toi dung cho. --}}
                 @foreach (TinhPhuong::phuong((int) $tinh) as $ma => $ten)
                     <option value="{{ $ma }}">{{ preg_replace('/^(Phường|Xã|Đặc khu) (.+)$/u', '$2 ($1)', $ten) }}</option>

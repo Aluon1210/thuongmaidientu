@@ -67,6 +67,20 @@ class NgonNguTest extends TestCase
         $this->postJson('/ngon-ngu/dich', $this->duLieu())->assertStatus(503);
     }
 
+    public function test_tieng_lao_chi_dung_bang_dich_tay_khong_goi_may_dich(): void
+    {
+        // Ke ca khi bo dich bao co duong dich sang lo, tieng Lao van khong dich may (OpenSpec da-quoc-gia, the 6).
+        $this->thuMucBang(['en.json' => '{}', 'lo.json' => '{"Giỏ hàng": "ກະຕ່າສິນຄ້າ"}']);
+        $this->giaLap(['*/languages' => Http::response([['code' => 'vi', 'targets' => ['en', 'lo']]])]);
+        $this->assertSame(['vi' => false, 'en' => true, 'lo' => false], collect($this->getJson('/ngon-ngu')->assertOk()->json('ngon_ngu'))->pluck('dich_may', 'ma')->all());
+        $this->getJson('/ngon-ngu/bang/lo')->assertOk()->assertJsonPath('bang', ['Giỏ hàng' => 'ກະຕ່າສິນຄ້າ']);
+
+        // Chu khong co trong bang giu nguyen tieng Viet, khong gui yeu cau dich nao.
+        $this->postJson('/ngon-ngu/dich', $this->duLieu(['ngon_ngu' => 'lo']))->assertOk()
+            ->assertJsonPath('ban_dich.0.noi_dung', 'Thêm vào giỏ hàng');
+        Http::assertNotSent(fn ($request): bool => str_ends_with($request->url(), '/translate'));
+    }
+
     public function test_chua_co_bang_nao_chi_con_tieng_viet(): void
     {
         $this->thuMucBang([]);
@@ -286,9 +300,10 @@ class NgonNguTest extends TestCase
             }
             $bang = $dich->bang($ma);
             $this->assertNotNull($bang, "Thieu bang {$ma}");
-            $this->assertGreaterThan(800, count($bang['bang']), "Bang {$ma} qua it muc");
+            // Ngon ngu chi dich tay (tieng Lao) chi gom chu trang ban hang.
+            $this->assertGreaterThan(config("ngon-ngu.ngon_ngu.{$ma}.dich_may", true) ? 800 : 150, count($bang['bang']), "Bang {$ma} qua it muc");
             $this->assertSame('Cart', $dich->bang('en')['bang']['Giỏ hàng']);
         }
-        $this->getJson('/ngon-ngu')->assertOk()->assertJsonCount(15, 'ngon_ngu');
+        $this->getJson('/ngon-ngu')->assertOk()->assertJsonCount(16, 'ngon_ngu');
     }
 }

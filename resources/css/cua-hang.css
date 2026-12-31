@@ -109,6 +109,17 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .dau-trang__lien-ket > a:hover, .giao-dien:hover, .dau-trang .nn .nn__nut:hover { background: var(--giay); }
 .dau-trang__lien-ket > .nn { padding: 0; color: inherit; }
 .dau-trang .nn .nn__nut { min-height: 44px; border-color: transparent; border-radius: 12px; background: transparent; }
+/* Bo chon nuoc: details goc cua trinh duyet nen mo, dong bang ban phim san co. */
+.dau-trang__lien-ket > .chon-nuoc { position: relative; padding: 0; }
+.chon-nuoc summary { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 12px; cursor: pointer; list-style: none; }
+.chon-nuoc summary::-webkit-details-marker { display: none; }
+.chon-nuoc summary:hover, .chon-nuoc[open] summary { background: var(--giay); }
+.chon-nuoc summary:focus-visible, .chon-nuoc button:focus-visible { outline: 2px solid var(--cherry); outline-offset: -2px; }
+.chon-nuoc__bang { position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; display: grid; gap: 2px; width: 220px; padding: 6px; border: 1px solid var(--vien); border-radius: 14px; background: var(--mat); box-shadow: 0 15px 40px #19385726; white-space: normal; }
+.chon-nuoc__bang button { min-height: 44px; padding: 8px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--muc); font: inherit; text-align: start; cursor: pointer; }
+.chon-nuoc__bang button:hover { background: var(--giay); }
+.chon-nuoc__bang button[aria-pressed="true"] { font-weight: 600; background: var(--giay); }
+.chon-nuoc__tieu-de, .chon-nuoc__goi-y { margin: 0; padding: 6px 12px; font-size: 12px; font-weight: 400; color: var(--muc-3); }
 /* Nut doi giao dien: o chon cua trinh duyet nam trong suot tren bieu tuong. */
 .dau-trang__lien-ket > .giao-dien { position: relative; flex: none; justify-content: center; width: 44px; height: 44px; padding: 0; }
 .giao-dien:focus-within { outline: 2px solid var(--cherry); outline-offset: -2px; }
@@ -299,6 +310,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   .dau-trang__lien-ket > .lien-ket-tin { display: none; }
   .noi-giao--gon { order: 2; flex-basis: 100%; }
   .dau-trang .nn__nut { width: 44px; padding: 0; }
+  .chon-nuoc summary { padding: 0 6px; gap: 2px; }
+  .chon-nuoc summary .bt { display: none; }
   .dau-trang .nn__nut [data-nn-ma], .dau-trang .nn__mui-ten { display: none; }
   .dau-thu .dau-trang { margin-bottom: var(--dau-bu); }
   .dau-thu .dau-trang .vi-tri, .dau-thu .dau-trang .tim { display: none; }
@@ -341,7 +354,7 @@ div.thong-bao button { flex: none; display: grid; place-items: center; width: 32
 .ds-dong li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--vien); }
 .ds-dong li:first-child { padding-top: 0; }
 .ds-dong li:last-child { border-bottom: 0; padding-bottom: 0; }
-.ds-dong .thieu { display: block; }
+.ds-dong .thieu, .ds-dong .chua-ban { display: block; }
 .thong-bao .hoan-tac { width: auto; padding: 0 12px; border-radius: 999px; font-weight: 600; text-decoration: underline; }
 .so-luong { display: flex; align-items: center; gap: 10px; }
 .so-luong button:disabled { opacity: .35; cursor: not-allowed; }

@@ -137,7 +137,7 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
         $tu = $this->docTrieu($this->tuNhap);
         $den = $this->docTrieu($this->denNhap);
         if ($tu === false || $den === false) {
-            $this->addError('gia', 'Nhập số triệu đồng từ 0 đến 1000, ví dụ 5 hoặc 7,5.');
+            $this->addError('gia', 'Nhập số triệu '.\App\Modules\DonTrucTuyen\Support\NuocWeb::tenTien().' từ 0 đến 1000, ví dụ 5 hoặc 7,5.');
 
             return;
         }
@@ -489,10 +489,10 @@ new #[Layout('layouts::cua-hang')] #[Title('Sản phẩm')] class extends TrangM
                             </fieldset>
                             @if ($nl['khoa'] === 'gia')
                                 <form class="gia-tu-chon" wire:submit="apDungGia">
-                                    <label><span class="an-chu">Giá từ, triệu đồng</span><input wire:model="tuNhap" inputmode="decimal" placeholder="Từ" aria-describedby="goi-y-gia"></label>
-                                    <label><span class="an-chu">Giá đến, triệu đồng</span><input wire:model="denNhap" inputmode="decimal" placeholder="Đến" aria-describedby="goi-y-gia"></label>
+                                    <label><span class="an-chu">Giá từ, triệu {{ \App\Modules\DonTrucTuyen\Support\NuocWeb::tenTien() }}</span><input wire:model="tuNhap" inputmode="decimal" placeholder="Từ" aria-describedby="goi-y-gia"></label>
+                                    <label><span class="an-chu">Giá đến, triệu {{ \App\Modules\DonTrucTuyen\Support\NuocWeb::tenTien() }}</span><input wire:model="denNhap" inputmode="decimal" placeholder="Đến" aria-describedby="goi-y-gia"></label>
                                     <button type="submit" class="nut nut-toi">Áp dụng</button>
-                                    <small id="goi-y-gia">Đơn vị: triệu đồng</small>
+                                    <small id="goi-y-gia">Đơn vị: triệu {{ \App\Modules\DonTrucTuyen\Support\NuocWeb::tenTien() }}</small>
                                     @error('gia')
                                         <small class="loi" role="alert">{{ $message }}</small>
                                     @enderror

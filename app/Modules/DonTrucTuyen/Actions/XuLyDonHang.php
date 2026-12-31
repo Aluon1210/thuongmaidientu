@@ -343,6 +343,7 @@ class XuLyDonHang
     }
 
     /**
+     * Cua hang cung nuoc voi don, du hang va trong ban kinh giao.
      * Do tu khu vuc khach chon; don cu chua ghi thi do tu cua hang dang giu; khong co diem do thi khong cua hang nao.
      *
      * @param  int|null  $chi  chi xet cua hang nay, doc ton co khoa; dung trong giao dich chuyen don
@@ -373,6 +374,8 @@ class XuLyDonHang
 
         return array_values(OrgUnit::query()
             ->nhanDonWeb()
+            // Don khong sang nuoc khac: gia va tien te cua don la cua nuoc dang giu don.
+            ->where('quoc_gia_id', $don->donVi->quoc_gia_id)
             ->whereKey($du)
             // Da tu choi thi khong bao gio nhan lai don nay, ke ca chuyen tay.
             ->whereKeyNot([$don->don_vi_id, ...$daTuChoi])
