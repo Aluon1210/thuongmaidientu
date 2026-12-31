@@ -32,6 +32,9 @@ Route::post('quoc-gia', ChonNuocController::class)->middleware('throttle:60,1')-
 // Gio hang mo cho moi nguoi; dat hang moi can dang nhap va xac nhan email (kiem tra trong trang).
 Route::livewire('gio-hang', 'pages::gio-hang')->name('gio-hang');
 
+// Recap 2026 (OpenSpec tong-ket-nam-2026): mo cho moi nguoi trong mua, ngoai mua thi 404; so lieu chi hien khi da dang nhap.
+Route::livewire('tong-ket-nam', 'pages::tong-ket-nam')->name('tong-ket-nam');
+
 // Bao tien ve tu ngan hang (the QUAY-16): khong co phien, xac thuc bang chu ky; chua dat khoa thi tat.
 Route::post('tien-ve/thong-bao', BaoTienVeController::class)->middleware('throttle:60,1')->name('tien-ve.thong-bao');
 

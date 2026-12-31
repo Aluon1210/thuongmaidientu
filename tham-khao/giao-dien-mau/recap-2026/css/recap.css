@@ -180,7 +180,7 @@ html.trong-dien, .trong-dien body { background: #8fd3f7; }
 /* Moi thanh gia cung mot ti le: do dai toi da nhu nhau o hang nhat va cac hang sau. */
 .bang-vang { --toi-da: calc(100vw - 130px); display: grid; gap: 4px; margin-top: 26px; }
 .bang-vang li { display: grid; grid-template-columns: 74px minmax(0, 1fr); column-gap: 16px; align-items: center; padding: 14px 0; }
-.bang-vang__anh { grid-row: span 2; display: grid; place-items: center; aspect-ratio: 1; } .bang-vang__anh img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.bang-vang__anh { grid-row: span 2; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; aspect-ratio: 1; } .bang-vang__anh img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
 .bang-vang__chu { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: end; }
 .bang-vang__hang { grid-column: 1 / -1; font: 700 17px/1.2 var(--rx-tieu-de); color: #96500a; }
 .bang-vang h3 { font-size: 15px; font-weight: 500; line-height: 1.35; } .bang-vang__gia { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }

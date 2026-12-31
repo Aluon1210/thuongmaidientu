@@ -104,6 +104,10 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .tim .bt { color: var(--muc-3); }
 .tim input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font-size: 15px; }
 .tim input::placeholder { color: var(--muc-3); }
+/* Nut Recap 2026, chi co trong mua Tet (TongKetNam::dangMo). Mau xuan co dinh o ca hai giao dien. */
+.menu-recap { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 999px; background: linear-gradient(100deg, #ffe08a, #ffc3d1); color: #6d1633; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.menu-recap svg { width: 22px; height: 22px; color: #e0416c; }
+.menu-recap:hover { background: linear-gradient(100deg, #ffd666, #ffb0c3); }
 .dau-trang__lien-ket { display: flex; align-items: center; gap: 4px; margin-left: auto; }
 .dau-trang__lien-ket > * { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 12px; font-size: 14px; font-weight: 500; white-space: nowrap; }
 .dau-trang__lien-ket > a:hover, .giao-dien:hover, .dau-trang .nn .nn__nut:hover { background: var(--giay); }
@@ -309,12 +313,13 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   .dau-trang__lien-ket > * { justify-content: center; min-width: 44px; min-height: 44px; padding: 0; }
   .dau-trang__lien-ket > .lien-ket-tin { display: none; }
   .noi-giao--gon { order: 2; flex-basis: 100%; }
+  .menu-recap { order: 3; flex-basis: 100%; }
   .dau-trang .nn__nut { width: 44px; padding: 0; }
   .chon-nuoc summary { padding: 0 6px; gap: 2px; }
   .chon-nuoc summary .bt { display: none; }
   .dau-trang .nn__nut [data-nn-ma], .dau-trang .nn__mui-ten { display: none; }
   .dau-thu .dau-trang { margin-bottom: var(--dau-bu); }
-  .dau-thu .dau-trang .vi-tri, .dau-thu .dau-trang .tim { display: none; }
+  .dau-thu .dau-trang :is(.vi-tri, .tim, .menu-recap) { display: none; }
   .gio { position: relative; }
   .gio__so { position: absolute; top: 2px; right: 0; }
   .chan-trang .chan-trang__tin { display: flex; }

@@ -23,6 +23,8 @@ export default defineConfig({
                 'resources/js/filament/keo-tha-khoi.js',
                 'resources/js/quet-ho.js',
                 'resources/css/filament/bai-viet.css',
+                'resources/css/tong-ket-nam.css',
+                'resources/js/tong-ket-nam/ung-dung.js',
             ],
             refresh: true,
             fonts: [
@@ -35,6 +37,12 @@ export default defineConfig({
                 }),
                 google('Bricolage Grotesque', {
                     weights: [500, 600, 700],
+                    subsets: ['latin', 'latin-ext', 'vietnamese'],
+                    preload: false,
+                }),
+                // Chi trang Recap 2026 dung.
+                google('Phudu', {
+                    weights: [600, 700, 800],
                     subsets: ['latin', 'latin-ext', 'vietnamese'],
                     preload: false,
                 }),

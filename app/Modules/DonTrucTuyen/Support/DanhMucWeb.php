@@ -263,6 +263,25 @@ final class DanhMucWeb
     }
 
     /**
+     * Ten nhom cap 1 va hinh ve thay anh cua tung nhom hang, cho noi hien mon da mua: san pham do co the da ngung ban.
+     * Khoa 0 la mon khong thuoc nhom nao.
+     *
+     * @return array<int, array{ten: string, hinh: string, mau: list<string>}>
+     */
+    public static function nhomCuaMon(): array
+    {
+        $nhomTheoId = self::dongNhom()->keyBy('id')->all();
+        $doc = function (?int $id) use ($nhomTheoId): array {
+            $chuoi = self::chuoiNhom($id, $nhomTheoId);
+            [$hinh, $mau] = self::HINH[$chuoi[1]->duong_dan ?? ''] ?? self::HINH[$chuoi[0]->duong_dan ?? ''] ?? self::HINH['phu-kien'];
+
+            return ['ten' => (string) ($chuoi[0]->ten ?? ''), 'hinh' => $hinh, 'mau' => explode(' ', $mau)];
+        };
+
+        return [0 => $doc(null)] + array_map(fn (\stdClass $nhom): array => $doc((int) $nhom->id), $nhomTheoId);
+    }
+
+    /**
      * Gia tri dem trong bo nho tam, het hieu luc khi xoaDem() duoc goi. Chi luu mang, so va chuoi.
      * Khoa kem thu muc ma va co so du lieu vi cac thu muc lam viec dung chung Redis.
      *

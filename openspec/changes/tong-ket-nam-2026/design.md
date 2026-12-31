@@ -136,4 +136,13 @@ Không trùng `(nam, tai_khoan_id, so_hop)` và `(nam, tai_khoan_id, bien_the_id
 
 ## Người duyệt
 
-Chủ **chưa duyệt** thiết kế này (31/12/2026). Lời chủ nhắn trong phiên làm việc cùng ngày là yêu cầu đầu vào, chưa phải phê duyệt: trình tự các cảnh, ba món quà giảm 50%, hai hàng linh thú thay cung nhân, sắc xuân trời xanh mây trắng nắng vàng, tiết mục giật sau khi kéo rèm, và thứ tự rèm mở, "Recap 2026", đếm 3, 2, 1. Chưa sửa mã ứng dụng; mới có hồ sơ này và bản mẫu trong `tham-khao/`.
+**Chủ duyệt ngày 31/12/2026**, trong phiên làm việc, bằng câu: "Đồng ý, gắn cả trang Recap và ba món quà". Câu này trả lời đề nghị nêu ngay trước đó, nên phạm vi được duyệt là:
+
+- Viết cả phần 1 (trang Recap) và phần 2 (ba món quà) vào mã cửa hàng, lưu ở nhánh `claude/recap-2026` trên GitHub. **Không gộp vào `main`.**
+- Câu hỏi 1: ba món quà là ngoại lệ được chấp nhận của quy tắc "không có chương trình khuyến mãi", chỉ trên trang web, chỉ trong mùa này.
+- Câu hỏi 2: quà dành cho khách có ít nhất một đơn hoàn thành trước 01/01/2027.
+- Câu hỏi 3: bốc món có giá gốc từ 50.000 ₫ đến 500.000 ₫, tức mỗi khách được giảm nhiều nhất 750.000 ₫.
+- Câu hỏi 4: quà dùng đến hết 05/02/2027.
+- Câu hỏi 5: công tắc quà để tắt cho tới khi kế toán xác nhận thủ tục khuyến mại.
+
+Chưa có trong phê duyệt này: gộp vào `main` (phần chạm tiền phải có người khác rà trước), bật công tắc quà trên trang thật, đưa trang bán hàng lên máy chủ thật.
