@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Recap 2026 Cherry</title>
+<meta name="claude:search" content="Bản xem thử trang Recap 2026 của cửa hàng Cherry, mừng năm mới 2027. Khách bấm menu Recap 2026, cửa cung mở ra sân chầu mùa xuân có 12 linh thú đứng hai bên và pháo hoa. Trên sân khấu, Ngọ 2026 trao đèn cho Mùi 2027, kéo rèm để xem các món đã mua, 5 món đắt nhất, 3 món quà giảm 50% và lời cảm ơn viết tay.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2e9fe6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Bricolage+Grotesque:wght@600;700&family=Phudu:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="css/cua-hang.css">
+<link rel="stylesheet" href="css/recap.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-tui" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12.5H6z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></g></symbol>
+  <symbol id="i-nguoi" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></g></symbol>
+  <symbol id="i-trai" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-phai" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-xuong" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-ngung" viewBox="0 0 24 24"><path d="M8.5 6v12M15.5 6v12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-chay" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-mai" viewBox="-12 -12 24 24"><g fill="currentColor"><path id="cn" d="M0,-1.5C-4.6,-3 -5,-9.4 -1.4,-10.6L0,-9.2L1.4,-10.6C5,-9.4 4.6,-3 0,-1.5Z"/><use href="#cn" transform="rotate(72)"/><use href="#cn" transform="rotate(144)"/><use href="#cn" transform="rotate(216)"/><use href="#cn" transform="rotate(288)"/></g><circle r="2.1" fill="#fff"/></symbol>
+</defs></svg>
+
+<div id="cua-hang">
+  <header class="dau-trang">
+    <div class="khung dau-trang__hang">
+      <span class="logo">Cherry<span>.</span></span>
+      <nav class="dau-trang__lien-ket" aria-label="Tiện ích">
+        <button class="menu-recap" type="button" data-vao><svg aria-hidden="true"><use href="#i-mai"/></svg>Recap 2026</button>
+        <span class="mau-tinh" inert aria-hidden="true"><svg class="bt"><use href="#i-tui"/></svg></span>
+        <span class="mau-tinh" inert aria-hidden="true"><svg class="bt"><use href="#i-nguoi"/></svg></span>
+      </nav>
+    </div>
+  </header>
+  <main class="khung ch-than">
+    <section class="ch-moi" aria-labelledby="ch-moi-ten">
+      <div class="ch-moi__chu">
+        <h1 id="ch-moi-ten">Recap 2026</h1>
+        <p>Một năm mua sắm của bạn ở Cherry. Mười hai linh thú đã xếp hàng chờ sau cửa cung.</p>
+        <button class="nut-xuan" type="button" data-vao>Mở cửa cung</button>
+      </div>
+      <div class="ch-moi__canh" aria-hidden="true"></div>
+    </section>
+    <h2 class="ch-tieu-de">Bán chạy cuối năm</h2>
+    <ul class="luoi-sp" id="ch-luoi"></ul>
+    <p class="ch-ghi-chu">Bản xem thử. Tên, giá và đơn hàng là số liệu mẫu.</p>
+  </main>
+</div>
+
+<div class="cua-dien" id="cua-dien" hidden aria-hidden="true">
+  <div class="cua-dien__nang"></div>
+  <div class="cua-dien__canh cua-dien__canh--trai"></div>
+  <div class="cua-dien__canh cua-dien__canh--phai"></div>
+  <div class="cua-dien__bien"><b>Recap 2026</b></div>
+</div>
+
+<main id="dien" hidden tabindex="-1" aria-label="Recap 2026">
+  <button class="nut-ve" type="button" data-ve><svg aria-hidden="true"><use href="#i-trai"/></svg>Cửa hàng</button>
+
+  <section id="san-chau" aria-label="Sân chầu mười hai linh thú">
+    <div class="canh">
+      <canvas id="troi" aria-hidden="true"></canvas>
+      <p class="an-chu">Mười hai linh thú đứng chầu hai bên thảm hoa, bên trái là nam, bên phải là nữ: chuột, trâu, hổ, mèo, rồng, rắn, ngựa, dê, khỉ, gà, chó, heo. Pháo hoa nở thành hoa mai, hoa đào trên trời xanh.</p>
+
+      <div class="san-khau" id="san-khau">
+        <div class="sk-trong">
+          <div class="ke" id="ke"></div>
+          <div class="man man--trai"></div><div class="man man--phai"></div>
+          <button class="day-keo" type="button" disabled aria-label="Kéo dây để mở rèm"><span class="day-keo__hinh"></span></button>
+        </div>
+        <div class="sk-khung"></div>
+        <div class="sk-dien"></div>
+        <div class="hoanh-phi" role="status"><span class="hoanh-phi__nho"></span><strong class="hoanh-phi__to"></strong></div>
+        <div class="nv nv--ngo"></div><div class="nv nv--mui"></div>
+        <div class="den-bay" aria-hidden="true"><div class="den-nam"></div></div>
+      </div>
+
+      <div class="chan-canh">
+        <div class="chu-dan" id="chu-dan"><b></b><span></span></div>
+        <div class="chan-canh__nut">
+          <button class="nut-trang" type="button" id="nut-di"><svg aria-hidden="true"><use href="#i-ngung"/></svg><span>Dừng lại</span></button>
+          <button class="nut-xuan" type="button" id="nut-toi">Tới sân khấu</button>
+          <button class="nut-xuan" type="button" id="nut-keo" hidden>Kéo dây mở rèm</button>
+          <button class="nut-xuan" type="button" id="nut-xem" hidden>Xem từng món<svg aria-hidden="true"><use href="#i-xuong"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="tong-ket" hidden></div>
+</main>
+<script type="module" src="js/ung-dung.js"></script>
+</body>
+</html>
