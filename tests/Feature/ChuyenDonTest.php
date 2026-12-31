@@ -55,6 +55,24 @@ class ChuyenDonTest extends TestCase
         $this->assertSame([], $this->xuLy()->cuaHangNhanDuoc($don, $chu));
     }
 
+    public function test_khong_chuyen_don_sang_cua_hang_nuoc_khac(): void
+    {
+        // Khach o Vieng Chan: cua hang Lao L01 du hang va o gan, cua hang Viet Nam deu xa.
+        DB::table('org_units')->where('code', 'L01')->update(['nhan_don_truc_tuyen' => true]);
+        foreach ([$this->may, $this->op] as $bienThe) {
+            DB::table('ton_kho')->insert(['don_vi_id' => $this->donVi('L01'), 'bien_the_id' => $bienThe, 'so_luong' => 5, 'gia_von_binh_quan' => 1]);
+        }
+        $don = $this->don('A02', [[$this->may, 1]]);
+        DB::table('don_hang')->where('id', $don->id)->update(['vi_do_giao' => 17.9757, 'kinh_do_giao' => 102.6331]);
+        $chu = $this->lamViec('chu@example.com', 'DN');
+
+        $this->assertSame([], $this->xuLy()->cuaHangNhanDuoc($don, $chu));
+        $this->assertBiTuChoi(fn () => $this->xuLy()->chuyen($don, $chu, $this->donVi('L01')), 'không nhận được đơn', 'chuyen');
+        $this->xuLy()->tuChoiNhan($don, $chu, 'Hết hàng');
+        $this->assertSame('da_huy', $don->refresh()->trang_thai);
+        $this->assertSame($this->donVi('A02'), (int) $don->don_vi_id);
+    }
+
     public function test_don_khong_co_diem_do_thi_khong_co_cua_hang_nao(): void
     {
         $don = $this->don('A02', [[$this->op, 1]]);
