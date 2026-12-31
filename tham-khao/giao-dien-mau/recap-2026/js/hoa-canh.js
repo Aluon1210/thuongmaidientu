@@ -23,20 +23,10 @@ export function veDau(chu) {
 }
 /** Hop qua buoc no. mau: [nap, than, no]. */
 export function veHop([nap, than, no], id) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 230" class="hop" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#143b57" stop-opacity=".18"/></linearGradient></defs>
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 230" class="hop" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#143b57" stop-opacity=".18"/></linearGradient><radialGradient id="${id}-sang"><stop offset="0" stop-color="#fffef2"/><stop offset=".45" stop-color="#ffe680"/><stop offset="1" stop-color="#ffc21a" stop-opacity="0"/></radialGradient></defs>
   <ellipse cx="110" cy="214" rx="92" ry="12" fill="#143b57" opacity=".16"/>
   <g class="hop__than"><path d="M30,104 H190 V200 Q190,212 178,212 H42 Q30,212 30,200Z" fill="${than}"/>${[[58, 136], [58, 184], [162, 136], [162, 184]].map(([x, y], i) => hoa(x, y, 15, '#fff6df', { xoay: i * 30, nhuy: nap, tim: '#ffd76b' })).join('')}<path d="M92,104 H128 V212 H92Z" fill="${no}"/><path d="M30,104 H190 V200 Q190,212 178,212 H42 Q30,212 30,200Z" fill="url(#${id})"/></g>
+  <ellipse class="hop__sang" cx="110" cy="102" rx="104" ry="34" fill="url(#${id}-sang)"/>
   <g class="hop__nap"><path d="M20,74 Q20,66 28,66 H192 Q200,66 200,74 V106 H20Z" fill="${nap}"/><path d="M90,66 H130 V106 H90Z" fill="${no}"/><path d="M20,74 Q20,66 28,66 H192 Q200,66 200,74 V106 H20Z" fill="url(#${id})"/>
   <path d="M110,62 C84,10 36,14 44,44 C50,66 90,68 110,64Z M110,62 C136,10 184,14 176,44 C170,66 130,68 110,64Z" fill="${no}"/><path d="M104,58 C88,32 62,28 62,42 C64,54 88,60 104,58Z M116,58 C132,32 158,28 158,42 C156,54 132,60 116,58Z" fill="#143b57" opacity=".16"/><rect x="94" y="44" width="32" height="28" rx="10" fill="${no}"/><rect x="94" y="44" width="32" height="28" rx="10" fill="#fff" opacity=".28"/></g></svg>`;
-}
-
-/** Tung canh hoa quanh mot diem tren man hinh roi tu don. */
-export function tungCanh(x, y, { so = 26, rong = 220 } = {}) {
-  const lop = document.createElement('div'); lop.className = 'canh-bay'; lop.setAttribute('aria-hidden', 'true');
-  for (let i = 0; i < so; i++) {
-    const c = document.createElement('i'), a = Math.random() * 6.283, r = rong * (0.35 + Math.random() * 0.65), mai = i % 2, s = 9 + Math.random() * 11, dx = Math.cos(a) * r, dy = Math.sin(a) * r * 0.8 - 60;
-    c.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px;background:${mai ? 'linear-gradient(#ffd83d,#ffb000)' : 'linear-gradient(#ffd3de,#ff86a2)'}`; lop.append(c);
-    c.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }, { transform: `translate(${dx * 0.7}px,${dy}px) rotate(${Math.random() * 300}deg) rotateX(40deg)`, opacity: 1, offset: 0.34, easing: 'ease-in' }, { transform: `translate(${dx}px,${dy + 260 + Math.random() * 160}px) rotate(${Math.random() * 800}deg) rotateX(${Math.random() * 500}deg)`, opacity: 0 }], { duration: 2200 + Math.random() * 1300, easing: 'cubic-bezier(.15,.7,.4,1)', fill: 'both' });
-  }
-  document.body.append(lop); setTimeout(() => lop.remove(), 3700);
 }

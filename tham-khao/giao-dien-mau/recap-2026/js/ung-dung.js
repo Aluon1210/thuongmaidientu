@@ -44,7 +44,7 @@ let daDung = false, thuPhap = null;
 /** Noi dung sau rem chi dung khi rem mo, luc do moi co be rong de ve bieu do. */
 function moTongKet() {
   tongKetEl.hidden = false; if (daDung) return; daDung = true;
-  canh.classList.add('co-may'); tongKetEl.innerHTML = `${vienMay('#a9dbf4')}${KHUNG}${vienMay('#ffeaf0')}${KHUNG_QUA}${vienMay('#7dcdf5')}${KHUNG_CAM_ON}`; dungTongKet(tongKetEl, { tinh }); dungQua({ tinh }); thuPhap = new ThuPhap($('.cam-on'), { tinh });
+  canh.classList.add('co-may'); tongKetEl.innerHTML = `${vienMay('#a9dbf4')}${KHUNG}${vienMay('#ffeaf0')}${KHUNG_QUA}${vienMay('#7dcdf5')}${KHUNG_CAM_ON}`; dungTongKet(tongKetEl, { tinh }); dungQua({ tinh }); thuPhap = new ThuPhap($('.cam-on'), { tinh, anh: sanh.anh });
 }
 $('#ke').innerHTML = MON.map(({ sp }, i) => `<span class="ke__mon" style="--i:${i}"><img src="${sp.anh}" alt="" width="440" height="440"></span>`).join('');
 

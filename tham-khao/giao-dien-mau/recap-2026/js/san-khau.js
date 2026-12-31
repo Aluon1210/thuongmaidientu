@@ -2,6 +2,7 @@
 import { VANG, VANG_DAM, VANG_SANG, NET, maRieng, tron } from './net-ve.js';
 import { veLinhThu } from './linh-thu.js';
 import { veDen, veKhungSanKhau, veMan } from './dien.js';
+import { banHat } from './hat-sang.js';
 
 /** Vi tri hai linh thu tinh theo don vi cua khung san khau (rong 1000). */
 export function boTriNguoi(k) {
@@ -58,17 +59,47 @@ export class SanKhau {
   /** Cho treo den tren ban tay khi canh tay o goc nay; ben -1 la Ngo, 1 la Mui. Tinh lai moi lan vi man hinh co the vua xoay. */
   tay(goc, ben) { const { s, lech, chan } = boTriNguoi(this.k), r = (goc * Math.PI) / 180; return [500 + ben * (lech - (74 + 118 * Math.cos(r)) * s), chan - (312 - 118 * Math.sin(r)) * s, s * 0.62]; }
 
+  /**
+   * Trao den trong 8,4 giay: Ngo nang den, hai ben buoc lai cung cam mot day den o giua, den xoay va doi nam, roi Mui don den ve va gio cao.
+   * Moi khung tinh lai goc tay, buoc chan, do nghieng; den luon treo dung ban tay dang cam.
+   */
   async chuyenGiao() {
     if (this.buoc !== 'cho') return; this.buoc = 'dang-giao';
-    const g = this.goc.classList, cho = (ms) => doi(this.tinh ? 0 : ms);
-    this.den(...this.tay(-8, -1), 0); g.add('co-den'); this.bang('Tạm biệt', '2026'); await cho(900);
-    g.add('trao'); await cho(450);
-    await this.den(500, this.k.trenMieng + this.k.man * 0.9, boTriNguoi(this.k).s * 1.02, 1500, 'cubic-bezier(.33,0,.25,1)');
-    g.add('nam-moi'); this.khiBan(); this.bang('Chúc mừng năm mới', '2027'); await cho(1500);
-    await this.den(...this.tay(-8, 1), 1300, 'cubic-bezier(.5,0,.3,1)');
-    g.remove('trao'); g.add('da-nhan'); await this.den(...this.tay(30, 1), 700, 'cubic-bezier(.4,0,.2,1)');
-    this.buoc = 'cho-keo'; g.add('cho-keo'); this.$('.day-keo').disabled = false;
+    const g = this.goc.classList, { s, lech, chan } = boTriNguoi(this.k); this.bang('Tạm biệt', '2026');
+    if (this.tinh) { this.den(...this.tay(30, 1), 0); g.add('co-den', 'nam-moi', 'da-nhan'); this.bang('Chúc mừng năm mới', '2027'); return this.choKeo(); }
+    g.add('co-den', 'trao-den'); const RAD = Math.PI / 180, dv = () => this.dv, ngo = this.$('.nv--ngo'), mui = this.$('.nv--mui'), tayNgo = this.$('.nv--ngo .tay-dua'), tayMui = this.$('.nv--mui .tay-dua'), den = this.$('.den-bay'), sang = this.$('.hao-quang');
+    const em = (x) => x * x * (3 - 2 * x), nay = (x) => 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2;
+    /** Noi cac moc [giay, gia tri] bang duong muot. */
+    const theo = (t, ...moc) => { let i = 0; while (i < moc.length - 1 && t >= moc[i + 1][0]) i++; const a = moc[i], b = moc[i + 1]; return !b || t <= a[0] ? a[1] : a[1] + (b[1] - a[1]) * (b[2] ?? em)((t - a[0]) / (b[0] - a[0])); };
+    /** Ban tay cua mot nguoi khi than dich dx, nhac len ny va nghieng quanh ban chan. */
+    const banTay = (ben, goc, dx, ny, nghieng) => { const hx = -ben * (74 + 118 * Math.cos(goc * RAD)) * s, hy = (118 * Math.sin(goc * RAD) - 312) * s, n = nghieng * RAD; return [500 + ben * lech + dx + hx * Math.cos(n) - hy * Math.sin(n), chan + ny + hx * Math.sin(n) + hy * Math.cos(n)]; };
+    const GAP = -24, gan = lech - (74 + 118 * Math.cos(GAP * RAD)) * s, DOI = 4.55, HET = 8.4; let daDoi = false, daBan = 0;
+    await new Promise((xong) => {
+      const t0 = performance.now(), khung = (now) => {
+        const t = Math.min(HET, (now - t0) / 1000), buocDi = (a, b) => (t > a && t < b ? Math.abs(Math.sin(((t - a) / (b - a)) * Math.PI * 3)) : 0), nhay = (a) => (t > a && t < a + 0.42 ? Math.sin(((t - a) / 0.42) * Math.PI) : 0);
+        const gocNgo = theo(t, [0, 34], [0.9, -14], [1.3, -14], [2.4, GAP], [5.5, GAP], [6.2, 44], [HET, 48]), gocMui = theo(t, [0, 46], [1.3, 46], [2.3, GAP], [5.6, GAP], [6.7, -44], [7.5, -44], [HET, 30]);
+        const dxNgo = theo(t, [0, 0], [1.3, 0], [2.5, gan], [5.6, gan], [6.6, 0]), dxMui = -theo(t, [0, 0], [1.3, 0], [2.5, gan], [5.7, gan], [6.7, 0]);
+        const nyNgo = -(buocDi(1.3, 2.5) * 13 + buocDi(5.7, 6.6) * 11 + nhay(7.25) * 20) * s, nyMui = -(buocDi(1.3, 2.5) * 13 + buocDi(5.7, 6.7) * 11 + (nhay(6.85) + nhay(7.35)) * 34) * s;
+        const nghiengNgo = theo(t, [0, 0], [0.7, -3], [1.3, 0], [2.5, 3.5], [5.6, 3.5], [6.3, 13], [6.9, 13], [7.4, 0]), nghiengMui = theo(t, [0, 0], [0.7, 0], [1.5, -2], [2.5, -3.5], [5.6, -3.5], [6.5, 4], [HET, 0]);
+        const dat = (o, dx, ny, n) => { o.style.transform = `translate(${dx * dv()}px, ${ny * dv()}px) rotate(${n}deg)`; }; dat(ngo, dxNgo, nyNgo, nghiengNgo); dat(mui, dxMui, nyMui, nghiengMui);
+        tayNgo.style.transform = `rotate(${gocNgo}deg)`; tayMui.style.transform = `rotate(${gocMui}deg)`;
+        // day den: tay Ngo, giua hai tay khi cung cam, roi tay Mui
+        const [ax, ay] = banTay(-1, gocNgo, dxNgo, nyNgo, nghiengNgo), [bx, by] = banTay(1, gocMui, dxMui, nyMui, nghiengMui), f = theo(t, [0, 0], [2.35, 0], [2.75, 0.5], [5.35, 0.5], [5.7, 1]);
+        const x = ax + (bx - ax) * f, y = ay + (by - ay) * f, tl = s * theo(t, [0, 0.62], [2.5, 0.62], [3.3, 0.88], [DOI - 0.12, 0.8], [DOI + 0.3, 1.06, nay], [5.5, 0.9], [6.8, 0.8], [7.5, 0.8], [HET, 0.62]);
+        const quayDen = t > 3.3 && t < DOI + 0.75 ? Math.cos(theo(t, [3.3, 0], [DOI, 5 * Math.PI, (q) => q * q], [DOI + 0.75, 6 * Math.PI, (q) => 1 - (1 - q) ** 2])) : 1, lac = Math.sin(t * 3.1) * theo(t, [0, 5], [2.6, 7], [3.3, 0.6], [5.5, 0.6], [6.4, 9], [HET, 3]);
+        den.style.transform = `translate(${x * dv()}px, ${y * dv()}px) rotate(${lac}deg) scale(${tl * Math.max(0.06, Math.abs(quayDen))}, ${tl})`; this.viTriDen = [x, y, tl];
+        sang.style.transform = `translate(${x * dv()}px, ${(y + 186 * tl) * dv()}px) scale(${theo(t, [0, 0.1], [2.6, 0.1], [DOI, 0.55], [DOI + 0.35, 1.15, nay], [6.2, 1], [HET, 0.7])}) rotate(${t * 26}deg)`; sang.style.opacity = theo(t, [0, 0], [2.6, 0], [DOI - 0.1, 0.75], [DOI + 0.1, 1], [6.4, 0.85], [HET, 0]);
+        if (!daDoi && t >= DOI) { daDoi = true; g.add('nam-moi'); this.bang('Chúc mừng năm mới', '2027'); this.khiBan(); }
+        // mot chum lon luc doi nam, them hai chum nho luc Mui gio den
+        const moc = [DOI, 6.9, 7.4][daBan]; if (moc && t >= moc) { const o = this.goc.getBoundingClientRect(), lon = !daBan++; banHat(o.left + x * dv(), o.top + (y + 186 * tl) * dv(), lon ? { so: 150, luc: 1.05, vong: 3 } : { so: 34, luc: 0.6, loai: ['vang', 'mai', 'dao'] }); }
+        if (t < HET && this.goc.isConnected) return requestAnimationFrame(khung);
+        xong();
+      };
+      requestAnimationFrame(khung);
+    });
+    g.add('da-nhan'); await doi(30); [ngo, mui, tayNgo, tayMui, sang].forEach((o) => o.style.removeProperty('transform')); sang.style.opacity = ''; this.den(...this.tay(30, 1), 0); await doi(30); g.remove('trao-den'); this.choKeo();
   }
+  choKeo() { this.buoc = 'cho-keo'; this.goc.classList.add('cho-keo'); this.$('.day-keo').disabled = false; }
   bang(a, b) { this.$('.hoanh-phi__nho').textContent = a; this.$('.hoanh-phi__to').textContent = b; const h = this.$('.hoanh-phi'); h.classList.remove('doi'); void h.offsetWidth; h.classList.add('doi'); }
 
   async moMan() {
